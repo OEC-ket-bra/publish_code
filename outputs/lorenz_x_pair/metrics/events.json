@@ -1,0 +1,343 @@
+{
+  "hopf_C+": [
+    24.775
+  ],
+  "hopf_C-": [
+    24.781
+  ],
+  "chaos_onset": 23.75,
+  "upper_limit": null,
+  "end_of_chaos": 23.5,
+  "chaos_free_below": 23.25,
+  "tent26": [
+    0.026149415296325324,
+    0.9333333333333333
+  ],
+  "lambda1_26": 0.941049838733681,
+  "tent28": [
+    0.03334358841671818,
+    1.0
+  ],
+  "lambda1_28": 0.9481490008244722,
+  "category": "chaos",
+  "interior_points": 19,
+  "interior_failures": 0,
+  "computed_range": [
+    19.75,
+    36.0
+  ],
+  "majority": [
+    [
+      19.75,
+      "diverged"
+    ],
+    [
+      20.0,
+      "fixed point"
+    ],
+    [
+      20.25,
+      "fixed point"
+    ],
+    [
+      20.5,
+      "fixed point"
+    ],
+    [
+      20.75,
+      "fixed point"
+    ],
+    [
+      21.0,
+      "fixed point"
+    ],
+    [
+      21.25,
+      "fixed point"
+    ],
+    [
+      21.5,
+      "fixed point"
+    ],
+    [
+      21.75,
+      "fixed point"
+    ],
+    [
+      22.0,
+      "fixed point"
+    ],
+    [
+      22.25,
+      "fixed point"
+    ],
+    [
+      22.5,
+      "fixed point"
+    ],
+    [
+      22.75,
+      "fixed point"
+    ],
+    [
+      23.0,
+      "fixed point"
+    ],
+    [
+      23.25,
+      "fixed point"
+    ],
+    [
+      23.5,
+      "unresolved"
+    ],
+    [
+      23.75,
+      "chaotic"
+    ],
+    [
+      24.0,
+      "chaotic"
+    ],
+    [
+      24.25,
+      "chaotic"
+    ],
+    [
+      24.5,
+      "chaotic"
+    ],
+    [
+      24.75,
+      "chaotic"
+    ],
+    [
+      25.0,
+      "chaotic"
+    ],
+    [
+      25.25,
+      "chaotic"
+    ],
+    [
+      25.5,
+      "chaotic"
+    ],
+    [
+      25.75,
+      "chaotic"
+    ],
+    [
+      26.0,
+      "chaotic"
+    ],
+    [
+      26.25,
+      "chaotic"
+    ],
+    [
+      26.5,
+      "chaotic"
+    ],
+    [
+      26.75,
+      "chaotic"
+    ],
+    [
+      27.0,
+      "chaotic"
+    ],
+    [
+      27.25,
+      "chaotic"
+    ],
+    [
+      27.5,
+      "chaotic"
+    ],
+    [
+      27.75,
+      "chaotic"
+    ],
+    [
+      28.0,
+      "chaotic"
+    ],
+    [
+      28.25,
+      "chaotic"
+    ],
+    [
+      28.5,
+      "chaotic"
+    ],
+    [
+      28.75,
+      "chaotic"
+    ],
+    [
+      29.0,
+      "chaotic"
+    ],
+    [
+      29.25,
+      "chaotic"
+    ],
+    [
+      29.5,
+      "chaotic"
+    ],
+    [
+      29.75,
+      "chaotic"
+    ],
+    [
+      30.0,
+      "chaotic"
+    ],
+    [
+      30.25,
+      "chaotic"
+    ],
+    [
+      30.5,
+      "chaotic"
+    ],
+    [
+      30.75,
+      "chaotic"
+    ],
+    [
+      31.0,
+      "chaotic"
+    ],
+    [
+      31.25,
+      "chaotic"
+    ],
+    [
+      31.5,
+      "chaotic"
+    ],
+    [
+      31.75,
+      "chaotic"
+    ],
+    [
+      32.0,
+      "chaotic"
+    ],
+    [
+      32.25,
+      "chaotic"
+    ],
+    [
+      32.5,
+      "chaotic"
+    ],
+    [
+      32.75,
+      "chaotic"
+    ],
+    [
+      33.0,
+      "chaotic"
+    ],
+    [
+      33.25,
+      "chaotic"
+    ],
+    [
+      33.5,
+      "chaotic"
+    ],
+    [
+      33.75,
+      "chaotic"
+    ],
+    [
+      34.0,
+      "chaotic"
+    ],
+    [
+      34.25,
+      "chaotic"
+    ],
+    [
+      34.5,
+      "chaotic"
+    ],
+    [
+      34.75,
+      "chaotic"
+    ],
+    [
+      35.0,
+      "chaotic"
+    ],
+    [
+      35.25,
+      "chaotic"
+    ],
+    [
+      35.5,
+      "chaotic"
+    ],
+    [
+      35.75,
+      "chaotic"
+    ],
+    [
+      36.0,
+      "chaotic"
+    ]
+  ],
+  "route_class": "A: chaos -> Hopf -> stable C+- (end of chaos 23.5, band 3.5)",
+  "flags": {
+    "hopf_ok": true,
+    "chaos_down": true,
+    "shape_ok": true,
+    "end_of_chaos": 23.5,
+    "chaos_free_below": 23.25,
+    "below": "fixed point",
+    "band": 3.5,
+    "hp": 24.775,
+    "hm": 24.781,
+    "upper_limit": null,
+    "computed_range": [
+      19.75,
+      36.0
+    ]
+  },
+  "route": "chaotic 36-23.75 -> unresolved 23.5 -> fixed point 23.25-20 -> diverged 19.75",
+  "pair": [
+    25.0,
+    30.0
+  ],
+  "M_A": [
+    -0.03414146382688443,
+    -0.05117117298271445,
+    -0.8371189839837001
+  ],
+  "M_B": [
+    -0.10760517261430103,
+    -0.014786061604588951,
+    -0.8601180455917632
+  ],
+  "R_eigenvalues": [
+    [
+      0.9951847266721965,
+      0.09801714032956058
+    ],
+    [
+      0.9951847266721965,
+      -0.09801714032956058
+    ],
+    [
+      0.4781806784980507,
+      0.0
+    ]
+  ],
+  "invariant_residual": 1.6812966992284253e-15,
+  "seconds": 217.8
+}
