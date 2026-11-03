@@ -42,7 +42,7 @@ def main() -> int:
     pts = read_csv(m / "sweep_points.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv"); spec = read_csv(m / "spectrum.csv")
     grid = np.array(sorted({p["rho"] for p in pts})); ss = (grid - rA) / (rB - rA); MA, MB = np.array(ev["M_A"]), np.array(ev["M_B"]); M_s = np.array([(1.0 - s) * MA + s * MB for s in ss])
     hopf = [min(ev[k], key=lambda v: abs(v - RHO_HOPF)) for k in ("hopf_C+", "hopf_C-") if ev[k]]; rc_end = ev["end_of_chaos"]
-    hopf_txt = f"{np.mean(hopf):.2f}" if hopf and np.ptp(hopf) < 0.005 else "/".join(f"{v:.2f}" for v in hopf)
+    hopf_txt = f"{np.mean(hopf):.2f}" if hopf and np.ptp(hopf) < 0.01 else "/".join(f"{v:.2f}" for v in hopf)   # one value when C+ and C- agree to the grid's resolution
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

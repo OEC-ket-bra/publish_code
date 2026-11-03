@@ -17,3 +17,6 @@ figures/
 
 # smoke runs (scripts/run.py --smoke) are never committed
 outputs/*-smoke/
+
+# run logs
+outputs/*.log
