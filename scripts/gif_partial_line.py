@@ -33,12 +33,13 @@ def delay(x, tau):
 
 def load(experiment):
     m = OUTPUTS / experiment / "metrics"; ev = read_json(m / "events.json"); z = np.load(OUTPUTS / experiment / "raw" / "sweep.npz")
-    pts = read_csv(m / "sweep_points.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv")
+    atts = read_csv(m / "attractors.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv")
     rhos = z["rhos"]; rows = []
     for i, rho in enumerate(rhos):
-        pp = sorted([p for p in pts if p["rho"] == rho], key=lambda p: p["start"]); tr = next(t for t in truth if t["rho"] == rho)
-        rows.append({"rho": float(rho), "labels": [p["label"] for p in pp], "les": np.array([[p[f"le{j + 1}"] if p[f"le{j + 1}"] is not None else np.nan for j in range(3)] for p in pp]),
-                     "outs": z[f"outs_{i}"], "truth_x": z[f"truth_x_{i}"], "truth_kind": tr["kind"], "truth_les": [tr[f"le{j + 1}"] for j in range(3)],
+        pp = sorted([a for a in atts if a["rho"] == rho], key=lambda a: a["rank"])[:2]; tr = next(t for t in truth if t["rho"] == rho)
+        tails = [z[f"tail_{i}_{k}"] for k in range(len(pp)) if f"tail_{i}_{k}" in z]
+        rows.append({"rho": float(rho), "labels": [a["label"] for a in pp], "les": np.array([[a[f"le{j + 1}"] if a[f"le{j + 1}"] is not None else np.nan for j in range(3)] for a in pp]).reshape(-1, 3),
+                     "outs": (np.column_stack(tails) if tails else np.zeros((0, 0))), "truth_x": z[f"truth_x_{i}"], "truth_kind": tr["kind"], "truth_les": [tr[f"le{j + 1}"] for j in range(3)],
                      "xmax": {q["source"]: (np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)) for q in maxima if q["rho"] == rho},
                      "fps": [f for f in fps if f["rho"] == rho], "me": np.array([complex(q["re"], q["im"]) for q in locus if q["rho"] == rho])})
     return ev, rows
@@ -55,14 +56,14 @@ def draw(ev, rows, i):
         x = r["outs"][:, k]
         if not np.all(np.isfinite(x)):
             continue
-        X, Y, Z = delay(x, TAU); ax3.plot(X, Y, Z, lw=0.5, color=colour(lab), alpha=0.9, label=None if lab in seen else f"RC: {lab}"); seen.add(lab)
+        X, Y, Z = delay(x, TAU); ax3.plot(X, Y, Z, lw=0.5, color=colour(lab), alpha=0.9 if k == 0 else 0.4, label=None if lab in seen else f"RC rank {k + 1}: {lab}"); seen.add(lab)
     X, Y, Z = delay(r["truth_x"], TAU); ax3.plot(X, Y, Z, lw=0.45, color="0.3", alpha=0.65, label=f"truth ({r['truth_kind']})")
     for x, st in c_pm_rows(r["fps"], r["rho"]):
         ax3.plot([x], [x], [x], "o", color="k", mfc="k" if st else "none", mew=1.5, ms=8)
     ax3.plot([], [], "ko", mfc="k", ms=8, label="RC's $C_\\pm$: stable"); ax3.plot([], [], "ko", mfc="none", mew=1.5, ms=8, label="RC's $C_\\pm$: unstable")
     ax3.set_xlim(*LIM); ax3.set_ylim(*LIM); ax3.set_zlim(*LIM); ax3.view_init(elev=22, azim=-55)
     ax3.set_xlabel("x(t)"); ax3.set_ylabel(f"x(t - {TAU} dt)"); ax3.set_zlabel(f"x(t - {2 * TAU} dt)"); ax3.legend(fontsize=7, loc="upper left")
-    ax3.set_title(f"delay coordinates (tau = {TAU} dt = {TAU * DT:g} tu) at rho(s) = {r['rho']:.2f}; labels of the 4 starts: {', '.join(r['labels'])}", fontsize=9)
+    ax3.set_title(f"delay coordinates (tau = {TAU} dt = {TAU * DT:g} tu) at rho(s) = {r['rho']:.2f}; attractors (rank order): {', '.join(r['labels']) or 'none'}", fontsize=9)
     th_ = np.linspace(0, 2 * np.pi, 300); axr.plot(np.cos(th_), np.sin(th_), color="0.8", lw=0.6)
     for q in rows:
         axr.plot(q["me"].real, q["me"].imag, ".", color=cmap(cn(q["rho"])), ms=4, alpha=0.8)
@@ -73,9 +74,9 @@ def draw(ev, rows, i):
     for q in rows:
         rho = q["rho"]; tz = q["xmax"].get("truth", np.zeros(0)); axa.scatter(np.full(tz.size, rho), tz, s=1.5 if tz.size > 1 else 28, color="0.75", linewidths=0, rasterized=True)
         for k, lab in enumerate(q["labels"]):
-            v = q["xmax"].get(f"rc{k}", np.zeros(0))
+            v = q["xmax"].get(f"rank{k + 1}", np.zeros(0))
             if v.size:
-                axa.scatter(np.full(v.size, rho) + 0.06 * (k - 1.5), v, s=2.5, color=colour(lab), linewidths=0, rasterized=True)
+                axa.scatter(np.full(v.size, rho) + 0.08 * k, v, s=2.5, color=colour(lab), alpha=1.0 if k == 0 else 0.35, linewidths=0, rasterized=True)
         for x, st in c_pm_rows(q["fps"], rho):
             axa.plot(rho, abs(x), "o", color="k", mfc="k" if st else "none", ms=3)
     for v in (rA, rB):
@@ -88,7 +89,7 @@ def draw(ev, rows, i):
         axa.plot([], [], "s", color=colour(lab), label=lab)
     axa.plot([], [], "s", color="#e67e22", label="period-k"); axa.plot([], [], "ko", mfc="k", ms=3, label="RC's C+- stable (|x|)"); axa.plot([], [], "ko", mfc="none", ms=3, label="RC's C+- unstable")
     axa.scatter([], [], s=6, color="0.75", label="truth: |x| maxima"); axa.plot([], [], color="#1f4e9c", lw=0.6, ls=":", label=f"RC: end of chaos {ev['end_of_chaos']}, Hopf {', '.join(f'{v:.2f}' for v in hopf) or 'none'}")
-    axa.legend(fontsize=7, ncol=5, loc="upper left"); axa.set_ylabel("|x| maxima on the invariant set\nreached (4 starts)"); axa.set_ylim(0, 40)
+    axa.legend(fontsize=7, ncol=5, loc="upper left"); axa.set_ylabel("|x| maxima on the attractors\n(rank 1 solid, rank 2 light)"); axa.set_ylim(0, 40)
     axa.set_title("the RC along rho(s) = rho_A + s (rho_B - rho_A): black lines = the two samples, dashed = truth's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74, thick line = rho(s) now", fontsize=9)
     for j, (c, mk, ls) in enumerate(LE_STYLE):
         tl = [(q["rho"], q["truth_les"][j]) for q in rows if q["truth_les"][j] is not None and np.isfinite(q["truth_les"][j])]
@@ -96,7 +97,7 @@ def draw(ev, rows, i):
         for q in rows:
             for k in range(q["les"].shape[0]):
                 if np.isfinite(q["les"][k, j]):
-                    axc.plot(q["rho"] + 0.06 * (k - 1.5), q["les"][k, j], mk, color=c, ms=3.5, mew=0.6, mfc=c, alpha=0.9)
+                    axc.plot(q["rho"] + 0.08 * k, q["les"][k, j], mk, color=c, ms=3.5, mew=0.6, mfc=c, alpha=0.9 if k == 0 else 0.35)
         axc.plot([], [], mk, color=c, ms=5, label=f"RC lambda_{j + 1}")
     axc.set_yscale("symlog", linthresh=1.0, linscale=1.2); axc.set_ylim(-40, 2.5); axc.set_yticks([-30, -10, -3, -1, 0, 1, 2])
     axc.set_ylabel("Lyapunov exponents\n(linear within +-1, log beyond)"); axc.legend(fontsize=7, ncol=3, loc="upper left", bbox_to_anchor=(0.0, 0.47)); axc.set_xlabel("rho(s)")

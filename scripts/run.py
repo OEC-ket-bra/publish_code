@@ -54,9 +54,9 @@ def grid_from(cfg):
 def _job_model(spec):
     """One single model (its own reservoir from the seed; cheap) at one rho."""
     cfg, seed, rho, gate = spec; t0 = time.time()
-    res = reservoir_from(cfg, seed); row, w_out = single.train_at(res, rho, gate, records_from(cfg), Windows.from_config(cfg["windows"]))
+    res = reservoir_from(cfg, seed); row, w_out, S = single.train_at(res, rho, gate, records_from(cfg), Windows.from_config(cfg["windows"]))
     row["seed"] = int(seed); row["seconds"] = round(time.time() - t0, 1)
-    return row, w_out
+    return row, w_out, S
 
 
 _G = {}
@@ -75,7 +75,7 @@ def _job_point(rho):
 
 def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_step, truth_tu, workers, stop):
     """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
-    starts = np.array(line.starts_of(res, rA, rec) + line.starts_of(res, rB, rec)); reach = max(W["reach"][rA], W["reach"][rB])
+    starts = line.training_starts(W["states"][rA], W["states"][rB]); reach = max(W["reach"][rA], W["reach"][rB])
     G = dict(res=res, WA=W[rA], WB=W[rB], rA=rA, rB=rB, starts=starts, reach=reach, gate=gate, windows=windows, truth=truth, detail=detail,
              truth_step=truth_step, truth_tu=truth_tu, listen=rec["warm_attractor"])
     if workers > 1:
@@ -89,9 +89,9 @@ def _job_seed(spec):
     """One seed of the seed study: the two single models, the sweep (no detail), the events and the route."""
     cfg, seed, gate, truth, grid = spec; t0 = time.time(); rA, rB = (float(v) for v in cfg["pair"])
     rec = records_from(cfg); windows = Windows.from_config(cfg["windows"]); res = reservoir_from(cfg, seed)
-    rows, W = [], {"reach": {}}
+    rows, W = [], {"reach": {}, "states": {}}
     for rho in (rA, rB):
-        row, w_out = single.train_at(res, rho, gate, rec, windows); rows.append(row); W[rho] = w_out; W["reach"][rho] = float(row["reach"])
+        row, w_out, S = single.train_at(res, rho, gate, rec, windows); rows.append(row); W[rho] = w_out; W["reach"][rho] = float(row["reach"]); W["states"][rho] = S
     sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, False, 1.0, rec["truth_tu"], 1, cfg.get("stop_when_all_diverged", True))
     ev = line.events(sw, rA, rB, tuple(cfg.get("shape_rhos", line.SHAPE_RHOS))); cls, flags = routes.route_class(ev, rA, rB); segs = routes.segments(ev["majority"])
     return {"seed": int(seed), "single": [{k: r.get(k) for k in ("rho", "regime", "success", "fit", "vpt_in_sample_LT", "vpt_mean_LT", "label", "tent_distance", "tent_coverage", "loop_ls", "W_out_norm", "M")} for r in rows],
@@ -101,7 +101,7 @@ def _job_seed(spec):
 
 def _job_pair(spec):
     pair = spec; G = _G; rA, rB = pair
-    sw = line.sweep_pair(G["grid"], rA, rB, lambda rho: line.measure_point(G["res"], G["W"][rA], G["W"][rB], rA, rB, float(rho), np.array(G["starts"][rA] + G["starts"][rB]),
+    sw = line.sweep_pair(G["grid"], rA, rB, lambda rho: line.measure_point(G["res"], G["W"][rA], G["W"][rB], rA, rB, float(rho), line.training_starts(G["states"][rA], G["states"][rB]),
                                                                             max(G["reach"][rA], G["reach"][rB]), G["gate"], G["windows"], truth_shapes=G["truth"], listen_steps=G["listen"]),
                          stop=G["stop"])
     ev = line.events(sw, rA, rB, G["shape"]); cls, flags = routes.route_class(ev, rA, rB)
@@ -121,14 +121,15 @@ def model_summary(r):
 
 
 def write_sweep_tables(out: OutputDir, rows, rA, rB, name=""):
-    pts, fps, locus, maxima, truth = [], [], [], [], []
+    pts, atts, fps, locus, maxima, truth = [], [], [], [], [], []
     for r in rows:
-        rho = r["rho"]; les = r.get("les")
-        for k, lab in enumerate(r["labels"]):
-            pts.append({"rho": rho, "s": r["s"], "start": k, "label": lab, "lambda1_batch": r["lambda1"][k],
-                        **{f"le{j + 1}": (float(les[k, j]) if les is not None else float("nan")) for j in range(3)}})
-            if "xmax" in r:
-                maxima.append({"rho": rho, "source": f"rc{k}", "label": lab, "values": np.asarray(r["xmax"][k], float)})
+        rho = r["rho"]
+        pts.append({"rho": rho, "s": r["s"], "label": r["label"], "n_starts": r["n_starts"], "n_diverged": r["n_diverged"], "n_saturated": r["n_saturated"], "n_attractors": r["n_attractors"]})
+        for k, a in enumerate(r["attractors"]):
+            atts.append({"rho": rho, "s": r["s"], "rank": a["rank"], "label": a["label"], "le1": a["lambda1"], "le2": a["lambda2"], "le3": a["lambda3"], "period": a["period"],
+                         "n_orbits": a["n_orbits"], "started_from": a["started_from"], "n_extensions": a["n_extensions"], "fixed_point_class": a["fixed_point_class"], "amplitude": a["amplitude"]})
+            if "xmax" in r and k < len(r["xmax"]):
+                maxima.append({"rho": rho, "source": f"rank{k + 1}", "label": a["label"], "values": np.asarray(r["xmax"][k], float)})
         for f in r["fixed_points"]:
             fps.append({"rho": rho, "x": f["x"], "eq": f["eq"], "stable": f["stable"], "saturation": f["saturation"], "pair_mod": (f["pair"] or [None, None])[0],
                         "pair_arg": (f["pair"] or [None, None])[1], "mod1": f["mods"][0], "mod2": f["mods"][1], "mod3": f["mods"][2]})
@@ -138,7 +139,7 @@ def write_sweep_tables(out: OutputDir, rows, rA, rB, name=""):
             tr = r["truth"]; les_t = tr["les"] if tr["les"] is not None else [float("nan")] * 3
             truth.append({"rho": rho, "kind": tr["kind"], "le1": les_t[0], "le2": les_t[1], "le3": les_t[2], "n_xmax": int(np.size(tr["xmax"]))})
             maxima.append({"rho": rho, "source": "truth", "label": tr["kind"], "values": np.asarray(tr["xmax"], float)})
-    out.write_csv(f"sweep_points{name}.csv", pts); out.write_csv(f"fixed_points{name}.csv", fps); out.write_csv(f"root_locus{name}.csv", locus)
+    out.write_csv(f"points{name}.csv", pts); out.write_csv(f"attractors{name}.csv", atts); out.write_csv(f"fixed_points{name}.csv", fps); out.write_csv(f"root_locus{name}.csv", locus)
     if maxima:
         out.write_csv(f"maxima{name}.csv", maxima); out.write_csv(f"truth{name}.csv", truth)
 
@@ -152,14 +153,14 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
     out.snapshot(cfg, {"lambda1_gate": gate, "reservoir": res.cfg, "windows": windows.__dict__, "records": rec, "grid": grid.tolist(), "workers": workers, "smoke": smoke})
     print(f"pair ({rA:g}, {rB:g}), seed {res.cfg['seed']}: lambda_1 gate {gate:.6f}; grid {grid.min():g}..{grid.max():g} step {np.min(np.diff(grid)):g} ({grid.size} points), {workers} workers", flush=True)
-    t0 = time.time(); rows, W = [], {"reach": {}}
+    t0 = time.time(); rows, W = [], {"reach": {}, "states": {}}
     with ProcessPoolExecutor(max_workers=2) as ex:
-        for row, w_out in ex.map(_job_model, [(cfg, res.cfg["seed"], rho, gate) for rho in (rA, rB)]):
-            rows.append(row); W[row["rho"]] = w_out; W["reach"][row["rho"]] = float(row["reach"])
+        for row, w_out, S in ex.map(_job_model, [(cfg, res.cfg["seed"], rho, gate) for rho in (rA, rB)]):
+            rows.append(row); W[row["rho"]] = w_out; W["reach"][row["rho"]] = float(row["reach"]); W["states"][row["rho"]] = S
     for r in rows:
         print(f"  single model at rho {r['rho']:g}: {r['regime']}, {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, {r['seconds']} s", flush=True)
     out.write_json("single_models.json", {"rows": rows}); out.write_csv("single_models.csv", [model_summary(r) for r in rows])
-    np.savez_compressed(out.raw / "models.npz", **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)}, rhos=np.array([rA, rB]), Q=res.q, R=res.r, Cin=res.c_in)
+    np.savez_compressed(out.raw / "models.npz", **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)}, **{f"states_{rho:g}": W["states"][rho] for rho in (rA, rB)}, rhos=np.array([rA, rB]), Q=res.q, R=res.r, Cin=res.c_in)
     sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, True, float(cfg.get("truth_lyapunov_step", 0.5)), rec["truth_tu"], workers, cfg.get("stop_when_all_diverged", True))
     ev = line.events(sw, rA, rB, shape); cls, flags = routes.route_class(ev, rA, rB)
     a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
@@ -167,9 +168,9 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
               R_eigenvalues=[[float(v.real), float(v.imag)] for v in r_eigs], invariant_residual=res.invariant_residual, seconds=round(time.time() - t0, 1))
     out.write_json("events.json", ev); write_sweep_tables(out, sw, rA, rB)
     out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs])
-    np.savez_compressed(out.raw / "sweep.npz", rhos=np.array([r["rho"] for r in sw]), **{f"outs_{i}": r["outs"] for i, r in enumerate(sw)}, **{f"truth_x_{i}": r["truth"]["x"] for i, r in enumerate(sw)})
+    np.savez_compressed(out.raw / "sweep.npz", rhos=np.array([r["rho"] for r in sw]), **{f"tail_{i}_{k}": t for i, r in enumerate(sw) for k, t in enumerate(r["tails"])}, **{f"truth_x_{i}": r["truth"]["x"] for i, r in enumerate(sw)})
     for r in sw:
-        print(f"  rho {r['rho']:6.2f}: {r['labels']}  LE {np.round(r['les'], 2).tolist()}  C+- {line.c_pm_of(r['fixed_points'], r['rho'])}", flush=True)
+        print(f"  rho {r['rho']:6.2f}: {r['label']:12s} attractors {[(a['rank'], a['label'], a['started_from']) for a in r['attractors']]}  LE1 {[round(a['lambda1'], 2) if a['lambda1'] is not None and np.isfinite(a['lambda1']) else None for a in r['attractors']]}  C+- {line.c_pm_of(r['fixed_points'], r['rho'])}  diverged {r['n_diverged']}/{r['n_starts']}", flush=True)
     print(f"events: Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']} | end of chaos {ev['end_of_chaos']} (chaos-free below {ev['chaos_free_below']}) | computed {ev['computed_range']} | {cls} | {ev['seconds']} s", flush=True)
 
 
@@ -211,8 +212,8 @@ def run_models(cfg, out: OutputDir, workers, smoke):
     print(f"rho line, x only, seed {res.cfg['seed']}: {len(rhos)} rho, lambda_1 gate {gate:.6f}, {workers} workers", flush=True); t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers) as ex:
         r = list(ex.map(_job_model, [(cfg, res.cfg["seed"], rho, gate) for rho in rhos]))
-    rows = [x for x, _ in r]; W = {x["rho"]: w for x, w in r}
-    np.savez_compressed(out.raw / "models.npz", **{f"W_out_{k:g}": v for k, v in W.items()}, rhos=np.array(rhos), Q=res.q, R=res.r, Cin=res.c_in)
+    rows = [x for x, _, _ in r]; W = {x["rho"]: w for x, w, _ in r}; St = {x["rho"]: S for x, _, S in r}
+    np.savez_compressed(out.raw / "models.npz", **{f"W_out_{k:g}": v for k, v in W.items()}, **{f"states_{k:g}": v for k, v in St.items()}, rhos=np.array(rhos), Q=res.q, R=res.r, Cin=res.c_in)
     out.write_json("models.json", {"rows": rows}); out.write_csv("models.csv", [model_summary(x) for x in rows])
     for x in rows:
         print(f"  rho {x['rho']:5g} {x['regime'][:9]:9s} {'OK ' if x['success'] else 'bad'} fit {x['fit']:.1e} label {x['label']:12s} LS {np.round(x['loop_ls'], 2).tolist()} truth {np.round(x['truth_ls'], 2).tolist()}", flush=True)
@@ -228,7 +229,7 @@ def run_pairs(cfg, out: OutputDir, workers, smoke):
     res = PreshapedReservoir.load(src / "raw" / "net.npz"); z = np.load(src / "raw" / "models.npz")
     shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
     out.snapshot(cfg, {"lambda1_gate": gate, "models_snapshot": snap, "grid": grid.tolist(), "successful_models": ok, "n_pairs": len(pairs), "workers": workers, "smoke": smoke})
-    G = dict(res=res, W={r: z[f"W_out_{r:g}"] for r in ok}, starts={r: line.starts_of(res, r, rec) for r in ok}, reach={r["rho"]: float(r["reach"]) for r in d["rows"] if r["success"]},
+    G = dict(res=res, W={r: z[f"W_out_{r:g}"] for r in ok}, states={r: z[f"states_{r:g}"] for r in ok}, reach={r["rho"]: float(r["reach"]) for r in d["rows"] if r["success"]},
              truth=truth, gate=gate, windows=windows, grid=grid, shape=shape, stop=cfg.get("stop_when_all_diverged", True), listen=rec["warm_attractor"])
     print(f"pair scan: {len(ok)} successful models -> {len(pairs)} pairs x up to {grid.size} grid points, {workers} workers", flush=True); t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:

@@ -1,19 +1,20 @@
 """The line between two samples: the mixture of two single models swept along rho(s) = rho_A + s (rho_B - rho_A), and its events.
 
-At every grid point the loop ``(1 - s) Phi_A + s Phi_B`` is measured the same way (:func:`measure_point`): a batched rollout
-from 4 starts (2 from each model's records) with the windows (6000 steps, the last 4500 read), lambda_1 of every start over
-4000 steps, the reading of every tail (:func:`rcbif.lorenz_x.label_tail`), the fixed points by Newton from the equilibrium
-seeds and two end states, and the three moving eigenvalues of A + W_in W_out(s). With ``detail`` the point also carries the first
-three Lyapunov exponents of every start, the |x| maxima on the invariant set each start reached (not the transient's), and
-the target at that rho (its maxima and, on a coarser grid, its exponents) -- what the bifurcation figure draws.
+At every grid point the loop ``(1 - s) Phi_A + s Phi_B`` is measured by the one procedure of the repository
+(:func:`rcbif.sweep.measure_point`): Newton for the fixed points from the equilibrium seeds, a batched rollout from the
+training starts and from the unstable directions of every fixed point, the grouping of the tails into attractors, the
+reading of each (settling, extensions, Lyapunov exponents, the classifier on the maxima of x) and their ranking -- rank 1
+is the most complex attractor reached from the data, the others coexist with it. The grid point's label is the rank-1
+label. With ``detail`` the point also carries the |x| maxima on each attractor, its representative orbit, and the target
+at that rho (its maxima and, on a coarser grid, its exponents) -- what the bifurcation figure draws.
 
-The sweep (:func:`sweep_pair`) walks away from the samples: down from rho_A and up from rho_A, and stops a direction at the
-first grid point outside [rho_A, rho_B] where every start diverged (nothing beyond is computed).
+The sweep (:func:`sweep_pair`) walks away from the samples: down from rho_A and up from rho_A, and can stop a direction at
+the first grid point outside [rho_A, rho_B] where nothing bounded is left (every orbit diverged).
 
 Events (:func:`events`), one number each so that no pair is hand-picked: the Hopf points of the loop's C+ and C- (the tracked
-fixed point's complex pair through |mu| = 1), the end of chaos going down from rho_A (the lowest grid point at which ANY start
-is still chaotic; the next grid point down has none), the chaos onset and the upper limit of the majority label, the return
-map at the shape points, and the interior failures between the samples.
+fixed point's complex pair through |mu| = 1), the end of chaos going down from rho_A (the lowest grid point at which a
+chaotic attractor still exists, rank 1 or coexisting; the next grid point down has none), the chaos onset and the upper
+limit of the rank-1 label, the return map at the shape points, and the interior failures between the samples.
 """
 
 from __future__ import annotations
@@ -21,24 +22,31 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import lorenz_x as L
+from rcbif import sweep
 from rcbif.mixing import Loop
 from rcbif.preshape import drive_states
 
 SHAPE_RHOS = (26.0, 28.0)      # where the loop's return map is compared with the target's
+N_STARTS = 8                   # training starts of the rollout: evenly spaced rows of the two models' training states
 
 
 # ---------------------------------------------------------------------------------------------------- starts and the target
-def starts_of(res, rho, rec):
-    """Two reservoir states from the model's own records: a third and two thirds into the attractor record, or the training start of
-    each transient of the mirror pair."""
+def training_starts(states_a, states_b, n=N_STARTS):
+    """``n`` reservoir states evenly spaced over the two models' training states (stacked): the rollout's training starts."""
+    S = np.vstack([np.asarray(states_a, float), np.asarray(states_b, float)])
+    return S[np.linspace(0, S.shape[0] - 1, n).astype(int)]
+
+
+def record_states(res, rho, rec):
+    """The training states of the model at rho, recomputed from its own records (the attractor record after the warm-up, or
+    the transients of the mirror pair after theirs)."""
     warm, rows, warm_t = rec["warm_attractor"], rec["rows"], rec["warm_transient"]
     if L.attractor_regime(rho):
-        x = L.attractor_record(rho, warm + rows)[:, 0]; st = drive_states(res, x)
-        return [st[warm + rows // 3], st[warm + 2 * rows // 3]]
+        x = L.attractor_record(rho, warm + rows)[:, 0]; return drive_states(res, x)[warm: warm + rows]
     out = []
     for ic in L.mirror_pair_ics():
-        x = L.trajectory(rho, ic, warm_t + 10)[:, 0]; out.append(drive_states(res, x)[warm_t])
-    return out
+        x = L.trajectory(rho, ic, warm_t + rows)[:, 0]; out.append(drive_states(res, x)[warm_t: warm_t + rows])
+    return np.vstack(out)
 
 
 def truth_shape(rho, n=20000, total_tu=1000.0):
@@ -59,23 +67,22 @@ def truth_at(rho, n=6000, lyap=True, total_tu=1000.0):
 
 
 # ------------------------------------------------------------------------------------------------------- one grid point
-def invariant_maxima(loop, label, tail, final_state):
-    """|x| maxima on the invariant set the start has reached (not the maxima of the transient): the fixed point's |x| (Newton from
-    the end state; the end value if Newton fails) for 'fixed point', the maxima over the whole tail for 'chaotic' / 'torus', the
-    maxima of the last third of the tail for 'period-k' / 'unresolved', nothing for 'diverged' / 'saturated'."""
+def invariant_maxima(label, tail, fp_x=None):
+    """|x| maxima on an attractor from its representative tail (the tail read by the procedure, after any extension): the fixed
+    point's |x| for 'fixed point', the maxima over the whole tail for 'chaotic' / 'torus', the maxima of the last third of the
+    tail for 'period-k' / 'unresolved'."""
     tail = np.asarray(tail, float).ravel()
     if label == "fixed point":
-        s, ok, _ = loop.newton(final_state); return np.array([abs(float((s @ loop.w_outT)[0])) if ok else abs(tail[-1])])
+        return np.array([abs(float(fp_x)) if fp_x is not None else abs(tail[-1])])
     if label in ("chaotic", "torus"):
         return L.xmax_series(tail)
-    if label.startswith("period") or label == "unresolved":
-        return L.xmax_series(tail[-(tail.size // 3):])
-    return np.zeros(0)
+    return L.xmax_series(tail[-(tail.size // 3):])
 
 
-def fp_entry(f, rho):
-    mu = np.asarray(f["multipliers"])[:3]; mp = mu[np.abs(mu.imag) > 1e-9]
-    return {"x": f["x"], "eq": L.which_equilibrium(f["x"], rho, tol_rel=0.15), "stable": f["stable"], "saturation": f["saturation"],
+def fp_entry(f):
+    """A fixed point of the census as a row: x, which equilibrium it stands for (the census's name), stability, multipliers."""
+    mu = np.asarray(f["multipliers"]); mu = mu[np.argsort(-np.abs(mu))][:3]; mp = mu[np.abs(mu.imag) > 1e-9]
+    return {"x": float(np.atleast_1d(f["readout"])[0]), "eq": f["class"], "stable": bool(f["stable"]), "saturation": float(f["saturation"]),
             "pair": [float(abs(mp[0])), float(abs(np.angle(mp[0])))] if mp.size else None, "mods": [float(v) for v in np.abs(mu)]}
 
 
@@ -90,27 +97,34 @@ def c_pm_of(fps, rho):
 
 
 def measure_point(res, WA, WB, rA, rB, rho, starts, reach, gate, windows, truth_shapes=None, detail=False, truth_lyap=False,
-                  truth_tu=1000.0, listen_steps=L.WARM_ATTR):
-    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from ``starts`` (an array of reservoir states)."""
+                  truth_tu=1000.0, listen_steps=L.WARM_ATTR, previous=()):
+    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`."""
     s = (rho - rA) / (rB - rA); th = L.thresholds(gate)
     loop = Loop(res, [WA, WB], [1.0 - s, s], dt=L.DT, th=th, reach=reach, centre=0.0, le_steps=windows.le_steps, listen_steps=listen_steps)
-    outs, Sf, esc = loop.rollout(starts, windows.rollout_steps, keep_from=windows.rollout_transient); lam = loop.lyap1_batch(Sf, windows.le_steps)
-    labels = ["diverged" if esc[k] else L.label_tail(loop, outs[:, k], Sf[k], exponents=[float(lam[k]) if np.isfinite(lam[k]) else float("nan"), float("nan"), float("nan")])["label"]
-              for k in range(starts.shape[0])]
-    seeds = loop.equilibrium_seeds(L.equilibrium_xs(rho)) + [Sf[k] for k in range(starts.shape[0]) if not esc[k]][:2]
-    fps = [fp_entry(f, rho) for f in loop.fixed_points(seeds)]
-    me = res.moving_eigs((1.0 - s) * WA + s * WB)      # the root locus: the three moving eigenvalues of A + W_in W_out(s)
-    row = {"rho": float(rho), "s": float(s), "labels": labels, "lambda1": [float(v) if np.isfinite(v) else None for v in lam], "fixed_points": fps,
-           "moving_eigs": [[float(v.real), float(v.imag)] for v in me]}
-    if truth_shapes:
-        xm_all = [L.xmax_series(outs[:, k]) for k, lab in enumerate(labels) if lab == "chaotic"]
+    namer = lambda readout, others: L.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
+    out = sweep.measure_point(loop, 1.0, np.asarray(starts, float), windows, th, L.CHANNEL, previous_fixed_points=previous,
+                              target_equilibria=[np.array([x]) for x in L.equilibrium_xs(rho)], namer=namer, keep_tails=2)
+    point, atts, fps, tails = out["point"], out["attractors"], out["fixed_points"], out["tails"]
+    fp_rows = [fp_entry(f) for f in fps]
+    row = {"rho": float(rho), "s": float(s), "label": point["rank1_label"], "n_starts": point["n_starts"], "n_diverged": point["n_diverged"],
+           "n_saturated": point["n_saturated"], "n_attractors": point["n_attractors"],
+           "attractors": [{"rank": k + 1, "label": a["label"], "lambda1": a.get("lambda1"), "lambda2": a.get("lambda2"), "lambda3": a.get("lambda3"),
+                           "period": a.get("period"), "n_orbits": a.get("n_orbits"), "started_from": a.get("started_from"), "n_extensions": a.get("n_extensions"),
+                           "fixed_point_class": a.get("fixed_point_class"), "amplitude": a.get("amplitude")} for k, a in enumerate(atts)],
+           "fixed_points": fp_rows, "moving_eigs": [[float(v.real), float(v.imag)] for v in res.moving_eigs((1.0 - s) * WA + s * WB)]}
+    row["labels"] = [a["label"] for a in row["attractors"]] or [row["label"]]       # every attractor's label (rank order)
+    if truth_shapes and atts and atts[0]["label"] == "chaotic":
         for key, tsh in truth_shapes.items():
-            if xm_all and abs(rho - float(key)) < 1e-9:
-                d, cov = L.tent_distance(np.concatenate(xm_all), np.asarray(tsh["xmax"], float)); row["tent" + key] = [d, cov]
+            if abs(rho - float(key)) < 1e-9:
+                d, cov = L.tent_distance(L.xmax_series(tails[0][:, 0]), np.asarray(tsh["xmax"], float)); row["tent" + key] = [d, cov]
     if detail:
-        row["xmax"] = [invariant_maxima(loop, labels[k], outs[:, k], Sf[k]) if not esc[k] and np.all(np.isfinite(outs[:, k])) else np.zeros(0) for k in range(starts.shape[0])]
-        row["les"] = np.array([loop.lyapunov(Sf[k], windows.le_steps, 3) if not esc[k] else [np.nan] * 3 for k in range(starts.shape[0])])
-        row["outs"] = outs; row["truth"] = truth_at(rho, lyap=truth_lyap, total_tu=truth_tu)
+        xm = []
+        for k, a in enumerate(atts[:2]):
+            fp_x = None
+            if a["label"] == "fixed point":
+                near = [f for f in fp_rows if f["eq"] == a.get("fixed_point_class")]; fp_x = min((f["x"] for f in near), key=lambda x: abs(x - tails[k][-1, 0]), default=None)
+            xm.append(invariant_maxima(a["label"], tails[k][:, 0], fp_x))
+        row["xmax"] = xm; row["tails"] = [t[:, 0] for t in tails]; row["truth"] = truth_at(rho, lyap=truth_lyap, total_tu=truth_tu)
     return row
 
 
@@ -121,10 +135,14 @@ def sweep_order(grid, rA):
     return sorted(g[g <= rA + 1e-9], reverse=True), sorted(g[g > rA + 1e-9])
 
 
+def _nothing_bounded(row):
+    return row["n_attractors"] == 0 and row["n_diverged"] > 0 and row["n_saturated"] == 0
+
+
 def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
     """Measure ``point(rho)`` on the grid, walking away from the samples (down from rho_A, then up), ``batch`` points at a time
-    through ``mapper`` (``map`` when None); a walk stops at the first grid point outside [rho_A, rho_B] where every start
-    diverged, and the points beyond it are dropped. Returns the rows sorted by rho."""
+    through ``mapper`` (``map`` when None); a walk stops at the first grid point outside [rho_A, rho_B] where every orbit
+    diverged (no bounded attractor left), and the points beyond it are dropped. Returns the rows sorted by rho."""
     mapper = map if mapper is None else mapper; rows = {}
     down, up = sweep_order(grid, rA)
     for walk, outside in ((down, lambda r: r < rA - 1e-9), (up, lambda r: r > rB + 1e-9)):
@@ -133,7 +151,7 @@ def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
             chunk = walk[i: i + max(1, int(batch))]; got = list(mapper(point, chunk)); halt = None
             for rho, row in zip(chunk, got):
                 rows[rho] = row
-                if stop and halt is None and outside(rho) and all(lab == "diverged" for lab in row["labels"]):
+                if stop and halt is None and outside(rho) and _nothing_bounded(row):
                     halt = rho
             if halt is not None:
                 for rho in chunk:
@@ -167,10 +185,6 @@ def hopf_points(rows, max_gap=1.01):
     return res
 
 
-def majority(labels):
-    return max(set(labels), key=labels.count) if labels else "none"
-
-
 def nearest_or_none(vals, target=L.RHO_HOPF):
     return min(vals, key=lambda v: abs(v - target)) if vals else None
 
@@ -184,8 +198,8 @@ def category(rA, rB):
 
 
 def end_of_chaos(rows, rA):
-    """Going down from rho_A: the lowest grid point at which any start is still chaotic (the run of grid points with at least one
-    chaotic start that contains rho_A), and the first grid point below it with no chaotic start (None when the grid ends first)."""
+    """Going down from rho_A: the lowest grid point at which a chaotic attractor still exists (rank 1 or coexisting; the run of
+    such grid points that contains rho_A), and the first grid point below it without one (None when the grid ends first)."""
     anyc = {r["rho"]: "chaotic" in r["labels"] for r in rows}; end = None; below = None
     for rho in sorted((v for v in anyc if v <= rA + 1e-9), reverse=True):
         if not anyc[rho]:
@@ -197,25 +211,25 @@ def end_of_chaos(rows, rA):
 
 def events(rows, rA, rB, shape_rhos=SHAPE_RHOS):
     hop = hopf_points(rows); ev = {"hopf_C+": hop["C+"], "hopf_C-": hop["C-"]}
-    maj = [(r["rho"], r["labels"].count("chaotic") > len(r["labels"]) / 2) for r in rows]
+    lab = [(r["rho"], r["label"] == "chaotic") for r in rows]
     onset = None
-    for i in range(len(maj) - 2):
-        if maj[i][0] >= 16.0 and maj[i][1] and maj[i + 1][1] and maj[i + 2][1]:
-            onset = maj[i][0]; break
+    for i in range(len(lab) - 2):
+        if lab[i][0] >= 16.0 and lab[i][1] and lab[i + 1][1] and lab[i + 2][1]:
+            onset = lab[i][0]; break
     ev["chaos_onset"] = onset
     top = None; lo = max(rB, 25.0)
-    for r, c in maj:
+    for r, c in lab:
         if r > lo and not c:
             top = r; break
     ev["upper_limit"] = top
     ev["end_of_chaos"], ev["chaos_free_below"] = end_of_chaos(rows, rA)
     for rho in shape_rhos:
         key = f"{rho:g}"; rr = next((r for r in rows if abs(r["rho"] - rho) < 1e-9), None)
-        if rr and rr.get("tent" + key) and rr["labels"].count("chaotic") >= 2:
-            ev["tent" + key] = rr["tent" + key]; ev["lambda1_" + key] = float(np.nanmedian([v for v, lab in zip(rr["lambda1"], rr["labels"]) if lab == "chaotic" and v is not None]))
+        if rr and rr.get("tent" + key):
+            ev["tent" + key] = rr["tent" + key]; ev["lambda1_" + key] = rr["attractors"][0]["lambda1"]
     cat = category(rA, rB); want = {"pre-chaos": "fixed point", "chaos": "chaotic"}.get(cat)
     inner = [r for r in rows if rA < r["rho"] < rB]
-    ev["category"] = cat; ev["interior_points"] = len(inner); ev["interior_failures"] = (sum(1 for r in inner if majority(r["labels"]) != want) if want else None)
+    ev["category"] = cat; ev["interior_points"] = len(inner); ev["interior_failures"] = (sum(1 for r in inner if r["label"] != want) if want else None)
     ev["computed_range"] = [rows[0]["rho"], rows[-1]["rho"]] if rows else None
-    ev["majority"] = [[r["rho"], majority(r["labels"])] for r in rows]
+    ev["majority"] = [[r["rho"], r["label"]] for r in rows]          # the rank-1 label per grid point (the name is kept for the route tools)
     return ev

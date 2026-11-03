@@ -54,7 +54,8 @@ def test_sweep_walks_away_from_the_samples_and_stops_when_every_start_diverged()
     grid = np.arange(1.0, 11.0, 1.0); rA, rB = 5.0, 7.0; seen = []
 
     def point(rho):
-        seen.append(rho); return {"rho": rho, "labels": ["diverged"] * 4 if rho <= 2.0 or rho >= 9.0 else ["chaotic"] * 4}
+        seen.append(rho); gone = rho <= 2.0 or rho >= 9.0
+        return {"rho": rho, "label": "diverged" if gone else "chaotic", "n_attractors": 0 if gone else 1, "n_diverged": 8 if gone else 0, "n_saturated": 0}
     rows = sweep_pair(grid, rA, rB, point, batch=1)
     assert [r["rho"] for r in rows] == [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]          # 1 and 10 were never computed
     assert seen[:4] == [5.0, 4.0, 3.0, 2.0]                                               # down from rho_A first

@@ -38,6 +38,7 @@ RHO_ATTR = 24.06                                                      # the chao
 RHO_HOM = 13.926                                                      # the homoclinic explosion
 RHO_PITCHFORK = 1.0                                                   # the origin loses stability, C+- are born
 GATE_RHO = 28.0                                                       # the classifier's gates scale with the target's lambda_1 here
+LAMBDA1_GATE = 0.903649                                               # the target's lambda_1 at rho = 28 (dt 0.02): the one constant the gates use (scripts/check_gates.py recomputes it)
 RHOS_LINE = [5, 8, 10, 12, 13, 14, 15, 16, 18, 20, 21, 22, 23, 23.5, 24, 24.5, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 38, 40]
 
 
@@ -106,16 +107,16 @@ def true_lyapunov(rho, u0, total_tu=1000.0, reach=40.0):
     return [float(v) for v in le["per_time"]]
 
 
-_GATE: dict[float, float] = {}
-
-
 def lambda1_gate(total_tu=1000.0):
-    """The target's lambda_1 at rho = 28 the classifier's gates scale with: measured from the end of the rho = 28 record
-    (transient 400 tu, warm-up + training + check rows) over ``total_tu`` time units. Cached per process."""
-    if total_tu not in _GATE:
-        rec = attractor_record(GATE_RHO, WARM_ATTR + ROWS + CHECK)
-        _GATE[total_tu] = true_lyapunov(GATE_RHO, rec[-1], total_tu=total_tu)[0]
-    return _GATE[total_tu]
+    """The constant the classifier's gates scale with (``LAMBDA1_GATE``; the same number for every experiment)."""
+    return LAMBDA1_GATE
+
+
+def measure_lambda1_gate(total_tu=1000.0):
+    """Recompute the gate: the target's lambda_1 at rho = 28 from the end of the rho = 28 record (transient 400 tu, warm-up +
+    training + check rows) over ``total_tu`` time units, by the repository's routine."""
+    rec = attractor_record(GATE_RHO, WARM_ATTR + ROWS + CHECK)
+    return true_lyapunov(GATE_RHO, rec[-1], total_tu=total_tu)[0]
 
 
 def thresholds(lambda1):
@@ -182,7 +183,7 @@ def label_tail(loop, tail, final_state, exponents=None):
 def vpt_in_sample(loop, S0, truth, lambda1):
     """The reproduction check: the loop from the first training state against the record from the first training row on
     (NRMSE > 0.5, the variance of the record); in steps, time units and Lyapunov times."""
-    truth = np.asarray(truth, float).ravel(); outs, _, _ = loop.rollout(np.asarray(S0, float)[None, :], truth.size)
+    truth = np.asarray(truth, float).ravel(); outs, _, _ = loop.rollout_escaping(np.asarray(S0, float)[None, :], truth.size)
     pred = outs[:, 0]; var = float(np.var(truth)); nrmse = np.sqrt((pred - truth) ** 2 / var)
     crossed = np.flatnonzero(~(nrmse <= 0.5)); k = int(crossed[0]) if crossed.size else truth.size
     return {"vpt_steps": k, "vpt_time_units": k * DT, "vpt_lyapunov_times": k * DT * lambda1, "capped": bool(not crossed.size)}

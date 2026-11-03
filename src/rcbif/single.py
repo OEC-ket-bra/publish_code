@@ -81,7 +81,7 @@ def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
     starts = warm + rows + np.linspace(0, check - 1, 50, dtype=int)
     vm, vmin, _ = L.vpt_starts(loop, states, x, starts, 20 * int(lt) + 10, lt)
     # the windows for the label and the exponents (rollout 6000, the last 4500 read; Lyapunov 4000 steps) ...
-    outs, Sf, esc = loop.rollout(states[warm + rows][None, :], windows.rollout_steps, keep_from=windows.rollout_transient)
+    outs, Sf, esc = loop.rollout_escaping(states[warm + rows][None, :], windows.rollout_steps, keep_from=windows.rollout_transient)
     row = {"regime": "attractor", "rho": float(rho), "fit": fit_err, "vpt_in_sample_LT": vin["vpt_lyapunov_times"], "vpt_in_sample_capped": vin["capped"],
            "vpt_mean_LT": vm, "vpt_min_LT": vmin, "lt_lambda": lam, "truth_ls": tls, "reach": reach, "escaped": bool(esc[0])}
     tail_truth = x[warm + rows + check: warm + rows + check + tail_len]; zt = L.xmax_series(tail_truth)
@@ -90,7 +90,7 @@ def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
     lab = L.label_tail(loop, outs[:, 0], Sf[0], exponents=ls); row["label"] = lab["label"]; row["loop_ls"] = ls
     # ... and a long rollout (continuing the first) for the shape, over the same length as the target's tail
     if lab["label"] not in ("diverged", "saturated"):
-        outs2, Sf2, esc2 = loop.rollout(Sf[0][None, :], tail_len); tail = outs2[:, 0]
+        outs2, Sf2, esc2 = loop.rollout_escaping(Sf[0][None, :], tail_len); tail = outs2[:, 0]
         if esc2[0]:
             lab = {"label": "diverged"}; row["label"] = "diverged (long rollout)"
     if lab["label"] not in ("diverged", "saturated"):
@@ -108,7 +108,7 @@ def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
     fps = fixed_point_census(loop, rho, extra_seeds=[S[0], S[-1]] + ([Sf[0]] if not esc[0] else []))
     row["fixed_points"] = fps; row["multiplier_match"] = multiplier_match(fps, rho); row["max_abs_train_state"] = float(np.abs(S).max())
     row["success"] = attractor_success(row)
-    return row, w_out
+    return row, w_out, S
 
 
 def attractor_success(r):
@@ -137,7 +137,7 @@ def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=No
     for ic in ics_test:
         traj = L.trajectory(rho, ic, warm + rows_test); x = traj[:, 0]; st = drive_states(res, x[: warm])          # teacher forcing for the warm-up only
         st_full = drive_states(res, x); st_te.append(st_full[warm: warm + rows_test]); hid_te.append(traj[warm - 1: warm + rows_test - 1])
-        outs, Sf, esc = loop.rollout(st[warm][None, :], rows_test)
+        outs, Sf, esc = loop.rollout_escaping(st[warm][None, :], rows_test)
         o = outs[:, 0]; e = np.sqrt((x[warm: warm + rows_test] - o) ** 2 / var); bad = np.flatnonzero(~(e <= 0.5))
         t_valid = float((bad[0] if bad.size else rows_test) * L.DT)
         truth_end = L.which_equilibrium(x[-1], rho) if np.ptp(x[-500:]) < 1e-2 * max(1.0, abs(x[-1])) + 1e-6 else "not settled"
@@ -146,7 +146,7 @@ def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=No
     settled = [t for t in tests if t["truth_end"] != "not settled"]
     row = {"regime": "transient", "rho": float(rho), "fit": fit_err, "tests": tests, "n_tests": len(tests), "n_settled": len(settled), "reach": reach,
            "end_agree": sum(1 for t in settled if t["loop_end"] == t["truth_end"]), "t_valid_median_tu": float(np.median([t["t_valid_tu"] for t in tests]))}
-    outs, Sf, esc = loop.rollout(np.array(starts), windows.rollout_steps, keep_from=windows.rollout_transient); labs = []
+    outs, Sf, esc = loop.rollout_escaping(np.array(starts), windows.rollout_steps, keep_from=windows.rollout_transient); labs = []
     for k in range(len(starts)):
         lab = L.label_tail(loop, outs[:, k], Sf[k])["label"]
         labs.append(L.which_equilibrium(outs[-1, k], rho) if lab == "fixed point" else lab)
@@ -161,7 +161,7 @@ def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=No
     Mq = res.M(w_out); row["M"] = Mq.tolist(); row["M_norm"] = float(np.linalg.norm(Mq)); row["W_out_norm"] = float(np.linalg.norm(w_out))
     row["moving_eigs"] = [[float(v.real), float(v.imag)] for v in res.moving_eigs(w_out)]; row["max_abs_train_state"] = float(np.abs(S).max())
     row["success"] = transient_success(row)
-    return row, w_out
+    return row, w_out, S
 
 
 def transient_success(r):
@@ -172,10 +172,10 @@ def transient_success(r):
 
 
 def train_at(res, rho, gate, rec=RECORDS, windows=L.WINDOWS):
-    """One single model at rho by the regime's recipe; returns (row, W_out)."""
+    """One single model at rho by the regime's recipe; returns (row, W_out, training states)."""
     if L.attractor_regime(rho):
         return eval_attractor(res, rho, rec, windows)
-    row, w_out = eval_transients(res, rho, gate, rec, windows)
+    row, w_out, S = eval_transients(res, rho, gate, rec, windows)
     if rho >= L.RHO_ATTR:
         row["regime"] = "transient (settled attractor record)"
-    return row, w_out
+    return row, w_out, S

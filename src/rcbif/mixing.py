@@ -67,8 +67,34 @@ class Loop:
         x = np.asarray(x, float)
         return ~np.isfinite(x) | (np.abs(x - self.centre) > self.th.runaway * self.reach)
 
-    def rollout(self, S0, steps, keep_from=0):
-        """Batched rollout: outputs (kept rows, n_starts) from step keep_from on, final states, escaped flags per start."""
+    def rollout(self, eps, starts, steps):
+        """The contract of :meth:`rcbif.readout.ClosedLoop.rollout` (``eps`` ignored): ``observations`` (steps x n_starts x d) =
+        the readout of the state before each update, ``final_states``, ``diverged_at`` (-1 when every state stayed finite)."""
+        S = np.array(starts, float, copy=True)
+        if S.ndim == 1:
+            S = S[None, :]
+        obs = np.empty((steps, S.shape[0], self.w_out.shape[0])); diverged_at = -1
+        with np.errstate(over="ignore", invalid="ignore"):
+            for t in range(steps):
+                obs[t] = S @ self.w_outT
+                S = self.apply(S)
+                if not np.all(np.isfinite(S)):
+                    diverged_at = t; obs = obs[: t + 1]
+                    break
+        return {"observations": obs, "final_states": S, "diverged_at": diverged_at}
+
+    def find_fixed_points(self, seeds, merge_tol=1e-6):
+        """Distinct fixed points Newton reaches from ``seeds``, in the format of :func:`rcbif.analysis.find_fixed_points`
+        (state, readout, multipliers, max_modulus, saturation)."""
+        out = []
+        for f in self.fixed_points(seeds, merge=merge_tol):
+            mu = np.linalg.eigvals(self.jacobian(f["state"]))
+            out.append({"state": f["state"], "readout": self.readout(f["state"]), "multipliers": mu, "max_modulus": float(np.abs(mu).max()), "saturation": f["saturation"]})
+        return out
+
+    def rollout_escaping(self, S0, steps, keep_from=0):
+        """Batched rollout with the divergence rule applied on the way: outputs (kept rows, n_starts) from step keep_from on
+        (nan once a start has escaped), final states, escaped flags per start."""
         S = np.atleast_2d(np.asarray(S0, float)).copy(); m = S.shape[0]; esc = np.zeros(m, bool); keep = []
         with np.errstate(all="ignore"):
             for k in range(steps):

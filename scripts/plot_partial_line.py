@@ -1,9 +1,9 @@
 """The partial-observation figure of the paper (Lorenz, x observed, two samples mixed along rho(s)), from the committed metrics
 of a ``pair`` run. Five panels:
-    (a) the bifurcation diagram along rho(s): |x| maxima on the invariant set each of the 4 starts reaches (colour = label), the
-        target's (grey: the attractor's maxima, or |x| of C+- below 24.06), the RC's C+ and C- (filled = stable, hollow = unstable),
+    (a) the bifurcation diagram along rho(s): |x| maxima on the rank-1 attractor (colour = label; a coexisting rank-2 attractor
+        lighter), the target's (grey: the attractor's maxima, or |x| of C+- below 24.06), the RC's C+ and C- (filled = stable, hollow = unstable),
         the two samples (black lines), the target's end of chaos 24.06 and Hopf 24.74 (dashed), the RC's end of chaos and Hopf (dotted)
-    (b) the first three Lyapunov exponents of the RC (colour and marker = exponent) and the target's three (grey lines); symlog axis
+    (b) the first three Lyapunov exponents of the rank-1 attractor (colour and marker = exponent; rank 2 lighter) and the target's three (grey lines); symlog axis
     (c) the readout in the invariant subspace, M(s) = W_out(s) W~_in = (1 - s) M_A + s M_B (three straight lines along rho(s))
     (d) the spectrum of the preshaped A and the three eigenvalues the input subspace W~_in is built on, with the unit circle
     (e) the root locus: the three moving eigenvalues of A + W_in W_out(s) along rho(s) (colour = rho(s)), the samples marked
@@ -39,7 +39,7 @@ def c_pm_rows(fps, rho):
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_x_pair"); ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=8.4); args = ap.parse_args()
     m = OUTPUTS / args.experiment / "metrics"; ev = read_json(m / "events.json"); rA, rB = ev["pair"]
-    pts = read_csv(m / "sweep_points.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv"); spec = read_csv(m / "spectrum.csv")
+    pts = read_csv(m / "points.csv"); atts = read_csv(m / "attractors.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv"); spec = read_csv(m / "spectrum.csv")
     grid = np.array(sorted({p["rho"] for p in pts})); ss = (grid - rA) / (rB - rA); MA, MB = np.array(ev["M_A"]), np.array(ev["M_B"]); M_s = np.array([(1.0 - s) * MA + s * MB for s in ss])
     hopf = [min(ev[k], key=lambda v: abs(v - RHO_HOPF)) for k in ("hopf_C+", "hopf_C-") if ev[k]]; rc_end = ev["end_of_chaos"]
     hopf_txt = f"{np.mean(hopf):.2f}" if hopf and np.ptp(hopf) < 0.01 else "/".join(f"{v:.2f}" for v in hopf)   # one value when C+ and C- agree to the grid's resolution
@@ -57,8 +57,10 @@ def main() -> int:
             continue
         if q["source"] == "truth":
             axa.scatter(np.full(v.size, rho), v, s=1.0 if v.size > 1 else 14, color="0.72", linewidths=0, rasterized=True)
+        elif q["source"] == "rank1":
+            axa.scatter(np.full(v.size, rho), v, s=1.6, color=colour(q["label"]), linewidths=0, rasterized=True)
         else:
-            k = int(q["source"][2:]); axa.scatter(np.full(v.size, rho) + 0.05 * (k - 1.5), v, s=1.6, color=colour(q["label"]), linewidths=0, rasterized=True)
+            axa.scatter(np.full(v.size, rho) + 0.08, v, s=1.2, color=colour(q["label"]), alpha=0.35, linewidths=0, rasterized=True)
     for rho in grid:
         for x, st in c_pm_rows(fps, rho):
             axa.plot(rho, abs(x), "o", color="k", mfc="k" if st else "none", ms=2.6, mew=0.7)
@@ -67,8 +69,11 @@ def main() -> int:
             ax.axvline(v, color="k", lw=0.8)
         for v in (RHO_ATTR, RHO_HOPF):
             ax.axvline(v, color="0.45", lw=0.6, ls="--")
-    for lab in ("chaotic", "fixed point", "unresolved"):
+    order = ("chaotic", "fixed point", "unresolved")
+    for lab in sorted({a["label"] for a in atts if int(a["rank"]) == 1}, key=lambda v: order.index(v) if v in order else 9):
         axa.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {lab}")
+    if any(int(a["rank"]) > 1 for a in atts):
+        axa.plot([], [], "s", color="0.5", alpha=0.35, ms=4, label="RC: coexisting attractor")
     axa.scatter([], [], s=8, color="0.72", label="truth"); axa.plot([], [], "ko", mfc="k", ms=2.6, label="RC's $C_\\pm$ (stable)"); axa.plot([], [], "ko", mfc="none", ms=2.6, mew=0.7, label="RC's $C_\\pm$ (unstable)")
     axa.plot([], [], color="0.45", lw=0.6, ls="--", label=f"truth: end of chaos {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}")
     for v in ([rc_end] if rc_end is not None else []) + hopf:
@@ -81,10 +86,10 @@ def main() -> int:
     for j, (c, mk, ls) in enumerate(LE_STYLE):
         tl = [(t["rho"], t[f"le{j + 1}"]) for t in truth if t[f"le{j + 1}"] is not None and np.isfinite(t[f"le{j + 1}"])]
         axb.plot([v[0] for v in tl], [v[1] for v in tl], ls, color="0.55", lw=1.0, label=f"truth $\\lambda_{j + 1}$")
-        for p in pts:
-            v = p[f"le{j + 1}"]
+        for a in atts:
+            v = a[f"le{j + 1}"]
             if v is not None and np.isfinite(v):
-                axb.plot(p["rho"] + 0.05 * (int(p["start"]) - 1.5), v, mk, color=c, ms=2.2, mew=0.4, mfc=c, alpha=0.9)
+                r1 = int(a["rank"]) == 1; axb.plot(a["rho"] + (0.0 if r1 else 0.08), v, mk, color=c, ms=2.2 if r1 else 1.8, mew=0.4, mfc=c, alpha=0.9 if r1 else 0.35)
         axb.plot([], [], mk, color=c, ms=3.5, label=f"RC $\\lambda_{j + 1}$")
     axb.set_yscale("symlog", linthresh=1.0, linscale=1.2); axb.set_ylim(-40, 2.5); axb.set_yticks([-30, -10, -3, -1, 0, 1, 2])
     axb.set_ylabel("Lyapunov exponents"); axb.legend(ncol=3, loc="upper right", bbox_to_anchor=(1.0, 0.40), **LEG); axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
