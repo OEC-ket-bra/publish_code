@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# local agent instructions are not part of the public repository
+CLAUDE.md
+
+# heavy raw outputs are not tracked; outputs/**/metrics/ (the numbers cited in the paper) are committed
+outputs/**/raw/
+*.npz
+*.h5
+
+# figures are drawn from the committed metrics (the paper keeps its own copies)
+figures/
+
+# smoke runs (scripts/run.py --smoke) are never committed
+outputs/*-smoke/

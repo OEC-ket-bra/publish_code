@@ -1,0 +1,2 @@
+experiment lorenz_x_pair (pair) -> C:\GitClone\26_routes_to_chaos\publish_code\outputs\lorenz_x_pair
+pair (25, 30), seed 0: lambda_1 gate 0.905610; grid 1..36 step 0.25 (141 points), 16 workers

@@ -1,0 +1,259 @@
+"""Run one experiment from a configuration file: the DATA side only (no figure is drawn here).
+
+    python scripts/run.py configs/<experiment>.json [--smoke] [--workers N]
+
+Kinds (``"kind"`` in the config):
+    pair    two single models at the samples (rho_A, rho_B), then the mixture swept along rho(s) with every detail the
+            bifurcation figure draws (labels, exponents, invariant-set maxima, fixed points, root locus, the target)
+    seeds   the pair over many reservoir seeds (A_0 and W_in's direction only): the route of every seed and its class
+    models  one single model at every rho of a list (the rho line): the reproduction checks of each
+    pairs   every pair of successful single models of a ``models`` run, swept on a coarse grid: the events of each pair
+
+Outputs go to outputs/<experiment>/metrics/ (committed: the numbers the paper quotes) and outputs/<experiment>/raw/ (not
+tracked: reservoir, readouts, orbits). ``--smoke`` runs a handful of grid points / seeds into outputs/<experiment>-smoke/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+from concurrent.futures import ProcessPoolExecutor  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from rcbif import line, lorenz_x as L, routes, single  # noqa: E402
+from rcbif.io import OUTPUTS, OutputDir, load_config  # noqa: E402
+from rcbif.preshape import PreshapedReservoir, build_preshaped  # noqa: E402
+from rcbif.windows import Windows  # noqa: E402
+
+
+# ------------------------------------------------------------------------------------------------------ the pieces
+def reservoir_from(cfg, seed=None):
+    r = cfg["reservoir"]
+    return build_preshaped(r["seed"] if seed is None else seed, gain=r["gain"], n=r["n"], sr=r["spectral_radius"],
+                           theta=np.pi * r["theta_over_pi"], d_in=1, bias=r["bias"], rule=r["rule"])
+
+
+def records_from(cfg):
+    rec = dict(single.RECORDS); rec.update(cfg.get("records", {})); return rec
+
+
+def grid_from(cfg):
+    g = cfg["grid"]; return np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
+
+
+def _job_model(spec):
+    """One single model (its own reservoir from the seed; cheap) at one rho."""
+    cfg, seed, rho, gate = spec; t0 = time.time()
+    res = reservoir_from(cfg, seed); row, w_out = single.train_at(res, rho, gate, records_from(cfg), Windows.from_config(cfg["windows"]))
+    row["seed"] = int(seed); row["seconds"] = round(time.time() - t0, 1)
+    return row, w_out
+
+
+_G = {}
+
+
+def _init_point(G):
+    _G.update(G)
+
+
+def _job_point(rho):
+    G = _G
+    return line.measure_point(G["res"], G["WA"], G["WB"], G["rA"], G["rB"], float(rho), G["starts"], G["reach"], G["gate"], G["windows"],
+                              truth_shapes=G["truth"], detail=G["detail"], truth_lyap=abs(rho / G["truth_step"] - round(rho / G["truth_step"])) < 1e-9,
+                              truth_tu=G["truth_tu"], listen_steps=G["listen"])
+
+
+def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_step, truth_tu, workers, stop):
+    """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
+    starts = np.array(line.starts_of(res, rA, rec) + line.starts_of(res, rB, rec)); reach = max(W["reach"][rA], W["reach"][rB])
+    G = dict(res=res, WA=W[rA], WB=W[rB], rA=rA, rB=rB, starts=starts, reach=reach, gate=gate, windows=windows, truth=truth, detail=detail,
+             truth_step=truth_step, truth_tu=truth_tu, listen=rec["warm_attractor"])
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
+            return line.sweep_pair(grid, rA, rB, _job_point, mapper=ex.map, batch=workers, stop=stop)
+    _init_point(G)
+    return line.sweep_pair(grid, rA, rB, _job_point, stop=stop)
+
+
+def _job_seed(spec):
+    """One seed of the seed study: the two single models, the sweep (no detail), the events and the route."""
+    cfg, seed, gate, truth, grid = spec; t0 = time.time(); rA, rB = (float(v) for v in cfg["pair"])
+    rec = records_from(cfg); windows = Windows.from_config(cfg["windows"]); res = reservoir_from(cfg, seed)
+    rows, W = [], {"reach": {}}
+    for rho in (rA, rB):
+        row, w_out = single.train_at(res, rho, gate, rec, windows); rows.append(row); W[rho] = w_out; W["reach"][rho] = float(row["reach"])
+    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, False, 1.0, rec["truth_tu"], 1, cfg.get("stop_when_all_diverged", True))
+    ev = line.events(sw, rA, rB, tuple(cfg.get("shape_rhos", line.SHAPE_RHOS))); cls, flags = routes.route_class(ev, rA, rB); segs = routes.segments(ev["majority"])
+    return {"seed": int(seed), "single": [{k: r.get(k) for k in ("rho", "regime", "success", "fit", "vpt_in_sample_LT", "vpt_mean_LT", "label", "tent_distance", "tent_coverage", "loop_ls", "W_out_norm", "M")} for r in rows],
+            "events": ev, "route_class": cls, "flags": flags, "segments": segs, "route": routes.route_string(segs), "rows": sw, "seconds": round(time.time() - t0, 1),
+            "net": {"A": res.a, "W_in": res.w_in, "b": res.b, "Q": res.q, "cfg": json.dumps(res.cfg)}, "W_out": {f"{rho:g}": W[rho] for rho in (rA, rB)}}
+
+
+def _job_pair(spec):
+    pair = spec; G = _G; rA, rB = pair
+    sw = line.sweep_pair(G["grid"], rA, rB, lambda rho: line.measure_point(G["res"], G["W"][rA], G["W"][rB], rA, rB, float(rho), np.array(G["starts"][rA] + G["starts"][rB]),
+                                                                            max(G["reach"][rA], G["reach"][rB]), G["gate"], G["windows"], truth_shapes=G["truth"], listen_steps=G["listen"]),
+                         stop=G["stop"])
+    ev = line.events(sw, rA, rB, G["shape"]); cls, flags = routes.route_class(ev, rA, rB)
+    return {"pair": [rA, rB], "category": line.category(rA, rB), "events": ev, "route_class": cls, "flags": flags, "route": routes.route_string(routes.segments(ev["majority"])), "rows": sw}
+
+
+# ------------------------------------------------------------------------------------------------------- the tables
+def model_summary(r):
+    keys = ("rho", "seed", "regime", "success", "fit", "label", "vpt_in_sample_LT", "vpt_mean_LT", "vpt_min_LT", "tent_distance", "tent_coverage", "loop_sign_changes",
+            "truth_sign_changes", "end_agree", "n_settled", "t_valid_median_tu", "W_out_norm", "M_norm", "seconds")
+    out = {k: r.get(k) for k in keys}
+    for j in range(3):
+        out[f"loop_le{j + 1}"] = r["loop_ls"][j]; out[f"truth_le{j + 1}"] = r["truth_ls"][j]; out[f"M{j + 1}"] = r["M"][0][j]
+    for eq in ("C+", "C-"):
+        mm = r["multiplier_match"].get(eq) or {}; out[f"{eq}_pair_mod"] = (mm.get("pair") or [None])[0]; out[f"{eq}_stable"] = mm.get("stable")
+    return out
+
+
+def write_sweep_tables(out: OutputDir, rows, rA, rB, name=""):
+    pts, fps, locus, maxima, truth = [], [], [], [], []
+    for r in rows:
+        rho = r["rho"]; les = r.get("les")
+        for k, lab in enumerate(r["labels"]):
+            pts.append({"rho": rho, "s": r["s"], "start": k, "label": lab, "lambda1_batch": r["lambda1"][k],
+                        **{f"le{j + 1}": (float(les[k, j]) if les is not None else float("nan")) for j in range(3)}})
+            if "xmax" in r:
+                maxima.append({"rho": rho, "source": f"rc{k}", "label": lab, "values": np.asarray(r["xmax"][k], float)})
+        for f in r["fixed_points"]:
+            fps.append({"rho": rho, "x": f["x"], "eq": f["eq"], "stable": f["stable"], "saturation": f["saturation"], "pair_mod": (f["pair"] or [None, None])[0],
+                        "pair_arg": (f["pair"] or [None, None])[1], "mod1": f["mods"][0], "mod2": f["mods"][1], "mod3": f["mods"][2]})
+        for k, (re, im) in enumerate(r["moving_eigs"]):
+            locus.append({"rho": rho, "s": r["s"], "k": k, "re": re, "im": im})
+        if "truth" in r:
+            tr = r["truth"]; les_t = tr["les"] if tr["les"] is not None else [float("nan")] * 3
+            truth.append({"rho": rho, "kind": tr["kind"], "le1": les_t[0], "le2": les_t[1], "le3": les_t[2], "n_xmax": int(np.size(tr["xmax"]))})
+            maxima.append({"rho": rho, "source": "truth", "label": tr["kind"], "values": np.asarray(tr["xmax"], float)})
+    out.write_csv(f"sweep_points{name}.csv", pts); out.write_csv(f"fixed_points{name}.csv", fps); out.write_csv(f"root_locus{name}.csv", locus)
+    if maxima:
+        out.write_csv(f"maxima{name}.csv", maxima); out.write_csv(f"truth{name}.csv", truth)
+
+
+# ------------------------------------------------------------------------------------------------------- the kinds
+def run_pair(cfg, out: OutputDir, workers, smoke):
+    rA, rB = (float(v) for v in cfg["pair"]); rec = records_from(cfg); windows = Windows.from_config(cfg["windows"]); grid = grid_from(cfg)
+    if smoke:
+        grid = np.round(np.arange(rA - 2.0, rB + 1.0 + 1e-9, 1.0), 6); rec["truth_tu"] = 100.0
+    gate = L.lambda1_gate(rec["truth_tu"]); res = reservoir_from(cfg); res.save(out.raw / "net.npz")
+    shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
+    out.snapshot(cfg, {"lambda1_gate": gate, "reservoir": res.cfg, "windows": windows.__dict__, "records": rec, "grid": grid.tolist(), "workers": workers, "smoke": smoke})
+    print(f"pair ({rA:g}, {rB:g}), seed {res.cfg['seed']}: lambda_1 gate {gate:.6f}; grid {grid.min():g}..{grid.max():g} step {np.min(np.diff(grid)):g} ({grid.size} points), {workers} workers", flush=True)
+    t0 = time.time(); rows, W = [], {"reach": {}}
+    with ProcessPoolExecutor(max_workers=2) as ex:
+        for row, w_out in ex.map(_job_model, [(cfg, res.cfg["seed"], rho, gate) for rho in (rA, rB)]):
+            rows.append(row); W[row["rho"]] = w_out; W["reach"][row["rho"]] = float(row["reach"])
+    for r in rows:
+        print(f"  single model at rho {r['rho']:g}: {r['regime']}, {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, {r['seconds']} s", flush=True)
+    out.write_json("single_models.json", {"rows": rows}); out.write_csv("single_models.csv", [model_summary(r) for r in rows])
+    np.savez_compressed(out.raw / "models.npz", **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)}, rhos=np.array([rA, rB]), Q=res.q, R=res.r, Cin=res.c_in)
+    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, True, float(cfg.get("truth_lyapunov_step", 0.5)), rec["truth_tu"], workers, cfg.get("stop_when_all_diverged", True))
+    ev = line.events(sw, rA, rB, shape); cls, flags = routes.route_class(ev, rA, rB)
+    a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
+    ev.update(route_class=cls, flags=flags, route=routes.route_string(routes.segments(ev["majority"])), pair=[rA, rB], M_A=res.M(W[rA])[0].tolist(), M_B=res.M(W[rB])[0].tolist(),
+              R_eigenvalues=[[float(v.real), float(v.imag)] for v in r_eigs], invariant_residual=res.invariant_residual, seconds=round(time.time() - t0, 1))
+    out.write_json("events.json", ev); write_sweep_tables(out, sw, rA, rB)
+    out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs])
+    np.savez_compressed(out.raw / "sweep.npz", rhos=np.array([r["rho"] for r in sw]), **{f"outs_{i}": r["outs"] for i, r in enumerate(sw)}, **{f"truth_x_{i}": r["truth"]["x"] for i, r in enumerate(sw)})
+    for r in sw:
+        print(f"  rho {r['rho']:6.2f}: {r['labels']}  LE {np.round(r['les'], 2).tolist()}  C+- {line.c_pm_of(r['fixed_points'], r['rho'])}", flush=True)
+    print(f"events: Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']} | end of chaos {ev['end_of_chaos']} (chaos-free below {ev['chaos_free_below']}) | computed {ev['computed_range']} | {cls} | {ev['seconds']} s", flush=True)
+
+
+def run_seeds(cfg, out: OutputDir, workers, smoke):
+    rA, rB = (float(v) for v in cfg["pair"]); rec = records_from(cfg); grid = grid_from(cfg); seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
+    if smoke:
+        seeds = seeds[:2]; grid = np.round(np.arange(rA - 2.0, rB + 1.0 + 1e-9, 1.0), 6); rec["truth_tu"] = 100.0; cfg = dict(cfg, records=rec)
+    gate = L.lambda1_gate(rec["truth_tu"]); shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
+    out.snapshot(cfg, {"lambda1_gate": gate, "records": rec, "grid": grid.tolist(), "seeds": seeds, "workers": workers, "smoke": smoke})
+    print(f"seed study: pair ({rA:g}, {rB:g}), seeds {seeds[0]}-{seeds[-1]}, grid {grid.min():g}..{grid.max():g} step {cfg['grid']['step']:g}, lambda_1 gate {gate:.6f}, {workers} workers", flush=True)
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        res = list(ex.map(_job_seed, [(cfg, s, gate, truth, grid) for s in seeds]))
+    for r in res:
+        net = r.pop("net"); W = r.pop("W_out"); (out.raw / "seeds").mkdir(exist_ok=True)
+        np.savez_compressed(out.raw / "seeds" / f"s{r['seed']}.npz", **net, **{f"W_out_{k}": v for k, v in W.items()})
+        print(f"seed {r['seed']:2d} | single {'/'.join('OK' if s['success'] else 'bad' for s in r['single'])} | Hopf C+ {r['events']['hopf_C+']} C- {r['events']['hopf_C-']} | end of chaos {r['events']['end_of_chaos']} | {r['route_class']} | {r['seconds']} s\n         route: {r['route']}", flush=True)
+    out.write_json("routes.json", {"pair": [rA, rB], "seeds": res})
+    out.write_csv("routes.csv", [{"seed": r["seed"], "single_A_ok": r["single"][0]["success"], "single_B_ok": r["single"][1]["success"], "hopf_C+": r["flags"]["hp"], "hopf_C-": r["flags"]["hm"],
+                                  "end_of_chaos": r["flags"]["end_of_chaos"], "chaos_free_below": r["flags"]["chaos_free_below"], "below": r["flags"]["below"], "band": r["flags"]["band"],
+                                  "upper_limit": r["flags"]["upper_limit"], "computed_lo": (r["flags"]["computed_range"] or [None, None])[0], "computed_hi": (r["flags"]["computed_range"] or [None, None])[1],
+                                  "shape_ok": r["flags"]["shape_ok"], "route_class": r["route_class"], "route": r["route"], "seconds": r["seconds"]} for r in res])
+    classes = {}
+    for r in res:
+        classes.setdefault(r["route_class"].split(":")[0] + (" (shape fails)" if "fails" in r["route_class"] else ""), []).append(r["seed"])
+    both = [r["seed"] for r in res if all(s["success"] for s in r["single"])]; A_ok = [r["seed"] for r in res if r["route_class"].startswith("A") and "fails" not in r["route_class"]]
+    summary = {"classes": classes, "n_seeds": len(res), "both_single_models_pass": both, "class_A_shape_ok": A_ok, "rate_all": len(A_ok) / len(res), "rate_given_single_pass": (len([s for s in A_ok if s in both]) / len(both)) if both else None, "seconds": round(time.time() - t0, 1)}
+    out.write_json("summary.json", summary)
+    print("== classes: " + "; ".join(f"{k}: {len(v)} ({', '.join(map(str, v))})" for k, v in sorted(classes.items())))
+    print(f"== A with the shape right: {len(A_ok)}/{len(res)} of all seeds; {len([s for s in A_ok if s in both])}/{len(both)} of the seeds whose two single models pass; {summary['seconds']} s")
+
+
+def run_models(cfg, out: OutputDir, workers, smoke):
+    rec = records_from(cfg); rhos = [float(v) for v in cfg.get("rhos", L.RHOS_LINE)]
+    if smoke:
+        rhos = [v for v in rhos if v in (13.0, 28.0)] or rhos[:2]; rec["truth_tu"] = 100.0; cfg = dict(cfg, records=rec)
+    gate = L.lambda1_gate(rec["truth_tu"]); res = reservoir_from(cfg); res.save(out.raw / "net.npz")
+    out.snapshot(cfg, {"lambda1_gate": gate, "reservoir": res.cfg, "records": rec, "rhos": rhos, "workers": workers, "smoke": smoke})
+    print(f"rho line, x only, seed {res.cfg['seed']}: {len(rhos)} rho, lambda_1 gate {gate:.6f}, {workers} workers", flush=True); t0 = time.time()
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        r = list(ex.map(_job_model, [(cfg, res.cfg["seed"], rho, gate) for rho in rhos]))
+    rows = [x for x, _ in r]; W = {x["rho"]: w for x, w in r}
+    np.savez_compressed(out.raw / "models.npz", **{f"W_out_{k:g}": v for k, v in W.items()}, rhos=np.array(rhos), Q=res.q, R=res.r, Cin=res.c_in)
+    out.write_json("models.json", {"rows": rows}); out.write_csv("models.csv", [model_summary(x) for x in rows])
+    for x in rows:
+        print(f"  rho {x['rho']:5g} {x['regime'][:9]:9s} {'OK ' if x['success'] else 'bad'} fit {x['fit']:.1e} label {x['label']:12s} LS {np.round(x['loop_ls'], 2).tolist()} truth {np.round(x['truth_ls'], 2).tolist()}", flush=True)
+    print(f"== {sum(x['success'] for x in rows)}/{len(rows)} reproduce; {time.time() - t0:.0f} s")
+
+
+def run_pairs(cfg, out: OutputDir, workers, smoke):
+    src = OUTPUTS / cfg["models_experiment"]; d = json.load(open(src / "metrics" / "models.json", encoding="utf-8")); snap = json.load(open(src / "metrics" / "config_snapshot.json", encoding="utf-8"))
+    rec = snap["records"]; windows = Windows.from_config(snap["config"]["windows"]); gate = snap["lambda1_gate"]; grid = grid_from(cfg)
+    ok = sorted(r["rho"] for r in d["rows"] if r["success"]); pairs = list(itertools.combinations(ok, 2))
+    if smoke:
+        pairs = pairs[:3]; grid = np.round(np.arange(20.0, 30.0 + 1e-9, 1.0), 6)
+    res = PreshapedReservoir.load(src / "raw" / "net.npz"); z = np.load(src / "raw" / "models.npz")
+    shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
+    out.snapshot(cfg, {"lambda1_gate": gate, "models_snapshot": snap, "grid": grid.tolist(), "successful_models": ok, "n_pairs": len(pairs), "workers": workers, "smoke": smoke})
+    G = dict(res=res, W={r: z[f"W_out_{r:g}"] for r in ok}, starts={r: line.starts_of(res, r, rec) for r in ok}, reach={r["rho"]: float(r["reach"]) for r in d["rows"] if r["success"]},
+             truth=truth, gate=gate, windows=windows, grid=grid, shape=shape, stop=cfg.get("stop_when_all_diverged", True), listen=rec["warm_attractor"])
+    print(f"pair scan: {len(ok)} successful models -> {len(pairs)} pairs x up to {grid.size} grid points, {workers} workers", flush=True); t0 = time.time()
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
+        res_pairs = list(ex.map(_job_pair, pairs))
+    out.write_json("pairs.json", {"grid": grid.tolist(), "successful_models": ok, "pairs": res_pairs})
+    out.write_csv("pairs.csv", [{"rho_A": p["pair"][0], "rho_B": p["pair"][1], "category": p["category"], "hopf_C+": p["flags"]["hp"], "hopf_C-": p["flags"]["hm"], "end_of_chaos": p["flags"]["end_of_chaos"],
+                                 "chaos_onset": p["events"]["chaos_onset"], "upper_limit": p["events"]["upper_limit"], "interior_failures": p["events"]["interior_failures"], "interior_points": p["events"]["interior_points"],
+                                 "tent28": (p["events"].get("tent28") or [None])[0], "computed_lo": p["events"]["computed_range"][0], "computed_hi": p["events"]["computed_range"][1], "route_class": p["route_class"], "route": p["route"]} for p in res_pairs])
+    for cat in ("pre-chaos", "mixed", "chaos"):
+        rr = [p for p in res_pairs if p["category"] == cat]; hp = [p["flags"]["hp"] for p in rr if p["flags"]["hp"] is not None]
+        print(f"== {cat}: {len(rr)} pairs | Hopf C+ found {len(hp)}, median {np.median(hp) if hp else None} | interior failures {sum(p['events']['interior_failures'] or 0 for p in rr)}/{sum(p['events']['interior_points'] for p in rr)}")
+    print(f"done in {time.time() - t0:.0f} s")
+
+
+KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("config"); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--workers", type=int, default=0); args = ap.parse_args()
+    cfg = load_config(args.config); name = cfg["experiment"] + ("-smoke" if args.smoke else ""); workers = args.workers or int(cfg.get("workers", 1))
+    out = OutputDir(name); print(f"experiment {name} ({cfg['kind']}) -> {out.root}", flush=True)
+    KINDS[cfg["kind"]](cfg, out, max(1, workers), args.smoke)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
