@@ -1,8 +1,10 @@
 {
   "hopf_C+": [
+    18.361,
     24.775
   ],
   "hopf_C-": [
+    16.635,
     24.781
   ],
   "chaos_onset": 23.75,
@@ -23,10 +25,118 @@
   "interior_points": 19,
   "interior_failures": 0,
   "computed_range": [
-    19.75,
+    13.0,
     36.0
   ],
   "majority": [
+    [
+      13.0,
+      "diverged"
+    ],
+    [
+      13.25,
+      "diverged"
+    ],
+    [
+      13.5,
+      "diverged"
+    ],
+    [
+      13.75,
+      "diverged"
+    ],
+    [
+      14.0,
+      "diverged"
+    ],
+    [
+      14.25,
+      "diverged"
+    ],
+    [
+      14.5,
+      "diverged"
+    ],
+    [
+      14.75,
+      "diverged"
+    ],
+    [
+      15.0,
+      "diverged"
+    ],
+    [
+      15.25,
+      "diverged"
+    ],
+    [
+      15.5,
+      "diverged"
+    ],
+    [
+      15.75,
+      "diverged"
+    ],
+    [
+      16.0,
+      "diverged"
+    ],
+    [
+      16.25,
+      "diverged"
+    ],
+    [
+      16.5,
+      "diverged"
+    ],
+    [
+      16.75,
+      "diverged"
+    ],
+    [
+      17.0,
+      "diverged"
+    ],
+    [
+      17.25,
+      "diverged"
+    ],
+    [
+      17.5,
+      "diverged"
+    ],
+    [
+      17.75,
+      "diverged"
+    ],
+    [
+      18.0,
+      "diverged"
+    ],
+    [
+      18.25,
+      "diverged"
+    ],
+    [
+      18.5,
+      "diverged"
+    ],
+    [
+      18.75,
+      "diverged"
+    ],
+    [
+      19.0,
+      "diverged"
+    ],
+    [
+      19.25,
+      "diverged"
+    ],
+    [
+      19.5,
+      "diverged"
+    ],
     [
       19.75,
       "diverged"
@@ -305,11 +415,11 @@
     "hm": 24.781,
     "upper_limit": null,
     "computed_range": [
-      19.75,
+      13.0,
       36.0
     ]
   },
-  "route": "chaotic 36-23.75 -> unresolved 23.5 -> fixed point 23.25-20 -> diverged 19.75",
+  "route": "chaotic 36-23.75 -> unresolved 23.5 -> fixed point 23.25-20 -> diverged 19.75-13",
   "pair": [
     25.0,
     30.0
@@ -339,5 +449,5 @@
     ]
   ],
   "invariant_residual": 1.6812966992284253e-15,
-  "seconds": 217.8
+  "seconds": 262.0
 }

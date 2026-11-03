@@ -6,9 +6,9 @@
   "records": {"warm_attractor": 1000, "warm_transient": 100, "rows": 2000, "check": 3000, "rows_test": 4000, "truth_tu": 1000.0, "long_tail": 20000},
   "windows": {"rollout_steps": 6000, "rollout_transient": 1500, "le_steps": 4000},
   "pair": [25.0, 30.0],
-  "grid": {"lo": 1.0, "hi": 36.0, "step": 0.25},
+  "grid": {"lo": 13.0, "hi": 36.0, "step": 0.25},
   "truth_lyapunov_step": 0.5,
   "shape_rhos": [26.0, 28.0],
-  "stop_when_all_diverged": true,
+  "stop_when_all_diverged": false,
   "workers": 16
 }
