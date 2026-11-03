@@ -361,13 +361,13 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
                 else:
                     n_diverged += len(idx)
                 continue
-            tails[k_rep] = tail
+            tails[k_rep] = tail; end_state = state
             if status in ("fixed point", "unresolved"):
                 rec = stats | {"label": status, "lambda1": nan, "lambda2": nan, "lambda3": nan}
                 if status == "fixed point":
                     rec["_fixed_point"] = f["state"]
             else:
-                lam = le["per_time"]
+                lam = le["per_time"]; end_state = end
                 if np.isfinite(lam[0]) and lam[0] < -th.chaos_high:
                     f2, near = _newton_near(model, eps, end, np.atleast_2d(model.readout(end))[0], max(stats["amplitude"], th.settling_fraction * reach), w_cl)
                     if near and f2["max_modulus"] < 1.0:
@@ -380,7 +380,7 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
                 else:
                     rec = classify_orbit(tail, lam, reach, th, channel)
                 rec.update(lambda1=lam[0], lambda2=lam[1], lambda3=lam[2])
-            rec.update(n_extensions=n_ext, n_orbits=len(idx), started_from=",".join(sorted({kinds[k] for k in idx})), representative=j)
+            rec.update(n_extensions=n_ext, n_orbits=len(idx), started_from=",".join(sorted({kinds[k] for k in idx})), representative=j, end_state=end_state)
             attractors.append(rec)
         if len(attractors) > 1 and any(a["n_extensions"] for a in attractors):
             regroup = dedupe_orbits([tails[members.index(a["representative"])] for a in attractors], reach, point_fraction=th.point_fraction)
@@ -445,7 +445,7 @@ def sweep_column(model, grid, starts, windows: Windows, th: Thresholds, channel:
         previous = [f["state"] for f in out["fixed_points"]][:8]
         points.append(out["point"])
         for a in out["attractors"]:
-            attractors.append({"eps": eps, **{kk: v for kk, v in a.items() if kk != "representative"}})
+            attractors.append({"eps": eps, **{kk: v for kk, v in a.items() if kk not in ("representative", "end_state")}})
         for f in out["fixed_points"]:
             mu = np.asarray(f["multipliers"]); lead = mu[np.argsort(-np.abs(mu))[:3]]
             row = {"eps": eps, "class": f["class"], "stable": f["stable"], "max_modulus": f["max_modulus"], "saturation": f["saturation"]}

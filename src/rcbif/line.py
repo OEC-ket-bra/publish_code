@@ -27,6 +27,7 @@ from rcbif.mixing import Loop
 from rcbif.preshape import drive_states
 
 SHAPE_RHOS = (26.0, 28.0)      # where the loop's return map is compared with the target's
+LONG_TAIL = 20000              # steps (400 tu) of the rank-1 attractor read for its return map (the length the target's maxima come from)
 N_STARTS = 8                   # training starts of the rollout: evenly spaced rows of the two models' training states
 
 
@@ -115,8 +116,9 @@ def measure_point(res, WA, WB, rA, rB, rho, starts, reach, gate, windows, truth_
     row["labels"] = [a["label"] for a in row["attractors"]] or [row["label"]]       # every attractor's label (rank order)
     if truth_shapes and atts and atts[0]["label"] == "chaotic":
         for key, tsh in truth_shapes.items():
-            if abs(rho - float(key)) < 1e-9:
-                d, cov = L.tent_distance(L.xmax_series(tails[0][:, 0]), np.asarray(tsh["xmax"], float)); row["tent" + key] = [d, cov]
+            if abs(rho - float(key)) < 1e-9:          # the return map of the rank-1 attractor over a long rollout from where its reading left it
+                outs, _, esc = loop.rollout_escaping(np.asarray(atts[0]["end_state"], float)[None, :], LONG_TAIL)
+                d, cov = L.tent_distance(L.xmax_series(outs[:, 0]), np.asarray(tsh["xmax"], float)) if not esc[0] else (float("nan"), 0.0); row["tent" + key] = [d, cov]
     if detail:
         xm = []
         for k, a in enumerate(atts[:2]):
