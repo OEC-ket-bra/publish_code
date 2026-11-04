@@ -1,4 +1,4 @@
-"""The routes of a ``seeds`` run: one strip per reservoir seed of the majority label along rho(s), the target's strip on top, the
+"""The routes of a ``seeds`` run: one strip per reservoir seed of the rank-1 label (measure_point) along rho(s), the target's strip on top, the
 RC's Hopf points (C+ down-triangle, C- up-triangle) and the class of each route on the right.
     python scripts/plot_seed_routes.py [--experiment lorenz_x_seeds]  ->  figures/<experiment>/routes.png
 """
@@ -43,7 +43,7 @@ def main() -> int:
         ax.plot([], [], "s", color=c, label=lab)
     ax.plot([], [], "s", color="#e67e22", label="period-k"); ax.plot([], [], "kv", ms=4, label="RC's Hopf at C+ (v) / C- (^)")
     ax.legend(fontsize=7, ncol=8, loc="upper center", bbox_to_anchor=(0.5, -0.12)); ax.set_yticks([]); ax.set_xlim(grid.min() - 3.5, grid.max() + 20); ax.set_xlabel("rho(s)")
-    ax.set_title(f"pair ({rA:g}, {rB:g}), model mixing, {len(res)} reservoir seeds (A_0 and W_in's direction only): majority label of the 4 starts along rho(s); black lines = the samples, dashed = truth's end of chaos 24.06 / Hopf 24.74", fontsize=9)
+    ax.set_title(f"pair ({rA:g}, {rB:g}), model mixing, {len(res)} reservoir seeds (A_0 and W_in's direction only): rank-1 label along rho(s); black lines = the samples, dashed = truth's end of chaos 24.06 / Hopf 24.74", fontsize=9)
     out = figure_dir(args.experiment) / "routes.png"; fig.tight_layout(); fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
     return 0
 
