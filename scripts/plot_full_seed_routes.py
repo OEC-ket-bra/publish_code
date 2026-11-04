@@ -1,6 +1,7 @@
 """The routes of a ``lorenz_full_seeds`` run (Fig. 1 over reservoir seeds): for the line (rho) and the gain (eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; marked on each strip the RC's Hopf points (C+ down-triangle, C- up-
-triangle), the first flip of the origin's unstable branch (the homoclinic explosion, bar) and the points of transient chaos (pink, above).
+triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
+read as the homoclinic explosion) and the points of transient chaos (pink, above).
     python scripts/plot_full_seed_routes.py [--experiment lorenz_full_seeds]  ->  figures/<experiment>/routes.png
 """
 
@@ -29,8 +30,19 @@ def strip(ax, y, ev, step, hopf=True):
             ax.plot([v], [y + 0.25], "kv", ms=4)
         for v in ev.get("hopf_C-", []):
             ax.plot([v], [y - 0.25], "k^", ms=4)
-    if ev.get("homoclinic"):
-        x0, x1 = ev["homoclinic"][0]; ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color="#f1c40f", lw=2.2)
+    fl = ev.get("homoclinic") or []; blip = one_point_blips(fl)
+    first = next((i for i in range(len(fl)) if i not in blip), None)
+    for i, (x0, x1) in enumerate(fl):                  # every flip of the origin's branch: the first lasting one thick, the rest thin
+        ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color="#f1c40f", lw=2.4 if i == first else 0.9)
+
+
+def one_point_blips(flips):
+    """The flips that are half of a one-grid-point excursion (the branch flips and flips back at the next grid point): not the explosion."""
+    out = set()
+    for i in range(len(flips) - 1):
+        if abs(flips[i][1] - flips[i + 1][0]) < 1e-9:
+            out |= {i, i + 1}
+    return out
 
 
 def main() -> int:
@@ -65,7 +77,8 @@ def main() -> int:
     for lab, c in LABEL_COLOURS.items():
         axes[0].plot([], [], "s", color=c, label=lab)
     axes[0].plot([], [], "s", color="#e67e22", label="period-k"); axes[0].plot([], [], "s", color=TRANSIENT, label="transient chaos (4000 tu test)")
-    axes[0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)"); axes[0].plot([], [], color="#f1c40f", lw=2.2, label="homoclinic explosion (first flip)")
+    axes[0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)"); axes[0].plot([], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)")
+    axes[0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
     fig.legend(*axes[0].get_legend_handles_labels(), fontsize=7.5, ncol=6, loc="lower center", **LEG)
     fig.suptitle(f"Fig. 1 over {len(seeds)} reservoir seeds (A_0, and with it W_in's eigenvectors; nothing else): rank-1 label of measure_point along the sweep", fontsize=9.5)
     fig.tight_layout(rect=(0, 0.06, 1, 0.97)); out = figure_dir(args.experiment) / "routes.png"; fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
