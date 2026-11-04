@@ -42,10 +42,12 @@ Each run also follows the origin's unstable manifold (the separatrix) and report
 | experiment | what it computes | figure |
 | --- | --- | --- |
 | `rossler_ac_plane_truth` | the target at every point of a 0.02 ... 0.40 (step 0.01) x c 0.1 ... 12 (step 0.1), 4680 points | `plot_rossler_plane.py` |
-| `rossler_ac_plane_mixture` | the barycentric mixture of the vertex models of TA on the same grid | `plot_rossler_plane.py` |
-| `rossler_ac_zh_truth`, `rossler_ac_zh_mixture` | the corner of the Zero-Hopf point (0.2, 0.4): a 0.10 ... 0.30 (step 0.005) x c 0.30 ... 1.20 (step 0.02), 1886 points | `plot_rossler_plane.py` |
+| `rossler_ac_plane_mixture` | the barycentric mixture of the vertex models of TA on the same grid | `plot_rossler_plane.py`; `plot_rossler_clines.py` (the bifurcation diagrams of both planes in the c direction at a few values of a, from their maxima) |
+| `rossler_ac_zh_truth`, `rossler_ac_zh_mixture` | the corner of the target's Zero-Hopf point (0.2, 0.4): a 0.10 ... 0.30 (step 0.005) x c 0.30 ... 1.20 (step 0.02), 1886 points | `plot_rossler_plane.py` |
+| `rossler_ac_zh_rc_mixture` | the mixture on the same window shifted so that the RC's own Zero-Hopf point (about (0.166, 0.37): where the Hopf crossings of P2 in its census meet the edge where P2 appears) sits where the target's sits in the target's window: a 0.066 ... 0.266 (step 0.005) x c 0.27 ... 1.17 (step 0.02), 1886 points | `plot_rossler_plane.py` (panel (d)) |
 | `rossler_ac_curves` | the analytic bifurcation curves: the Hopf curves of P2 and P1, the fold c = 2 sqrt(ab), the Zero-Hopf point | `plot_rossler_plane.py` |
 | `rossler_ac_diag_truth`, `rossler_ac_diag_mixture` | the diagonal from the vertex (0.12, 2) through the textbook point (0.2, 5.7) to c = 12, 201 points | `plot_rossler_diag.py` |
+| `rossler_ac_sections_plane_truth`, `..._mixture` | the long first-return maps (Barrio's section) of every chaotic or unresolved point of the two planes, and the kind of each: spiral / screw / funnel (banded or monotone: other) | `plot_rossler_plane.py` (the chaotic points coloured by their kind) |
 | `rossler_ac_sections_diag_truth`, `..._mixture` | the long first-return maps (Barrio's section) of the chaotic points of the diagonal: spiral / screw / funnel | `plot_rossler_returnmaps.py` |
 | `rossler_ac_models`, `rossler_ac_models_grid` | one single model per point (11 points; a coarse grid of 414) for the choice of the input strength | -- (tables) |
 
