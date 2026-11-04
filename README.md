@@ -2,9 +2,15 @@
 
 Code and data behind the paper *"How far can reservoir computing predict routes to chaos?"* (working title).
 
-A reservoir computer is trained on a few time series of a parametrised dynamical system, each at one parameter value, and run as a closed loop. The closed-loop models of the samples are combined as an affine mixture (Method 1 of the paper) -- two samples give a line, three a plane -- and the mixture is swept along its parameter; the bifurcations of the target appear along the sweep although no parameter of the target was given to the model. Every number quoted in the paper is produced by the scripts in this repository and stored under `outputs/<experiment>/metrics/`.
+A reservoir computer is trained on a few time series of a parametrised dynamical system, each at one parameter value, and run as a closed loop. The closed-loop models of the samples are combined as an affine mixture -- two samples give a line, three a plane -- or one model's feedback is scaled by a gain, and the result is swept along its parameter; the bifurcations of the target appear along the sweep although no parameter of the target was given to the model. Every number quoted in the paper is produced by the scripts in this repository and stored under `outputs/<experiment>/metrics/`.
 
-This repository currently holds the partial-observation experiment (Lorenz observed through `x` alone, Sec. V of the paper). The full-observation experiments (Lorenz, Rossler) are added in the same layout.
+Three experiments, one protocol:
+
+| figure | system | observed | models swept |
+| --- | --- | --- | --- |
+| Fig. 1 | Lorenz (sigma = 10, beta = 8/3), rho | x, y, z | the records at rho = 10 and 20 mixed along rho (line); the rho = 20 model at feedback gain eps |
+| Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle TA = (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (plane) |
+| Fig. 3 | Lorenz, rho | x only | the models at rho = 25 and 30 mixed along rho (line), and the same pair over 20 reservoir seeds |
 
 ## Install
 
@@ -14,62 +20,93 @@ pip install -e .                                   # numpy, scipy
 pip install -e ".[plot]"                           # + matplotlib, Pillow, for the figure scripts
 ```
 
-Python 3.11 or newer. Everything is deterministic given the seeds in the configuration files.
+Python 3.11 or newer. Everything is deterministic given the seeds in the configuration files; bit-for-bit reproduction needs single-threaded BLAS, which `scripts/run.py` sets (`OMP_NUM_THREADS` = `MKL_NUM_THREADS` = `OPENBLAS_NUM_THREADS` = 1).
 
 ## Reproduce
 
-One experiment = one configuration file = one command (the data); the figures are drawn afterwards from the committed metrics by separate scripts that recompute nothing.
+One experiment = one configuration file = one command, `python scripts/run.py configs/<experiment>.json`, which writes the data only. The figures are drawn afterwards from the committed metrics by separate scripts that recompute nothing.
 
-| command | what it does | figure |
-|---|---|---|
-| `python scripts/run.py configs/lorenz_x_pair.json` | the two single models of the pair (rho = 25, 30), then their mixture swept along rho(s) from 1 to 36 (step 0.25) with every detail of the bifurcation diagram: labels, exponents, maxima, fixed points, root locus, the target | `python scripts/plot_partial_line.py` (the paper's figure), `python scripts/gif_partial_line.py` (the animated sweep) |
-| `python scripts/run.py configs/lorenz_x_seeds.json` | the same pair over reservoir seeds 0-19 (the reservoir matrix and the direction of the input layer change, nothing else): the route of every seed and its class, the success rate | `python scripts/plot_seed_routes.py` |
-| `python scripts/run.py configs/lorenz_x_models.json` | one single model at every rho of the line (28 values), with its reproduction checks | -- (the table `models.csv`) |
-| `python scripts/run.py configs/lorenz_x_pairs.json` | every pair of successful single models of the previous run, swept on the 0.5 grid: the events of each pair (requires `lorenz_x_models`) | -- (the table `pairs.csv`) |
+**Fig. 1 -- Lorenz, fully observed**
 
-Add `--smoke` to run a handful of grid points (or two seeds) into `outputs/<experiment>-smoke/` and check the pipeline in minutes; `--workers N` overrides the number of processes in the configuration. The pair run takes about 15 minutes on 16 cores, the seed study about 10 minutes on 20.
+| experiment | what it computes | figure |
+| --- | --- | --- |
+| `lorenz_full_line` | the models of the records at rho = 10 and 20, mixed as (1 - s) Phi_A + s Phi_B and read at rho(s) = 0 ... 45 (step 0.1) | `plot_lorenz_full.py` |
+| `lorenz_full_truth` | the target along the same grid, read by the same procedure | (laid under the line) |
+| `lorenz_full_gain` | the rho = 20 model with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b), eps = 0.6 ... 1.15 (step 0.0025) | `plot_lorenz_full.py` |
 
-## The measurement protocol
+Each run also follows the origin's unstable manifold (the separatrix) and reports where the side it is captured by flips (the homoclinic explosion).
+
+**Fig. 2 -- Rossler (a, c) plane**
+
+| experiment | what it computes | figure |
+| --- | --- | --- |
+| `rossler_ac_plane_truth` | the target at every point of a 0.02 ... 0.40 (step 0.01) x c 0.1 ... 12 (step 0.1), 4680 points | `plot_rossler_plane.py` |
+| `rossler_ac_plane_mixture` | the barycentric mixture of the vertex models of TA on the same grid | `plot_rossler_plane.py` |
+| `rossler_ac_zh_truth`, `rossler_ac_zh_mixture` | the corner of the Zero-Hopf point (0.2, 0.4): a 0.10 ... 0.30 (step 0.005) x c 0.30 ... 1.20 (step 0.02), 1886 points | `plot_rossler_plane.py` |
+| `rossler_ac_curves` | the analytic bifurcation curves: the Hopf curves of P2 and P1, the fold c = 2 sqrt(ab), the Zero-Hopf point | `plot_rossler_plane.py` |
+| `rossler_ac_diag_truth`, `rossler_ac_diag_mixture` | the diagonal from the vertex (0.12, 2) through the textbook point (0.2, 5.7) to c = 12, 201 points | `plot_rossler_diag.py` |
+| `rossler_ac_sections_diag_truth`, `..._mixture` | the long first-return maps (Barrio's section) of the chaotic points of the diagonal: spiral / screw / funnel | `plot_rossler_returnmaps.py` |
+| `rossler_ac_models`, `rossler_ac_models_grid` | one single model per point (11 points; a coarse grid of 414) for the choice of the input strength | `plot_rossler_models.py`, `plot_rossler_strengths.py` |
+
+**Fig. 3 -- Lorenz observed through x**
+
+| experiment | what it computes | figure |
+| --- | --- | --- |
+| `lorenz_x_pair` | the two single models of the pair (rho = 25, 30), then their mixture swept along rho(s) from 13 to 36 (step 0.25) with every detail of the bifurcation diagram | `plot_partial_line.py` (the figure), `gif_partial_line.py` (the animated sweep) |
+| `lorenz_x_seeds` | the same pair over reservoir seeds 0-19 (the reservoir matrix and the direction of the input layer change, nothing else) on the 0.5 grid from 1 to 36: the route of every seed, its class, the success rate; each seed also laid out as a pair run in `outputs/lorenz_x_seeds_s<seed>/` (not committed) | `plot_seed_routes.py`; per seed `plot_partial_line.py` / `gif_partial_line.py --experiment lorenz_x_seeds_s<seed>` |
+| `lorenz_x_models`, `lorenz_x_pairs` | one single model at every rho of the line; every pair of successful models on the 0.5 grid | -- (tables) |
+
+Add `--smoke` to run a handful of grid points (or two seeds) into `outputs/<experiment>-smoke/` and check the pipeline in minutes; `--workers N` overrides the number of processes; `--seed S` and `--strength G` override the reservoir seed and the input strength (outputs `<experiment>_s<S>`, `<experiment>_g<G>`, not committed).
+
+## The protocol
 
 The same conventions serve every experiment; the configuration files only state them.
 
-* **Target and series.** Lorenz with sigma = 10, beta = 8/3. Every time series is an orbit of the time-dt map of the flow (`systems.py`: SciPy's DOP853 at two fixed steps per dt = 0.02, error control off). The attractor record starts from (1, 1, 1) after 400 time units; in the fixed-point regime the record is the pair of transients from (1, 1, 1) and (-1, -1, 1) with nothing discarded. Only `x` is observed, in physical units.
-* **Reservoir.** N = 300, a symmetric random matrix scaled to spectral radius 0.5 whose two largest eigenvalues are replaced by the pair e^{+-i pi/32} (slow-spectrum preshaping, `preshape.py`); the input layer lies in the 3-D invariant subspace of that pair and the next eigenvector, with column norm 1 (the input strength) and a bias of 0.01. Training moves exactly three eigenvalues of the closed loop (the root locus).
-* **Training.** Teacher forcing with a warm-up of 1000 steps (attractor record) or 100 (transients), 2000 training rows, least-squares readout with no ridge and no intercept (`readout.py`).
-* **The mixture.** Two single models Phi_A, Phi_B (the closed-loop one-step maps) are combined as (1 - s) Phi_A + s Phi_B and labelled by rho(s) = rho_A + s (rho_B - rho_A) (`mixing.py`).
-* **The measurement at one grid point** (`sweep.measure_point`, the same for every model that is swept). (1) *Fixed points*: damped Newton from a set of seeds -- the origin of state space, the linearised guess, a few training states, the target's equilibria pulled back through the readout and the states reached by listening to their observation, and points along the observation axis out to five times the reach; each is named (the equilibrium it stands for, within 15 % of the target's x) and its multipliers recorded. (2) *Orbits*: one batched rollout of 6000 steps (the last 4500 read) from the training starts (8 states evenly spaced over the two models' training states) and from +-1e-3 along every unstable direction of every unsaturated fixed point, so coexisting attractors are found rather than assumed away. A tail is *diverged* (not finite, or farther than 10 reaches from the data's centre) or *saturated* (more than half the units at tanh's rails) and set aside. (3) *Attractors*: the remaining tails are grouped by a Chamfer distance; one representative per group is read -- a *fixed point* when the tail is a point, or small or shrinking with a stable fixed point found by Newton from its end; otherwise, once the tail has settled, a Lyapunov run and the classifier on the maxima of x (`classify.py`: chaotic / period-k up to 8 / torus / unresolved); a tail that has not settled is followed for further windows (up to 16, i.e. 1920 time units) before it is read, and one that has still not settled after that is recorded as *unresolved* rather than classified. The groups are ranked -- those reached from the training starts first, then by complexity -- and the grid point's label is the **rank-1** attractor's; the others are coexisting attractors and stay in the table. The exponent gates scale with the constant `LAMBDA1_GATE` = 0.903649, the target's lambda_1 at rho = 28 by the same Lyapunov routine (`scripts/check_gates.py` recomputes it).
-* **Exponents.** One Benettin routine (`analysis.lyapunov_spectrum`: the orbit first, then QR along it, the first 200 steps left out) over 4000 steps for the closed loop, the mixture and the target alike (the target's Jacobian by central differences of the map).
-* **The sweep.** The grid is walked away from the samples, down from rho_A and up from rho_A; a direction can stop at the first grid point outside [rho_A, rho_B] where nothing bounded is left (every orbit diverged), and nothing beyond it is computed (`line.sweep_pair`; the figure's run does not stop, the seed study does).
-* **Events.** The Hopf points of C+ and C- are where the tracked fixed point's complex pair crosses |mu| = 1 (linear interpolation between grid points). The *end of chaos*, going down from rho_A, is the lowest grid point at which a chaotic attractor still exists, rank 1 or coexisting (the next grid point down has none). The route of a mixture along decreasing rho(s) is the run-length encoding of the rank-1 label, classed against the target's route (`routes.py`: A chaos -> Hopf -> stable C+-, ...).
-* **Target reference values.** The chaotic attractor exists down to rho = 24.06, the subcritical Hopf of C+- is at rho = 24.7368, the homoclinic explosion at 13.926, the pitchfork at 1.
+* **Series.** Every time series is an orbit of the time-dt map of the target's flow (`systems.py`): SciPy's DOP853 step at two fixed substeps per dt, no error control, written out without the solver object (bit for bit the solver's result, `tests/test_basic.py`). dt = 0.02 for Lorenz, 0.05 for Rossler. Series are in physical units.
+* **Reservoir.** One matrix for every experiment: A_0, N = 300, a symmetric random matrix scaled to spectral radius 0.5, seed 0 (`preshape.symmetric_a0`), bias 0.01. The input layer depends on what is observed: *fully observed* (Fig. 1, 2), A = A_0 and W_in = g [v_1, v_2, v_3], the eigenvectors of the three most negative eigenvalues of A_0, one per coordinate, with input strength g = 0.1 (`preshape.build_symmetric`); *x only* (Fig. 3), the two largest eigenvalues of A_0 replaced by the pair e^{+-i pi/32} and W_in in the invariant subspace of that pair and the next eigenvector, column norm 1 (`preshape.build_preshaped`). In both, A Q = Q R holds on the input subspace Q, so the closed loop A + W_in W_out moves exactly three eigenvalues (the root locus).
+* **Training.** Teacher forcing from the zero state, a warm-up discarded, a least-squares readout with no ridge and no intercept (`readout.py`); several records of one parameter value share one fit.
+* **Models.** A single model is the closed loop s -> tanh((A + W_in W_out) s + b); a mixture is s -> sum_k w_k tanh((A + W_in W_k) s + b) with sum_k w_k = 1 (`mixing.Loop`): two models along a line, (1 - s, s), read at rho(s) = rho_A + s (rho_B - rho_A); three models on a plane with barycentric weights. The gain model scales the feedback, W_in -> eps W_in.
+* **The measurement at one point** (`sweep.measure_point`, the same for every model and for the target). (1) *Fixed points*: damped Newton from a set of seeds (the origin, a few training states, the target's equilibria pulled back through the readout, points along the observation axis); each is named after the equilibrium it stands for and its multipliers recorded. (2) *Orbits*: one batched rollout from 8 training states and from +-1e-3 along every unstable direction of every unsaturated fixed point, so coexisting attractors are found rather than assumed away; a tail is *diverged* (not finite, or farther than 10 reaches from the data) or *saturated* (more than half the units at tanh's rails) and set aside. (3) *Attractors*: the remaining tails are grouped by a Chamfer distance and one representative per group is read -- a *fixed point*, or, once the tail has settled, a Lyapunov run and the classifier on the maxima of one coordinate (`classify.py`: chaotic / period-k up to 8 / torus); a tail that has not settled is followed for further windows and, if it still has not, recorded as *unresolved*. (4) The groups are ranked (those reached from the training starts first, then by complexity); the point's label is the **rank-1** attractor's, the others stay in the tables as coexisting attractors. (5) Optionally (Fig. 3, 4000 time units) every chaotic attractor is followed for a long time from up to 8 of its orbits: one whose orbits leave it for a fixed point, a periodic orbit or infinity is reported as *transient chaos* with the lifetimes, not as an attractor.
+* **Exponents.** One Benettin routine (`analysis.lyapunov_spectrum`) for the loops, the mixtures and the target alike (the target's Jacobian by central differences of its time-dt map, `reference_map.py`). The classifier's gates scale with a constant: lambda_1 of the target at a reference point by the same routine, 0.903649 for Lorenz (rho = 28), 0.071589 for Rossler ((a, c) = (0.2, 5.7)); `scripts/check_gates.py` recomputes both.
+* **Sweeps and events.** A line is walked away from the samples (down from rho_A, then up); a seed study stops a direction at the first point outside the samples where every orbit diverged. Hopf points are where a fixed point's complex pair crosses |mu| = 1 (linear interpolation between grid points); the *end of chaos* going down from rho_A is the lowest grid point at which a chaotic attractor still exists (rank 1 or coexisting); the route of a line is the run-length encoding of the rank-1 label (`routes.py`).
+
+| | Fig. 1 (Lorenz, x y z) | Fig. 2 (Rossler, x y z) | Fig. 3 (Lorenz, x) |
+| --- | --- | --- | --- |
+| records | four orbits from (+-1, +-1, 0) and (+-1, +-1, 10), warm-up 50 + 500 rows each, nothing else discarded | one orbit from (0.5, 0, 0), warm-up 100 + 6000 rows (6000 more to check) | the attractor from (1, 1, 1) after 400 time units, warm-up 1000 + 2000 rows; in the fixed-point regime the transients from (1, 1, 1) and (-1, -1, 1) |
+| input layer | 3 lowest eigenvectors of A_0, strength 0.1 | 3 lowest eigenvectors of A_0, strength 0.1 | preshaped, strength 1 |
+| windows (steps) | rollout 6000 (last 4500 read), Lyapunov 4000, up to 16 more windows | rollout 15231 (last 7615 read), Lyapunov 20309, up to 3 more windows | rollout 6000 (last 4500 read), Lyapunov 4000, up to 16 more windows |
+| section | maxima of z | maxima of x | maxima of x |
+| gate lambda_1 | 0.903649 | 0.071589 | 0.903649 |
+
+Target reference values: Lorenz -- the pitchfork at rho = 1, the homoclinic explosion at 13.926, the chaotic attractor down to 24.06, the subcritical Hopf of C+- at 24.7368. Rossler (b = 0.2) -- the fold c = 2 sqrt(a b), the Hopf curves of the equilibria P1 (outer) and P2 (inner), the Zero-Hopf point (0.2, 0.4).
 
 ## What is where
 
-```
-configs/            one JSON file per experiment: reservoir, records, windows, the pair / seeds / rho list, the grid
+```text
+configs/            one JSON file per experiment
 scripts/run.py      runs an experiment from a config (data only)
-scripts/plot_partial_line.py   the paper's partial-observation figure from outputs/lorenz_x_pair/metrics/
-scripts/gif_partial_line.py    the animated sweep (one frame per grid point) from the metrics and raw/sweep.npz
-scripts/plot_seed_routes.py    the strip of routes of the seed study
-scripts/plot_style.py          colours, legend box, readers of the committed tables
+scripts/plot_*.py, gif_*.py   the figures, from the committed metrics (and raw/ for the orbits of the animations)
+scripts/check_gates.py        recomputes the two lambda_1 gates
 src/rcbif/
   systems.py        Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
-  reservoir.py      the Erdos-Renyi / symmetric reservoir and the analytic and random input layers (full observation)
-  preshape.py       the slow-spectrum-preshaped reservoir, its invariant input subspace, driving and the readout
+  preshape.py       the common reservoir A_0, the full-observation input layer, the preshaped reservoir of Fig. 3
   readout.py        driving, the least-squares readout, the closed loop W_cl = A + W_in W_out
   mixing.py         the affine combination of closed-loop models (Loop): rollouts, exponents, Newton, seeds
+  sweep.py          measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, transients)
   analysis.py       spectra, Newton fixed points, Jacobians, the one Benettin routine
   classify.py       the Poincare section at the maxima of one coordinate, the period counter, the orbit label
   windows.py        the measurement budgets of a rollout
-  reference_map.py  the target's time-dt map with the same Map interface (its exponents and fixed points)
-  lorenz_x.py       the x-only conventions: records, the target's events and exponents, the reading of an x tail
-  single.py         one single model at one rho: training, prediction checks, the loop's reading, fixed points
-  line.py           the mixture of two models along rho(s): the measurement per grid point, the sweep, the events
-  routes.py         the route of a mixture along decreasing rho(s) and its class
+  reference_map.py  the target's time-dt map with the same interface as a loop (its exponents and fixed points)
+  lorenz_full.py    Fig. 1: records, the line, the gain, the target
+  rossler_ac.py     Fig. 2: conventions, records, single models, the measurement of one point
+  rossler_plane.py  Fig. 2: the plane and paths, the triangle's mixture, the census of P1 / P2, sections and extrema counts, curves
+  lorenz_x.py       Fig. 3: the x-only conventions, the target's events and exponents
+  single.py, line.py, routes.py   Fig. 3: single models, the line and its events, the route classes
+  reservoir.py      Erdos-Renyi / symmetric reservoirs and analytic input layers (earlier checks)
   io.py             configurations, output directories, provenance (config snapshot, git commit, versions)
-outputs/<experiment>/metrics/   committed: config_snapshot.json and the tables below
-outputs/<experiment>/raw/       not tracked: the reservoir (net.npz), the readouts (models.npz), the orbits (sweep.npz)
-tests/test_basic.py             fast checks (python tests/test_basic.py)
+outputs/<experiment>/metrics/   committed: config_snapshot.json and the tables
+outputs/<experiment>/raw/       not tracked: reservoirs, readouts, orbits
+tests/test_basic.py             fast checks (python -m pytest tests)
 ```
 
-Tables of a `pair` run: `single_models.csv/json` (the two models' checks), `points.csv` (one row per grid point: the rank-1 label, how many starts, how many diverged / saturated, how many attractors), `attractors.csv` (one row per attractor and grid point: rank, label, the three exponents, period, how many orbits landed on it and from where), `maxima.csv` (the |x| maxima on the rank-1 and rank-2 attractors, and the target's), `fixed_points.csv` (every fixed point found: x, which equilibrium it stands for, stability, multipliers), `root_locus.csv` (the three moving eigenvalues per grid point), `truth.csv` (the target's exponents), `spectrum.csv` (the eigenvalues of A), `events.json` (Hopf points, end of chaos, route class, M_A, M_B). Of a `seeds` run: `routes.csv/json` (per seed: the single models' checks, the events, the route and its class), `summary.json` (the classes and the success rate). Of a `models` run: `models.csv/json`. Of a `pairs` run: `pairs.csv/json`.
+Every `metrics/` directory holds `config_snapshot.json` (the configuration, the git commit it ran at, the library versions and the derived conventions). Tables of a `pair` run: `points.csv` (one row per grid point: the rank-1 label, how many starts, how many diverged / saturated, how many attractors), `attractors.csv` (one row per attractor: rank, label, exponents, period, how many orbits landed on it and from where), `transients.csv` (transient chaos: lifetimes and where the orbits went), `maxima.csv`, `fixed_points.csv`, `root_locus.csv`, `truth.csv`, `spectrum.csv`, `single_models.csv/json`, `events.json`. Of a `seeds` run: `routes.csv/json`, `summary.json`. Of a `rossler_plane` run: `plane.csv` (one row per point: label, exponents, counts, the census of P1 and P2, for the mixture the weights and the moving eigenvalues; `maxima.csv` on a path). Of a `rossler_sections` run: `sections.csv` (extrema counts and kind). Of a `lorenz_full` run: `points.csv`, `fixed_points.csv`, `maxima.csv`, `root_locus.csv`, `separatrix.csv`, `events.json`.

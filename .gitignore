@@ -26,3 +26,6 @@ outputs/*_s[0-9]*/
 
 # input-strength checks (scripts/run.py --strength) are not committed
 outputs/*_g[0-9]*/
+
+# explorations (configs outside configs/, experiment names explore_*) are not committed
+outputs/explore_*/
