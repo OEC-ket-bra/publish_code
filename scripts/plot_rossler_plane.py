@@ -1,5 +1,6 @@
 """The bifurcation planes of Fig. 2 from the committed metrics: the target's (a, c) plane and its corner at its Zero-Hopf point, and the
-same two for the barycentric mixture of the triangle's three vertex models, the RC's corner at the RC's own Zero-Hopf point. The chaotic
+same two for the barycentric mixture of the triangle's three vertex models, the RC's corner where its Hopf curve of P2 reaches the
+target's fold (the RC has no fold of its own there, hence no Zero-Hopf point: its inner fixed point continues below the fold). The chaotic
 points are coloured by the kind of their first-return map (spiral / screw / funnel; banded or monotone as 'other') from the sections runs.
 The target's panels carry its Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the RC's panels
 carry only what is the RC's own: the Hopf crossings of P2 in the mixture's census and the triangle (its vertices -- the three records --
@@ -97,7 +98,7 @@ def main() -> int:
     if "mixture" in planes:
         present |= draw_plane(axes[1, 0], planes["mixture"], "(c) RC: three records mixed", census=curves.get(args.mixture), triangle=tri, kinds=kinds["mixture"])
     if "zh_mixture" in planes:
-        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, near its own Zero-Hopf point", census=curves.get(args.zh_mixture), zoom=True)
+        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, where its Hopf curve of P$_2$ reaches the target's fold", census=curves.get(args.zh_mixture), zoom=True)
     labels = [ORDER[i] for i in sorted(present)]
     hs = [plt.Rectangle((0, 0), 1, 1, color=COLOURS[k]) for k in labels]
     h2, l2 = [], []                                    # the target's curves (from (a)) and the RC's own marks (from (c)), each once
