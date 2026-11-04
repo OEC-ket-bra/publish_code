@@ -29,7 +29,7 @@
     "workers": 16
   },
   "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_circle_b.json",
-  "git_commit": "a33e20cc7e7d9939ebf005a762cf58487a5a33e8-dirty",
+  "git_commit": "8ba96526a7a5c8aee0ac7379e4768e927b7c65ce-dirty",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",

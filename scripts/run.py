@@ -319,8 +319,9 @@ def _job_rossler_circle(spec):
         return {"k": k, "a": a, "c": c, "label": "record leaves", "truth_label": "record leaves", "seconds": 0.0}
     res = _rossler_reservoir(cfg, float(cfg["input_strength"])); row, w_out = R.measure_single(res, a, c, u); t = R.measure_truth(a, c, u)
     M = res.M(w_out)                                     # M = W_out W~_in (3 x 3): the readout in the input subspace
+    Sp, Up = R.probe_points(u, res)                      # evaluation points of the LIP test from this record
     row.update(k=k, truth_label=t["label"], truth_lambda1=t.get("lambda1"), M=M.ravel().tolist(), seconds=round(time.time() - t0, 1))
-    return row
+    return row, w_out, Sp, Up
 
 
 def run_rossler_circle(cfg, out: OutputDir, workers, smoke):
@@ -333,7 +334,15 @@ def run_rossler_circle(cfg, out: OutputDir, workers, smoke):
     out.snapshot(cfg, {"lambda1_gate": R.LAMBDA1_GATE, "windows": R.WINDOWS.__dict__, "record": R.RECORD, "centre": cen.tolist(), "radius_normalised": r, "workers": workers, "smoke": smoke})
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        rows = list(ex.map(_job_rossler_circle, [(cfg, k, float(a), float(c)) for k, (a, c) in enumerate(pts)]))
+        got = list(ex.map(_job_rossler_circle, [(cfg, k, float(a), float(c)) for k, (a, c) in enumerate(pts)]))
+    rows = [g[0] if isinstance(g, tuple) else g for g in got]; trained = [g for g in got if isinstance(g, tuple)]
+    if trained:                                          # the LIP test on the trained machines, at the points of every record
+        S_all = np.vstack([g[2] for g in trained]); U_all = np.vstack([g[3] for g in trained])
+        lip = R.lip_test([g[1] for g in trained], S_all, U_all, [R.system(g[0]["a"], g[0]["c"]) for g in trained])
+        lip["machines"] = [g[0]["k"] for g in trained]; out.write_json("lip.json", lip)
+        np.savez_compressed(out.raw / "machines.npz", W_out=np.stack([g[1] for g in trained]), k=np.array([g[0]["k"] for g in trained]))
+        for v in ("x", "y", "z", "all"):
+            print(f"  LIP test, output {v:3s}: RC {np.round(lip[v]['rc'][:5], 4).tolist()}  target {np.round(lip[v]['target'][:5], 4).tolist()}", flush=True)
     for row, t, v in zip(rows, th, vertex):
         row["theta"] = float(t); row["vertex"] = int(v); row["match"] = row["label"] == row["truth_label"]
     live = [r_ for r_ in rows if "M" in r_]; X = np.array([r_["M"] for r_ in live]); mean = X.mean(axis=0)

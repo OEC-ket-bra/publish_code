@@ -167,3 +167,38 @@ def circumcircle_points(triangle, n=16):
         if v >= 0:
             pts[k] = tri[v]
     return pts, th, vertex, cen * scale + lo, r
+
+
+# --------------------------------------------------------------------------------------------- the LIP test (Bagarinao 1999a)
+def probe_points(u, res, rec=RECORD, every=30):
+    """Evaluation points from one record: every ``every``-th training row -- the reservoir state there (machine-independent: the
+    reservoir is shared) and the record sample that state has just consumed (the target map's input)."""
+    w, n = rec["warm"], rec["rows"]; idx = np.arange(1, n, every)
+    S = drive_series(res, u)[w: -1]
+    return S[idx], u[w + idx - 1]
+
+
+def spectrum(F):
+    """Singular values of the predictor family evaluated at common points (rows: predictors), centred over the predictors, divided
+    by the largest: the principal components of the pairwise differences g_i - g_j (Bagarinao et al. 1999a, Sec. 4)."""
+    Fc = np.asarray(F, float) - np.mean(F, axis=0); s = np.linalg.svd(Fc, compute_uv=False)
+    return s / s[0] if s[0] > 0 else s
+
+
+def lip_test(W, S, U, systems, subsets=20, subset_size=None, seed=0, n_report=8):
+    """The LIP test of a family of single models: the readouts ``W`` (K, 3, N) evaluated at the common reservoir states ``S`` (P, N),
+    and the target maps of the same K points (``systems``) at the record samples ``U`` (P, 3) the states have just consumed.
+    Spectra for every output component and for all three together (each component divided by the target's spread of that
+    component over the evaluation points, so that no component dominates by its scale), for the RC and for the target, on the
+    whole family and on random subsets of it (Bagarinao's consistency check)."""
+    from rcbif.systems import flow_map
+    K = len(W); F_rc = np.stack([S @ np.asarray(Wk).T for Wk in W]); F_t = np.stack([flow_map(sy, U, DT, SUBSTEPS) for sy in systems])   # (K, P, 3)
+    scale = np.std(U, axis=0); out = {"n_predictors": K, "n_points": int(S.shape[0]), "component_scale": scale.tolist()}
+    views = {"x": [0], "y": [1], "z": [2], "all": [0, 1, 2]}
+    rng = np.random.default_rng(seed); m = subset_size or max(4, K // 2); subs = [np.sort(rng.choice(K, m, replace=False)) for _ in range(subsets)]
+    for name, cols in views.items():
+        fr = (F_rc[:, :, cols] / scale[cols]).reshape(K, -1); ft = (F_t[:, :, cols] / scale[cols]).reshape(K, -1)
+        out[name] = {"rc": spectrum(fr)[:n_report].tolist(), "target": spectrum(ft)[:n_report].tolist(),
+                     "rc_subsets": [spectrum(fr[k])[:n_report].tolist() for k in subs], "target_subsets": [spectrum(ft[k])[:n_report].tolist() for k in subs]}
+    out["subsets"] = [k.tolist() for k in subs]
+    return out
