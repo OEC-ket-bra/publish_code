@@ -19,7 +19,7 @@
     "workers": 16
   },
   "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_plane_truth.json",
-  "git_commit": "7dc92e05bf9282e6b3a4703089291bac267cef80-dirty",
+  "git_commit": "4d953cc96500067f20963203ea4538e7e500cf7d",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
