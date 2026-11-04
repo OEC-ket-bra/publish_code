@@ -1,0 +1,10 @@
+{
+  "experiment": "rossler_ac_circle_b",
+  "kind": "rossler_circle",
+  "description": "Rossler (a, c) plane, b = 0.2: single models at 16 points on the circle through the triangle (0.12, 2), (0.30, 2), (0.12, 7) (drawn in the triangle's normalised coordinates; the three vertices are among the points), and the principal components of M = W_out W~_in",
+  "reservoir": {"seed": 0, "n": 300, "spectral_radius": 0.5, "selection": "low", "bias": 0.01},
+  "input_strength": 0.1,
+  "triangle": [[0.12, 2.0], [0.30, 2.0], [0.12, 7.0]],
+  "n_points": 16,
+  "workers": 16
+}
