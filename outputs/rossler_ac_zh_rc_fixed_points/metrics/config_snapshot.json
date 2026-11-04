@@ -1,0 +1,76 @@
+{
+  "config": {
+    "experiment": "rossler_ac_zh_rc_fixed_points",
+    "kind": "rossler_fixed_points",
+    "model": "mixture",
+    "description": "the mixture's own fixed points on the RC's corner (the union of the windows of rossler_ac_zh_rc_mixture and rossler_ac_zh_rc_low_mixture), tracked downwards in c column by column: the RC's own Hopf curve, fold and Zero-Hopf point",
+    "reservoir": {
+      "seed": 0,
+      "n": 300,
+      "spectral_radius": 0.5,
+      "selection": "low",
+      "bias": 0.01
+    },
+    "input_strength": 0.1,
+    "triangle": [
+      [
+        0.12,
+        2.0
+      ],
+      [
+        0.35,
+        2.0
+      ],
+      [
+        0.12,
+        7.0
+      ]
+    ],
+    "grid": {
+      "a": [
+        0.066,
+        0.266,
+        0.005
+      ],
+      "c": [
+        0.01,
+        1.17,
+        0.02
+      ]
+    },
+    "workers": 14
+  },
+  "config_file": "configs/rossler_ac_zh_rc_fixed_points.json",
+  "git_commit": "f47c73e379080a902ad78b6ab87a8d260b236ef0",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "vertices": [
+    {
+      "a": 0.12,
+      "c": 2.0,
+      "fit": 1.4709275639971522e-10,
+      "reach": 6.029499900840335
+    },
+    {
+      "a": 0.35,
+      "c": 2.0,
+      "fit": 3.435840277561851e-10,
+      "reach": 10.990815493805881
+    },
+    {
+      "a": 0.12,
+      "c": 7.0,
+      "fit": 3.4529233600181955e-10,
+      "reach": 21.16978968013416
+    }
+  ],
+  "reach": 21.16978968013416,
+  "n_columns": 41,
+  "n_c": 59,
+  "workers": 14,
+  "smoke": false
+}

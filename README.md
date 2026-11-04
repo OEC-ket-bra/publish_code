@@ -44,7 +44,9 @@ Each run also follows the origin's unstable manifold (the separatrix) and report
 | `rossler_ac_plane_truth` | the target at every point of a 0.02 ... 0.40 (step 0.01) x c 0.1 ... 12 (step 0.1), 4680 points | `plot_rossler_plane.py` |
 | `rossler_ac_plane_mixture` | the barycentric mixture of the vertex models of TA on the same grid | `plot_rossler_plane.py`; `plot_rossler_clines.py` (the bifurcation diagrams of both planes in the c direction at a few values of a, from their maxima) |
 | `rossler_ac_zh_truth`, `rossler_ac_zh_mixture` | the corner of the target's Zero-Hopf point (0.2, 0.4): a 0.10 ... 0.30 (step 0.005) x c 0.30 ... 1.20 (step 0.02), 1886 points | `plot_rossler_plane.py` |
-| `rossler_ac_zh_rc_mixture` | the mixture on the same window shifted so that the point where the Hopf crossings of P2 in its census reach the target's fold (about (0.167, 0.37)) sits where the target's Zero-Hopf point sits in the target's window: a 0.066 ... 0.266 (step 0.005) x c 0.27 ... 1.17 (step 0.02), 1886 points. The RC has no fold there (its inner fixed point continues below the target's fold, its Hopf curve with it), so no Zero-Hopf point of its own | `plot_rossler_plane.py` (panel (d)) |
+| `rossler_ac_zh_rc_mixture` | the mixture on the same window shifted so that the point where the Hopf crossings of P2 in its census reach the target's fold (about (0.167, 0.37)) sits where the target's Zero-Hopf point sits in the target's window: a 0.066 ... 0.266 (step 0.005) x c 0.27 ... 1.17 (step 0.02), 1886 points. Its inner fixed point continues below the target's fold, its Hopf curve with it | `plot_rossler_plane.py` (panel (d), joined with the next row) |
+| `rossler_ac_zh_rc_low_mixture` | the same window continued downwards in c (0.01 ... 0.25, the same a grid and step: the two runs form one regular grid), 533 points | `plot_rossler_plane.py` (panel (d)) |
+| `rossler_ac_zh_rc_fixed_points` | the mixture's own fixed points on the joined corner (a 0.066 ... 0.266 x c 0.01 ... 1.17), tracked downwards in c column by column (Newton with continuation; the fold refined by bisection): every fixed point with its multipliers, per column the Hopf point of the inner fixed point and the fold where its two fixed points annihilate, and the RC's own Zero-Hopf point, where the inner fixed point's complex pair reaches modulus 1 on the fold: (0.238, 0.098) against the target's (0.2, 0.4) | `plot_rossler_plane.py` (panel (d): the RC's Hopf curve, fold and Zero-Hopf point) |
 | `rossler_ac_curves` | the analytic bifurcation curves: the Hopf curves of P2 and P1, the fold c = 2 sqrt(ab), the Zero-Hopf point | `plot_rossler_plane.py` |
 | `rossler_ac_diag_truth`, `rossler_ac_diag_mixture` | the diagonal from the vertex (0.12, 2) through the textbook point (0.2, 5.7) to c = 12, 201 points | `plot_rossler_diag.py` |
 | `rossler_ac_sections_plane_truth`, `..._mixture` | the long first-return maps (Barrio's section) of every chaotic or unresolved point of the two planes, and the kind of each: spiral / screw / funnel (banded or monotone: other) | `plot_rossler_plane.py` (the chaotic points coloured by their kind) |
@@ -73,7 +75,7 @@ Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X,
 | `rossler_ac_plane_truth` | 75 min (14) | `lorenz_x_pair` | 16 min (8) |
 | `rossler_ac_plane_mixture` | 2.8 h (10) | `lorenz_x_seeds` | 27 min (18) |
 | `rossler_ac_zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_x_models` | 5 min (6) |
-| `rossler_ac_zh_rc_mixture` | 38 min (28) | | |
+| `rossler_ac_zh_rc_mixture` / `_low_mixture` | 38 / 11 min (28) | `rossler_ac_zh_rc_fixed_points` | 1.5 min (14) |
 | | | `lorenz_x_pairs` | 2.9 h (30) |
 
 ## The protocol

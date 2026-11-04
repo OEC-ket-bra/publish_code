@@ -1,0 +1,620 @@
+{
+  "columns": [
+    {
+      "a": 0.066,
+      "hopf": [],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 1,
+      "n_c": 59,
+      "n_outside_box": 55,
+      "seconds": 24.3
+    },
+    {
+      "a": 0.071,
+      "hopf": [],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 1,
+      "n_c": 59,
+      "n_outside_box": 40,
+      "seconds": 32.9
+    },
+    {
+      "a": 0.076,
+      "hopf": [],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 1,
+      "n_c": 59,
+      "n_outside_box": 70,
+      "seconds": 41.2
+    },
+    {
+      "a": 0.081,
+      "hopf": [
+        1.1547
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 1,
+      "n_c": 59,
+      "n_outside_box": 36,
+      "seconds": 32.6
+    },
+    {
+      "a": 0.086,
+      "hopf": [
+        1.0869
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 41,
+      "seconds": 28.7
+    },
+    {
+      "a": 0.091,
+      "hopf": [
+        1.0238
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 43,
+      "seconds": 24.8
+    },
+    {
+      "a": 0.096,
+      "hopf": [
+        0.9647
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 86,
+      "seconds": 21.4
+    },
+    {
+      "a": 0.101,
+      "hopf": [
+        0.9091
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 135,
+      "seconds": 25.4
+    },
+    {
+      "a": 0.106,
+      "hopf": [
+        0.8568
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 131,
+      "seconds": 24.8
+    },
+    {
+      "a": 0.111,
+      "hopf": [
+        0.8071
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 117,
+      "seconds": 29.7
+    },
+    {
+      "a": 0.116,
+      "hopf": [
+        0.7599
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 107,
+      "seconds": 32.0
+    },
+    {
+      "a": 0.121,
+      "hopf": [
+        0.7149
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 108,
+      "seconds": 30.9
+    },
+    {
+      "a": 0.126,
+      "hopf": [
+        0.6718
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 103,
+      "seconds": 32.8
+    },
+    {
+      "a": 0.131,
+      "hopf": [
+        0.6304
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 96,
+      "seconds": 30.5
+    },
+    {
+      "a": 0.136,
+      "hopf": [
+        0.5906
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 56,
+      "seconds": 20.6
+    },
+    {
+      "a": 0.141,
+      "hopf": [
+        0.5522
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 20.9
+    },
+    {
+      "a": 0.146,
+      "hopf": [
+        0.5151
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 19.5
+    },
+    {
+      "a": 0.151,
+      "hopf": [
+        0.4791
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 22.1
+    },
+    {
+      "a": 0.156,
+      "hopf": [
+        0.4441
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 19.3
+    },
+    {
+      "a": 0.161,
+      "hopf": [
+        0.4101
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 24.5
+    },
+    {
+      "a": 0.166,
+      "hopf": [
+        0.377
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 21.0
+    },
+    {
+      "a": 0.171,
+      "hopf": [
+        0.3449
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 22.9
+    },
+    {
+      "a": 0.176,
+      "hopf": [
+        0.3135
+      ],
+      "fold": null,
+      "lowest_c": 0.01,
+      "n_at_lowest": 2,
+      "n_c": 59,
+      "n_outside_box": 59,
+      "seconds": 23.1
+    },
+    {
+      "a": 0.181,
+      "hopf": [
+        0.2832
+      ],
+      "fold": 0.0118,
+      "lowest_c": 0.03,
+      "n_at_lowest": 2,
+      "n_c": 58,
+      "n_outside_box": 58,
+      "fold_grid": 0.02,
+      "fold_interval": [
+        0.01172,
+        0.01188
+      ],
+      "inner_pair_mod_at_fold": 0.9990113589337377,
+      "inner_stable_at_fold": true,
+      "seconds": 29.6
+    },
+    {
+      "a": 0.186,
+      "hopf": [
+        0.2538
+      ],
+      "fold": 0.02008,
+      "lowest_c": 0.03,
+      "n_at_lowest": 2,
+      "n_c": 58,
+      "n_outside_box": 54,
+      "fold_grid": 0.02,
+      "fold_interval": [
+        0.02,
+        0.02016
+      ],
+      "inner_pair_mod_at_fold": 0.9990882914655782,
+      "inner_stable_at_fold": true,
+      "seconds": 26.5
+    },
+    {
+      "a": 0.191,
+      "hopf": [
+        0.2257
+      ],
+      "fold": 0.02836,
+      "lowest_c": 0.03,
+      "n_at_lowest": 2,
+      "n_c": 58,
+      "n_outside_box": 59,
+      "fold_grid": 0.02,
+      "fold_interval": [
+        0.02828,
+        0.02844
+      ],
+      "inner_pair_mod_at_fold": 0.999188310565178,
+      "inner_stable_at_fold": true,
+      "seconds": 30.0
+    },
+    {
+      "a": 0.196,
+      "hopf": [
+        0.199
+      ],
+      "fold": 0.03633,
+      "lowest_c": 0.05,
+      "n_at_lowest": 2,
+      "n_c": 57,
+      "n_outside_box": 59,
+      "fold_grid": 0.04,
+      "fold_interval": [
+        0.03625,
+        0.03641
+      ],
+      "inner_pair_mod_at_fold": 0.999268250739105,
+      "inner_stable_at_fold": true,
+      "seconds": 28.3
+    },
+    {
+      "a": 0.201,
+      "hopf": [
+        0.1743
+      ],
+      "fold": 0.0443,
+      "lowest_c": 0.05,
+      "n_at_lowest": 2,
+      "n_c": 57,
+      "n_outside_box": 55,
+      "fold_grid": 0.04,
+      "fold_interval": [
+        0.04422,
+        0.04437
+      ],
+      "inner_pair_mod_at_fold": 0.99936474838499,
+      "inner_stable_at_fold": true,
+      "seconds": 26.2
+    },
+    {
+      "a": 0.206,
+      "hopf": [
+        0.1518
+      ],
+      "fold": 0.05195,
+      "lowest_c": 0.07,
+      "n_at_lowest": 2,
+      "n_c": 56,
+      "n_outside_box": 51,
+      "fold_grid": 0.06,
+      "fold_interval": [
+        0.05188,
+        0.05203
+      ],
+      "inner_pair_mod_at_fold": 0.9994425612029387,
+      "inner_stable_at_fold": true,
+      "seconds": 18.2
+    },
+    {
+      "a": 0.211,
+      "hopf": [
+        0.1324
+      ],
+      "fold": 0.05961,
+      "lowest_c": 0.07,
+      "n_at_lowest": 2,
+      "n_c": 56,
+      "n_outside_box": 47,
+      "fold_grid": 0.06,
+      "fold_interval": [
+        0.05953,
+        0.05969
+      ],
+      "inner_pair_mod_at_fold": 0.9995355464022064,
+      "inner_stable_at_fold": true,
+      "seconds": 19.2
+    },
+    {
+      "a": 0.216,
+      "hopf": [
+        0.1166
+      ],
+      "fold": 0.06711,
+      "lowest_c": 0.07,
+      "n_at_lowest": 2,
+      "n_c": 56,
+      "n_outside_box": 0,
+      "fold_grid": 0.06,
+      "fold_interval": [
+        0.06703,
+        0.06719
+      ],
+      "inner_pair_mod_at_fold": 0.9996242817569128,
+      "inner_stable_at_fold": true,
+      "seconds": 18.5
+    },
+    {
+      "a": 0.221,
+      "hopf": [
+        0.1051
+      ],
+      "fold": 0.07445,
+      "lowest_c": 0.09,
+      "n_at_lowest": 2,
+      "n_c": 55,
+      "n_outside_box": 0,
+      "fold_grid": 0.08,
+      "fold_interval": [
+        0.07438,
+        0.07453
+      ],
+      "inner_pair_mod_at_fold": 0.9997099478675161,
+      "inner_stable_at_fold": true,
+      "seconds": 19.4
+    },
+    {
+      "a": 0.226,
+      "hopf": [
+        0.0985
+      ],
+      "fold": 0.08164,
+      "lowest_c": 0.09,
+      "n_at_lowest": 2,
+      "n_c": 55,
+      "n_outside_box": 49,
+      "fold_grid": 0.08,
+      "fold_interval": [
+        0.08156,
+        0.08172
+      ],
+      "inner_pair_mod_at_fold": 0.9997914826971077,
+      "inner_stable_at_fold": true,
+      "seconds": 23.0
+    },
+    {
+      "a": 0.231,
+      "hopf": [
+        0.0973
+      ],
+      "fold": 0.08883,
+      "lowest_c": 0.09,
+      "n_at_lowest": 2,
+      "n_c": 55,
+      "n_outside_box": 59,
+      "fold_grid": 0.08,
+      "fold_interval": [
+        0.08875,
+        0.08891
+      ],
+      "inner_pair_mod_at_fold": 0.9998839385008403,
+      "inner_stable_at_fold": true,
+      "seconds": 22.3
+    },
+    {
+      "a": 0.236,
+      "hopf": [],
+      "fold": 0.09586,
+      "lowest_c": 0.11,
+      "n_at_lowest": 2,
+      "n_c": 54,
+      "n_outside_box": 0,
+      "fold_grid": 0.1,
+      "fold_interval": [
+        0.09578,
+        0.09594
+      ],
+      "inner_pair_mod_at_fold": 0.9999713708053835,
+      "inner_stable_at_fold": true,
+      "seconds": 21.5
+    },
+    {
+      "a": 0.241,
+      "hopf": [],
+      "fold": 0.10273,
+      "lowest_c": 0.11,
+      "n_at_lowest": 2,
+      "n_c": 54,
+      "n_outside_box": 0,
+      "fold_grid": 0.1,
+      "fold_interval": [
+        0.10266,
+        0.10281
+      ],
+      "inner_pair_mod_at_fold": 1.0000545083050634,
+      "inner_stable_at_fold": false,
+      "seconds": 21.5
+    },
+    {
+      "a": 0.246,
+      "hopf": [],
+      "fold": 0.10945,
+      "lowest_c": 0.11,
+      "n_at_lowest": 2,
+      "n_c": 54,
+      "n_outside_box": 59,
+      "fold_grid": 0.1,
+      "fold_interval": [
+        0.10938,
+        0.10953
+      ],
+      "inner_pair_mod_at_fold": 1.000128802559298,
+      "inner_stable_at_fold": false,
+      "seconds": 23.2
+    },
+    {
+      "a": 0.251,
+      "hopf": [],
+      "fold": 0.11617,
+      "lowest_c": 0.13,
+      "n_at_lowest": 2,
+      "n_c": 53,
+      "n_outside_box": 46,
+      "fold_grid": 0.12,
+      "fold_interval": [
+        0.11609,
+        0.11625
+      ],
+      "inner_pair_mod_at_fold": 1.0002153731336445,
+      "inner_stable_at_fold": false,
+      "seconds": 21.7
+    },
+    {
+      "a": 0.256,
+      "hopf": [],
+      "fold": 0.12289,
+      "lowest_c": 0.13,
+      "n_at_lowest": 2,
+      "n_c": 53,
+      "n_outside_box": 59,
+      "fold_grid": 0.12,
+      "fold_interval": [
+        0.12281,
+        0.12297
+      ],
+      "inner_pair_mod_at_fold": 1.000312773523374,
+      "inner_stable_at_fold": false,
+      "seconds": 16.3
+    },
+    {
+      "a": 0.261,
+      "hopf": [],
+      "fold": 0.12945,
+      "lowest_c": 0.13,
+      "n_at_lowest": 2,
+      "n_c": 53,
+      "n_outside_box": 51,
+      "fold_grid": 0.12,
+      "fold_interval": [
+        0.12938,
+        0.12953
+      ],
+      "inner_pair_mod_at_fold": 1.0004009512077814,
+      "inner_stable_at_fold": false,
+      "seconds": 21.6
+    },
+    {
+      "a": 0.266,
+      "hopf": [],
+      "fold": 0.13586,
+      "lowest_c": 0.15,
+      "n_at_lowest": 2,
+      "n_c": 52,
+      "n_outside_box": 55,
+      "fold_grid": 0.14,
+      "fold_interval": [
+        0.13578,
+        0.13594
+      ],
+      "inner_pair_mod_at_fold": 1.0004829436792435,
+      "inner_stable_at_fold": false,
+      "seconds": 21.0
+    }
+  ],
+  "zero_hopf": [
+    0.2377,
+    0.0982
+  ],
+  "zero_hopf_how": "the inner fixed point's complex pair reaches modulus 1 on the fold",
+  "grid": {
+    "a": [
+      0.066,
+      0.266,
+      0.005
+    ],
+    "c": [
+      0.01,
+      1.17,
+      0.02
+    ]
+  },
+  "seconds": 90.3
+}
