@@ -65,7 +65,7 @@
     "workers": 24
   },
   "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_models.json",
-  "git_commit": "5e03bd451fdf4daf3c4bdc18ec37ea24c228933f-dirty",
+  "git_commit": "7a622fbd6738fee586f1e726e9e88986a34161dd",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -77,7 +77,7 @@
     "rollout_steps": 15231,
     "rollout_transient": 7616,
     "le_steps": 20309,
-    "max_extensions": 16
+    "max_extensions": 3
   },
   "record": {
     "warm": 100,
@@ -90,6 +90,6 @@
     0.0,
     0.0
   ],
-  "workers": 24,
+  "workers": 4,
   "smoke": false
 }
