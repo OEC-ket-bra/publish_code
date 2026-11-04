@@ -1,0 +1,14 @@
+{
+  "experiment": "lorenz_full_seeds",
+  "kind": "lorenz_full_seeds",
+  "description": "Fig. 1 over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_line / lorenz_full_gain, run by the same code on grids that are subsets of theirs; the events of every seed",
+  "line": "lorenz_full_line",
+  "gain": "lorenz_full_gain",
+  "truth": "lorenz_full_truth",
+  "seeds": [0, 19],
+  "grids": {
+    "line": {"lo": 0.0, "hi": 45.0, "step": 0.2},
+    "gain": {"lo": 0.6, "hi": 1.15, "step": 0.005}
+  },
+  "workers": 28
+}

@@ -8,6 +8,9 @@ Kinds (``"kind"`` in the config):
     seeds   the pair over many reservoir seeds (A_0 and W_in's direction only): the route of every seed and its class
     models  one single model at every rho of a list (the rho line): the reproduction checks of each
     pairs   every pair of successful single models of a ``models`` run, swept on a coarse grid: the events of each pair
+    lorenz_full        Fig. 1: the fully observed Lorenz line (two samples mixed), gain (one sample at feedback gain eps) or target
+    lorenz_full_seeds  Fig. 1 over reservoir seeds: the line and the gain of every seed by the same code, and their events
+    rossler_*          Fig. 2: single models, the (a, c) plane and paths, sections, the analytic curves
 
 Outputs go to outputs/<experiment>/metrics/ (committed: the numbers the paper quotes) and outputs/<experiment>/raw/ (not
 tracked: reservoir, readouts, orbits). ``--smoke`` runs a handful of grid points / seeds into outputs/<experiment>-smoke/.
@@ -269,7 +272,7 @@ def run_models(cfg, out: OutputDir, workers, smoke):
     np.savez_compressed(out.raw / "models.npz", **{f"W_out_{k:g}": v for k, v in W.items()}, **{f"states_{k:g}": v for k, v in St.items()}, rhos=np.array(rhos), Q=res.q, R=res.r, Cin=res.c_in)
     out.write_json("models.json", {"rows": rows}); out.write_csv("models.csv", [model_summary(x) for x in rows])
     for x in rows:
-        print(f"  rho {x['rho']:5g} {x['regime'][:9]:9s} {'OK ' if x['success'] else 'bad'} fit {x['fit']:.1e} label {x['label']:12s} LS {np.round(x['loop_ls'], 2).tolist()} truth {np.round(x['truth_ls'], 2).tolist()}", flush=True)
+        print(f"  rho {x['rho']:5g} {x['regime'][:9]:9s} {'OK ' if x['success'] else 'bad'} fit {x['fit']:.1e} label {x.get('label') or '-':12s} LS {np.round(x['loop_ls'], 2).tolist()} truth {np.round(x['truth_ls'], 2).tolist()}", flush=True)
     print(f"== {sum(x['success'] for x in rows)}/{len(rows)} reproduce; {time.time() - t0:.0f} s")
 
 
@@ -638,10 +641,66 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
     print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
     print(f"transient chaos [x, median, max lifetime (tu)]: {ev['transient_chaos']}", flush=True)
+    return ev, checks
+
+
+def first_above(xs, x0):
+    """The first of the crossings ``xs`` above ``x0`` (the samples' end of the sweep), or None."""
+    return next((x for x in sorted(xs) if x > x0), None)
+
+
+def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
+    """Fig. 1 over reservoir seeds: A_0 changes, and with it the eigenvectors that make W_in; nothing else. For every seed, the line and
+    the gain of Fig. 1 -- the configs named by ``line`` and ``gain``, run by the same code (run_lorenz_full) on this config's grids, which
+    are subsets of Fig. 1's -- each laid out as a Fig. 1 run in outputs/<experiment>_s<seed>_<method>/ (not committed; the seed's figure:
+    scripts/plot_lorenz_full.py --line <experiment>_s<seed>_line --gain <experiment>_s<seed>_gain). Writes seeds.csv (the events of every
+    seed and method), seeds.json (the same with the label of every grid point) and summary.json (each event over the seeds)."""
+    seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
+    if smoke:
+        seeds = seeds[:2]
+    cdir = Path(__file__).resolve().parents[1] / "configs"
+    subs = {m: dict(load_config(cdir / f"{cfg[m]}.json"), grid=cfg["grids"][m], _path=cfg.get("_path")) for m in ("line", "gain")}
+    truth = json.load(open(OUTPUTS / cfg["truth"] / "metrics" / "events.json", encoding="utf-8"))
+    out.snapshot(cfg, {"methods": {m: {k: v for k, v in s.items() if not k.startswith("_")} for m, s in subs.items()}, "seeds": seeds, "workers": workers, "smoke": smoke})
+    print(f"Fig. 1 over seeds {seeds[0]}-{seeds[-1]}: line {subs['line']['grid']}, gain {subs['gain']['grid']}, {workers} workers", flush=True)
+    t0 = time.time(); res_rows = []
+    for s in seeds:
+        for m, sub in subs.items():
+            c = dict(sub, reservoir=dict(sub["reservoir"], seed=int(s)), experiment=f"{out.root.name}_s{s}_{m}")
+            _F.clear()                                      # the main process's reservoir and models are those of the previous seed
+            ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
+            top = 1.0 if m == "gain" else max(float(v) for v in c["samples"])      # where the samples sit: eps = 1 on the gain axis
+            res_rows.append({"seed": int(s), "method": m, "fits": checks, "events": ev, "hopf_C+_above": first_above(ev["hopf_C+"], top),
+                             "hopf_C-_above": first_above(ev["hopf_C-"], top)})
+            print(f"== seed {s:2d} {m}: origin unstable {ev['origin_unstable']}, homoclinic {ev['homoclinic'][:2]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, "
+                  f"leaves from {ev['leaves_from']}, transient chaos at {[t[0] for t in ev['transient_chaos']]}", flush=True)
+    out.write_json("seeds.json", {"seeds": seeds, "truth_line": {k: truth.get(k) for k in ("origin_unstable", "homoclinic", "hopf", "chaos_from", "transient_chaos")}, "rows": res_rows})
+
+    def count(ev, lab):
+        return sum(1 for _, q in ev["labels"] if q == lab)
+    out.write_csv("seeds.csv", [{"seed": r["seed"], "method": r["method"], "fit_max": max(v["fit"] for v in r["fits"].values()), "origin_unstable": r["events"]["origin_unstable"],
+                                 "mirror_pair_from": r["events"]["mirror_pair_from"], "homoclinic": np.asarray(r["events"]["homoclinic"][0] if r["events"]["homoclinic"] else [], float),
+                                 "n_homoclinic_flips": len(r["events"]["homoclinic"]), "hopf_C+": np.asarray(r["events"]["hopf_C+"], float), "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
+                                 "hopf_C+_above": r["hopf_C+_above"], "hopf_C-_above": r["hopf_C-_above"], "chaos_from": r["events"]["chaos_from"], "leaves_from": r["events"]["leaves_from"],
+                                 "transient_chaos": np.asarray([t[0] for t in r["events"]["transient_chaos"]], float), "n_chaotic": count(r["events"], "chaotic"),
+                                 "n_diverged": count(r["events"], "diverged"), "n_saturated": count(r["events"], "saturated"), "n_unresolved": count(r["events"], "unresolved"),
+                                 "seconds": r["events"]["seconds"]} for r in res_rows])
+    summ = {"seeds": seeds, "seconds": round(time.time() - t0, 1)}
+    for m in subs:
+        rr = [r for r in res_rows if r["method"] == m]; summ[m] = {}
+        for key, get in (("origin_unstable", lambda r: r["events"]["origin_unstable"]), ("homoclinic_first_flip", lambda r: r["events"]["homoclinic"][0][1] if r["events"]["homoclinic"] else None),
+                         ("hopf_C+_above", lambda r: r["hopf_C+_above"]), ("hopf_C-_above", lambda r: r["hopf_C-_above"]), ("chaos_from", lambda r: r["events"]["chaos_from"]),
+                         ("leaves_from", lambda r: r["events"]["leaves_from"])):
+            v = {r["seed"]: get(r) for r in rr}; f = [x for x in v.values() if x is not None]
+            summ[m][key] = {"found": len(f), "of": len(rr), "median": float(np.median(f)) if f else None, "min": min(f) if f else None, "max": max(f) if f else None, "by_seed": v}
+        print(f"== {m}: " + "; ".join(f"{k} {d['found']}/{d['of']} median {d['median']} [{d['min']}, {d['max']}]" for k, d in summ[m].items()), flush=True)
+    out.write_json("summary.json", summ)
+    print(f"done in {summ['seconds']} s", flush=True)
 
 
 KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,
-         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves, "lorenz_full": run_lorenz_full}
+         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves, "lorenz_full": run_lorenz_full,
+         "lorenz_full_seeds": run_lorenz_full_seeds}
 
 
 def main() -> int:
