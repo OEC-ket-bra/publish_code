@@ -374,25 +374,17 @@ def column_events(rows, c_values, fold_refined=None):
 
 
 def zero_hopf_of(events):
-    """Where the inner fixed point's lowest Hopf point meets the fold along a: the mixture's own Zero-Hopf point, as (point, how). Either
-    the difference Hopf - fold changes sign between neighbouring columns (linear interpolation), or the Hopf curve ends on the fold: the
-    last column with a Hopf point above the fold is followed by one with the fold alone (the inner fixed point unstable at the fold) --
-    then the difference is extrapolated to zero from the last two columns with both, clamped to that pair of columns. (None, None)
-    when neither happens."""
+    """The mixture's own Zero-Hopf point, as (point, how): the point of the fold where the inner fixed point's complex pair has modulus 1
+    (``inner_pair_mod_at_fold`` crossing 1 between neighbouring columns, a and the fold's c linearly interpolated); failing that (no
+    refined fold), where the difference Hopf - fold changes sign between neighbouring columns. (None, None) when neither happens."""
     ev = sorted(events, key=lambda e: e["a"])
+    on_fold = [(e["a"], e["fold"], e["inner_pair_mod_at_fold"]) for e in ev if e.get("fold") is not None and e.get("inner_pair_mod_at_fold") is not None]
+    for (a0, f0, m0), (a1, f1, m1) in zip(on_fold[:-1], on_fold[1:]):
+        if (m0 - 1.0) * (m1 - 1.0) <= 0 and m0 != m1 and a1 - a0 < 1.5 * min(np.diff([q[0] for q in on_fold])):
+            t = (1.0 - m0) / (m1 - m0); return [round(a0 + t * (a1 - a0), 4), round(f0 + t * (f1 - f0), 4)], "the inner fixed point's complex pair reaches modulus 1 on the fold"
     pts = [(e["a"], min(e["hopf"]), e["fold"]) for e in ev if e["hopf"] and e["fold"] is not None]
     for (a0, h0, f0), (a1, h1, f1) in zip(pts[:-1], pts[1:]):
         d0, d1 = h0 - f0, h1 - f1
         if d0 * d1 <= 0 and d0 != d1:
             t = d0 / (d0 - d1); return [round(a0 + t * (a1 - a0), 4), round(f0 + t * (f1 - f0), 4)], "the difference Hopf - fold changes sign between columns"
-    for e0, e1 in zip(ev[:-1], ev[1:]):
-        if e0["hopf"] and e0["fold"] is not None and not e1["hopf"] and e1["fold"] is not None and e1.get("inner_stable_at_fold") is False:
-            a0, h0, f0, a1, f1 = e0["a"], min(e0["hopf"]), e0["fold"], e1["a"], e1["fold"]
-            prev = [p for p in pts if p[0] < a0]
-            if prev and (prev[-1][1] - prev[-1][2]) > (h0 - f0) > 0:
-                am, hm, fm = prev[-1]; t = (h0 - f0) / ((hm - fm) - (h0 - f0)); a_zh = min(a0 + t * (a0 - am), a1)
-            else:
-                a_zh = 0.5 * (a0 + a1)
-            t1 = (a_zh - a0) / (a1 - a0); return [round(a_zh, 4), round(f0 + t1 * (f1 - f0), 4)], "the Hopf curve ends on the fold between columns"
     return None, None
-
