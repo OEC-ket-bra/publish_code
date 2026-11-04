@@ -24,7 +24,8 @@
     "windows": {
       "rollout_steps": 6000,
       "rollout_transient": 1500,
-      "le_steps": 4000
+      "le_steps": 4000,
+      "max_extensions": 16
     },
     "pair": [
       25.0,
@@ -43,8 +44,8 @@
     "stop_when_all_diverged": false,
     "workers": 16
   },
-  "config_file": "configs/lorenz_x_pair.json",
-  "git_commit": "5832ef2eb5aed32ad7f447cb8b79f3a148cc003f-dirty",
+  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/lorenz_x_pair.json",
+  "git_commit": "b6e575291ed330eb9bac9d81944365f86e439fae-dirty",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -76,7 +77,7 @@
     "rollout_steps": 6000,
     "rollout_transient": 1500,
     "le_steps": 4000,
-    "max_extensions": 3
+    "max_extensions": 16
   },
   "records": {
     "warm_attractor": 1000,

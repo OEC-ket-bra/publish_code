@@ -22,7 +22,8 @@ the first and is ignored by the other two (the mixture's weights and the target'
    unless its leading exponent is below ``-chaos_high``: contracting in every direction, such an orbit is still
    converging, and Newton from where the Lyapunov run left it decides between ``fixed point`` and ``unresolved``; a
    tail that has not settled, or a point sitting at an unstable fixed point, is followed for another rollout window
-   and looked at again, up to ``max_extensions`` times, after which it is read as it is. An orbit that leaves the
+   and looked at again, up to ``max_extensions`` times; a tail that has still not settled after the last one (an orbit
+   leaving a weakly unstable fixed point slowly, say) is recorded as ``unresolved`` and not classified. An orbit that leaves the
    target while it is followed, or during its Lyapunov window, was a transient and is counted as diverged or
    saturated. Groups that landed on the same attractor after being followed are merged. The groups are then ranked:
    those reached from the training starts first (the basin the data lives in), then by complexity (chaotic > torus >
@@ -249,10 +250,8 @@ def settle(model, eps, tail, state, windows: Windows, th: Thresholds, channel: i
             unstable_point = point and near
         if not unstable_point and is_settled(stats, th):
             return "stationary", tail, state, stats, None, n_ext
-        if n_ext >= windows.max_extensions:
-            if unstable_point:
-                return "unresolved", tail, state, stats, f, n_ext
-            return "stationary", tail, state, stats, None, n_ext
+        if n_ext >= windows.max_extensions:              # still not settled after the whole budget: not read as an attractor
+            return "unresolved", tail, state, stats, f if unstable_point else None, n_ext
         tail, state, left = _follow(model, eps, state, windows, th, reach, centre)
         if left is not None:
             return left, tail, state, stats, None, n_ext

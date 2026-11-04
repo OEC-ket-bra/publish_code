@@ -249,8 +249,12 @@ KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": ru
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("config"); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--workers", type=int, default=0); args = ap.parse_args()
-    cfg = load_config(args.config); name = cfg["experiment"] + ("-smoke" if args.smoke else ""); workers = args.workers or int(cfg.get("workers", 1))
+    ap.add_argument("config"); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=None, help="override the reservoir seed (output: <experiment>_s<seed>; for inspecting one seed of a seed study)"); args = ap.parse_args()
+    cfg = load_config(args.config); name = cfg["experiment"]; workers = args.workers or int(cfg.get("workers", 1))
+    if args.seed is not None:
+        cfg["reservoir"] = dict(cfg["reservoir"], seed=int(args.seed)); name += f"_s{args.seed}"
+    name += "-smoke" if args.smoke else ""
     out = OutputDir(name); print(f"experiment {name} ({cfg['kind']}) -> {out.root}", flush=True)
     KINDS[cfg["kind"]](cfg, out, max(1, workers), args.smoke)
     return 0

@@ -47,8 +47,8 @@ rho,s,label,n_starts,n_diverged,n_saturated,n_attractors
 24.25,-0.15,chaotic,10,0,0,2
 24.5,-0.1,chaotic,10,0,0,1
 24.75,-0.05,chaotic,10,0,0,1
-25.0,0.0,chaotic,18,0,0,5
-25.25,0.05,chaotic,18,0,0,2
+25.0,0.0,chaotic,18,0,0,1
+25.25,0.05,chaotic,18,0,0,1
 25.5,0.1,chaotic,18,0,0,1
 25.75,0.15,chaotic,18,0,0,1
 26.0,0.2,chaotic,18,0,0,1

@@ -4,7 +4,7 @@
   "description": "The pair (25, 30) over reservoir seeds 0-19 (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
   "reservoir": {"seed": 0, "n": 300, "spectral_radius": 0.5, "theta_over_pi": 0.03125, "rule": "top2", "gain": 1.0, "bias": 0.01},
   "records": {"warm_attractor": 1000, "warm_transient": 100, "rows": 2000, "check": 3000, "rows_test": 4000, "truth_tu": 1000.0, "long_tail": 20000},
-  "windows": {"rollout_steps": 6000, "rollout_transient": 1500, "le_steps": 4000},
+  "windows": {"rollout_steps": 6000, "rollout_transient": 1500, "le_steps": 4000, "max_extensions": 16},
   "pair": [25.0, 30.0],
   "seeds": [0, 19],
   "grid": {"lo": 1.0, "hi": 36.0, "step": 0.5},

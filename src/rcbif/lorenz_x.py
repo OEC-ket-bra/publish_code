@@ -31,7 +31,7 @@ SUBSTEPS = 2                                                          # fixed DO
 IC = (1.0, 1.0, 1.0)                                                  # the attractor record's start ...
 TRANSIENT = 400.0                                                     # ... after this many time units
 WARM_ATTR, WARM_TRANS, ROWS, CHECK = 1000, 100, 2000, 3000            # warm-ups (attractor / transient), training rows, check rows
-WINDOWS = Windows(rollout_steps=6000, rollout_transient=1500, le_steps=4000)   # 120 / 30 / 80 time units
+WINDOWS = Windows(rollout_steps=6000, rollout_transient=1500, le_steps=4000, max_extensions=16)   # 120 / 30 / 80 time units; an unsettled orbit is followed for up to 16 more windows (1920 tu)
 CHANNEL = 0                                                           # the section coordinate of the classifier: maxima of x
 RHO_HOPF = SIGMA * (SIGMA + BETA + 3.0) / (SIGMA - BETA - 1.0)        # 24.7368: the subcritical Hopf bifurcation of C+-
 RHO_ATTR = 24.06                                                      # the chaotic attractor exists above this (end of chaos, going down)

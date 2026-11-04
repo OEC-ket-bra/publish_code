@@ -20,3 +20,6 @@ outputs/*-smoke/
 
 # run logs
 outputs/*.log
+
+# single-seed inspection runs (scripts/run.py --seed) are not committed
+outputs/*_s[0-9]*/
