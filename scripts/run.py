@@ -32,7 +32,8 @@ import numpy as np  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif import line, lorenz_x as L, routes, single  # noqa: E402
 from rcbif.io import OUTPUTS, OutputDir, load_config  # noqa: E402
-from rcbif.preshape import PreshapedReservoir, build_preshaped  # noqa: E402
+from rcbif import rossler_ac as R  # noqa: E402
+from rcbif.preshape import PreshapedReservoir, build_preshaped, build_symmetric  # noqa: E402
 from rcbif.windows import Windows  # noqa: E402
 
 
@@ -244,7 +245,75 @@ def run_pairs(cfg, out: OutputDir, workers, smoke):
     print(f"done in {time.time() - t0:.0f} s")
 
 
-KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs}
+# ------------------------------------------------------------------------------------------- the Rossler plane: single models
+def _rossler_reservoir(cfg, gain):
+    r = cfg["reservoir"]
+    return build_symmetric(r["seed"], gain=gain, n=r["n"], sr=r["spectral_radius"], d_in=3, bias=r["bias"], selection=r["selection"])
+
+
+def _job_rossler_truth(spec):
+    a, c = spec; t0 = time.time(); u = R.record(a, c)
+    if u is None:
+        return {"a": a, "c": c, "label": "record leaves", "seconds": 0.0}
+    row = {"a": a, "c": c, **R.measure_truth(a, c, u)}; row["seconds"] = round(time.time() - t0, 1)
+    return row
+
+
+def _job_rossler_single(spec):
+    cfg, gain, a, c = spec; t0 = time.time(); u = R.record(a, c)
+    if u is None:
+        return {"gain": gain, "a": a, "c": c, "label": "record leaves", "seconds": 0.0}
+    row, _ = R.measure_single(_rossler_reservoir(cfg, gain), a, c, u); row["gain"] = gain; row["seconds"] = round(time.time() - t0, 1)
+    return row
+
+
+def coarse(label):
+    return "periodic" if str(label).startswith("period") else str(label)
+
+
+def run_rossler_models(cfg, out: OutputDir, workers, smoke):
+    """Single models at a list of points of the Rossler (a, c) plane, for every input strength in the list: is each closed loop the
+    target (the same reading of the same point)? The targets are read once."""
+    if "grid" in cfg:                                   # a rectangular grid of (a, c) instead of a list of points
+        ga, gc = cfg["grid"]["a"], cfg["grid"]["c"]
+        pts = [(round(a, 6), round(c, 6)) for a in np.arange(ga[0], ga[1] + 1e-9, ga[2]) for c in np.arange(gc[0], gc[1] + 1e-9, gc[2])]
+    else:
+        pts = [tuple(map(float, p)) for p in cfg["points"]]
+    gains = [float(g) for g in cfg["input_strengths"]]
+    if smoke:
+        pts, gains = pts[:2], gains[:1]
+    out.snapshot(cfg, {"lambda1_gate": R.LAMBDA1_GATE, "windows": R.WINDOWS.__dict__, "record": R.RECORD, "dt": R.DT, "start": R.START, "workers": workers, "smoke": smoke})
+    print(f"Rossler plane, single models: {len(pts)} points x {len(gains)} input strengths, {workers} workers", flush=True); t0 = time.time()
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        truth_f = [ex.submit(_job_rossler_truth, p) for p in pts]
+        rc_f = [ex.submit(_job_rossler_single, (cfg, g, a, c)) for g in gains for a, c in pts]
+        truth = [f.result() for f in truth_f]; rows = [f.result() for f in rc_f]
+    tmap = {(t["a"], t["c"]): t for t in truth}
+    for r in rows:
+        t = tmap[(r["a"], r["c"])]; r["truth_label"] = t["label"]; r["truth_lambda1"] = t.get("lambda1")
+        r["match"] = r["label"] == t["label"]; r["match_coarse"] = coarse(r["label"]) == coarse(t["label"])
+    out.write_json("truth_points.json", {"rows": truth}); out.write_json("single_models.json", {"rows": rows})
+    keys = ("gain", "a", "c", "truth_label", "label", "match", "match_coarse", "truth_lambda1", "lambda1", "rank2_label", "n_attractors", "n_diverged", "n_saturated",
+            "fit", "vpt_lyapunov_times", "capped", "input_median", "input_p90", "state_median", "state_p90", "saturated_fraction", "reach", "seconds")
+    out.write_csv("single_models.csv", [{k: r.get(k) for k in keys} for r in rows])
+    summary = []
+    for g in gains:
+        rr = [r for r in rows if r["gain"] == g and r["label"] != "record leaves"]
+        summary.append({"gain": g, "points": len(rr), "match": sum(r["match"] for r in rr), "match_coarse": sum(r["match_coarse"] for r in rr),
+                        "diverged_or_saturated": sum(r["label"] in ("diverged", "saturated") for r in rr), "vpt_median_LT": float(np.median([r["vpt_lyapunov_times"] for r in rr])),
+                        "fit_median": float(np.median([r["fit"] for r in rr])), "input_median": float(np.median([r["input_median"] for r in rr])),
+                        "state_median": float(np.median([r["state_median"] for r in rr])), "saturated_fraction_max": float(np.max([r["saturated_fraction"] for r in rr]))})
+    out.write_csv("summary.csv", summary)
+    for t in truth if len(pts) <= 30 else []:
+        print(f"  truth ({t['a']:g}, {t['c']:g}): {t['label']}  lambda1 {t.get('lambda1')}  ({t['seconds']} s)", flush=True)
+    for r in (rows if len(pts) <= 30 else [r for r in rows if not r.get("match", True)]):
+        print(f"  gain {r['gain']:g} ({r['a']:g}, {r['c']:g}): RC {r['label']:12s} truth {r['truth_label']:12s} {'=' if r['match'] else ('~' if r['match_coarse'] else 'X')} | fit {r.get('fit', float('nan')):.1e} VPT {r.get('vpt_lyapunov_times', float('nan')):.1f} LT | input {r.get('input_median', float('nan')):.3f} state {r.get('state_median', float('nan')):.3f} sat {r.get('saturated_fraction', float('nan')):.3f}", flush=True)
+    for s_ in summary:
+        print(f"== gain {s_['gain']:g}: match {s_['match']}/{s_['points']} (coarse {s_['match_coarse']}), diverged/saturated {s_['diverged_or_saturated']}, VPT median {s_['vpt_median_LT']:.1f} LT, fit median {s_['fit_median']:.1e}, input median {s_['input_median']:.3f}, state median {s_['state_median']:.3f}, max saturated fraction {s_['saturated_fraction_max']:.3f}")
+    print(f"done in {time.time() - t0:.0f} s")
+
+
+KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models}
 
 
 def main() -> int:

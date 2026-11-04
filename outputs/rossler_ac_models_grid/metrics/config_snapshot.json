@@ -1,0 +1,59 @@
+{
+  "config": {
+    "experiment": "rossler_ac_models_grid",
+    "kind": "rossler_models",
+    "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model at every point of a coarse grid (a 0.05-0.39 by 0.02, c 1-12 by 0.5), for the candidate input strengths -- is each closed loop the target?",
+    "reservoir": {
+      "seed": 0,
+      "n": 300,
+      "spectral_radius": 0.5,
+      "selection": "low",
+      "bias": 0.01
+    },
+    "input_strengths": [
+      0.1,
+      0.3
+    ],
+    "grid": {
+      "a": [
+        0.05,
+        0.39,
+        0.02
+      ],
+      "c": [
+        1.0,
+        12.0,
+        0.5
+      ]
+    },
+    "workers": 28
+  },
+  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_models_grid.json",
+  "git_commit": "5e03bd451fdf4daf3c4bdc18ec37ea24c228933f-dirty",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "lambda1_gate": 0.071589,
+  "windows": {
+    "rollout_steps": 15231,
+    "rollout_transient": 7616,
+    "le_steps": 20309,
+    "max_extensions": 16
+  },
+  "record": {
+    "warm": 100,
+    "rows": 6000,
+    "check": 6000
+  },
+  "dt": 0.05,
+  "start": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "workers": 28,
+  "smoke": false
+}

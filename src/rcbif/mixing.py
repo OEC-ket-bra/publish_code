@@ -22,7 +22,7 @@ class Loop:
     the classifier's constants, ``reach`` and ``centre`` (physical units) the divergence rule's scale, ``le_steps`` the default
     Lyapunov window, ``listen_steps`` the length of the constant-input listening that seeds Newton at an equilibrium."""
 
-    def __init__(self, res, w_outs, weights=None, *, dt, th, reach=40.0, centre=0.0, le_steps=4000, listen_steps=1000):
+    def __init__(self, res, w_outs, weights=None, *, dt, th, reach=40.0, centre=0.0, le_steps=4000, listen_steps=1000, training_series=None):
         w_outs = [np.asarray(W, float) for W in w_outs]; w = np.ones(1) if weights is None or len(w_outs) == 1 else np.asarray(weights, float)
         if len(w) != len(w_outs) or abs(float(np.sum(w)) - 1.0) > 1e-12:
             raise ValueError("one weight per readout, summing to 1")
@@ -31,6 +31,7 @@ class Loop:
         self.WsT = [np.ascontiguousarray(W.T) for W in self.Ws]; self.w_outT = np.ascontiguousarray(self.w_out.T); self.b = res.b
         self.dt = float(dt); self.size = res.n; self.th = th; self.le_steps = int(le_steps); self.listen_steps = int(listen_steps)
         self.reach = float(reach); self.centre = float(centre); self.blowup = np.inf
+        self.training_series = None if training_series is None else np.asarray(training_series, float)   # the data's centre for the divergence rule of the sweep
         self.cl = ClosedLoop(w_res=res.a, w_in=res.w_in, bias=res.b, w_out=self.w_out, dt=self.dt, training_states=np.zeros((0, res.n)),
                              training_series=np.zeros((0, 1)), gain=res.gain, input_kind="preshaped")
 

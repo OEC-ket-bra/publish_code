@@ -71,11 +71,34 @@ class PreshapedReservoir:
         return PreshapedReservoir(a=z["A"], w_in=z["W_in"], b=np.asarray(z["b"], float).ravel(), q=z["Q"], cfg=cfg)
 
 
-def build_preshaped(seed, gain=1.0, n=300, sr=0.5, theta=np.pi / 32, d_in=1, bias=0.01, rule="top2"):
-    """The deterministic preshaped reservoir; ``gain`` is the column norm of W_in (the series is in physical units)."""
+def symmetric_a0(seed, n=300, sr=0.5):
+    """The symmetric reservoir matrix A_0 every experiment starts from: uniform weights in [-1, 1] symmetrised, scaled to spectral
+    radius ``sr``; its eigenvalues ``lam`` (ascending), orthonormal eigenvectors ``v`` (sign-fixed), and the generator of the input
+    layer's coefficients (the second stream of the seed)."""
     rng_a, rng_in = (np.random.default_rng(s) for s in np.random.SeedSequence(int(seed)).spawn(2))
     raw = rng_a.uniform(-1.0, 1.0, (n, n)); a0 = (raw + raw.T) / 2.0
     lam, v = np.linalg.eigh(a0); scale = sr / float(np.max(np.abs(lam))); a0 = a0 * scale; lam = lam * scale; v = fix_signs(v)
+    return a0, lam, v, rng_in
+
+
+def build_symmetric(seed, gain=1.0, n=300, sr=0.5, d_in=3, bias=0.01, selection="low"):
+    """The reservoir of the full-observation experiments: A = A_0 itself (no preshaping); W_in = gain * [v_1, v_2, v_3], the
+    eigenvectors of the three most negative eigenvalues (``"low"``; ``"high"``: the three largest), one per observed coordinate
+    (each column of norm ``gain``, the input strength; the series is in physical units). A Q = Q R holds exactly with
+    R = diag(lambda_1, lambda_2, lambda_3), so the closed loop A + W_in W_out moves only the three eigenvalues of R + C M."""
+    a0, lam, v, _ = symmetric_a0(seed, n, sr)
+    idx = [0, 1, 2] if selection == "low" else [n - 1, n - 2, n - 3]
+    if d_in != 3:
+        raise ValueError("the full-observation input layer is one eigenvector per coordinate, d = 3")
+    q = v[:, idx]; w_in = float(gain) * q
+    cfg = dict(seed=int(seed), n=n, sr=sr, d_in=d_in, gain=float(gain), bias=bias, selection=selection, kind="symmetric",
+               eigenvalues=[float(lam[i]) for i in idx])
+    return PreshapedReservoir(a=a0, w_in=w_in, b=bias * np.ones(n), q=q, cfg=cfg, lam0=lam, a0=a0)
+
+
+def build_preshaped(seed, gain=1.0, n=300, sr=0.5, theta=np.pi / 32, d_in=1, bias=0.01, rule="top2"):
+    """The deterministic preshaped reservoir; ``gain`` is the column norm of W_in (the series is in physical units)."""
+    a0, lam, v, rng_in = symmetric_a0(seed, n, sr)
     if rule == "top2":
         i, j, k = n - 1, n - 2, n - 3                         # replaced: the two largest; third direction: the next
     elif rule == "bottom2":
@@ -92,6 +115,13 @@ def build_preshaped(seed, gain=1.0, n=300, sr=0.5, theta=np.pi / 32, d_in=1, bia
 
 
 # ------------------------------------------------------------------------------------------- driving and the readout
+def drive_series(res, u):
+    """states[t] has seen u_0 .. u_{t-1} (states[0] = 0) and predicts u_t, for a series u of shape (T, d); one extra row after the last input."""
+    u = np.asarray(u, float)
+    s, _ = drive(res.w_in, res.a, res.b, np.vstack([u, u[-1:]]), 0, u.shape[0] + 1)
+    return s
+
+
 def drive_states(res, x):
     """states[t] has seen x_0 .. x_{t-1} (states[0] = 0) and predicts x_t; one extra row after the last input."""
     x = np.asarray(x, float).reshape(-1, 1)
