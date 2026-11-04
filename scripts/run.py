@@ -34,6 +34,7 @@ from rcbif import line, lorenz_x as L, routes, single  # noqa: E402
 from rcbif.io import OUTPUTS, OutputDir, load_config  # noqa: E402
 from rcbif import rossler_ac as R  # noqa: E402
 from rcbif import rossler_plane as RP  # noqa: E402
+from rcbif import lorenz_full as LF  # noqa: E402
 from rcbif.preshape import PreshapedReservoir, build_preshaped, build_symmetric  # noqa: E402
 from rcbif.windows import Windows  # noqa: E402
 
@@ -509,17 +510,95 @@ def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
     print(f"analytic: Hopf P2 {len(res['hopf_P2'])} points, Hopf P1 {len(res['hopf_P1'])}, fold {len(res['fold'])}; Zero-Hopf {res['zero_hopf']}", flush=True)
 
 
+# --------------------------------------------------------------------------------------------------- Lorenz, fully observed
+_F = {}
+
+
+def _init_full(cfg):
+    if "res" not in _F:
+        r = cfg["reservoir"]; res = build_symmetric(r["seed"], gain=float(cfg["input_strength"]), n=r["n"], sr=r["spectral_radius"], d_in=3, bias=r["bias"], selection=r["selection"])
+        _F["res"] = res; _F["models"] = {float(rho): LF.train(res, float(rho)) for rho in cfg["samples"]}
+
+
+def _job_full(spec):
+    cfg, x = spec; _init_full(cfg); res = _F["res"]; t0 = time.time()
+    if cfg["method"] == "truth":
+        out = LF.measure_truth(x); me = []
+    elif cfg["method"] == "gain":
+        rho = float(cfg["samples"][0]); W, fit, S, T = _F["models"][rho]; loop = LF.single_loop(res, W, S, T)
+        out = LF.measure_gain(loop, x); me = res.moving_eigs(x * W)
+    else:
+        rA, rB = (float(v) for v in cfg["samples"]); WA, _, SA, TA = _F["models"][rA]; WB, _, SB, TB = _F["models"][rB]; T = np.vstack([TA, TB]); S = np.vstack([SA, SB])
+        out = LF.measure_line(res, WA, WB, rA, rB, x, S[LF.even_rows(S.shape[0])], max(LF.reach_of(TA), LF.reach_of(TB)), T); s_ = (x - rA) / (rB - rA)
+        me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
+    row, sec, tail = LF.point_row(out, x); row["moving_eigs"] = [complex(v) for v in me]; row["seconds"] = round(time.time() - t0, 1)
+    return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail[::2], np.float32))
+
+
+def full_events(rows, method):
+    """The events along the sweep, read off the census and the labels: where the origin loses stability (its leading multiplier through
+    1), where the mirror pair C+- appears and where its complex pair crosses the unit circle (Hopf), and where the rank-1 label first
+    becomes chaotic and first leaves the target (diverged / saturated), scanning upward."""
+    ev = {}
+
+    def lead(r, cls):
+        f = [q for q in r["fixed_points"] if q["class"] == cls and q["saturation"] < 0.5]
+        return f[0] if f else None
+    o = [(r["x"], lead(r, "origin")) for r in rows]; o = [(x, f["mods"][0]) for x, f in o if f]
+    ev["origin_unstable"] = next((x1 for (x0, m0), (x1, m1) in zip(o[:-1], o[1:]) if m0 < 1.0 <= m1), None)
+    ev["mirror_pair_from"] = next((r["x"] for r in rows if lead(r, "mirror pair")), None)
+    h = [(r["x"], lead(r, "mirror pair")) for r in rows]; h = [(x, f["pair_mod"]) for x, f in h if f and f["pair_mod"] is not None]
+    ev["hopf"] = [round(x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0), 4) for (x0, m0), (x1, m1) in zip(h[:-1], h[1:]) if (m0 - 1.0) * (m1 - 1.0) < 0]
+    ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
+    ev["leaves_from"] = next((r["x"] for r in rows if r["label"] in ("diverged", "saturated") and r["x"] > (ev["chaos_from"] if ev["chaos_from"] is not None else -1e9)), None)
+    ev["labels"] = [[r["x"], r["label"]] for r in rows]
+    return ev
+
+
+def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
+    """Lorenz fully observed along one axis: ``method`` line (the two samples' models mixed along rho), gain (the first sample's model at
+    feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv, fixed_points.csv,
+    maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json; raw/tails.npz."""
+    g = cfg["grid"]; xs = np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
+    if smoke:
+        xs = xs[:: max(1, len(xs) // 10)][:10]
+    _init_full(cfg); res = _F["res"]
+    checks = {f"{rho:g}": {"fit": _F["models"][rho][1], "reach": LF.reach_of(_F["models"][rho][3])} for rho in _F["models"]}
+    out.snapshot(cfg, {"lambda1_gate": LF.LAMBDA1_GATE, "windows": LF.WINDOWS.__dict__, "record": LF.RECORD, "starts": LF.STARTS, "dt": LF.DT, "checks": checks, "reservoir": res.cfg,
+                       "n_points": len(xs), "workers": workers, "smoke": smoke})
+    print(f"Lorenz, full observation, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g}), samples {cfg['samples']}, input strength {cfg['input_strength']}, fits {checks}", flush=True)
+    t0 = time.time(); rows, secs, tails = [], {}, {}
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init_full, initargs=(cfg,)) as ex:
+        for k, (row, sec, tail) in enumerate(ex.map(_job_full, [(cfg, float(x)) for x in xs], chunksize=1)):
+            rows.append(row); secs[f"sec_{k:05d}"] = sec
+            if tail is not None:
+                tails[f"tail_{k:05d}"] = tail
+    ev = full_events(rows, cfg["method"]); ev["seconds"] = round(time.time() - t0, 1)
+    out.write_csv("points.csv", [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs")} for r in rows])
+    out.write_csv("fixed_points.csv", [{"x": r["x"], "class": f["class"], "stable": f["stable"], "saturation": f["saturation"], "readout": f["readout"], "mod1": f["mods"][0],
+                                        "mod2": f["mods"][1] if len(f["mods"]) > 1 else None, "mod3": f["mods"][2] if len(f["mods"]) > 2 else None, "pair_mod": f["pair_mod"]} for r in rows for f in r["fixed_points"]])
+    out.write_csv("maxima.csv", [{"x": r["x"], "label": r["label"], "values": np.asarray(secs[f"sec_{k:05d}"], float)} for k, r in enumerate(rows)])
+    out.write_csv("root_locus.csv", [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])])
+    out.write_json("events.json", ev); np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
+    from collections import Counter
+    print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
+    print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
+
+
 KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,
-         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves}
+         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves, "lorenz_full": run_lorenz_full}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config"); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--workers", type=int, default=0)
-    ap.add_argument("--seed", type=int, default=None, help="override the reservoir seed (output: <experiment>_s<seed>; for inspecting one seed of a seed study)"); args = ap.parse_args()
+    ap.add_argument("--seed", type=int, default=None, help="override the reservoir seed (output: <experiment>_s<seed>; for inspecting one seed of a seed study)")
+    ap.add_argument("--strength", type=float, default=None, help="override the input strength (output: <experiment>_g<strength>; for choosing it)"); args = ap.parse_args()
     cfg = load_config(args.config); name = cfg["experiment"]; workers = args.workers or int(cfg.get("workers", 1))
     if args.seed is not None:
         cfg["reservoir"] = dict(cfg["reservoir"], seed=int(args.seed)); name += f"_s{args.seed}"
+    if args.strength is not None:
+        cfg["input_strength"] = float(args.strength); name += f"_g{args.strength:g}"
     name += "-smoke" if args.smoke else ""
     out = OutputDir(name); print(f"experiment {name} ({cfg['kind']}) -> {out.root}", flush=True)
     KINDS[cfg["kind"]](cfg, out, max(1, workers), args.smoke)

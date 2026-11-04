@@ -23,3 +23,6 @@ outputs/*.log
 
 # single-seed inspection runs (scripts/run.py --seed) are not committed
 outputs/*_s[0-9]*/
+
+# input-strength checks (scripts/run.py --strength) are not committed
+outputs/*_g[0-9]*/
