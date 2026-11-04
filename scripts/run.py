@@ -555,19 +555,19 @@ def _init_full(cfg):
 
 def _job_full(spec):
     cfg, x = spec; _init_full(cfg); res = _F["res"]; t0 = time.time()
-    sep = cfg.get("separatrix")
+    sep = cfg.get("separatrix"); ts = int(round(float(cfg.get("transient_check_tu", 0.0)) / LF.DT))
     if cfg["method"] == "truth":
-        out = LF.measure_truth(x, separatrix=sep); me = []
+        out = LF.measure_truth(x, separatrix=sep, transient_steps=ts); me = []
     elif cfg["method"] == "gain":
         rho = float(cfg["samples"][0]); W, fit, S, T = _F["models"][rho]; loop = LF.single_loop(res, W, S, T)
-        out = LF.measure_gain(loop, x, separatrix=sep); me = res.moving_eigs(x * W)
+        out = LF.measure_gain(loop, x, separatrix=sep, transient_steps=ts); me = res.moving_eigs(x * W)
     else:
         rA, rB = (float(v) for v in cfg["samples"]); WA, _, SA, TA = _F["models"][rA]; WB, _, SB, TB = _F["models"][rB]; T = np.vstack([TA, TB]); S = np.vstack([SA, SB])
-        out = LF.measure_line(res, WA, WB, rA, rB, x, S[LF.even_rows(S.shape[0])], max(LF.reach_of(TA), LF.reach_of(TB)), T, separatrix=sep); s_ = (x - rA) / (rB - rA)
+        out = LF.measure_line(res, WA, WB, rA, rB, x, S[LF.even_rows(S.shape[0])], max(LF.reach_of(TA), LF.reach_of(TB)), T, separatrix=sep, transient_steps=ts); s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
-    row, sec, tail = LF.point_row(out, x); row["moving_eigs"] = [complex(v) for v in me]; row["seconds"] = round(time.time() - t0, 1)
+    row, sec, tail, tsec = LF.point_row(out, x); row["moving_eigs"] = [complex(v) for v in me]; row["seconds"] = round(time.time() - t0, 1)
     row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
-    return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail[::2], np.float32))
+    return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail[::2], np.float32)), np.asarray(tsec, np.float32)
 
 
 def full_events(rows, method):
@@ -590,6 +590,7 @@ def full_events(rows, method):
     sep = [(x, d["+"]) for x, d in sep if "+" in d and d["+"].get("captured_same_side") in ("same", "opposite")]
     flips = [[x0, x1] for (x0, b0), (x1, b1) in zip(sep[:-1], sep[1:]) if b0["captured_same_side"] != b1["captured_same_side"]]
     ev["homoclinic"] = flips                                # between which grid points the origin's unstable branch starts to be captured on the other side
+    ev["transient_chaos"] = [[r["x"], r.get("transient_lifetime_median"), r.get("transient_lifetime_max")] for r in rows if r.get("transient_chaos")]
     ev["labels"] = [[r["x"], r["label"]] for r in rows]
     return ev
 
@@ -604,25 +605,27 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     _init_full(cfg); res = _F["res"]
     checks = {f"{rho:g}": {"fit": _F["models"][rho][1], "reach": LF.reach_of(_F["models"][rho][3])} for rho in _F["models"]}
     out.snapshot(cfg, {"lambda1_gate": LF.LAMBDA1_GATE, "windows": LF.WINDOWS.__dict__, "record": LF.RECORD, "starts": LF.STARTS, "dt": LF.DT, "checks": checks, "reservoir": res.cfg,
-                       "n_points": len(xs), "workers": workers, "smoke": smoke})
+                       "transient_steps": int(round(float(cfg.get("transient_check_tu", 0.0)) / LF.DT)), "n_points": len(xs), "workers": workers, "smoke": smoke})
     print(f"Lorenz, full observation, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g}), samples {cfg['samples']}, input strength {cfg['input_strength']}, fits {checks}", flush=True)
-    t0 = time.time(); rows, secs, tails = [], {}, {}
+    t0 = time.time(); rows, secs, tails, tsecs = [], {}, {}, {}
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_full, initargs=(cfg,)) as ex:
-        for k, (row, sec, tail) in enumerate(ex.map(_job_full, [(cfg, float(x)) for x in xs], chunksize=1)):
-            rows.append(row); secs[f"sec_{k:05d}"] = sec
+        for k, (row, sec, tail, tsec) in enumerate(ex.map(_job_full, [(cfg, float(x)) for x in xs], chunksize=1)):
+            rows.append(row); secs[f"sec_{k:05d}"] = sec; tsecs[k] = tsec
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
     ev = full_events(rows, cfg["method"]); ev["seconds"] = round(time.time() - t0, 1)
     out.write_csv("points.csv", [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs", "separatrix")} for r in rows])
     out.write_csv("fixed_points.csv", [{"x": r["x"], "class": f["class"], "stable": f["stable"], "saturation": f["saturation"], "readout": f["readout"], "mod1": f["mods"][0],
                                         "mod2": f["mods"][1] if len(f["mods"]) > 1 else None, "mod3": f["mods"][2] if len(f["mods"]) > 2 else None, "pair_mod": f["pair_mod"]} for r in rows for f in r["fixed_points"]])
-    out.write_csv("maxima.csv", [{"x": r["x"], "label": r["label"], "values": np.asarray(secs[f"sec_{k:05d}"], float)} for k, r in enumerate(rows)])
+    out.write_csv("maxima.csv", [{"x": r["x"], "label": r["label"], "source": "rank1", "values": np.asarray(secs[f"sec_{k:05d}"], float)} for k, r in enumerate(rows)]
+                  + [{"x": r["x"], "label": "transient chaos", "source": "transient", "values": np.asarray(tsecs[k], float)} for k, r in enumerate(rows) if tsecs[k].size])
     out.write_csv("root_locus.csv", [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])])
     out.write_json("events.json", ev); np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
     from collections import Counter
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
     print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
+    print(f"transient chaos [x, median, max lifetime (tu)]: {ev['transient_chaos']}", flush=True)
 
 
 KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,

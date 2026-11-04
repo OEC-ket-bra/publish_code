@@ -25,5 +25,6 @@
     "horizon_time_units": 500.0,
     "block_time_units": 25.0
   },
+  "transient_check_tu": 4000.0,
   "workers": 12
 }

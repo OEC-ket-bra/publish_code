@@ -24,7 +24,12 @@ RHO_EVENTS = ((1.0, "pitchfork"), (13.926, "homoclinic"), (24.06, "end of chaos"
 HOPF_BLUE = "#1f4e9c"
 
 
+TRANSIENT = "#f1948a"                                # transient chaos (as in the partial-observation figure)
+
+
 def colour(lab):
+    if lab == "transient chaos":
+        return TRANSIENT
     return COLOURS.get(lab, "#ff7f0e" if str(lab).startswith("period") else "k")
 
 
@@ -53,7 +58,7 @@ def scatter_maxima(ax, d, grey=False):
 def draw_column(axes, d, xlabel, truth=None, events=()):
     axa, axb, axc = axes
     if truth is not None:
-        scatter_maxima(axa, {"maxima": [q for q in truth["maxima"] if q["label"] != "fixed point"]}, grey=True)
+        scatter_maxima(axa, {"maxima": [q for q in truth["maxima"] if q["label"] not in ("fixed point", "transient chaos")]}, grey=True)
         for f in truth["fps"]:
             if f["class"] == "mirror pair" and f["stable"]:
                 axa.plot(f["x"], readout_z(f), ".", color="0.72", ms=2.5)
@@ -114,6 +119,12 @@ def main() -> int:
     for ax in (cols[0][2], cols[1][2]):
         ax.legend(loc="upper left", **LEG)
     labs = sorted({q["label"] for d in (line, gain) if d for q in d["maxima"]} - {"fixed point", "diverged", "saturated"}, key=lambda s: list(COLOURS).index(s) if s in COLOURS else 99)
+    for ax, d in ((cols[0][0], gain), (cols[1][0], line)):                    # the far, unphysical fixed points (if any) do not set the scale
+        if d is not None:
+            top = [np.max(np.atleast_1d(q["values"])) for dd in (d, truth if d is line else None) if dd for q in dd["maxima"] if q["values"] is not None and np.size(q["values"])]
+            fz = [readout_z(f) for f in d["fps"] if f["class"] == "mirror pair" and f["saturation"] < 0.5]
+            if top:
+                ax.set_ylim(-2.0, 1.08 * max(max(top), max([z for z in fz if z < 1.5 * max(top)], default=0.0)))
     hs = [plt.Line2D([], [], marker="s", ls="", color=colour(l)) for l in labs] + [plt.Line2D([], [], marker="o", ls="", color="k", ms=3), plt.Line2D([], [], marker="o", ls="", color="k", mfc="none", ms=3),
                                                                              plt.Line2D([], [], marker="s", ls="", color="0.72"), plt.Line2D([], [], color=HOPF_BLUE, ls=":"), plt.Rectangle((0, 0), 1, 1, color=HOPF_BLUE, alpha=0.25)]
     names = [f"RC: {l}" for l in labs] + ["RC's $C_\\pm$ (stable)", "RC's $C_\\pm$ (unstable)", "target", "RC: Hopf", "RC: homoclinic explosion"]

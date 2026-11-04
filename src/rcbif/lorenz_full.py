@@ -11,8 +11,9 @@
 * method 2, the gain: the model of one sample with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
   (:class:`rcbif.readout.ClosedLoop` at gain eps);
 * every point is read by :func:`rcbif.sweep.measure_point` (the section at the maxima of z; the gates of lambda_1(28) = 0.903649;
-  the windows of the partial-observation experiment: rollout 6000 steps, the last 4500 read, Lyapunov 4000, up to 16 more windows),
-  the target by the same procedure on its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from 8 states of its records.
+  the windows of the partial-observation experiment: rollout 6000 steps, the last 4500 read, Lyapunov 4000, up to 16 more windows;
+  with ``transient_steps`` the long-transient test of every chaotic attractor, as in the partial-observation line), the target by
+  the same procedure on its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from 8 states of its records.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import sweep
-from rcbif.classify import Thresholds
+from rcbif.classify import Thresholds, section
 from rcbif.mixing import Loop
 from rcbif.readout import ClosedLoop, drive, fit_readout
 from rcbif.reference_map import ReferenceMap
@@ -80,33 +81,36 @@ def equilibria(rho):
     eq = system(rho).equilibria(); return [v for v in eq.values()]
 
 
-def measure_gain(loop, eps, windows=WINDOWS, previous=(), separatrix=None):
+def measure_gain(loop, eps, windows=WINDOWS, previous=(), separatrix=None, transient_steps=0):
     """The model of one sample at feedback gain eps, read by the one procedure from 8 of its training states."""
     S = loop.training_states
     return sweep.measure_point(loop, float(eps), S[even_rows(S.shape[0])], windows, thresholds(), CHANNEL, previous_fixed_points=previous, keep_tails=1,
-                               separatrix=separatrix)
+                               separatrix=separatrix, transient_steps=transient_steps)
 
 
 def mixture(res, WA, WB, s, reach, T):
     return Loop(res, [WA, WB], [1.0 - s, s], dt=DT, th=thresholds(), reach=reach, le_steps=WINDOWS.le_steps, training_series=T)
 
 
-def measure_line(res, WA, WB, rA, rB, rho, starts, reach, T, windows=WINDOWS, previous=(), separatrix=None):
+def measure_line(res, WA, WB, rA, rB, rho, starts, reach, T, windows=WINDOWS, previous=(), separatrix=None, transient_steps=0):
     """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (8 training states of the two)."""
     s = (rho - rA) / (rB - rA); loop = mixture(res, WA, WB, s, reach, T)
     return sweep.measure_point(loop, 1.0, starts, windows, thresholds(), CHANNEL, previous_fixed_points=previous, target_equilibria=equilibria(rho), keep_tails=1,
-                               separatrix=separatrix)
+                               separatrix=separatrix, transient_steps=transient_steps)
 
 
-def measure_truth(rho, rec=RECORD, windows=WINDOWS, separatrix=None):
+def measure_truth(rho, rec=RECORD, windows=WINDOWS, separatrix=None, transient_steps=0):
     """The target at rho, read by the one procedure from 8 states of its records."""
     U = np.vstack([u[rec["warm"]:] for u in records(rho, rec)]); reach = max(reach_of(U), 1e-3)
     ref = ReferenceMap(systems=[system(rho)], weights=[1.0], dt=DT, substeps=SUBSTEPS, reach=reach, training_series=U)
-    return sweep.measure_point(ref, 1.0, U[even_rows(U.shape[0])], windows, thresholds(), CHANNEL, keep_tails=1, separatrix=separatrix)
+    return sweep.measure_point(ref, 1.0, U[even_rows(U.shape[0])], windows, thresholds(), CHANNEL, keep_tails=1, separatrix=separatrix,
+                               transient_steps=transient_steps)
 
 
 def point_row(out, x):
-    """One measured point: the rank-1 / rank-2 reading, the counts, the fixed points (class, stability, the three leading multipliers)."""
+    """One measured point: the rank-1 / rank-2 reading, the counts, the fixed points (class, stability, the three leading multipliers),
+    the transient chaos (lifetimes, where its orbits went). Returns the row, the z maxima of the rank-1 attractor, its tail and the z
+    maxima of the transient chaos (empty when there is none)."""
     p = out["point"]; fps = []
     for f in out["fixed_points"]:
         mu = np.asarray(f["multipliers"]); mu = mu[np.argsort(-np.abs(mu))][:3]
@@ -115,4 +119,8 @@ def point_row(out, x):
     row = {"x": float(x), "label": p["rank1_label"], "period": p.get("rank1_period"), "lambda1": p.get("rank1_lambda1"), "lambda2": p.get("rank1_lambda2"),
            "lambda3": p.get("rank1_lambda3"), "rank2_label": p.get("rank2_label"), "n_attractors": p["n_attractors"], "n_starts": p["n_starts"], "n_diverged": p["n_diverged"],
            "n_saturated": p["n_saturated"], "fixed_points": fps}
-    return row, out["stored"].get("section", np.zeros(0)), (out["tails"][0] if out["tails"] else None)
+    tr = out.get("transients", []); lt = [v for t in tr for v in (t.get("lifetimes") or []) if v is not None]
+    row.update(transient_chaos=bool(tr), transient_lifetime_median=float(np.median(lt)) if lt else None, transient_lifetime_max=float(np.max(lt)) if lt else None,
+               transient_lands_on=(tr[0].get("lands_on") if tr else None))
+    tsec = section(out["transient_tails"][0], CHANNEL)[0] if out.get("transient_tails") else np.zeros(0)
+    return row, out["stored"].get("section", np.zeros(0)), (out["tails"][0] if out["tails"] else None), tsec
