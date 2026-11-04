@@ -582,8 +582,14 @@ def full_events(rows, method):
     o = [(r["x"], lead(r, "origin")) for r in rows]; o = [(x, f["mods"][0]) for x, f in o if f]
     ev["origin_unstable"] = next((x1 for (x0, m0), (x1, m1) in zip(o[:-1], o[1:]) if m0 < 1.0 <= m1), None)
     ev["mirror_pair_from"] = next((r["x"] for r in rows if lead(r, "mirror pair")), None)
-    h = [(r["x"], lead(r, "mirror pair")) for r in rows]; h = [(x, f["pair_mod"]) for x, f in h if f and f["pair_mod"] is not None]
-    ev["hopf"] = [round(x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0), 4) for (x0, m0), (x1, m1) in zip(h[:-1], h[1:]) if (m0 - 1.0) * (m1 - 1.0) < 0]
+
+    def member(r, sign):                                   # C+ (readout x > 0) or C- (x < 0) of the mirror pair, tracked separately
+        f = [q for q in r["fixed_points"] if q["class"] == "mirror pair" and q["saturation"] < 0.5 and q["pair_mod"] is not None and sign * q["readout"][0] > 0]
+        return min(f, key=lambda q: float(np.linalg.norm(q["readout"]))) if f else None     # the nearest to the origin (not a far, spurious one)
+    for name, sign in (("C+", 1.0), ("C-", -1.0)):
+        h = [(r["x"], member(r, sign)) for r in rows]; h = [(x, f["pair_mod"]) for x, f in h if f]
+        ev[f"hopf_{name}"] = [round(x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0), 4) for (x0, m0), (x1, m1) in zip(h[:-1], h[1:]) if (m0 - 1.0) * (m1 - 1.0) < 0]
+    ev["hopf"] = sorted(ev["hopf_C+"] + ev["hopf_C-"])
     ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
     ev["leaves_from"] = next((r["x"] for r in rows if r["label"] in ("diverged", "saturated") and r["x"] > (ev["chaos_from"] if ev["chaos_from"] is not None else -1e9)), None)
     sep = [(r["x"], {b["branch"]: b for b in r.get("separatrix", [])}) for r in rows]
