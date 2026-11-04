@@ -37,11 +37,15 @@ def _parse(v):
     if v in ("True", "False"):
         return v == "True"
     if "|" in v:
-        return np.array([float(x) for x in v.split("|")])
+        parts = v.split("|")
+        return np.array([complex(x) for x in parts]) if any(x.endswith("j") for x in parts) else np.array([float(x) for x in parts])
     try:
         return float(v)
     except ValueError:
-        return v
+        try:
+            return complex(v) if v.endswith("j") else v
+        except ValueError:
+            return v
 
 
 def read_json(path):
