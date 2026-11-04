@@ -10,7 +10,7 @@ Kinds (``"kind"`` in the config):
     pairs   every pair of successful single models of a ``models`` run, swept on a coarse grid: the events of each pair
     lorenz_full        Fig. 1: the fully observed Lorenz line (two samples mixed), gain (one sample at feedback gain eps) or target
     lorenz_full_seeds  Fig. 1 over reservoir seeds: the line and the gain of every seed by the same code, and their events
-    rossler_*          Fig. 2: single models, the (a, c) plane and paths, sections, the analytic curves
+    rossler_*          Fig. 2: single models, the (a, c) plane and paths, sections, the analytic curves, the mixture's own fixed points tracked in c
 
 Outputs go to outputs/<experiment>/metrics/ (committed: the numbers the paper quotes) and outputs/<experiment>/raw/ (not
 tracked: reservoir, readouts, orbits). ``--smoke`` runs a handful of grid points / seeds into outputs/<experiment>-smoke/.
@@ -734,8 +734,35 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     print(f"done in {summ['seconds']} s", flush=True)
 
 
+def _job_fixed_points(spec):
+    cfg, a, cs = spec; _init_triangle(cfg); t0 = time.time()
+    return RP.track_fixed_points(_T["tri"], a, cs), round(time.time() - t0, 1)
+
+
+def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
+    """The mixture's own fixed points on a window (``grid``), tracked column by column downwards in c (continuation), for the RC's own
+    Hopf curve, fold and Zero-Hopf point -- the census of the plane runs names fixed points by the target's equilibria and so records
+    nothing below the target's fold. Writes fixed_points.csv (one row per fixed point and grid point), events.csv / events.json (per
+    column: the Hopf points of the inner fixed point, the fold, the lowest c with a fixed point; and where Hopf and fold meet)."""
+    ga, gc = cfg["grid"]["a"], cfg["grid"]["c"]
+    a_vals = [round(float(a), 6) for a in np.arange(ga[0], ga[1] + 1e-9, ga[2])]; c_vals = [round(float(c), 6) for c in np.arange(gc[0], gc[1] + 1e-9, gc[2])]
+    if smoke:
+        a_vals = a_vals[:: max(1, len(a_vals) // 4)][:4]; c_vals = c_vals[:: max(1, len(c_vals) // 12)]
+    _init_triangle(cfg)
+    out.snapshot(cfg, {"vertices": _T["tri"].vertex_rows, "reach": _T["tri"].reach, "n_columns": len(a_vals), "n_c": len(c_vals), "workers": workers, "smoke": smoke})
+    print(f"Rossler fixed points (mixture): {len(a_vals)} columns x {len(c_vals)} values of c, {workers} workers", flush=True); t0 = time.time(); rows, events = [], []
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg,)) as ex:
+        for a, (rr, sec) in zip(a_vals, ex.map(_job_fixed_points, [(cfg, a, c_vals) for a in a_vals])):
+            rows += rr; ev = RP.column_events(rr, c_vals); ev["seconds"] = sec; events.append(ev)
+            print(f"  a={a:.3f}: Hopf {ev['hopf']}, fold {ev['fold']}, lowest c with a fixed point {ev['lowest_c']} ({ev['n_at_lowest']} there) [{sec} s]", flush=True)
+    zh = RP.zero_hopf_of(events)
+    out.write_csv("fixed_points.csv", rows); out.write_csv("events.csv", events)
+    out.write_json("events.json", {"columns": events, "zero_hopf": zh, "grid": cfg["grid"], "seconds": round(time.time() - t0, 1)})
+    print(f"== Zero-Hopf point of the mixture (Hopf meets fold): {zh}; {len(rows)} fixed points; done in {time.time() - t0:.0f} s")
+
+
 KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,
-         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves, "lorenz_full": run_lorenz_full,
+         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves, "rossler_fixed_points": run_rossler_fixed_points, "lorenz_full": run_lorenz_full,
          "lorenz_full_seeds": run_lorenz_full_seeds}
 
 

@@ -295,3 +295,68 @@ def census_crossings(rows, which):
             if (m0 - 1.0) * (m1 - 1.0) < 0 and a1 - a0 < 0.0201:
                 pts.append([a0 + (1.0 - m0) * (a1 - a0) / (m1 - m0), c])
     return pts
+
+
+# ------------------------------------------------------------------------------ the mixture's own fixed points, tracked downwards in c
+def track_fixed_points(tri, a, c_values, n_starts=4):
+    """The mixture's fixed points at (a, c) for the ``c_values`` of one column, taken downwards (continuation: every fixed point found
+    at one c seeds Newton at the next, besides the standard seeds -- the origin of state space, ``n_starts`` training states and the
+    pseudo-inverse images of the target's equilibria where they exist). The census of the plane runs names a fixed point by the target's
+    equilibrium it stands for and so records nothing below the target's fold; this follows the RC's own. One row per fixed point: its
+    readout, the modulus and argument of its complex pair and its real multiplier of largest modulus, stability, the rails fraction,
+    the census name (P2 / P1 / other) and whether it lies within the records' box (the bounding box of the three training series, widened
+    by a tenth of the reach on each side: a fixed point outside it is a spurious one the data say nothing about, kept in the table but
+    left out of the events)."""
+    starts = tri.starts[np.linspace(0, tri.starts.shape[0] - 1, n_starts).astype(int)]
+    lo, hi = tri.T.min(axis=0) - 0.1 * tri.reach, tri.T.max(axis=0) + 0.1 * tri.reach
+    rows, prev = [], []
+    for c in sorted(float(v) for v in c_values)[::-1]:
+        loop = tri.loop(a, c); pinv = np.linalg.pinv(loop.w_out); nm = R.namer(a, c, tri.reach)
+        seeds = [np.zeros(loop.size)] + list(starts) + [f["state"] for f in prev]
+        seeds += [np.clip(pinv @ np.asarray(q, float), -0.999, 0.999) for q in R.equilibria(a, c) if q is not None]
+        fps = loop.fixed_points(seeds)
+        for f in sorted(fps, key=lambda f: float(loop.readout(f["state"])[0])):
+            r = loop.readout(f["state"]); mu = np.asarray(f["multipliers"]); cp = mu[np.abs(mu.imag) > 1e-9]; re = mu[np.abs(mu.imag) <= 1e-9]
+            rows.append({"a": float(a), "c": float(c), "n_at_point": len(fps), "name": nm(r, []), "x": float(r[0]), "y": float(r[1]), "z": float(r[2]),
+                         "stable": bool(f["stable"]), "pair_mod": float(np.abs(cp[0])) if cp.size else None,
+                         "pair_arg": float(abs(np.angle(cp[0]))) if cp.size else None,
+                         "real": float(re.real[np.argmax(np.abs(re))]) if re.size else None, "rails": float(f["saturation"]),
+                         "within_box": bool(np.all((r >= lo) & (r <= hi)))})
+        prev = fps
+    return rows
+
+
+def column_events(rows, c_values):
+    """The events of one column of :func:`track_fixed_points`, from the fixed points within the records' box: the Hopf points of the
+    inner fixed point (the smallest x at each c): the c where its complex pair's modulus crosses 1, interpolated between neighbouring
+    grid points; the fold: the midpoint between the lowest c with any fixed point and the grid point below it, when two fixed points
+    exist at that lowest c and the grid goes on below (None otherwise); the lowest c with a fixed point and how many there are."""
+    by_c = {}
+    for r in rows:
+        if r.get("within_box", True):
+            by_c.setdefault(r["c"], []).append(r)
+    grid = sorted(float(v) for v in c_values); step = float(np.min(np.diff(grid))) if len(grid) > 1 else 0.0
+    cs = sorted(by_c); inner = {c: min(by_c[c], key=lambda r: r["x"]) for c in cs}; hopf = []
+    for c0, c1 in zip(cs[:-1], cs[1:]):
+        m0, m1 = inner[c0]["pair_mod"], inner[c1]["pair_mod"]
+        if m0 is not None and m1 is not None and (m0 - 1.0) * (m1 - 1.0) < 0 and c1 - c0 < 1.5 * step:
+            hopf.append(round(c0 + (1.0 - m0) * (c1 - c0) / (m1 - m0), 4))
+    fold = None; lowest = cs[0] if cs else None; n_lowest = len(by_c[cs[0]]) if cs else 0
+    if cs and n_lowest >= 2:
+        below = [c for c in grid if c < cs[0]]
+        if below:
+            fold = round(0.5 * (cs[0] + max(below)), 4)
+    return {"a": rows[0]["a"] if rows else None, "hopf": hopf, "fold": fold, "lowest_c": lowest, "n_at_lowest": n_lowest, "n_c": len(cs),
+            "n_outside_box": sum(not r.get("within_box", True) for r in rows)}
+
+
+def zero_hopf_of(events):
+    """Where the inner fixed point's lowest Hopf point meets the fold along a (the sign change of their difference between neighbouring
+    columns, linearly interpolated): the mixture's own Zero-Hopf point, or None when the difference does not change sign."""
+    pts = [(e["a"], min(e["hopf"]), e["fold"]) for e in events if e["hopf"] and e["fold"] is not None]
+    for (a0, h0, f0), (a1, h1, f1) in zip(pts[:-1], pts[1:]):
+        d0, d1 = h0 - f0, h1 - f1
+        if d0 * d1 <= 0 and d0 != d1:
+            t = d0 / (d0 - d1); return [round(a0 + t * (a1 - a0), 4), round(f0 + t * (f1 - f0), 4)]
+    return None
+

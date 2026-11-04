@@ -39,6 +39,8 @@ def label_image(rows, kinds=None):
     """The plane's labels as an image on its regular grid: (a values, c values, index array into ORDER); a chaotic point takes the kind of
     its first-return map when ``kinds`` has one (banded or monotone: 'other')."""
     a = np.array(sorted({float(r["a"]) for r in rows})); c = np.array(sorted({float(r["c"]) for r in rows}))
+    for v in (a, c):                                   # several runs may be joined: they must form one regular grid
+        assert v.size < 2 or np.allclose(np.diff(v), v[1] - v[0], atol=1e-6), "the rows do not lie on one regular grid"
     ia = {round(v, 6): i for i, v in enumerate(a)}; ic = {round(v, 6): i for i, v in enumerate(c)}; img = np.full((c.size, a.size), np.nan)
     for r in rows:
         lab = r["label"] if r["label"] in ORDER else ("period-8" if str(r["label"]).startswith("period") else "unresolved")
@@ -50,8 +52,9 @@ def label_image(rows, kinds=None):
     return a, c, img
 
 
-def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, zoom=False):
-    """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``census`` / ``triangle`` (the RC's).
+def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, zoom=False):
+    """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``census`` / ``triangle`` / ``own`` (the RC's:
+    the Hopf crossings of its census, the records, the fixed points tracked on its corner -- its Hopf curve, fold and Zero-Hopf point).
     Returns the indices into ORDER of the labels present."""
     from matplotlib.colors import BoundaryNorm, ListedColormap
     a, c, img = label_image(rows, kinds); cmap = ListedColormap([COLOURS[k] for k in ORDER]); norm = BoundaryNorm(np.arange(-0.5, len(ORDER)), cmap.N)
@@ -68,6 +71,15 @@ def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=N
         p = np.array(census["hopf_P2"])
         if p.size:
             ax.plot(p[:, 0], p[:, 1], "o", color="w", mec="k", ms=2.6 if zoom else 2.0, mew=0.5, label="RC: Hopf of P$_2$ (census)")
+    if own is not None:
+        import matplotlib.patheffects as pe
+        cols = own["columns"]; edge = [pe.withStroke(linewidth=2.6, foreground="k")]
+        h = np.array([[e["a"], min(e["hopf"])] for e in cols if e["hopf"]]); fo = np.array([[e["a"], e["fold"]] for e in cols if e["fold"] is not None])
+        for pts, ls, lab in ((h, "-", "RC: Hopf of its inner fixed point (tracked)"), (fo, "--", "RC: fold of its two fixed points (tracked)")):
+            if pts.size:
+                ax.plot(pts[:, 0], pts[:, 1], ls, color="w", lw=1.1, path_effects=edge, label=lab)
+        if own.get("zero_hopf"):
+            ax.plot(*own["zero_hopf"], "*", color="k", mec="w", ms=11, mew=0.9, zorder=5, label="RC: Zero-Hopf point (tracked)")
     if triangle is not None:
         t = np.array(triangle); ax.plot(*np.vstack([t, t[:1]]).T, "-", color="k", lw=1.2)
         ax.plot(t[:, 0], t[:, 1], "o", color="w", mec="k", ms=7, mew=1.4, zorder=6, label="records (the triangle's vertices)")
@@ -77,13 +89,18 @@ def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=N
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_ac_plane_truth"); ap.add_argument("--mixture", default="rossler_ac_plane_mixture")
-    ap.add_argument("--zh-truth", default="rossler_ac_zh_truth"); ap.add_argument("--zh-mixture", default="rossler_ac_zh_rc_mixture"); ap.add_argument("--curves", default="rossler_ac_curves")
+    ap.add_argument("--zh-truth", default="rossler_ac_zh_truth"); ap.add_argument("--zh-mixture", nargs="+", default=["rossler_ac_zh_rc_mixture", "rossler_ac_zh_rc_low_mixture"], help="the RC's corner, as one run or several on one regular grid")
+    ap.add_argument("--zh-fixed-points", default="rossler_ac_zh_rc_fixed_points", help="the RC's own fixed points tracked on that corner (its Hopf curve, fold and Zero-Hopf point)"); ap.add_argument("--curves", default="rossler_ac_curves")
     ap.add_argument("--sections-truth", default="rossler_ac_sections_plane_truth"); ap.add_argument("--sections-mixture", default="rossler_ac_sections_plane_mixture")
     ap.add_argument("--out", default="rossler_ac_plane"); args = ap.parse_args()
     curves = read_json(OUTPUTS / args.curves / "metrics" / "curves.json")
     snap = read_json(OUTPUTS / args.mixture / "metrics" / "config_snapshot.json"); tri = snap["config"]["triangle"]
-    planes = {k: read_csv(OUTPUTS / v / "metrics" / "plane.csv") for k, v in (("truth", args.truth), ("mixture", args.mixture), ("zh_truth", args.zh_truth), ("zh_mixture", args.zh_mixture))
+    planes = {k: read_csv(OUTPUTS / v / "metrics" / "plane.csv") for k, v in (("truth", args.truth), ("mixture", args.mixture), ("zh_truth", args.zh_truth))
               if (OUTPUTS / v / "metrics" / "plane.csv").exists()}
+    zh_rows = [r for v in args.zh_mixture if (OUTPUTS / v / "metrics" / "plane.csv").exists() for r in read_csv(OUTPUTS / v / "metrics" / "plane.csv")]
+    if zh_rows:
+        planes["zh_mixture"] = zh_rows
+    own = read_json(OUTPUTS / args.zh_fixed_points / "metrics" / "events.json") if (OUTPUTS / args.zh_fixed_points / "metrics" / "events.json").exists() else None
     kinds = {"truth": read_kinds(args.sections_truth), "mixture": read_kinds(args.sections_mixture)}
     import matplotlib
     matplotlib.use("Agg")
@@ -98,11 +115,12 @@ def main() -> int:
     if "mixture" in planes:
         present |= draw_plane(axes[1, 0], planes["mixture"], "(c) RC: three records mixed", census=curves.get(args.mixture), triangle=tri, kinds=kinds["mixture"])
     if "zh_mixture" in planes:
-        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, where its Hopf curve of P$_2$ reaches the target's fold", census=curves.get(args.zh_mixture), zoom=True)
+        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, its corner continued down to $c$ = 0.01: its own fold and Hopf curve" if own else "(d) RC, where its Hopf curve of P$_2$ reaches the target's fold",
+                              census=None if own else curves.get(args.zh_mixture[0]), own=own, zoom=True)
     labels = [ORDER[i] for i in sorted(present)]
     hs = [plt.Rectangle((0, 0), 1, 1, color=COLOURS[k]) for k in labels]
     h2, l2 = [], []                                    # the target's curves (from (a)) and the RC's own marks (from (c)), each once
-    for ax in (axes[0, 0], axes[1, 0]):
+    for ax in (axes[0, 0], axes[1, 0], axes[1, 1]):
         for h, l in zip(*ax.get_legend_handles_labels()):
             if l not in l2:
                 h2.append(h); l2.append(l)
