@@ -42,10 +42,11 @@
       28.0
     ],
     "stop_when_all_diverged": false,
+    "transient_check_tu": 4000.0,
     "workers": 16
   },
   "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/lorenz_x_pair.json",
-  "git_commit": "b6e575291ed330eb9bac9d81944365f86e439fae-dirty",
+  "git_commit": "d6b85f9ad2dce9ca18f531f919265bd093917c3d",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -183,6 +184,6 @@
     35.75,
     36.0
   ],
-  "workers": 16,
+  "workers": 8,
   "smoke": false
 }

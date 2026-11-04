@@ -1162,7 +1162,7 @@
       "max_abs_train_state": 0.999930112336804,
       "success": true,
       "seed": 0,
-      "seconds": 36.0
+      "seconds": 37.4
     },
     {
       "regime": "attractor",
@@ -2493,7 +2493,7 @@
       "max_abs_train_state": 0.9999631083905293,
       "success": true,
       "seed": 0,
-      "seconds": 35.7
+      "seconds": 37.4
     }
   ]
 }
