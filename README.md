@@ -8,9 +8,9 @@ Three experiments, one protocol:
 
 | figure | system | observed | models swept |
 | --- | --- | --- | --- |
-| Fig. 1 | Lorenz (sigma = 10, beta = 8/3), rho | x, y, z | the records at rho = 10 and 20 mixed along rho (line); the rho = 20 model at feedback gain eps |
+| Fig. 1 | Lorenz (sigma = 10, beta = 8/3), rho | x, y, z | the records at rho = 10 and 20 mixed along rho (line); the rho = 20 model at feedback gain eps; both over 20 reservoir seeds |
 | Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle TA = (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (plane) |
-| Fig. 3 | Lorenz, rho | x only | the models at rho = 25 and 30 mixed along rho (line), and the same pair over 20 reservoir seeds |
+| Fig. 3 | Lorenz, rho | x only | the models at rho = 25 and 30 mixed along rho (line), the same pair over 20 reservoir seeds, and every pair of 28 single models along rho |
 
 ## Install
 
@@ -33,6 +33,7 @@ One experiment = one configuration file = one command, `python scripts/run.py co
 | `lorenz_full_line` | the models of the records at rho = 10 and 20, mixed as (1 - s) Phi_A + s Phi_B and read at rho(s) = 0 ... 45 (step 0.1) | `plot_lorenz_full.py` |
 | `lorenz_full_truth` | the target along the same grid, read by the same procedure | (laid under the line) |
 | `lorenz_full_gain` | the rho = 20 model with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b), eps = 0.6 ... 1.15 (step 0.0025) | `plot_lorenz_full.py` |
+| `lorenz_full_seeds` | the line and the gain over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else), by the same code on subsets of their grids (rho step 0.2, eps step 0.005): the events of every seed; each seed also laid out as a Fig. 1 run in `outputs/lorenz_full_seeds_s<seed>_<line or gain>/` (not committed) | `plot_full_seed_routes.py`; per seed `plot_lorenz_full.py --line lorenz_full_seeds_s<seed>_line --gain lorenz_full_seeds_s<seed>_gain --out lorenz_full_seeds_s<seed>` |
 
 Each run also follows the origin's unstable manifold (the separatrix) and reports where the side it is captured by flips (the homoclinic explosion).
 
@@ -54,9 +55,22 @@ Each run also follows the origin's unstable manifold (the separatrix) and report
 | --- | --- | --- |
 | `lorenz_x_pair` | the two single models of the pair (rho = 25, 30), then their mixture swept along rho(s) from 13 to 36 (step 0.25) with every detail of the bifurcation diagram | `plot_partial_line.py` (the figure), `gif_partial_line.py` (the animated sweep) |
 | `lorenz_x_seeds` | the same pair over reservoir seeds 0-19 (the reservoir matrix and the direction of the input layer change, nothing else) on the 0.5 grid from 1 to 36: the route of every seed, its class, the success rate; each seed also laid out as a pair run in `outputs/lorenz_x_seeds_s<seed>/` (not committed) | `plot_seed_routes.py`; per seed `plot_partial_line.py` / `gif_partial_line.py --experiment lorenz_x_seeds_s<seed>` |
-| `lorenz_x_models`, `lorenz_x_pairs` | one single model at every rho of the line; every pair of successful models on the 0.5 grid | -- (tables) |
+| `lorenz_x_models` | one single model at each of 28 values of rho from 5 to 40, with its reproduction checks | -- (tables) |
+| `lorenz_x_pairs` | every pair of the successful models of `lorenz_x_models` (28 of 28: 378 pairs), mixed and swept along rho(s) on the 0.5 grid from 1 to 36 with the same measurement as `lorenz_x_pair`: the events and the route class of every pair | -- (tables) |
 
 Add `--smoke` to run a handful of grid points (or two seeds) into `outputs/<experiment>-smoke/` and check the pipeline in minutes; `--workers N` overrides the number of processes; `--seed S` and `--strength G` override the reservoir seed and the input strength (outputs `<experiment>_s<S>`, `<experiment>_g<G>`, not committed).
+
+Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X, 16 cores / 32 threads, Windows 11, Python 3.13, NumPy 2.4, SciPy 1.17), with other experiments often sharing it, so these are upper bounds; in brackets the number of processes:
+
+| experiment | time | experiment | time |
+| --- | --- | --- | --- |
+| `lorenz_full_line` | 14 min (8) | `rossler_ac_diag_truth` / `_mixture` | 33 / 18 min (4) |
+| `lorenz_full_truth` | 17 min (14) | `rossler_ac_sections_diag_truth` / `_mixture` | 3 min (16) / 4 min (4) |
+| `lorenz_full_gain` | 2 min (4) | `rossler_ac_sections_plane_truth` / `_mixture` | 15 min (1) / 11 min (14) |
+| `lorenz_full_seeds` | 1.6 h (28) | `rossler_ac_models` / `_grid` | 3 min (4) / 22 min (14) |
+| `rossler_ac_plane_truth` | 75 min (14) | `lorenz_x_pair` | 16 min (8) |
+| `rossler_ac_plane_mixture` | 2.8 h (10) | `lorenz_x_seeds` | 27 min (18) |
+| `rossler_ac_zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_x_models` | 5 min (6) |
 
 ## The protocol
 
@@ -109,4 +123,4 @@ outputs/<experiment>/raw/       not tracked: reservoirs, readouts, orbits
 tests/test_basic.py             fast checks (python -m pytest tests)
 ```
 
-Every `metrics/` directory holds `config_snapshot.json` (the configuration, the git commit it ran at, the library versions and the derived conventions). Tables of a `pair` run: `points.csv` (one row per grid point: the rank-1 label, how many starts, how many diverged / saturated, how many attractors), `attractors.csv` (one row per attractor: rank, label, exponents, period, how many orbits landed on it and from where), `transients.csv` (transient chaos: lifetimes and where the orbits went), `maxima.csv`, `fixed_points.csv`, `root_locus.csv`, `truth.csv`, `spectrum.csv`, `single_models.csv/json`, `events.json`. Of a `seeds` run: `routes.csv/json`, `summary.json`. Of a `rossler_plane` run: `plane.csv` (one row per point: label, exponents, counts, the census of P1 and P2, for the mixture the weights and the moving eigenvalues; `maxima.csv` on a path). Of a `rossler_sections` run: `sections.csv` (extrema counts and kind). Of a `lorenz_full` run: `points.csv`, `fixed_points.csv`, `maxima.csv`, `root_locus.csv`, `separatrix.csv`, `events.json`.
+Every `metrics/` directory holds `config_snapshot.json` (the configuration, the git commit it ran at, the library versions and the derived conventions). Tables of a `pair` run: `points.csv` (one row per grid point: the rank-1 label, how many starts, how many diverged / saturated, how many attractors), `attractors.csv` (one row per attractor: rank, label, exponents, period, how many orbits landed on it and from where), `transients.csv` (transient chaos: lifetimes and where the orbits went), `maxima.csv`, `fixed_points.csv`, `root_locus.csv`, `truth.csv`, `spectrum.csv`, `single_models.csv/json`, `events.json`. Of a `seeds` run: `routes.csv/json`, `summary.json`. Of a `models` run: `models.csv/json`. Of a `pairs` run: `pairs.csv/json` (the events of every pair). Of a `rossler_plane` run: `plane.csv` (one row per point: label, exponents, counts, the census of P1 and P2, for the mixture the weights and the moving eigenvalues; `maxima.csv` on a path). Of a `rossler_sections` run: `sections.csv` (extrema counts and kind). Of a `lorenz_full` run: `points.csv`, `fixed_points.csv`, `maxima.csv`, `root_locus.csv`, `separatrix.csv`, `events.json`. Of a `lorenz_full_seeds` run: `seeds.csv` (one row per seed and sweep: the events), `seeds.json` (the same with the label of every grid point), `summary.json` (each event over the seeds).
