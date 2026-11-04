@@ -69,9 +69,10 @@ class OutputDir:
                 writer.writerow({k: _cell(v) for k, v in r.items()})
         return path
 
-    def write_json(self, name: str, payload: dict) -> Path:
-        path = self.metrics / name
-        path.write_text(json.dumps(payload, indent=2, default=_jsonable), encoding="utf-8")
+    def write_json(self, name: str, payload: dict, raw: bool = False) -> Path:
+        """Into ``metrics/`` (indented), or with ``raw=True`` into ``raw/`` (compact: the heavy detail that is not tracked)."""
+        path = (self.raw if raw else self.metrics) / name
+        path.write_text(json.dumps(payload, indent=None if raw else 2, default=_jsonable), encoding="utf-8")
         return path
 
     def write_npz(self, name: str, **arrays) -> Path:

@@ -291,19 +291,55 @@ def run_pairs(cfg, out: OutputDir, workers, smoke):
     print(f"pair scan: {len(ok)} successful models -> {len(pairs)} pairs x up to {grid.size} grid points, long-transient test {G['transient_steps']} steps, {workers} workers", flush=True); t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
         res_pairs = list(ex.map(_job_pair, pairs))
-    out.write_json("pairs.json", {"grid": grid.tolist(), "successful_models": ok, "pairs": res_pairs})
+    summary = write_pairs(out, grid.tolist(), ok, res_pairs)
+    for cat, s in summary.items():
+        print(f"== {cat}: {s['n_pairs']} pairs | Hopf C+ found {s['hopf_C+']['found']}, median {s['hopf_C+']['median']} | both Hopf within 1 of 24.74: {s['hopf_ok']}"
+              f" | interior failures {s['interior_failures']} | classes { {k: len(v) for k, v in s['classes'].items()} }")
+    print(f"done in {time.time() - t0:.0f} s")
+
+
+def pair_reading(p, q):
+    """One grid point of a pair as metrics/pair_points.csv keeps it: the columns of a pair run's points.csv, every label present,
+    lambda_1 of the rank-1 attractor, and for the tracked C+ / C- the modulus of its complex pair and its stability (the Hopf points
+    are where the modulus crosses 1). The attractors, fixed points and transients in full are in raw/pairs_detail.json."""
+    top = next((a for a in q["attractors"] if a["rank"] == 1), None)
+    r = {"rho_A": p["pair"][0], "rho_B": p["pair"][1], "rho": q["rho"], "s": q["s"], "label": q["label"], "labels": q["labels"], "n_starts": q["n_starts"], "n_diverged": q["n_diverged"],
+         "n_saturated": q["n_saturated"], "n_attractors": q["n_attractors"], "transient_chaos": bool(q.get("transients")), "le1": top["lambda1"] if top else None}
+    for eq in ("C+", "C-"):
+        t = line.track([q], eq); r[f"{eq}_pair_mod"] = t[0][1] if t else None; r[f"{eq}_stable"] = t[0][2] if t else None
+    return r
+
+
+def class_key(route_class):
+    return route_class.split(":")[0] + (" (shape fails)" if "fails" in route_class else "")
+
+
+def write_pairs(out, grid, ok, res_pairs):
+    """The tables of a pair scan: raw/pairs_detail.json (every grid point in full; not tracked), metrics/pairs.json (the events,
+    class and route of every pair), metrics/pairs.csv (one row per pair), metrics/pair_points.csv (one row per pair and grid point)
+    and metrics/summary.json (per category: the pairs of each class, the Hopf points, the end of chaos)."""
+    out.write_json("pairs_detail.json", {"grid": grid, "successful_models": ok, "pairs": res_pairs}, raw=True)
+    out.write_json("pairs.json", {"grid": grid, "successful_models": ok, "pairs": [{k: v for k, v in p.items() if k != "rows"} for p in res_pairs]})
+    out.write_csv("pair_points.csv", [pair_reading(p, q) for p in res_pairs for q in p["rows"]])
     out.write_csv("pairs.csv", [{"rho_A": p["pair"][0], "rho_B": p["pair"][1], "category": p["category"], "hopf_C+": p["flags"]["hp"], "hopf_C-": p["flags"]["hm"], "end_of_chaos": p["flags"]["end_of_chaos"],
                                  "chaos_free_below": p["flags"]["chaos_free_below"], "transient_chaos": np.asarray([t[0] for t in p["events"]["transient_chaos"]], float), "shape_ok": p["flags"]["shape_ok"],
                                  "chaos_onset": p["events"]["chaos_onset"], "upper_limit": p["events"]["upper_limit"], "interior_failures": p["events"]["interior_failures"], "interior_points": p["events"]["interior_points"],
                                  "tent28": (p["events"].get("tent28") or [None])[0], "computed_lo": p["events"]["computed_range"][0], "computed_hi": p["events"]["computed_range"][1], "route_class": p["route_class"], "route": p["route"]} for p in res_pairs])
+    summary = {}
     for cat in ("pre-chaos", "mixed", "chaos"):
-        rr = [p for p in res_pairs if p["category"] == cat]; hp = [p["flags"]["hp"] for p in rr if p["flags"]["hp"] is not None]
-        cls = {}
+        rr = [p for p in res_pairs if p["category"] == cat]; cls = {}
         for p in rr:
-            k = p["route_class"].split(":")[0] + (" (shape fails)" if "fails" in p["route_class"] else ""); cls[k] = cls.get(k, 0) + 1
-        print(f"== {cat}: {len(rr)} pairs | Hopf C+ found {len(hp)}, median {np.median(hp) if hp else None} | interior failures {sum(p['events']['interior_failures'] or 0 for p in rr)}/{sum(p['events']['interior_points'] for p in rr)}"
-              f" | classes {dict(sorted(cls.items()))}")
-    print(f"done in {time.time() - t0:.0f} s")
+            cls.setdefault(class_key(p["route_class"]), []).append(p["pair"])
+        hop = {eq: [p["flags"][k] for p in rr if p["flags"][k] is not None] for eq, k in (("C+", "hp"), ("C-", "hm"))}
+        ends = [p["flags"]["end_of_chaos"] for p in rr if p["flags"]["end_of_chaos"] is not None]
+        summary[cat] = {"n_pairs": len(rr), "classes": dict(sorted(cls.items())),
+                        **{f"hopf_{eq}": {"found": len(v), "median": float(np.median(v)) if v else None, "min": min(v, default=None), "max": max(v, default=None)} for eq, v in hop.items()},
+                        "hopf_ok": sum(bool(p["flags"]["hopf_ok"]) for p in rr),
+                        "end_of_chaos": {"found": len(ends), "median": float(np.median(ends)) if ends else None, "min": min(ends, default=None), "max": max(ends, default=None)},
+                        "shape_ok": sum(bool(p["flags"]["shape_ok"]) for p in rr), "with_transient_chaos": sum(bool(p["events"]["transient_chaos"]) for p in rr),
+                        "interior_failures": None if cat == "mixed" else [sum(p["events"]["interior_failures"] for p in rr), sum(p["events"]["interior_points"] for p in rr)]}
+    out.write_json("summary.json", {"categories": summary})
+    return summary
 
 
 # ------------------------------------------------------------------------------------------- the Rossler plane: single models
