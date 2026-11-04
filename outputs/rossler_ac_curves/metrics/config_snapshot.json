@@ -7,7 +7,8 @@
       "rossler_ac_plane_truth",
       "rossler_ac_plane_mixture",
       "rossler_ac_zh_truth",
-      "rossler_ac_zh_mixture"
+      "rossler_ac_zh_mixture",
+      "rossler_ac_zh_rc_mixture"
     ],
     "c_range": [
       0.1,
@@ -16,8 +17,8 @@
     "dc": 0.01,
     "workers": 1
   },
-  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_curves.json",
-  "git_commit": "25bf16c70d899fa1cc87c0a4f6068f4149d71993",
+  "config_file": "configs/rossler_ac_curves.json",
+  "git_commit": "f49a0f7421f216ee7cd1e575999f4a67b0fcd9be",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -28,6 +29,7 @@
     "rossler_ac_plane_truth",
     "rossler_ac_plane_mixture",
     "rossler_ac_zh_truth",
-    "rossler_ac_zh_mixture"
+    "rossler_ac_zh_mixture",
+    "rossler_ac_zh_rc_mixture"
   ]
 }

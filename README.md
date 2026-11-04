@@ -73,6 +73,7 @@ Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X,
 | `rossler_ac_plane_truth` | 75 min (14) | `lorenz_x_pair` | 16 min (8) |
 | `rossler_ac_plane_mixture` | 2.8 h (10) | `lorenz_x_seeds` | 27 min (18) |
 | `rossler_ac_zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_x_models` | 5 min (6) |
+| `rossler_ac_zh_rc_mixture` | 38 min (28) | | |
 | | | `lorenz_x_pairs` | 2.9 h (30) |
 
 ## The protocol
