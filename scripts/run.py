@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif import line, lorenz_x as L, routes, single  # noqa: E402
 from rcbif.io import OUTPUTS, OutputDir, load_config  # noqa: E402
 from rcbif import rossler_ac as R  # noqa: E402
+from rcbif import rossler_plane as RP  # noqa: E402
 from rcbif.preshape import PreshapedReservoir, build_preshaped, build_symmetric  # noqa: E402
 from rcbif.windows import Windows  # noqa: E402
 
@@ -71,14 +72,19 @@ def _job_point(rho):
     G = _G
     return line.measure_point(G["res"], G["WA"], G["WB"], G["rA"], G["rB"], float(rho), G["starts"], G["reach"], G["gate"], G["windows"],
                               truth_shapes=G["truth"], detail=G["detail"], truth_lyap=abs(rho / G["truth_step"] - round(rho / G["truth_step"])) < 1e-9,
-                              truth_tu=G["truth_tu"], listen_steps=G["listen"])
+                              truth_tu=G["truth_tu"], listen_steps=G["listen"], transient_steps=G.get("transient_steps", 0))
 
 
-def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_step, truth_tu, workers, stop):
+def transient_steps_of(cfg):
+    """The horizon of the long-transient test of chaotic attractors (``transient_check_tu`` in the config; 0 = off), in steps."""
+    return int(round(float(cfg.get("transient_check_tu", 0.0)) / L.DT))
+
+
+def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_step, truth_tu, workers, stop, transient_steps=0):
     """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
     starts = line.training_starts(W["states"][rA], W["states"][rB]); reach = max(W["reach"][rA], W["reach"][rB])
     G = dict(res=res, WA=W[rA], WB=W[rB], rA=rA, rB=rB, starts=starts, reach=reach, gate=gate, windows=windows, truth=truth, detail=detail,
-             truth_step=truth_step, truth_tu=truth_tu, listen=rec["warm_attractor"])
+             truth_step=truth_step, truth_tu=truth_tu, listen=rec["warm_attractor"], transient_steps=transient_steps)
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
             return line.sweep_pair(grid, rA, rB, _job_point, mapper=ex.map, batch=workers, stop=stop)
@@ -93,7 +99,7 @@ def _job_seed(spec):
     rows, W = [], {"reach": {}, "states": {}}
     for rho in (rA, rB):
         row, w_out, S = single.train_at(res, rho, gate, rec, windows); rows.append(row); W[rho] = w_out; W["reach"][rho] = float(row["reach"]); W["states"][rho] = S
-    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, False, 1.0, rec["truth_tu"], 1, cfg.get("stop_when_all_diverged", True))
+    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, False, 1.0, rec["truth_tu"], 1, cfg.get("stop_when_all_diverged", True), transient_steps_of(cfg))
     ev = line.events(sw, rA, rB, tuple(cfg.get("shape_rhos", line.SHAPE_RHOS))); cls, flags = routes.route_class(ev, rA, rB); segs = routes.segments(ev["majority"])
     return {"seed": int(seed), "single": [{k: r.get(k) for k in ("rho", "regime", "success", "fit", "vpt_in_sample_LT", "vpt_mean_LT", "label", "tent_distance", "tent_coverage", "loop_ls", "W_out_norm", "M")} for r in rows],
             "events": ev, "route_class": cls, "flags": flags, "segments": segs, "route": routes.route_string(segs), "rows": sw, "seconds": round(time.time() - t0, 1),
@@ -103,7 +109,8 @@ def _job_seed(spec):
 def _job_pair(spec):
     pair = spec; G = _G; rA, rB = pair
     sw = line.sweep_pair(G["grid"], rA, rB, lambda rho: line.measure_point(G["res"], G["W"][rA], G["W"][rB], rA, rB, float(rho), line.training_starts(G["states"][rA], G["states"][rB]),
-                                                                            max(G["reach"][rA], G["reach"][rB]), G["gate"], G["windows"], truth_shapes=G["truth"], listen_steps=G["listen"]),
+                                                                            max(G["reach"][rA], G["reach"][rB]), G["gate"], G["windows"], truth_shapes=G["truth"], listen_steps=G["listen"],
+                                                                            transient_steps=G.get("transient_steps", 0)),
                          stop=G["stop"])
     ev = line.events(sw, rA, rB, G["shape"]); cls, flags = routes.route_class(ev, rA, rB)
     return {"pair": [rA, rB], "category": line.category(rA, rB), "events": ev, "route_class": cls, "flags": flags, "route": routes.route_string(routes.segments(ev["majority"])), "rows": sw}
@@ -122,10 +129,18 @@ def model_summary(r):
 
 
 def write_sweep_tables(out: OutputDir, rows, rA, rB, name=""):
-    pts, atts, fps, locus, maxima, truth = [], [], [], [], [], []
+    pts, atts, fps, locus, maxima, truth, trans = [], [], [], [], [], [], []
     for r in rows:
         rho = r["rho"]
-        pts.append({"rho": rho, "s": r["s"], "label": r["label"], "n_starts": r["n_starts"], "n_diverged": r["n_diverged"], "n_saturated": r["n_saturated"], "n_attractors": r["n_attractors"]})
+        pts.append({"rho": rho, "s": r["s"], "label": r["label"], "n_starts": r["n_starts"], "n_diverged": r["n_diverged"], "n_saturated": r["n_saturated"], "n_attractors": r["n_attractors"],
+                    "transient_chaos": bool(r.get("transients"))})
+        for k, t in enumerate(r.get("transients", [])):
+            lt = [v for v in (t.get("lifetimes") or []) if v is not None]
+            trans.append({"rho": rho, "s": r["s"], "lambda1": t["lambda1"], "n_orbits": t["n_orbits"], "started_from": t["started_from"], "lands_on": t["lands_on"],
+                          "n_tested": len(t.get("lifetimes") or []), "n_left": len(lt), "lifetime_median": float(np.median(lt)) if lt else None, "lifetime_max": float(np.max(lt)) if lt else None,
+                          "lifetimes": np.asarray(lt, float)})
+            if "transient_xmax" in r and k < len(r["transient_xmax"]):
+                maxima.append({"rho": rho, "source": "transient", "label": "transient chaos", "values": np.asarray(r["transient_xmax"][k], float)})
         for k, a in enumerate(r["attractors"]):
             atts.append({"rho": rho, "s": r["s"], "rank": a["rank"], "label": a["label"], "le1": a["lambda1"], "le2": a["lambda2"], "le3": a["lambda3"], "period": a["period"],
                          "n_orbits": a["n_orbits"], "started_from": a["started_from"], "n_extensions": a["n_extensions"], "fixed_point_class": a["fixed_point_class"], "amplitude": a["amplitude"]})
@@ -141,6 +156,7 @@ def write_sweep_tables(out: OutputDir, rows, rA, rB, name=""):
             truth.append({"rho": rho, "kind": tr["kind"], "le1": les_t[0], "le2": les_t[1], "le3": les_t[2], "n_xmax": int(np.size(tr["xmax"]))})
             maxima.append({"rho": rho, "source": "truth", "label": tr["kind"], "values": np.asarray(tr["xmax"], float)})
     out.write_csv(f"points{name}.csv", pts); out.write_csv(f"attractors{name}.csv", atts); out.write_csv(f"fixed_points{name}.csv", fps); out.write_csv(f"root_locus{name}.csv", locus)
+    out.write_csv(f"transients{name}.csv", trans)
     if maxima:
         out.write_csv(f"maxima{name}.csv", maxima); out.write_csv(f"truth{name}.csv", truth)
 
@@ -162,17 +178,19 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         print(f"  single model at rho {r['rho']:g}: {r['regime']}, {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, {r['seconds']} s", flush=True)
     out.write_json("single_models.json", {"rows": rows}); out.write_csv("single_models.csv", [model_summary(r) for r in rows])
     np.savez_compressed(out.raw / "models.npz", **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)}, **{f"states_{rho:g}": W["states"][rho] for rho in (rA, rB)}, rhos=np.array([rA, rB]), Q=res.q, R=res.r, Cin=res.c_in)
-    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, True, float(cfg.get("truth_lyapunov_step", 0.5)), rec["truth_tu"], workers, cfg.get("stop_when_all_diverged", True))
+    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, True, float(cfg.get("truth_lyapunov_step", 0.5)), rec["truth_tu"], workers, cfg.get("stop_when_all_diverged", True),
+                   transient_steps_of(cfg))
     ev = line.events(sw, rA, rB, shape); cls, flags = routes.route_class(ev, rA, rB)
     a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
     ev.update(route_class=cls, flags=flags, route=routes.route_string(routes.segments(ev["majority"])), pair=[rA, rB], M_A=res.M(W[rA])[0].tolist(), M_B=res.M(W[rB])[0].tolist(),
               R_eigenvalues=[[float(v.real), float(v.imag)] for v in r_eigs], invariant_residual=res.invariant_residual, seconds=round(time.time() - t0, 1))
     out.write_json("events.json", ev); write_sweep_tables(out, sw, rA, rB)
     out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs])
-    np.savez_compressed(out.raw / "sweep.npz", rhos=np.array([r["rho"] for r in sw]), **{f"tail_{i}_{k}": t for i, r in enumerate(sw) for k, t in enumerate(r["tails"])}, **{f"truth_x_{i}": r["truth"]["x"] for i, r in enumerate(sw)})
+    np.savez_compressed(out.raw / "sweep.npz", rhos=np.array([r["rho"] for r in sw]), **{f"tail_{i}_{k}": t for i, r in enumerate(sw) for k, t in enumerate(r["tails"])}, **{f"truth_x_{i}": r["truth"]["x"] for i, r in enumerate(sw)},
+                        **{f"transient_{i}": r["transient_tail"] for i, r in enumerate(sw) if "transient_tail" in r})
     for r in sw:
         print(f"  rho {r['rho']:6.2f}: {r['label']:12s} attractors {[(a['rank'], a['label'], a['started_from']) for a in r['attractors']]}  LE1 {[round(a['lambda1'], 2) if a['lambda1'] is not None and np.isfinite(a['lambda1']) else None for a in r['attractors']]}  C+- {line.c_pm_of(r['fixed_points'], r['rho'])}  diverged {r['n_diverged']}/{r['n_starts']}", flush=True)
-    print(f"events: Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']} | end of chaos {ev['end_of_chaos']} (chaos-free below {ev['chaos_free_below']}) | computed {ev['computed_range']} | {cls} | {ev['seconds']} s", flush=True)
+    print(f"events: Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']} | end of chaos {ev['end_of_chaos']} (chaos-free below {ev['chaos_free_below']}) | transient chaos {ev['transient_chaos']} | computed {ev['computed_range']} | {cls} | {ev['seconds']} s", flush=True)
 
 
 def run_seeds(cfg, out: OutputDir, workers, smoke):
@@ -364,7 +382,123 @@ def run_rossler_circle(cfg, out: OutputDir, workers, smoke):
     print(f"== explained variance of vec(M): {np.round(var[:5], 4).tolist()} ; {len(live)}/{len(rows)} points trained ; {time.time() - t0:.0f} s")
 
 
-KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle}
+# --------------------------------------------------------------------------------------------- the Rossler plane: truth and mixture
+_T = {}
+
+
+def _init_triangle(cfg):
+    if cfg.get("model", "truth") != "truth" and "tri" not in _T:
+        _T["tri"] = RP.Triangle(_rossler_reservoir(cfg, float(cfg["input_strength"])), cfg["triangle"])
+
+
+def _job_plane(spec):
+    cfg, a, c = spec; t0 = time.time()
+    if cfg.get("model", "truth") == "truth":
+        row, end, sec = RP.measure_truth_point(a, c)
+    else:
+        _init_triangle(cfg); row, end, sec = RP.measure_mixture_point(_T["tri"], a, c)
+        row["moving_eigs"] = [complex(v) for v in _T["tri"].moving_eigs(a, c)]
+    row["seconds"] = round(time.time() - t0, 1)
+    return row, (None if end is None else np.asarray(end, np.float64)), np.asarray(sec, np.float32)
+
+
+def grid_points(g):
+    ga, gc = g["a"], g["c"]
+    return [(round(float(a), 6), round(float(c), 6)) for a in np.arange(ga[0], ga[1] + 1e-9, ga[2]) for c in np.arange(gc[0], gc[1] + 1e-9, gc[2])]
+
+
+def path_points(p):
+    """Points along a segment from ``start`` to ``end`` (in (a, c)), ``n`` of them: (a, c, t)."""
+    A, B = np.asarray(p["start"], float), np.asarray(p["end"], float); t = np.linspace(0.0, 1.0, int(p["n"]))
+    return [(round(float(A[0] + s * (B[0] - A[0])), 9), round(float(A[1] + s * (B[1] - A[1])), 9)) for s in t], t
+
+
+def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
+    """The Rossler (a, c) plane (``grid``) or a segment through it (``path``), read point by point by the one procedure: the target
+    (``model: truth``) or the barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv (labels,
+    exponents, the P1 / P2 census; for the mixture its weights and the moving eigenvalues), and raw/attractors.npz (the rank-1 attractor's
+    end state and the x maxima of its tail at every point; the maxima also as metrics/maxima.csv on a path)."""
+    if "path" in cfg:
+        pts, ts = path_points(cfg["path"])
+    else:
+        pts = grid_points(cfg["grid"]); ts = None
+    if smoke:
+        pts = pts[:: max(1, len(pts) // 12)][:12]; ts = None if ts is None else ts[:: max(1, len(ts) // 12)][:12]
+    extra = {"lambda1_gate": R.LAMBDA1_GATE, "windows": R.WINDOWS.__dict__, "record": R.RECORD, "dt": R.DT, "start": R.START, "n_points": len(pts), "workers": workers, "smoke": smoke}
+    if cfg.get("model", "truth") != "truth":
+        _init_triangle(cfg); extra["vertices"] = _T["tri"].vertex_rows; extra["reach"] = _T["tri"].reach
+    out.snapshot(cfg, extra)
+    print(f"Rossler plane ({cfg.get('model', 'truth')}): {len(pts)} points, {workers} workers", flush=True); t0 = time.time(); rows, ends, secs, maxima = [], {}, {}, []
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg,)) as ex:
+        for k, (row, end, sec) in enumerate(ex.map(_job_plane, [(cfg, a, c) for a, c in pts], chunksize=2)):
+            row["index"] = k
+            if ts is not None:
+                row["t"] = float(ts[k]); maxima.append({"t": float(ts[k]), "a": row["a"], "c": row["c"], "label": row["label"], "values": np.asarray(sec, float)})
+            rows.append(row)
+            if end is not None:
+                ends[f"end_{k:05d}"] = end
+            secs[f"sec_{k:05d}"] = sec
+            if (k + 1) % 200 == 0 or k + 1 == len(pts):
+                print(f"  {k + 1}/{len(pts)} [{time.time() - t0:.0f} s]", flush=True)
+    out.write_csv("plane.csv", rows); np.savez_compressed(out.raw / "attractors.npz", ac=np.array(pts), **ends, **secs)
+    if maxima:
+        out.write_csv("maxima.csv", maxima)
+    from collections import Counter
+    print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()) + f"; done in {time.time() - t0:.0f} s", flush=True)
+
+
+def _job_sections_loop(spec):
+    cfg, a, c, end = spec
+    _init_triangle(cfg); xs, ys = RP.loop_sections(_T["tri"].loop(a, c), end, a, c)
+    if xs is None:
+        return {"a": a, "c": c, "kind_y": "diverged"}, None, None
+    return {"a": a, "c": c, **RP.section_row(xs, ys)}, xs.astype(np.float32), ys.astype(np.float32)
+
+
+def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
+    """The long sections of every chaotic or unresolved point of a plane (or path) experiment ``of``, and the extrema counts of their
+    first-return maps (x maxima; Barrio's section -y at x = x_P2, dx/dt > 0): spiral / screw / funnel / banded. The target is integrated
+    from the rank-1 attractor's end state as one batch (2000 x maxima per point, at most 15000 tu, 500 tu discarded); the mixture's loop
+    runs 250000 steps from its end state (the first 10000 dropped)."""
+    src = OUTPUTS / cfg["of"]; rows = list(csv_rows(src / "metrics" / "plane.csv")); snap = json.load(open(src / "metrics" / "config_snapshot.json", encoding="utf-8"))
+    z = np.load(src / "raw" / "attractors.npz"); model = snap["config"].get("model", "truth")
+    sel = [r for r in rows if r["label"] in ("chaotic", "unresolved") and f"end_{int(r['index']):05d}" in z.files]
+    if smoke:
+        sel = sel[:6]
+    out.snapshot(cfg, {"of": cfg["of"], "model": model, "n_points": len(sel), "eta": RP.ETA, "workers": workers, "smoke": smoke})
+    print(f"sections of {cfg['of']} ({model}): {len(sel)} chaotic / unresolved points", flush=True); t0 = time.time(); res, raws = [], {}
+    if model == "truth":
+        a = np.array([float(r["a"]) for r in sel]); c = np.array([float(r["c"]) for r in sel]); st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
+        for lo in range(0, len(sel), 500):                                  # batches of 500 points
+            xs, ys, dead = RP.truth_sections(a[lo: lo + 500], c[lo: lo + 500], st[lo: lo + 500])
+            for i in range(len(xs)):
+                k = lo + i; r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
+                r.update({"kind_y": "escaped"} if dead[i] else RP.section_row(xs[i], ys[i])); res.append(r)
+                raws[f"x_{int(sel[k]['index']):05d}"] = xs[i].astype(np.float32); raws[f"y_{int(sel[k]['index']):05d}"] = ys[i].astype(np.float32)
+            print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
+    else:
+        cfg_m = dict(snap["config"])
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg_m,)) as ex:
+            jobs = [(cfg_m, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"]) for r in sel]
+            for k, (row, xs, ys) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
+                row["index"] = int(sel[k]["index"]); res.append(row)
+                if xs is not None:
+                    raws[f"x_{row['index']:05d}"] = xs; raws[f"y_{row['index']:05d}"] = ys
+                if (k + 1) % 200 == 0 or k + 1 == len(sel):
+                    print(f"  {k + 1}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
+    out.write_csv("sections.csv", res); np.savez_compressed(out.raw / "sections.npz", **raws)
+    from collections import Counter
+    print("kinds (Barrio's section): " + ", ".join(f"{k} {v}" for k, v in Counter(r.get("kind_y") for r in res).most_common()) + f"; done in {time.time() - t0:.0f} s", flush=True)
+
+
+def csv_rows(path):
+    import csv
+    with open(path, newline="", encoding="utf-8") as fh:
+        yield from csv.DictReader(fh)
+
+
+KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,
+         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections}
 
 
 def main() -> int:

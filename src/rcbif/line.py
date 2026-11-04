@@ -98,22 +98,29 @@ def c_pm_of(fps, rho):
 
 
 def measure_point(res, WA, WB, rA, rB, rho, starts, reach, gate, windows, truth_shapes=None, detail=False, truth_lyap=False,
-                  truth_tu=1000.0, listen_steps=L.WARM_ATTR, previous=()):
-    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`."""
+                  truth_tu=1000.0, listen_steps=L.WARM_ATTR, previous=(), transient_steps=0):
+    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`;
+    ``transient_steps`` > 0 tests every chaotic attractor for a long transient (a 'transient chaos' is not an attractor: it is reported
+    under ``transients``, with the time each tested orbit took to leave it)."""
     s = (rho - rA) / (rB - rA); th = L.thresholds(gate)
     loop = Loop(res, [WA, WB], [1.0 - s, s], dt=L.DT, th=th, reach=reach, centre=0.0, le_steps=windows.le_steps, listen_steps=listen_steps)
     namer = lambda readout, others: L.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
     out = sweep.measure_point(loop, 1.0, np.asarray(starts, float), windows, th, L.CHANNEL, previous_fixed_points=previous,
-                              target_equilibria=[np.array([x]) for x in L.equilibrium_xs(rho)], namer=namer, keep_tails=2)
+                              target_equilibria=[np.array([x]) for x in L.equilibrium_xs(rho)], namer=namer, keep_tails=2, transient_steps=transient_steps)
     point, atts, fps, tails = out["point"], out["attractors"], out["fixed_points"], out["tails"]
     fp_rows = [fp_entry(f) for f in fps]
     row = {"rho": float(rho), "s": float(s), "label": point["rank1_label"], "n_starts": point["n_starts"], "n_diverged": point["n_diverged"],
            "n_saturated": point["n_saturated"], "n_attractors": point["n_attractors"],
            "attractors": [{"rank": k + 1, "label": a["label"], "lambda1": a.get("lambda1"), "lambda2": a.get("lambda2"), "lambda3": a.get("lambda3"),
                            "period": a.get("period"), "n_orbits": a.get("n_orbits"), "started_from": a.get("started_from"), "n_extensions": a.get("n_extensions"),
-                           "fixed_point_class": a.get("fixed_point_class"), "amplitude": a.get("amplitude")} for k, a in enumerate(atts)],
+                           "fixed_point_class": a.get("fixed_point_class"), "amplitude": a.get("amplitude"), "landed_from_transient": bool(a.get("landed_from_transient", False)),
+                           "transient_checked_tu": a.get("transient_checked_tu")} for k, a in enumerate(atts)],
+           "transients": [{"lambda1": t.get("lambda1"), "n_orbits": t.get("n_orbits"), "started_from": t.get("started_from"), "lands_on": t.get("lands_on"),
+                           "lifetimes": t.get("lifetimes"), "amplitude": t.get("amplitude")} for t in out["transients"]],
            "fixed_points": fp_rows, "moving_eigs": [[float(v.real), float(v.imag)] for v in res.moving_eigs((1.0 - s) * WA + s * WB)]}
-    row["labels"] = [a["label"] for a in row["attractors"]] or [row["label"]]       # every attractor's label (rank order)
+    row["labels"] = [a["label"] for a in row["attractors"]] or [row["label"]]       # every attractor's label (rank order; transients excluded)
+    if detail and out["transient_tails"]:
+        row["transient_xmax"] = [L.xmax_series(t[:, 0]) for t in out["transient_tails"][:1]]; row["transient_tail"] = out["transient_tails"][0][:, 0]
     if truth_shapes and atts and atts[0]["label"] == "chaotic":
         for key, tsh in truth_shapes.items():
             if abs(rho - float(key)) < 1e-9:          # the return map of the rank-1 attractor over a long rollout from where its reading left it
@@ -225,6 +232,8 @@ def events(rows, rA, rB, shape_rhos=SHAPE_RHOS):
             top = r; break
     ev["upper_limit"] = top
     ev["end_of_chaos"], ev["chaos_free_below"] = end_of_chaos(rows, rA)
+    tr = [(r["rho"], [v for t in r.get("transients", []) for v in (t.get("lifetimes") or []) if v is not None]) for r in rows if r.get("transients")]
+    ev["transient_chaos"] = [[rho, float(np.median(lt)) if lt else None, float(np.max(lt)) if lt else None] for rho, lt in tr]   # (rho, median and longest lifetime, tu)
     for rho in shape_rhos:
         key = f"{rho:g}"; rr = next((r for r in rows if abs(r["rho"] - rho) < 1e-9), None)
         if rr and rr.get("tent" + key):

@@ -1,0 +1,18 @@
+{
+  "experiment": "rossler_ac_diag_truth",
+  "kind": "rossler_plane",
+  "model": "truth",
+  "description": "the diagonal of TA: from the vertex (0.12, 2) through the textbook point (0.2, 5.7) to c = 12, the target (201 points)",
+  "path": {
+    "start": [
+      0.12,
+      2.0
+    ],
+    "end": [
+      0.336216,
+      12.0
+    ],
+    "n": 201
+  },
+  "workers": 16
+}

@@ -39,7 +39,7 @@ import numpy as np
 
 from rcbif import analysis
 from rcbif.classify import (Thresholds, classify_orbit, complexity, dedupe_orbits, fixed_point_class, is_settled,
-                            orbit_stats, section, section_groups)
+                            orbit_stats, period_of_section, section, section_groups)
 from rcbif.mixing import Loop
 from rcbif.reference_map import ReferenceMap
 from rcbif.windows import Windows
@@ -289,12 +289,15 @@ def fixed_point_seeds(model, eps, training_starts, previous, target_equilibria, 
 
 def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: Thresholds, channel: int,
                   previous_fixed_points=(), target_equilibria=(), keep_orbits: bool = False,
-                  separatrix: dict | None = None, namer=None, keep_tails: int = 2) -> dict:
+                  separatrix: dict | None = None, namer=None, keep_tails: int = 2, transient_steps: int = 0,
+                  transient_orbits: int = 8) -> dict:
     """Fixed points, coexisting attractors and their classification at one grid point.
 
     ``namer`` names the fixed points (default by geometry); ``keep_tails`` representative tails (rank order) are
     returned under ``tails`` for the figures; ``separatrix``: the configuration of :func:`separatrix_branches` when the
-    experiment asks for it, else None.
+    experiment asks for it, else None. ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
+    (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is a 'transient chaos', kept
+    after the attractors (``transients``, ``transient_tails``) and not counted among them.
     """
     reach = model.reach
     w_cl = _matrix(model, eps)
@@ -379,7 +382,7 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
                 else:
                     rec = classify_orbit(tail, lam, reach, th, channel)
                 rec.update(lambda1=lam[0], lambda2=lam[1], lambda3=lam[2])
-            rec.update(n_extensions=n_ext, n_orbits=len(idx), started_from=",".join(sorted({kinds[k] for k in idx})), representative=j, end_state=end_state)
+            rec.update(n_extensions=n_ext, n_orbits=len(idx), started_from=",".join(sorted({kinds[k] for k in idx})), representative=j, end_state=end_state, _members=list(idx))
             attractors.append(rec)
         if len(attractors) > 1 and any(a["n_extensions"] for a in attractors):
             regroup = dedupe_orbits([tails[members.index(a["representative"])] for a in attractors], reach, point_fraction=th.point_fraction)
@@ -390,23 +393,36 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
                 for other in same[1:]:
                     keep["n_orbits"] += other["n_orbits"]
                     keep["started_from"] = ",".join(sorted(set(keep["started_from"].split(",")) | set(other["started_from"].split(","))))
+                    keep["_members"] = keep["_members"] + other["_members"]
                 merged.append(keep)
             attractors = merged
+    if transient_steps > 0:                                  # is each chaotic attractor an attractor, or a long transient?
+        n_diverged += _check_transients(model, eps, attractors, finals, fps, windows, th, channel, reach, centre, w_cl, namer,
+                                        int(transient_steps), int(transient_orbits))
     for rec in attractors:
-        if rec["label"] == "fixed point":
+        if rec["label"] == "fixed point" and "_fixed_point" in rec:
             state = rec.pop("_fixed_point")
             rec["fixed_point_class"] = next(q["class"] for q in fps if np.linalg.norm(q["state"] - state) < FP_MERGE_TOL)
+        rec.pop("_members", None)
+    transients = [a for a in attractors if a["label"] == "transient chaos"]
+    attractors = [a for a in attractors if a["label"] != "transient chaos"]
     attractors.sort(key=lambda a: (0 if "train" in a["started_from"] else 1, -complexity(a["label"])))
+    attractors += transients                                 # a transient is not an attractor: it is kept, after every attractor
     point = {"eps": eps, "n_starts": int(all_starts.shape[0]), "n_diverged": n_diverged, "n_saturated": n_saturated,
-             "n_attractors": len(attractors), "n_fixed_points": len(fps), "n_stable_fixed_points": sum(f["stable"] for f in fps),
-             "fixed_point_classes": "|".join(f["class"] for f in fps)}
-    for rank, a in enumerate(attractors[:2], start=1):
+             "n_attractors": len(attractors) - len(transients), "n_fixed_points": len(fps), "n_stable_fixed_points": sum(f["stable"] for f in fps),
+             "fixed_point_classes": "|".join(f["class"] for f in fps), "transient_chaos": bool(transients),
+             "transient_lifetimes": "|".join(f"{v:.1f}" for t in transients for v in t["lifetimes"] if v is not None)}
+    for rank, a in enumerate(attractors[:point["n_attractors"]][:2], start=1):
         for k in ("label", "fixed_point_class", "period", "amplitude", "decay", "lambda1", "lambda2", "lambda3", "n_extensions", "n_section", "n_orbits", "started_from"):
             point[f"rank{rank}_{k}"] = a.get(k)
-    if not attractors:
+    if not point["n_attractors"]:
         point["rank1_label"] = "saturated" if n_saturated else "diverged" if n_diverged else "unresolved"
     stored = {}
-    rep_tails = [tails[members.index(a["representative"])] for a in attractors]
+    rep_tails = [a["_tail"] if "_tail" in a else tails[members.index(a["representative"])] for a in attractors]
+    for a in attractors:
+        a.pop("_tail", None)
+    attractors_all = attractors
+    attractors = attractors[:point["n_attractors"]]
     if attractors:
         rep = rep_tails[0]
         values, pts = section(rep, channel)
@@ -421,7 +437,74 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
     if keep_orbits:
         stored["all_orbits"] = obs.astype(np.float32)
         stored["kinds"] = np.array(kinds)
-    return {"point": point, "attractors": attractors, "fixed_points": fps, "stored": stored, "separatrix": sep, "tails": rep_tails[:keep_tails]}
+    trans = attractors_all[point["n_attractors"]:]
+    return {"point": point, "attractors": attractors, "fixed_points": fps, "stored": stored, "separatrix": sep, "tails": rep_tails[:point["n_attractors"]][:keep_tails],
+            "transients": trans, "transient_tails": rep_tails[point["n_attractors"]:]}
+
+
+def _check_transients(model, eps, attractors, finals, fps, windows: Windows, th: Thresholds, channel, reach, centre, w_cl, namer, steps, n_orbits):
+    """The long-transient test of every chaotic attractor (in place). Up to ``n_orbits`` of the orbits that make it up (the representative
+    from where its reading left it, the others from the end of their first window) run ``steps`` more steps. If any of them lands on a
+    fixed point (a window whose amplitude is below ``point_fraction`` of the reach), settles on a periodic orbit (the last window settled
+    with a period), or leaves the target, the chaos was a transient: its label becomes 'transient chaos' with the time each orbit took
+    to land, and the attractor it lands on is added to the list (or merged with the one already there). Returns how many orbits left."""
+    block = windows.rollout_steps - windows.rollout_transient; nan = float("nan"); n_left = 0
+    for rec in [a for a in attractors if a["label"] == "chaotic"]:
+        mem = rec.get("_members", [rec["representative"]])
+        S = np.vstack([np.asarray(rec["end_state"], float)[None, :]] + [np.asarray(finals[j], float)[None, :] for j in mem[1:n_orbits]])
+        res = model.rollout(eps, S, steps)
+        obs = np.asarray(res["observations"]); ends = np.asarray(res["final_states"]); landed = []
+        for i in range(S.shape[0]):
+            x = obs[:, i, :]
+            bad = ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - centre), axis=1) > th.runaway * reach)
+            if bad.any() or x.shape[0] < steps:
+                landed.append((int(np.argmax(bad)) if bad.any() else x.shape[0], "diverged", None)); continue
+            hit = None
+            for b0 in range(0, x.shape[0] - block + 1, block):
+                if float(np.max(np.ptp(x[b0: b0 + block], axis=0))) < th.point_fraction * reach:
+                    hit = (b0, "fixed point", ends[i]); break
+            if hit is None:
+                seg = x[-block:]; stats, pts = orbit_stats(seg, channel, th.coincide)
+                if is_settled(stats, th) and period_of_section(pts, stats["amplitude"], th) > 0:
+                    hit = (x.shape[0] - block, "periodic", ends[i])
+            landed.append(hit)
+        rec["transient_checked_tu"] = steps * float(model.dt)
+        if not any(h is not None for h in landed):
+            continue
+        rec["label"] = "transient chaos"; rec["lifetimes"] = [None if h is None else h[0] * float(model.dt) for h in landed]
+        rec["lands_on"] = ",".join(sorted({h[1] for h in landed if h is not None}))
+        for i, h in enumerate(landed):
+            if h is None:
+                continue
+            if h[1] == "diverged":
+                n_left += 1; continue
+            x_end = obs[:, i, :]
+            if h[1] == "fixed point":
+                f, near = _newton_near(model, eps, h[2], np.atleast_2d(model.readout(h[2]))[0], th.settling_fraction * reach, w_cl)
+                if f is None or not near:
+                    continue
+                if not any(np.linalg.norm(f["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
+                    fps.append(f); _name_fixed_points(fps, reach, namer)
+                same = [a for a in attractors if a["label"] == "fixed point" and "_fixed_point" in a and np.linalg.norm(a["_fixed_point"] - f["state"]) < FP_MERGE_TOL]
+                if same:
+                    same[0]["n_orbits"] += 1
+                    same[0]["started_from"] = ",".join(sorted(set(same[0]["started_from"].split(",")) | set(rec["started_from"].split(","))))
+                else:
+                    stats, _ = orbit_stats(x_end[-block:], channel, th.coincide)
+                    attractors.append(stats | {"label": "fixed point", "_fixed_point": f["state"], "lambda1": nan, "lambda2": nan, "lambda3": nan, "n_extensions": 0,
+                                               "n_orbits": 1, "started_from": rec["started_from"], "representative": rec["representative"], "end_state": h[2],
+                                               "_tail": x_end[-block:], "_members": [], "landed_from_transient": True})
+            else:
+                le = _lyapunov(model, eps, h[2], windows, w_cl); seg = x_end[-block:]
+                new = classify_orbit(seg, le["per_time"], reach, th, channel)
+                same = [a for a in attractors if a["label"] == new["label"] and a is not rec and abs(float(a.get("amplitude", 0)) - float(new["amplitude"])) < 0.05 * max(float(new["amplitude"]), 1e-12)]
+                if same:
+                    same[0]["n_orbits"] += 1
+                else:
+                    new.update(lambda1=le["per_time"][0], lambda2=le["per_time"][1], lambda3=le["per_time"][2], n_extensions=0, n_orbits=1, started_from=rec["started_from"],
+                               representative=rec["representative"], end_state=h[2], _tail=seg, _members=[], landed_from_transient=True)
+                    attractors.append(new)
+    return n_left
 
 
 # ---------------------------------------------------------------------------
