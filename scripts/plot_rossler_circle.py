@@ -37,7 +37,10 @@ def main() -> int:
         live = "pc1" in r
         ax.plot(r["a"], r["c"], "o", color=col(r["theta"]), mfc=col(r["theta"]) if live else "none", mec="k" if r["vertex"] >= 0 else col(r["theta"]), ms=8 if r["vertex"] >= 0 else 5.5, mew=1.2 if r["vertex"] >= 0 else 0.8)
     ax.set_xlabel("$a$"); ax.set_ylabel("$c$"); ax.set_title("(a) points on the ellipse through the triangle", fontsize=8.5)
-    ax.plot([], [], "o", color="0.5", mec="k", ms=7, mew=1.2, label="vertex of the triangle"); ax.plot([], [], "o", color="0.5", mfc="none", ms=5, label="record leaves (no model)"); ax.legend(loc="upper right", **LEG)
+    ax.plot([], [], "o", color="0.5", mec="k", ms=7, mew=1.2, label="vertex of the triangle")
+    if any("pc1" not in r for r in rows):
+        ax.plot([], [], "o", color="0.5", mfc="none", ms=5, label="record leaves (no model)")
+    ax.legend(loc="upper right", **LEG)
     ax = axes[1]; live = [r for r in sorted(rows, key=lambda r: r["k"])]
     seg = []
     for r in live + live[:1]:                         # the closed loop in angle order, broken where a point has no model
@@ -51,7 +54,7 @@ def main() -> int:
         if "pc1" in r:
             ax.plot(r["pc1"], r["pc2"], "o", color=col(r["theta"]), mec="k" if r["vertex"] >= 0 else col(r["theta"]), ms=8 if r["vertex"] >= 0 else 5.5, mew=1.2 if r["vertex"] >= 0 else 0.8)
             ax.annotate(f"{r['k']}", (r["pc1"], r["pc2"]), xytext=(3, 3), textcoords="offset points", fontsize=6, color="0.35")
-    ax.set_xlabel(f"PC1 of M ({100 * var[0]:.1f} %)"); ax.set_ylabel(f"PC2 of M ({100 * var[1]:.2f} %)"); ax.set_title(r"(b) $M = W_{\rm out}\tilde W_{\rm in}$ of the 14 machines", fontsize=8.5)
+    ax.set_xlabel(f"PC1 of M ({100 * var[0]:.1f} %)"); ax.set_ylabel(f"PC2 of M ({100 * var[1]:.2f} %)"); ax.set_title(r"(b) $M = W_{\rm out}\tilde W_{\rm in}$ of the " + f"{sum(1 for r in rows if 'pc1' in r)} machines", fontsize=8.5)
     cr = pca["entry_correlations"]
     ax = axes[2]; seg = []
     for r in live + live[:1]:
