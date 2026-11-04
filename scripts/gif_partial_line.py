@@ -4,7 +4,7 @@
     top right  the root locus over the whole sweep (colour = rho(s)), the present eigenvalues ringed
     middle     |x| maxima on the invariant set each start reaches, the target's (grey), the RC's C+-, the samples, the events, the cursor
     bottom     the first three Lyapunov exponents of the 4 starts and the target's three (grey lines), the cursor; symlog axis
-    python scripts/gif_partial_line.py [--experiment lorenz_x_pair] [--frames "28 23"] [--dpi 80]
+    python scripts/gif_partial_line.py [--experiment lorenz_partial_observe/pair] [--frames "28 23"] [--dpi 80]
         -> figures/<experiment>/sweep.gif, or one png per value of --frames
 """
 
@@ -116,7 +116,7 @@ def draw(ev, rows, i):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_x_pair"); ap.add_argument("--frames", default="", help="space-separated rho(s) values: save those frames as png and no gif"); ap.add_argument("--dpi", type=int, default=80); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_partial_observe/pair"); ap.add_argument("--frames", default="", help="space-separated rho(s) values: save those frames as png and no gif"); ap.add_argument("--dpi", type=int, default=80); args = ap.parse_args()
     ev, rows = load(args.experiment); grid = np.array([q["rho"] for q in rows]); out = figure_dir(args.experiment)
     import matplotlib
     matplotlib.use("Agg")

@@ -3,8 +3,8 @@ eps; right, the models of two record sets mixed along rho, with the target laid 
 (z maxima of the rank-1 attractor, colour = label; the RC's C+- at their z, filled = stable; a fixed point is drawn as its C+- marker
 only), the leading Lyapunov exponent, and the three moving eigenvalues of the closed loop along the sweep (all real here, so drawn
 against the sweep variable; on the line beside exp(dt eig L(rho)), L the linear part of the Lorenz field at the origin).
-    python scripts/plot_lorenz_full.py [--line lorenz_full_line --gain lorenz_full_gain --truth lorenz_full_truth]
-        ->  figures/lorenz_full/fig1.png and .pdf
+    python scripts/plot_lorenz_full.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
+        ->  figures/lorenz_full_observe/fig1.png and .pdf
 """
 
 from __future__ import annotations
@@ -91,8 +91,8 @@ def draw_column(axes, d, xlabel, truth=None, events=()):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--line", default="lorenz_full_line"); ap.add_argument("--gain", default="lorenz_full_gain"); ap.add_argument("--truth", default="lorenz_full_truth")
-    ap.add_argument("--out", default="lorenz_full"); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--line", default="lorenz_full_observe/line"); ap.add_argument("--gain", default="lorenz_full_observe/gain"); ap.add_argument("--truth", default="lorenz_full_observe/truth")
+    ap.add_argument("--out", default="lorenz_full_observe"); args = ap.parse_args()
     line, gain, truth = load(args.line), load(args.gain), load(args.truth)
     import matplotlib
     matplotlib.use("Agg")

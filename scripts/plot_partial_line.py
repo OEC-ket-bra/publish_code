@@ -7,7 +7,7 @@ of a ``pair`` run. Five panels:
     (c) the readout in the invariant subspace, M(s) = W_out(s) W~_in = (1 - s) M_A + s M_B (three straight lines along rho(s))
     (d) the spectrum of the preshaped A and the three eigenvalues the input subspace W~_in is built on, with the unit circle
     (e) the root locus: the three moving eigenvalues of A + W_in W_out(s) along rho(s) (colour = rho(s)), the samples marked
-    python scripts/plot_partial_line.py [--experiment lorenz_x_pair] [--width 7.0 --height 8.4]
+    python scripts/plot_partial_line.py [--experiment lorenz_partial_observe/pair] [--width 7.0 --height 8.4]
         -> figures/<experiment>/partial_line.png and .pdf
 """
 
@@ -38,7 +38,7 @@ def c_pm_rows(fps, rho):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_x_pair"); ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=8.4); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_partial_observe/pair"); ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=8.4); args = ap.parse_args()
     m = OUTPUTS / args.experiment / "metrics"; ev = read_json(m / "events.json"); rA, rB = ev["pair"]
     pts = read_csv(m / "points.csv"); atts = read_csv(m / "attractors.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv"); spec = read_csv(m / "spectrum.csv")
     grid = np.array(sorted({p["rho"] for p in pts})); ss = (grid - rA) / (rB - rA); MA, MB = np.array(ev["M_A"]), np.array(ev["M_B"]); M_s = np.array([(1.0 - s) * MA + s * MB for s in ss])

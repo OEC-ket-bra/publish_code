@@ -1,0 +1,41 @@
+{
+  "experiment": "rossler_full_observe/zh_rc_fixed_points",
+  "kind": "rossler_fixed_points",
+  "model": "mixture",
+  "description": "the mixture's own fixed points on the RC's corner (the window of zh_rc), tracked downwards in c column by column: the RC's own Hopf curve, fold and Zero-Hopf point",
+  "reservoir": {
+    "seed": 0,
+    "n": 300,
+    "spectral_radius": 0.5,
+    "selection": "low",
+    "bias": 0.01
+  },
+  "input_strength": 0.1,
+  "triangle": [
+    [
+      0.12,
+      2.0
+    ],
+    [
+      0.35,
+      2.0
+    ],
+    [
+      0.12,
+      7.0
+    ]
+  ],
+  "grid": {
+    "a": [
+      0.066,
+      0.266,
+      0.005
+    ],
+    "c": [
+      0.01,
+      1.17,
+      0.02
+    ]
+  },
+  "workers": 14
+}

@@ -41,12 +41,14 @@ def git_commit_hash() -> str:
 
 
 class OutputDir:
-    """``outputs/<experiment>/`` with ``metrics/`` (committed) and ``raw/`` (not tracked). The commit is read
+    """``outputs/<group>/<run>/`` with ``metrics/`` (committed) and ``raw/`` (not tracked); ``experiment`` is the relative
+    path ``<group>/<run>`` (``smoke/...``, ``inspect/...`` and ``<group>_seed/s<kk>/...`` are not committed). The commit is read
     when the directory is opened -- at the start of the run, before anything is written or edited meanwhile."""
 
     def __init__(self, experiment: str):
         self.commit = git_commit_hash()
-        self.root = OUTPUTS / experiment
+        self.name = str(experiment).strip("/")
+        self.root = OUTPUTS / self.name
         self.metrics = self.root / "metrics"
         self.raw = self.root / "raw"
         self.metrics.mkdir(parents=True, exist_ok=True)

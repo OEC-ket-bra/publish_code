@@ -1,0 +1,19 @@
+{
+  "experiment": "rossler_full_observe/zh_truth",
+  "kind": "rossler_plane",
+  "model": "truth",
+  "description": "the corner of the Zero-Hopf point (0.2, 0.4) of the Rossler (a, c) plane: the target",
+  "grid": {
+    "a": [
+      0.1,
+      0.3,
+      0.005
+    ],
+    "c": [
+      0.3,
+      1.2,
+      0.02
+    ]
+  },
+  "workers": 16
+}

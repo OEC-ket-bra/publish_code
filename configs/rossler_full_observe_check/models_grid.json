@@ -1,0 +1,29 @@
+{
+  "experiment": "rossler_full_observe_check/models_grid",
+  "kind": "rossler_models",
+  "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model at every point of a coarse grid (a 0.05-0.39 by 0.02, c 1-12 by 0.5), for the candidate input strengths -- is each closed loop the target?",
+  "reservoir": {
+    "seed": 0,
+    "n": 300,
+    "spectral_radius": 0.5,
+    "selection": "low",
+    "bias": 0.01
+  },
+  "input_strengths": [
+    0.1,
+    0.3
+  ],
+  "grid": {
+    "a": [
+      0.05,
+      0.39,
+      0.02
+    ],
+    "c": [
+      1.0,
+      12.0,
+      0.5
+    ]
+  },
+  "workers": 28
+}

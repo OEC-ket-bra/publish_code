@@ -1,6 +1,6 @@
 """Run one experiment from a configuration file: the DATA side only (no figure is drawn here).
 
-    python scripts/run.py configs/<experiment>.json [--smoke] [--workers N]
+    python scripts/run.py configs/<group>/<run>.json [--smoke] [--workers N]
 
 Kinds (``"kind"`` in the config):
     pair    two single models at the samples (rho_A, rho_B), then the mixture swept along rho(s) with every detail the
@@ -12,8 +12,9 @@ Kinds (``"kind"`` in the config):
     lorenz_full_seeds  Fig. 1 over reservoir seeds: the line and the gain of every seed by the same code, and their events
     rossler_*          Fig. 2: single models, the (a, c) plane and paths, sections, the analytic curves, the mixture's own fixed points tracked in c
 
-Outputs go to outputs/<experiment>/metrics/ (committed: the numbers the paper quotes) and outputs/<experiment>/raw/ (not
-tracked: reservoir, readouts, orbits). ``--smoke`` runs a handful of grid points / seeds into outputs/<experiment>-smoke/.
+Outputs go to outputs/<group>/<run>/metrics/ (committed: the numbers the paper quotes) and outputs/<group>/<run>/raw/ (not
+tracked: reservoir, readouts, orbits); a seed study lays each seed out under outputs/<group>_seed/s<kk>/ (not tracked). ``--smoke``
+runs a handful of grid points / seeds into outputs/smoke/<group>/<run>/; ``--seed`` and ``--strength`` into outputs/inspect/.
 """
 
 from __future__ import annotations
@@ -125,10 +126,10 @@ def _job_seed(spec):
 
 
 def write_seed_run(base, cfg, r, truths, rA, rB, extra):
-    """One seed of the seed study laid out as a pair run, in outputs/<base>_s<seed>/ (not committed): the tables and orbits
+    """One seed of the seed study laid out as a pair run, in outputs/<group>_seed/s<kk>/ (not committed): the tables and orbits
     that scripts/plot_partial_line.py and scripts/gif_partial_line.py read, with the target from the study's one computation per
     grid point. Strips the orbits from the seed's rows (routes.json keeps the readings only)."""
-    o = OutputDir(f"{base}_s{r['seed']}"); sw = r["rows"]
+    o = OutputDir(f"{Path(base).parent}/s{r['seed']:02d}"); sw = r["rows"]
     for row in sw:
         row["truth"] = truths[row["rho"]]
     o.snapshot(dict(cfg, reservoir=dict(cfg["reservoir"], seed=r["seed"])), dict(extra, of=base, seed=r["seed"]))
@@ -239,7 +240,7 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
         print(f"the target at {len(truths)} grid points: {time.time() - t0:.0f} s", flush=True)
         res = list(ex.map(_job_seed, [(cfg, s, gate, truth, grid) for s in seeds]))
     for r in res:
-        write_seed_run(out.root.name, cfg, r, truths, rA, rB, {"lambda1_gate": gate, "records": rec, "grid": grid.tolist(), "smoke": smoke})
+        write_seed_run(out.name, cfg, r, truths, rA, rB, {"lambda1_gate": gate, "records": rec, "grid": grid.tolist(), "smoke": smoke})
         r.pop("M_A"); r.pop("M_B"); r.pop("spectrum")
         net = r.pop("net"); W = r.pop("W_out"); (out.raw / "seeds").mkdir(exist_ok=True)
         np.savez_compressed(out.raw / "seeds" / f"s{r['seed']}.npz", **net, **{f"W_out_{k}": v for k, v in W.items()})
@@ -408,57 +409,6 @@ def run_rossler_models(cfg, out: OutputDir, workers, smoke):
     for s_ in summary:
         print(f"== gain {s_['gain']:g}: match {s_['match']}/{s_['points']} (coarse {s_['match_coarse']}), diverged/saturated {s_['diverged_or_saturated']}, VPT median {s_['vpt_median_LT']:.1f} LT, fit median {s_['fit_median']:.1e}, input median {s_['input_median']:.3f}, state median {s_['state_median']:.3f}, max saturated fraction {s_['saturated_fraction_max']:.3f}")
     print(f"done in {time.time() - t0:.0f} s")
-
-
-def _job_rossler_circle(spec):
-    cfg, k, a, c = spec; t0 = time.time(); u = R.record(a, c)
-    if u is None:
-        return {"k": k, "a": a, "c": c, "label": "record leaves", "truth_label": "record leaves", "seconds": 0.0}
-    res = _rossler_reservoir(cfg, float(cfg["input_strength"])); row, w_out = R.measure_single(res, a, c, u); t = R.measure_truth(a, c, u)
-    M = res.M(w_out)                                     # M = W_out W~_in (3 x 3): the readout in the input subspace
-    Sp, Up = R.probe_points(u, res)                      # evaluation points of the LIP test from this record
-    row.update(k=k, truth_label=t["label"], truth_lambda1=t.get("lambda1"), M=M.ravel().tolist(), seconds=round(time.time() - t0, 1))
-    return row, w_out, Sp, Up
-
-
-def run_rossler_circle(cfg, out: OutputDir, workers, smoke):
-    """Single models at n points on the circle through the triangle's vertices (in the triangle's normalised coordinates), and the
-    principal components of their readouts in the input subspace, M = W_out W~_in (Tokunaga's picture: does the family of trained
-    machines carry the parameter plane?)."""
-    pts, th, vertex, cen, r = R.circumcircle_points(cfg["triangle"], int(cfg.get("n_points", 16)))
-    if smoke:
-        pts, th, vertex = pts[:4], th[:4], vertex[:4]
-    out.snapshot(cfg, {"lambda1_gate": R.LAMBDA1_GATE, "windows": R.WINDOWS.__dict__, "record": R.RECORD, "centre": cen.tolist(), "radius_normalised": r, "workers": workers, "smoke": smoke})
-    t0 = time.time()
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        got = list(ex.map(_job_rossler_circle, [(cfg, k, float(a), float(c)) for k, (a, c) in enumerate(pts)]))
-    rows = [g[0] if isinstance(g, tuple) else g for g in got]; trained = [g for g in got if isinstance(g, tuple)]
-    if trained:                                          # the LIP test on the trained machines, at the points of every record
-        S_all = np.vstack([g[2] for g in trained]); U_all = np.vstack([g[3] for g in trained])
-        lip = R.lip_test([g[1] for g in trained], S_all, U_all, [R.system(g[0]["a"], g[0]["c"]) for g in trained])
-        lip["machines"] = [g[0]["k"] for g in trained]; out.write_json("lip.json", lip)
-        np.savez_compressed(out.raw / "machines.npz", W_out=np.stack([g[1] for g in trained]), k=np.array([g[0]["k"] for g in trained]))
-        for v in ("x", "y", "z", "all"):
-            print(f"  LIP test, output {v:3s}: RC {np.round(lip[v]['rc'][:5], 4).tolist()}  target {np.round(lip[v]['target'][:5], 4).tolist()}", flush=True)
-    for row, t, v in zip(rows, th, vertex):
-        row["theta"] = float(t); row["vertex"] = int(v); row["match"] = row["label"] == row["truth_label"]
-    live = [r_ for r_ in rows if "M" in r_]; X = np.array([r_["M"] for r_ in live]); mean = X.mean(axis=0)
-    U, S, Vt = np.linalg.svd(X - mean, full_matrices=False); var = S ** 2 / np.sum(S ** 2); scores = (X - mean) @ Vt.T
-    for r_, sc in zip(live, scores):
-        for j in range(min(3, sc.size)):
-            r_[f"pc{j + 1}"] = float(sc[j])
-    out.write_json("circle.json", {"rows": rows, "centre": cen.tolist(), "radius_normalised": r})
-    av = np.array([r_["a"] for r_ in live]); cv = np.array([r_["c"] for r_ in live])
-    corr = {f"M{i + 1}{j + 1}": {"a": float(np.corrcoef(X[:, 3 * i + j], av)[0, 1]), "c": float(np.corrcoef(X[:, 3 * i + j], cv)[0, 1]), "std": float(X[:, 3 * i + j].std())}
-            for i in range(3) for j in range(3)}
-    fits = {key: dict(zip(("intercept", "slope"), np.polyfit(par, X[:, idx], 1)[::-1].tolist())) for key, idx, par in (("M22_vs_a", 4, av), ("M33_vs_c", 8, cv))}
-    out.write_json("pca.json", {"explained_variance_ratio": var.tolist(), "singular_values": S.tolist(), "mean": mean.tolist(), "components": Vt.tolist(),
-                                "points": [r_["k"] for r_ in live], "M_entries": "row-major M = W_out W~_in, 3 x 3", "entry_correlations": corr, "entry_fits": fits})
-    keys = ("k", "theta", "a", "c", "vertex", "truth_label", "label", "match", "fit", "vpt_lyapunov_times", "state_median", "pc1", "pc2", "pc3", "seconds")
-    out.write_csv("circle.csv", [{**{kk: r_.get(kk) for kk in keys}, **{f"M{i + 1}{j + 1}": (r_["M"][3 * i + j] if "M" in r_ else None) for i in range(3) for j in range(3)}} for r_ in rows])
-    for r_ in rows:
-        print(f"  {r_['k']:2d} ({r_['a']:.4f}, {r_['c']:.3f}){' vertex' if r_.get('vertex', -1) >= 0 else '       '} truth {r_['truth_label']:12s} RC {r_['label']:12s} {'=' if r_['match'] else 'X'}  PC {[round(r_.get(f'pc{j}', float('nan')), 4) for j in (1, 2, 3)]}", flush=True)
-    print(f"== explained variance of vec(M): {np.round(var[:5], 4).tolist()} ; {len(live)}/{len(rows)} points trained ; {time.time() - t0:.0f} s")
 
 
 # --------------------------------------------------------------------------------------------- the Rossler plane: truth and mixture
@@ -688,8 +638,8 @@ def first_above(xs, x0):
 def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     """Fig. 1 over reservoir seeds: A_0 changes, and with it the eigenvectors that make W_in; nothing else. For every seed, the line and
     the gain of Fig. 1 -- the configs named by ``line`` and ``gain``, run by the same code (run_lorenz_full) on this config's grids, which
-    are subsets of Fig. 1's -- each laid out as a Fig. 1 run in outputs/<experiment>_s<seed>_<method>/ (not committed; the seed's figure:
-    scripts/plot_lorenz_full.py --line <experiment>_s<seed>_line --gain <experiment>_s<seed>_gain). Writes seeds.csv (the events of every
+    are subsets of Fig. 1's -- each laid out as a Fig. 1 run in outputs/<group>_seed/s<kk>/<method>/ (not committed; the seed's figure:
+    scripts/plot_lorenz_full.py --line <group>_seed/s<kk>/line --gain <group>_seed/s<kk>/gain). Writes seeds.csv (the events of every
     seed and method), seeds.json (the same with the label of every grid point) and summary.json (each event over the seeds)."""
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:
@@ -702,7 +652,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     t0 = time.time(); res_rows = []
     for s in seeds:
         for m, sub in subs.items():
-            c = dict(sub, reservoir=dict(sub["reservoir"], seed=int(s)), experiment=f"{out.root.name}_s{s}_{m}")
+            c = dict(sub, reservoir=dict(sub["reservoir"], seed=int(s)), experiment=f"{Path(out.name).parent}/s{s:02d}/{m}")
             _F.clear()                                      # the main process's reservoir and models are those of the previous seed
             ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
             top = 1.0 if m == "gain" else max(float(v) for v in c["samples"])      # where the samples sit: eps = 1 on the gain axis
@@ -763,7 +713,7 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
     print(f"== Zero-Hopf point of the mixture (Hopf meets fold): {zh} ({how}); {len(rows)} fixed points; done in {time.time() - t0:.0f} s")
 
 
-KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,
+KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, 
          "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves, "rossler_fixed_points": run_rossler_fixed_points, "lorenz_full": run_lorenz_full,
          "lorenz_full_seeds": run_lorenz_full_seeds}
 
@@ -771,14 +721,14 @@ KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": ru
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config"); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--workers", type=int, default=0)
-    ap.add_argument("--seed", type=int, default=None, help="override the reservoir seed (output: <experiment>_s<seed>; for inspecting one seed of a seed study)")
-    ap.add_argument("--strength", type=float, default=None, help="override the input strength (output: <experiment>_g<strength>; for choosing it)"); args = ap.parse_args()
+    ap.add_argument("--seed", type=int, default=None, help="override the reservoir seed (output: inspect/<group>/<run>_s<kk>; for inspecting one seed of a seed study)")
+    ap.add_argument("--strength", type=float, default=None, help="override the input strength (output: inspect/<group>/<run>_g<strength>; for choosing it)"); args = ap.parse_args()
     cfg = load_config(args.config); name = cfg["experiment"]; workers = args.workers or int(cfg.get("workers", 1))
     if args.seed is not None:
-        cfg["reservoir"] = dict(cfg["reservoir"], seed=int(args.seed)); name += f"_s{args.seed}"
+        cfg["reservoir"] = dict(cfg["reservoir"], seed=int(args.seed)); name += f"_s{args.seed:02d}"
     if args.strength is not None:
         cfg["input_strength"] = float(args.strength); name += f"_g{args.strength:g}"
-    name += "-smoke" if args.smoke else ""
+    name = ("smoke/" if args.smoke else "inspect/" if (args.seed is not None or args.strength is not None) else "") + name
     out = OutputDir(name); print(f"experiment {name} ({cfg['kind']}) -> {out.root}", flush=True)
     KINDS[cfg["kind"]](cfg, out, max(1, workers), args.smoke)
     return 0

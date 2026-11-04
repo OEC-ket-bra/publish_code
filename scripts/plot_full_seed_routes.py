@@ -1,8 +1,8 @@
-"""The routes of a ``lorenz_full_seeds`` run (Fig. 1 over reservoir seeds): for the line (rho) and the gain (eps), one strip per seed of the
+"""The routes of a ``lorenz_full_observe_seed/seeds`` run (Fig. 1 over reservoir seeds): for the line (rho) and the gain (eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; marked on each strip the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
 read as the homoclinic explosion) and the points of transient chaos (pink, above).
-    python scripts/plot_full_seed_routes.py [--experiment lorenz_full_seeds]  ->  figures/<experiment>/routes.png
+    python scripts/plot_full_seed_routes.py [--experiment lorenz_full_observe_seed/seeds]  ->  figures/<group>_seed/routes.png
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def one_point_blips(flips):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_full_seeds"); ap.add_argument("--truth", default="lorenz_full_truth"); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_full_observe_seed/seeds"); ap.add_argument("--truth", default="lorenz_full_observe/truth"); args = ap.parse_args()
     d = read_json(OUTPUTS / args.experiment / "metrics" / "seeds.json"); seeds = d["seeds"]
     truth = read_json(OUTPUTS / args.truth / "metrics" / "events.json")
     import matplotlib
@@ -81,7 +81,7 @@ def main() -> int:
     axes[0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
     fig.legend(*axes[0].get_legend_handles_labels(), fontsize=7.5, ncol=6, loc="lower center", **LEG)
     fig.suptitle(f"Fig. 1 over {len(seeds)} reservoir seeds (A_0, and with it W_in's eigenvectors; nothing else): rank-1 label of measure_point along the sweep", fontsize=9.5)
-    fig.tight_layout(rect=(0, 0.06, 1, 0.97)); out = figure_dir(args.experiment) / "routes.png"; fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.97)); out = figure_dir(Path(args.experiment).parent) / "routes.png"; fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
     return 0
 
 

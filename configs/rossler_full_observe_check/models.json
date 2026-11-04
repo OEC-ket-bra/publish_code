@@ -1,0 +1,65 @@
+{
+  "experiment": "rossler_full_observe_check/models",
+  "kind": "rossler_models",
+  "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model per point (the triangle's vertices, the textbook point and points of every kind), for several input strengths -- is each closed loop the target?",
+  "reservoir": {
+    "seed": 0,
+    "n": 300,
+    "spectral_radius": 0.5,
+    "selection": "low",
+    "bias": 0.01
+  },
+  "input_strengths": [
+    0.1,
+    0.3,
+    1.0,
+    3.0
+  ],
+  "points": [
+    [
+      0.12,
+      2.0
+    ],
+    [
+      0.35,
+      2.0
+    ],
+    [
+      0.12,
+      7.0
+    ],
+    [
+      0.2,
+      5.7
+    ],
+    [
+      0.05,
+      1.5
+    ],
+    [
+      0.1,
+      10.0
+    ],
+    [
+      0.25,
+      9.0
+    ],
+    [
+      0.3,
+      6.0
+    ],
+    [
+      0.15,
+      12.0
+    ],
+    [
+      0.25,
+      12.0
+    ],
+    [
+      0.37,
+      3.0
+    ]
+  ],
+  "workers": 24
+}

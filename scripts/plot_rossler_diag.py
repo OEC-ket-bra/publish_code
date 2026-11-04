@@ -5,7 +5,7 @@ period-doubling cascade, (b) the leading Lyapunov exponent of both, (c, d) the r
 moving eigenvalues of A + W_in W_out(a, c), colour = c: (c) the complex pair (upper branch) beside the unit circle, (d) the real one
 against c -- each beside exp(dt eig L(a, c)), L the linear part of the Rossler field (the pair's modulus exp(a dt / 2), the real
 eigenvalue exp(-c dt)).
-    python scripts/plot_rossler_diag.py  ->  figures/rossler_ac_diag/diagonal.png and .pdf
+    python scripts/plot_rossler_diag.py  ->  figures/rossler_full_observe/diagonal.png and .pdf
 """
 
 from __future__ import annotations
@@ -34,8 +34,8 @@ def parse_complex(v):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_ac_diag_truth"); ap.add_argument("--mixture", default="rossler_ac_diag_mixture")
-    ap.add_argument("--out", default="rossler_ac_diag"); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_full_observe/diag_truth"); ap.add_argument("--mixture", default="rossler_full_observe/diag_mixture")
+    ap.add_argument("--out", default="rossler_full_observe"); args = ap.parse_args()
     T = {k: read_csv(OUTPUTS / v / "metrics" / f) for k, v in (("truth", args.truth), ("mixture", args.mixture)) for f in ("plane.csv",)}
     MX = {k: read_csv(OUTPUTS / v / "metrics" / "maxima.csv") for k, v in (("truth", args.truth), ("mixture", args.mixture))}
     snap = read_json(OUTPUTS / args.mixture / "metrics" / "config_snapshot.json"); path = snap["config"]["path"]; tri = np.array(snap["config"]["triangle"])

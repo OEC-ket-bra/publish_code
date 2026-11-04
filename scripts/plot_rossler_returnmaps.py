@@ -3,7 +3,7 @@ target (top) and the RC (bottom), from the committed section metrics (``rossler_
 raw/sections.npz: Barrio's section -y at x = x_P2 (dx/dt > 0), s_n -> s_{n+1}, with the binned medians and the extrema counted.
 The three points: for each kind, among the points where the target and the RC are both of that kind, the one in the middle of the longest
 run of such points along the diagonal (if there is none, the target's alone).
-    python scripts/plot_rossler_returnmaps.py  ->  figures/rossler_ac_diag/return_maps.png and .pdf
+    python scripts/plot_rossler_returnmaps.py  ->  figures/rossler_full_observe/return_maps.png and .pdf
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ def pick(truth, mixture, kind):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_ac_sections_diag_truth"); ap.add_argument("--mixture", default="rossler_ac_sections_diag_mixture")
-    ap.add_argument("--out", default="rossler_ac_diag"); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_full_observe/sections_diag_truth"); ap.add_argument("--mixture", default="rossler_full_observe/sections_diag_mixture")
+    ap.add_argument("--out", default="rossler_full_observe"); args = ap.parse_args()
     T = read_csv(OUTPUTS / args.truth / "metrics" / "sections.csv"); M = read_csv(OUTPUTS / args.mixture / "metrics" / "sections.csv")
     zt = np.load(OUTPUTS / args.truth / "raw" / "sections.npz"); zm = np.load(OUTPUTS / args.mixture / "raw" / "sections.npz")
     import matplotlib
