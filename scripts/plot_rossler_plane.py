@@ -4,7 +4,7 @@ points are coloured by the kind of their first-return map (spiral / screw / funn
 The target's panels carry its Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the RC's panels
 carry only what is the RC's own: the Hopf crossings of P2 in the mixture's census and the triangle (its vertices -- the three records --
 emphasised). Nothing of the target is drawn on the RC.
-    python scripts/plot_rossler_plane.py [--zh-mixture <the RC's corner run>]  ->  figures/rossler_ac_plane/planes.png and .pdf
+    python scripts/plot_rossler_plane.py [--zh-mixture rossler_ac_zh_rc_mixture]  ->  figures/rossler_ac_plane/planes.png and .pdf
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=N
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_ac_plane_truth"); ap.add_argument("--mixture", default="rossler_ac_plane_mixture")
-    ap.add_argument("--zh-truth", default="rossler_ac_zh_truth"); ap.add_argument("--zh-mixture", default="rossler_ac_zh_mixture"); ap.add_argument("--curves", default="rossler_ac_curves")
+    ap.add_argument("--zh-truth", default="rossler_ac_zh_truth"); ap.add_argument("--zh-mixture", default="rossler_ac_zh_rc_mixture"); ap.add_argument("--curves", default="rossler_ac_curves")
     ap.add_argument("--sections-truth", default="rossler_ac_sections_plane_truth"); ap.add_argument("--sections-mixture", default="rossler_ac_sections_plane_mixture")
     ap.add_argument("--out", default="rossler_ac_plane"); args = ap.parse_args()
     curves = read_json(OUTPUTS / args.curves / "metrics" / "curves.json")

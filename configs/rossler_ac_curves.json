@@ -6,7 +6,8 @@
     "rossler_ac_plane_truth",
     "rossler_ac_plane_mixture",
     "rossler_ac_zh_truth",
-    "rossler_ac_zh_mixture"
+    "rossler_ac_zh_mixture",
+    "rossler_ac_zh_rc_mixture"
   ],
   "c_range": [
     0.1,
