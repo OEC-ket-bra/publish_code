@@ -6,5 +6,6 @@
   "grid": {"lo": 1.0, "hi": 36.0, "step": 0.5},
   "shape_rhos": [26.0, 28.0],
   "stop_when_all_diverged": true,
+  "transient_check_tu": 4000.0,
   "workers": 24
 }

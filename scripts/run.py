@@ -283,17 +283,23 @@ def run_pairs(cfg, out: OutputDir, workers, smoke):
     shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
     out.snapshot(cfg, {"lambda1_gate": gate, "models_snapshot": snap, "grid": grid.tolist(), "successful_models": ok, "n_pairs": len(pairs), "workers": workers, "smoke": smoke})
     G = dict(res=res, W={r: z[f"W_out_{r:g}"] for r in ok}, states={r: z[f"states_{r:g}"] for r in ok}, reach={r["rho"]: float(r["reach"]) for r in d["rows"] if r["success"]},
-             truth=truth, gate=gate, windows=windows, grid=grid, shape=shape, stop=cfg.get("stop_when_all_diverged", True), listen=rec["warm_attractor"])
-    print(f"pair scan: {len(ok)} successful models -> {len(pairs)} pairs x up to {grid.size} grid points, {workers} workers", flush=True); t0 = time.time()
+             truth=truth, gate=gate, windows=windows, grid=grid, shape=shape, stop=cfg.get("stop_when_all_diverged", True), listen=rec["warm_attractor"],
+             transient_steps=transient_steps_of(cfg))
+    print(f"pair scan: {len(ok)} successful models -> {len(pairs)} pairs x up to {grid.size} grid points, long-transient test {G['transient_steps']} steps, {workers} workers", flush=True); t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
         res_pairs = list(ex.map(_job_pair, pairs))
     out.write_json("pairs.json", {"grid": grid.tolist(), "successful_models": ok, "pairs": res_pairs})
     out.write_csv("pairs.csv", [{"rho_A": p["pair"][0], "rho_B": p["pair"][1], "category": p["category"], "hopf_C+": p["flags"]["hp"], "hopf_C-": p["flags"]["hm"], "end_of_chaos": p["flags"]["end_of_chaos"],
+                                 "chaos_free_below": p["flags"]["chaos_free_below"], "transient_chaos": np.asarray([t[0] for t in p["events"]["transient_chaos"]], float), "shape_ok": p["flags"]["shape_ok"],
                                  "chaos_onset": p["events"]["chaos_onset"], "upper_limit": p["events"]["upper_limit"], "interior_failures": p["events"]["interior_failures"], "interior_points": p["events"]["interior_points"],
                                  "tent28": (p["events"].get("tent28") or [None])[0], "computed_lo": p["events"]["computed_range"][0], "computed_hi": p["events"]["computed_range"][1], "route_class": p["route_class"], "route": p["route"]} for p in res_pairs])
     for cat in ("pre-chaos", "mixed", "chaos"):
         rr = [p for p in res_pairs if p["category"] == cat]; hp = [p["flags"]["hp"] for p in rr if p["flags"]["hp"] is not None]
-        print(f"== {cat}: {len(rr)} pairs | Hopf C+ found {len(hp)}, median {np.median(hp) if hp else None} | interior failures {sum(p['events']['interior_failures'] or 0 for p in rr)}/{sum(p['events']['interior_points'] for p in rr)}")
+        cls = {}
+        for p in rr:
+            k = p["route_class"].split(":")[0] + (" (shape fails)" if "fails" in p["route_class"] else ""); cls[k] = cls.get(k, 0) + 1
+        print(f"== {cat}: {len(rr)} pairs | Hopf C+ found {len(hp)}, median {np.median(hp) if hp else None} | interior failures {sum(p['events']['interior_failures'] or 0 for p in rr)}/{sum(p['events']['interior_points'] for p in rr)}"
+              f" | classes {dict(sorted(cls.items()))}")
     print(f"done in {time.time() - t0:.0f} s")
 
 
