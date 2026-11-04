@@ -9,7 +9,8 @@ of one point -- for the target (its time-dt map) and for a closed loop -- by the
 * the classifier's gates scale with the constant ``LAMBDA1_GATE`` = 0.071589, the target's lambda_1 at the textbook point
   (0.2, 5.7) by the repository's Lyapunov routine; the section is at the maxima of x;
 * the windows: rollout 15231 steps (the last 7615 read), Lyapunov 20309 steps -- 27 and 72 Lyapunov times for the transient and
-  the exponents, as for Lorenz; the tail read is 27 Lyapunov times (at least about 24 revolutions of 5.9 time units);
+  the exponents, as for Lorenz; the tail read is 27 Lyapunov times (at least about 24 revolutions of 5.9 time units); an orbit that
+  has not settled is followed for up to 3 more windows (2284 time units, about the budget of the Lorenz experiments, 1920);
 * one point is measured by :func:`rcbif.sweep.measure_point` from 8 training starts (evenly spaced over the training rows: the
   target's states, or the loop's reservoir states) -- the target through :class:`rcbif.reference_map.ReferenceMap`, the loop
   through :class:`rcbif.mixing.Loop`; the label is the rank-1 attractor's.
@@ -33,7 +34,7 @@ DT = 0.05
 SUBSTEPS = 2
 START = (0.5, 0.0, 0.0)
 RECORD = dict(warm=100, rows=6000, check=6000)
-WINDOWS = Windows(rollout_steps=15231, rollout_transient=7616, le_steps=20309, max_extensions=16)
+WINDOWS = Windows(rollout_steps=15231, rollout_transient=7616, le_steps=20309, max_extensions=3)   # an unsettled orbit is followed for up to 3 more windows (2284 tu; Lorenz: 16 x 120 = 1920 tu)
 CHANNEL = 0                                       # the section: maxima of x
 LAMBDA1_GATE = 0.071589                           # the target's lambda_1 at (a, c) = (0.2, 5.7), dt 0.05
 TEXTBOOK = (0.2, 5.7)

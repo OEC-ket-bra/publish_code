@@ -244,3 +244,54 @@ def section_row(xs, ys):
     for tag, seq in (("x", xs), ("y", ys)):
         r = return_map_extrema(seq); row[f"count_{tag}"] = r["count"]; row[f"gap_{tag}"] = None if r["gap"] is None else round(r["gap"], 3); row[f"kind_{tag}"] = kind_of(r["count"], r["gap"])
     return row
+
+
+# ------------------------------------------------------------------------------------------------- the bifurcation curves
+def equilibrium(a, c, which):
+    """P2 (inner, x = (c - sqrt(c^2 - 4ab)) / 2) or P1 (outer, + sign) of the target; None below the fold c^2 = 4ab."""
+    d = c * c - 4.0 * a * R.B
+    if d < 0:
+        return None
+    x = (c - np.sqrt(d)) / 2.0 if which == "P2" else (c + np.sqrt(d)) / 2.0
+    return np.array([x, -x / a, x / a])
+
+
+def pair_real_part(a, c, which):
+    """The real part of the complex pair of the target's Jacobian at P1 / P2 (nan when the equilibrium or the pair does not exist)."""
+    p = equilibrium(a, c, which)
+    if p is None:
+        return np.nan
+    ev = np.linalg.eigvals(R.system(a, c).jacobian(p)); cp = ev[np.abs(ev.imag) > 1e-12]
+    return float(cp.real.max()) if cp.size else np.nan
+
+
+def analytic_curves(a_range=(0.02, 0.40), c_range=(0.1, 12.0), dc=0.01):
+    """The target's Hopf curves of P2 and P1 (a(c), from the zero of the real part of the complex pair, bracketed on a fine a grid and
+    refined by bisection), the fold c = 2 sqrt(a b) and the Zero-Hopf point (b, 2b)."""
+    from scipy.optimize import brentq
+    out = {"fold": [[float(a), float(2.0 * np.sqrt(a * R.B))] for a in np.linspace(a_range[0], a_range[1], 200)], "zero_hopf": [R.B, 2.0 * R.B]}
+    ag = np.linspace(0.001, 0.6, 1200)
+    for which in ("P2", "P1"):
+        pts = []
+        for c in np.arange(c_range[0], c_range[1] + 1e-9, dc):
+            f = np.array([pair_real_part(a, c, which) for a in ag])
+            for k in np.flatnonzero(np.isfinite(f[:-1]) & np.isfinite(f[1:]) & (np.sign(f[:-1]) != np.sign(f[1:]))):
+                pts.append([float(brentq(lambda a: pair_real_part(a, c, which), ag[k], ag[k + 1], xtol=1e-10)), float(c)])
+        out[f"hopf_{which}"] = pts
+    return out
+
+
+def census_crossings(rows, which):
+    """Where the census's complex pair of P1 / P2 crosses the unit circle along a, row by row in c (linear interpolation of |mu| between
+    neighbouring grid points where the entry is found): the model's Hopf curve, as (a, c) points."""
+    by_c = {}
+    for r in rows:
+        if r.get(f"{which}_found") in (True, "True") and r.get(f"{which}_pair_mod") not in (None, ""):
+            by_c.setdefault(round(float(r["c"]), 6), []).append((float(r["a"]), float(r[f"{which}_pair_mod"])))
+    pts = []
+    for c, lst in sorted(by_c.items()):
+        lst.sort()
+        for (a0, m0), (a1, m1) in zip(lst[:-1], lst[1:]):
+            if (m0 - 1.0) * (m1 - 1.0) < 0 and a1 - a0 < 0.0201:
+                pts.append([a0 + (1.0 - m0) * (a1 - a0) / (m1 - m0), c])
+    return pts

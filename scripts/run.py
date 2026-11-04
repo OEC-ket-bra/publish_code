@@ -497,8 +497,20 @@ def csv_rows(path):
         yield from csv.DictReader(fh)
 
 
+def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
+    """The bifurcation curves of the plane: the target's Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic), and, for
+    every plane experiment in ``of``, the Hopf crossings of P2 and P1 read off its census."""
+    res = RP.analytic_curves(c_range=tuple(cfg.get("c_range", (0.1, 12.0))), dc=float(cfg.get("dc", 0.01)))
+    for of in cfg["of"]:
+        rows = list(csv_rows(OUTPUTS / of / "metrics" / "plane.csv"))
+        res[of] = {"hopf_P2": RP.census_crossings(rows, "P2"), "hopf_P1": RP.census_crossings(rows, "P1")}
+        print(f"  {of}: census Hopf crossings P2 {len(res[of]['hopf_P2'])}, P1 {len(res[of]['hopf_P1'])}", flush=True)
+    out.snapshot(cfg, {"of": cfg["of"]}); out.write_json("curves.json", res)
+    print(f"analytic: Hopf P2 {len(res['hopf_P2'])} points, Hopf P1 {len(res['hopf_P1'])}, fold {len(res['fold'])}; Zero-Hopf {res['zero_hopf']}", flush=True)
+
+
 KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,
-         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections}
+         "rossler_plane": run_rossler_plane, "rossler_sections": run_rossler_sections, "rossler_curves": run_rossler_curves}
 
 
 def main() -> int:
