@@ -7,20 +7,20 @@
     16.635,
     24.781
   ],
-  "chaos_onset": 23.75,
+  "chaos_onset": 24.0,
   "upper_limit": null,
-  "end_of_chaos": 23.5,
-  "chaos_free_below": 23.25,
+  "end_of_chaos": 24.0,
+  "chaos_free_below": 23.75,
   "tent26": [
-    0.026149415296325324,
+    0.025258941754854082,
     0.9333333333333333
   ],
-  "lambda1_26": 0.941049838733681,
+  "lambda1_26": 0.9354291440950698,
   "tent28": [
-    0.03334358841671818,
+    0.03178557604587132,
     1.0
   ],
-  "lambda1_28": 0.9481490008244722,
+  "lambda1_28": 0.9301763357502476,
   "category": "chaos",
   "interior_points": 19,
   "interior_failures": 0,
@@ -31,11 +31,11 @@
   "majority": [
     [
       13.0,
-      "diverged"
+      "saturated"
     ],
     [
       13.25,
-      "diverged"
+      "saturated"
     ],
     [
       13.5,
@@ -103,43 +103,43 @@
     ],
     [
       17.5,
-      "diverged"
+      "fixed point"
     ],
     [
       17.75,
-      "diverged"
+      "fixed point"
     ],
     [
       18.0,
-      "diverged"
+      "fixed point"
     ],
     [
       18.25,
-      "diverged"
+      "fixed point"
     ],
     [
       18.5,
-      "diverged"
+      "fixed point"
     ],
     [
       18.75,
-      "diverged"
+      "fixed point"
     ],
     [
       19.0,
-      "diverged"
+      "fixed point"
     ],
     [
       19.25,
-      "diverged"
+      "fixed point"
     ],
     [
       19.5,
-      "diverged"
+      "fixed point"
     ],
     [
       19.75,
-      "diverged"
+      "fixed point"
     ],
     [
       20.0,
@@ -167,7 +167,7 @@
     ],
     [
       21.5,
-      "fixed point"
+      "period-2"
     ],
     [
       21.75,
@@ -199,11 +199,11 @@
     ],
     [
       23.5,
-      "unresolved"
+      "chaotic"
     ],
     [
       23.75,
-      "chaotic"
+      "fixed point"
     ],
     [
       24.0,
@@ -402,15 +402,15 @@
       "chaotic"
     ]
   ],
-  "route_class": "A: chaos -> Hopf -> stable C+- (end of chaos 23.5, band 3.5)",
+  "route_class": "B: chaos -> Hopf -> stable C+- band only 0.25",
   "flags": {
     "hopf_ok": true,
     "chaos_down": true,
     "shape_ok": true,
-    "end_of_chaos": 23.5,
-    "chaos_free_below": 23.25,
+    "end_of_chaos": 24.0,
+    "chaos_free_below": 23.75,
     "below": "fixed point",
-    "band": 3.5,
+    "band": 0.25,
     "hp": 24.775,
     "hm": 24.781,
     "upper_limit": null,
@@ -419,7 +419,7 @@
       36.0
     ]
   },
-  "route": "chaotic 36-23.75 -> unresolved 23.5 -> fixed point 23.25-20 -> diverged 19.75-13",
+  "route": "chaotic 36-24 -> fixed point 23.75 -> chaotic 23.5 -> fixed point 23.25-21.75 -> period-2 21.5 -> fixed point 21.25-17.5 -> diverged 17.25-13.5 -> saturated 13.25-13",
   "pair": [
     25.0,
     30.0
@@ -449,5 +449,5 @@
     ]
   ],
   "invariant_residual": 1.6812966992284253e-15,
-  "seconds": 262.0
+  "seconds": 256.9
 }

@@ -47,14 +47,14 @@
     "workers": 20
   },
   "config_file": "configs/lorenz_x_seeds.json",
-  "git_commit": "556b9b262d45f6ffe87390546ec027b10011ca35",
+  "git_commit": "5832ef2eb5aed32ad7f447cb8b79f3a148cc003f-dirty",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
     "platform": "Windows-11-10.0.26200-SP0"
   },
-  "lambda1_gate": 0.9056096116234211,
+  "lambda1_gate": 0.903649,
   "records": {
     "warm_attractor": 1000,
     "warm_transient": 100,
