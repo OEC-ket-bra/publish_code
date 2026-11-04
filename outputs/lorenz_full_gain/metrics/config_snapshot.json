@@ -25,10 +25,11 @@
       "horizon_time_units": 500.0,
       "block_time_units": 25.0
     },
+    "transient_check_tu": 4000.0,
     "workers": 12
   },
-  "config_file": "C:\\GitClone\\26_routes_to_chaos\\publish_code\\configs\\lorenz_full_gain.json",
-  "git_commit": "106d6dc9a887b15f41bb49e28ee6c5257c29750c",
+  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/lorenz_full_gain.json",
+  "git_commit": "4d953cc96500067f20963203ea4538e7e500cf7d",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -90,6 +91,7 @@
       -0.474738642027117
     ]
   },
+  "transient_steps": 200000,
   "n_points": 221,
   "workers": 4,
   "smoke": false

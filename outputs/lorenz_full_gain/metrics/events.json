@@ -1,10 +1,17 @@
 {
   "origin_unstable": 0.88,
   "mirror_pair_from": 0.88,
-  "hopf": [
+  "hopf_C+": [
+    1.0048
+  ],
+  "hopf_C-": [
     1.0042
   ],
-  "chaos_from": 1.0025,
+  "hopf": [
+    1.0042,
+    1.0048
+  ],
+  "chaos_from": 1.005,
   "leaves_from": 1.035,
   "homoclinic": [
     [
@@ -18,6 +25,13 @@
     [
       1.0125,
       1.02
+    ]
+  ],
+  "transient_chaos": [
+    [
+      1.0025,
+      180.0,
+      270.0
     ]
   ],
   "labels": [
@@ -667,7 +681,7 @@
     ],
     [
       1.0025,
-      "chaotic"
+      "fixed point"
     ],
     [
       1.005,
@@ -906,5 +920,5 @@
       "diverged"
     ]
   ],
-  "seconds": 4074.5
+  "seconds": 109.8
 }

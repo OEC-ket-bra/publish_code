@@ -1,10 +1,17 @@
 {
   "origin_unstable": 1.1,
   "mirror_pair_from": 1.1,
-  "hopf": [
+  "hopf_C+": [
     24.7369
   ],
-  "chaos_from": 22.3,
+  "hopf_C-": [
+    24.7369
+  ],
+  "hopf": [
+    24.7369,
+    24.7369
+  ],
+  "chaos_from": 23.8,
   "leaves_from": null,
   "homoclinic": [
     [
@@ -46,6 +53,73 @@
     [
       42.8,
       43.5
+    ]
+  ],
+  "transient_chaos": [
+    [
+      22.3,
+      90.0,
+      180.0
+    ],
+    [
+      22.4,
+      180.0,
+      180.0
+    ],
+    [
+      22.5,
+      90.0,
+      180.0
+    ],
+    [
+      22.6,
+      360.0,
+      900.0
+    ],
+    [
+      22.8,
+      315.0,
+      540.0
+    ],
+    [
+      22.9,
+      90.0,
+      90.0
+    ],
+    [
+      23.1,
+      810.0,
+      1350.0
+    ],
+    [
+      23.2,
+      450.0,
+      1170.0
+    ],
+    [
+      23.3,
+      720.0,
+      1890.0
+    ],
+    [
+      23.4,
+      1260.0,
+      2610.0
+    ],
+    [
+      23.5,
+      2655.0,
+      3150.0
+    ],
+    [
+      23.6,
+      1260.0,
+      3870.0
+    ],
+    [
+      23.7,
+      1800.0,
+      3510.0
     ]
   ],
   "labels": [
@@ -943,19 +1017,19 @@
     ],
     [
       22.3,
-      "chaotic"
+      "fixed point"
     ],
     [
       22.4,
-      "chaotic"
+      "fixed point"
     ],
     [
       22.5,
-      "chaotic"
+      "fixed point"
     ],
     [
       22.6,
-      "chaotic"
+      "fixed point"
     ],
     [
       22.7,
@@ -963,11 +1037,11 @@
     ],
     [
       22.8,
-      "chaotic"
+      "fixed point"
     ],
     [
       22.9,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.0,
@@ -975,31 +1049,31 @@
     ],
     [
       23.1,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.2,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.3,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.4,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.5,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.6,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.7,
-      "chaotic"
+      "fixed point"
     ],
     [
       23.8,
@@ -1854,5 +1928,5 @@
       "chaotic"
     ]
   ],
-  "seconds": 7540.0
+  "seconds": 1037.7
 }
