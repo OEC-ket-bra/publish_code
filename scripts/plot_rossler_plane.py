@@ -115,7 +115,7 @@ def main() -> int:
     if "mixture" in planes:
         present |= draw_plane(axes[1, 0], planes["mixture"], "(c) RC: three records mixed", census=curves.get(args.mixture), triangle=tri, kinds=kinds["mixture"])
     if "zh_mixture" in planes:
-        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, its corner continued down to $c$ = 0.01: its own fold and Hopf curve" if own else "(d) RC, where its Hopf curve of P$_2$ reaches the target's fold",
+        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC: its own fold, Hopf curve and Zero-Hopf point" if own else "(d) RC, where its Hopf curve of P$_2$ reaches the target's fold",
                               census=None if own else curves.get(args.zh_mixture[0]), own=own, zoom=True)
     labels = [ORDER[i] for i in sorted(present)]
     hs = [plt.Rectangle((0, 0), 1, 1, color=COLOURS[k]) for k in labels]
