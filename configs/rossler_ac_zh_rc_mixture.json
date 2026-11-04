@@ -1,0 +1,41 @@
+{
+  "experiment": "rossler_ac_zh_rc_mixture",
+  "kind": "rossler_plane",
+  "model": "mixture",
+  "description": "the corner of the RC's own Zero-Hopf point of the Rossler (a, c) plane: the mixture of TA on the window of rossler_ac_zh_mixture shifted so that the RC's Zero-Hopf point (about (0.166, 0.37), where the Hopf crossings of P2 in its census meet the edge where P2 appears) sits where the target's (0.2, 0.4) sits in the target's window",
+  "reservoir": {
+    "seed": 0,
+    "n": 300,
+    "spectral_radius": 0.5,
+    "selection": "low",
+    "bias": 0.01
+  },
+  "input_strength": 0.1,
+  "triangle": [
+    [
+      0.12,
+      2.0
+    ],
+    [
+      0.35,
+      2.0
+    ],
+    [
+      0.12,
+      7.0
+    ]
+  ],
+  "grid": {
+    "a": [
+      0.066,
+      0.266,
+      0.005
+    ],
+    "c": [
+      0.27,
+      1.17,
+      0.02
+    ]
+  },
+  "workers": 28
+}

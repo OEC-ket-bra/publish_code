@@ -1,0 +1,78 @@
+"""The bifurcation diagrams of the Fig. 2 plane in the c direction: at a few values of a, the x maxima of the rank-1 attractor against c
+on the plane's own grid (c step 0.1), the target in the left column and the RC (the mixture of the triangle's vertex models) in the right,
+each coloured by its own label; shaded where the line is outside the triangle. From the committed plane.csv and the x maxima of the
+attractors' tails in raw/attractors.npz of the two ``rossler_plane`` runs (no new computation).
+    python scripts/plot_rossler_clines.py [--a 0.12 0.16 0.2 0.24 0.28] [--cmax 12]  ->  figures/rossler_ac_plane/c_lines.png
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plot_rossler_plane import COLOURS, ORDER  # noqa: E402
+from plot_style import LEG, OUTPUTS, figure_dir, read_csv  # noqa: E402
+
+
+def colour(lab):
+    return COLOURS.get(lab, "#ff7f0e" if str(lab).startswith("period") else "k")
+
+
+def spans(cs, outside, half):
+    """The runs of consecutive grid points that are outside the triangle, as (lo, hi) intervals."""
+    out, k = [], 0
+    while k < len(cs):
+        if outside[k]:
+            j = k
+            while j + 1 < len(cs) and outside[j + 1]:
+                j += 1
+            out.append((cs[k] - half, cs[j] + half)); k = j + 1
+        else:
+            k += 1
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_ac_plane_truth"); ap.add_argument("--mixture", default="rossler_ac_plane_mixture")
+    ap.add_argument("--a", nargs="+", type=float, default=[0.12, 0.16, 0.20, 0.24, 0.28]); ap.add_argument("--cmax", type=float, default=12.0)
+    ap.add_argument("--out", default="rossler_ac_plane"); args = ap.parse_args()
+    runs = {k: (read_csv(OUTPUTS / v / "metrics" / "plane.csv"), np.load(OUTPUTS / v / "raw" / "attractors.npz")) for k, v in (("target", args.truth), ("RC", args.mixture))}
+    inside = {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("inside") for r in runs["RC"][0]}
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7, "ytick.labelsize": 7})
+    n = len(args.a); fig, axes = plt.subplots(n, 2, figsize=(7.4, 1.55 * n + 0.7), sharex=True, sharey="row", squeeze=False)
+    present = set()
+    for i, a0 in enumerate(args.a):
+        for j, k in enumerate(("target", "RC")):
+            ax = axes[i, j]; rows, z = runs[k]
+            sel = sorted((r for r in rows if abs(float(r["a"]) - a0) < 1e-6 and float(r["c"]) <= args.cmax + 1e-9), key=lambda r: float(r["c"]))
+            cs = np.array([float(r["c"]) for r in sel]); half = 0.5 * float(np.min(np.diff(cs))) if cs.size > 1 else 0.05
+            for r in sel:
+                key = f"sec_{int(r['index']):05d}"; v = np.asarray(z[key], float) if key in z.files else np.zeros(0)
+                if v.size:
+                    ax.scatter(np.full(v.size, float(r["c"])), v, s=1.6, color=colour(r["label"]), linewidths=0, rasterized=True); present.add(r["label"])
+            outside = np.array([inside.get((round(float(r["a"]), 6), round(float(r["c"]), 6))) is not True for r in sel])
+            for lo, hi in spans(cs, outside, half):
+                ax.axvspan(lo, hi, color="0.93", lw=0, zorder=0)
+            ax.text(0.01, 0.95, f"$a$ = {a0:g}", transform=ax.transAxes, va="top", fontsize=8)
+            if i == 0:
+                ax.set_title("target" if k == "target" else "RC: three records mixed", fontsize=8.5)
+            if j == 0:
+                ax.set_ylabel("$x$ maxima")
+            if i == n - 1:
+                ax.set_xlabel("$c$")
+    labs = [lab for lab in ORDER if lab in present and lab != "diverged"]
+    hs = [plt.Line2D([], [], marker="s", ls="", color=colour(lab), ms=5, label=lab) for lab in labs] + [plt.Rectangle((0, 0), 1, 1, color="0.93", label="outside the triangle")]
+    fig.legend(handles=hs, loc="upper center", ncol=min(len(hs), 7), bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=6.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.95)); out = figure_dir(args.out) / "c_lines.png"; fig.savefig(out, dpi=200); plt.close(fig); print("saved", out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

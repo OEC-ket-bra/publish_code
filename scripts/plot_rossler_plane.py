@@ -1,8 +1,10 @@
-"""The bifurcation planes of Fig. 2 from the committed metrics: the target's (a, c) plane and its corner at the Zero-Hopf point, and the
-same two for the barycentric mixture of the triangle's three vertex models. The target's panels carry its Hopf curves of P2 and P1, its
-fold and the Zero-Hopf point (analytic; ``rossler_curves``); the mixture's panels carry only what is the RC's own: the Hopf crossings of
-the mixture's census and the triangle (its vertices -- the three records -- emphasised). Nothing of the target is drawn on the RC.
-    python scripts/plot_rossler_plane.py  ->  figures/rossler_ac_plane/planes.png and .pdf
+"""The bifurcation planes of Fig. 2 from the committed metrics: the target's (a, c) plane and its corner at its Zero-Hopf point, and the
+same two for the barycentric mixture of the triangle's three vertex models, the RC's corner at the RC's own Zero-Hopf point. The chaotic
+points are coloured by the kind of their first-return map (spiral / screw / funnel; banded or monotone as 'other') from the sections runs.
+The target's panels carry its Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the RC's panels
+carry only what is the RC's own: the Hopf crossings of P2 in the mixture's census and the triangle (its vertices -- the three records --
+emphasised). Nothing of the target is drawn on the RC.
+    python scripts/plot_rossler_plane.py [--zh-mixture <the RC's corner run>]  ->  figures/rossler_ac_plane/planes.png and .pdf
 """
 
 from __future__ import annotations
@@ -16,25 +18,42 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LEG, OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
 
-ORDER = ["fixed point", "period-1", "period-2", "period-4", "period-8", "period-3", "period-5", "period-6", "period-7", "chaotic", "unresolved", "diverged", "saturated"]
+CHAOS_KINDS = {"spiral": "chaotic: spiral", "screw": "chaotic: screw", "funnel": "chaotic: funnel"}
+ORDER = ["fixed point", "period-1", "period-2", "period-4", "period-8", "period-3", "period-5", "period-6", "period-7",
+         "chaotic: spiral", "chaotic: screw", "chaotic: funnel", "chaotic: other", "chaotic", "unresolved", "diverged", "saturated"]
 COLOURS = {"fixed point": "#1f4e9c", "period-1": "#2ca02c", "period-2": "#f0b400", "period-3": "#17becf", "period-4": "#e377c2", "period-5": "#8c564b",
-           "period-6": "#bcbd22", "period-7": "#9edae5", "period-8": "#ff7f0e", "chaotic": "#c0392b", "unresolved": "#8e44ad", "diverged": "0.82", "saturated": "0.45"}
+           "period-6": "#bcbd22", "period-7": "#9edae5", "period-8": "#ff7f0e", "chaotic: spiral": "#e8846b", "chaotic: screw": "#c0392b",
+           "chaotic: funnel": "#7a1b12", "chaotic: other": "#f5c6b8", "chaotic": "#c0392b", "unresolved": "#8e44ad", "diverged": "0.82", "saturated": "0.45"}
 
 
-def label_image(rows):
-    """The plane's labels as an image on its regular grid: (a values, c values, index array into ORDER)."""
+def read_kinds(experiment):
+    """(a, c) -> the kind of the first-return map (Barrio's section) of each chaotic / unresolved point of a sections run, if it exists."""
+    path = OUTPUTS / experiment / "metrics" / "sections.csv"
+    if not path.exists():
+        return {}
+    return {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("kind_y") for r in read_csv(path)}
+
+
+def label_image(rows, kinds=None):
+    """The plane's labels as an image on its regular grid: (a values, c values, index array into ORDER); a chaotic point takes the kind of
+    its first-return map when ``kinds`` has one (banded or monotone: 'other')."""
     a = np.array(sorted({float(r["a"]) for r in rows})); c = np.array(sorted({float(r["c"]) for r in rows}))
     ia = {round(v, 6): i for i, v in enumerate(a)}; ic = {round(v, 6): i for i, v in enumerate(c)}; img = np.full((c.size, a.size), np.nan)
     for r in rows:
         lab = r["label"] if r["label"] in ORDER else ("period-8" if str(r["label"]).startswith("period") else "unresolved")
+        if lab == "chaotic" and kinds:
+            kd = kinds.get((round(float(r["a"]), 6), round(float(r["c"]), 6)))
+            if kd is not None:
+                lab = CHAOS_KINDS.get(kd, "chaotic: other")
         img[ic[round(float(r["c"]), 6)], ia[round(float(r["a"]), 6)]] = ORDER.index(lab)
     return a, c, img
 
 
-def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, zoom=False):
-    """One plane: the labels, and ``curves`` (the target's; only on the target's panels) or ``census`` / ``triangle`` (the RC's)."""
+def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, zoom=False):
+    """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``census`` / ``triangle`` (the RC's).
+    Returns the indices into ORDER of the labels present."""
     from matplotlib.colors import BoundaryNorm, ListedColormap
-    a, c, img = label_image(rows); cmap = ListedColormap([COLOURS[k] for k in ORDER]); norm = BoundaryNorm(np.arange(-0.5, len(ORDER)), cmap.N)
+    a, c, img = label_image(rows, kinds); cmap = ListedColormap([COLOURS[k] for k in ORDER]); norm = BoundaryNorm(np.arange(-0.5, len(ORDER)), cmap.N)
     da, dc = (a[1] - a[0]) / 2, (c[1] - c[0]) / 2
     ax.imshow(img, origin="lower", extent=(a[0] - da, a[-1] + da, c[0] - dc, c[-1] + dc), aspect="auto", cmap=cmap, norm=norm, interpolation="nearest", rasterized=True)
     if curves is not None:
@@ -45,45 +64,48 @@ def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, zoom=Fa
         f = np.array(curves["fold"]); ax.plot(f[:, 0], f[:, 1], "-.", color="k", lw=0.9, label="target: fold of P$_1$, P$_2$")
         ax.plot(*curves["zero_hopf"], "*", color="w", mec="k", ms=10 if zoom else 8, mew=0.8, zorder=5, label="target: Zero-Hopf point")
     if census:
-        for key, mk in (("hopf_P2", "o"), ("hopf_P1", "s")):
-            p = np.array(census[key])
-            if p.size:
-                ax.plot(p[:, 0], p[:, 1], mk, color="w", mec="k", ms=2.6 if zoom else 2.0, mew=0.5, label=f"model: Hopf of P$_{key[-1]}$ (census)")
+        p = np.array(census["hopf_P2"])
+        if p.size:
+            ax.plot(p[:, 0], p[:, 1], "o", color="w", mec="k", ms=2.6 if zoom else 2.0, mew=0.5, label="RC: Hopf of P$_2$ (census)")
     if triangle is not None:
         t = np.array(triangle); ax.plot(*np.vstack([t, t[:1]]).T, "-", color="k", lw=1.2)
         ax.plot(t[:, 0], t[:, 1], "o", color="w", mec="k", ms=7, mew=1.4, zorder=6, label="records (the triangle's vertices)")
     ax.set_xlim(a[0] - da, a[-1] + da); ax.set_ylim(c[0] - dc, c[-1] + dc); ax.set_xlabel("$a$"); ax.set_ylabel("$c$"); ax.set_title(title, fontsize=8.5)
+    return {int(v) for v in np.unique(img[np.isfinite(img)])}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_ac_plane_truth"); ap.add_argument("--mixture", default="rossler_ac_plane_mixture")
     ap.add_argument("--zh-truth", default="rossler_ac_zh_truth"); ap.add_argument("--zh-mixture", default="rossler_ac_zh_mixture"); ap.add_argument("--curves", default="rossler_ac_curves")
+    ap.add_argument("--sections-truth", default="rossler_ac_sections_plane_truth"); ap.add_argument("--sections-mixture", default="rossler_ac_sections_plane_mixture")
     ap.add_argument("--out", default="rossler_ac_plane"); args = ap.parse_args()
     curves = read_json(OUTPUTS / args.curves / "metrics" / "curves.json")
     snap = read_json(OUTPUTS / args.mixture / "metrics" / "config_snapshot.json"); tri = snap["config"]["triangle"]
     planes = {k: read_csv(OUTPUTS / v / "metrics" / "plane.csv") for k, v in (("truth", args.truth), ("mixture", args.mixture), ("zh_truth", args.zh_truth), ("zh_mixture", args.zh_mixture))
               if (OUTPUTS / v / "metrics" / "plane.csv").exists()}
+    kinds = {"truth": read_kinds(args.sections_truth), "mixture": read_kinds(args.sections_mixture)}
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7, "ytick.labelsize": 7})
     fig, axes = plt.subplots(2, 2, figsize=(7.2, 7.6), gridspec_kw={"width_ratios": [1.35, 1.0], "hspace": 0.32, "wspace": 0.28})
+    present = set()
     if "truth" in planes:
-        draw_plane(axes[0, 0], planes["truth"], "(a) target", curves=curves)
+        present |= draw_plane(axes[0, 0], planes["truth"], "(a) target", curves=curves, kinds=kinds["truth"])
     if "zh_truth" in planes:
-        draw_plane(axes[0, 1], planes["zh_truth"], "(b) target, near the Zero-Hopf point", curves=curves, zoom=True)
+        present |= draw_plane(axes[0, 1], planes["zh_truth"], "(b) target, near its Zero-Hopf point", curves=curves, zoom=True)
     if "mixture" in planes:
-        draw_plane(axes[1, 0], planes["mixture"], "(c) RC: three records mixed", census=curves.get(args.mixture), triangle=tri)
+        present |= draw_plane(axes[1, 0], planes["mixture"], "(c) RC: three records mixed", census=curves.get(args.mixture), triangle=tri, kinds=kinds["mixture"])
     if "zh_mixture" in planes:
-        draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, near the Zero-Hopf point", census=curves.get(args.zh_mixture), zoom=True)
-    present = [k for k in ORDER if any(r["label"] == k for rows in planes.values() for r in rows)]
-    hs = [plt.Rectangle((0, 0), 1, 1, color=COLOURS[k]) for k in present]
+        present |= draw_plane(axes[1, 1], planes["zh_mixture"], "(d) RC, near its own Zero-Hopf point", census=curves.get(args.zh_mixture), zoom=True)
+    labels = [ORDER[i] for i in sorted(present)]
+    hs = [plt.Rectangle((0, 0), 1, 1, color=COLOURS[k]) for k in labels]
     h2, l2 = [], []                                    # the target's curves (from (a)) and the RC's own marks (from (c)), each once
     for ax in (axes[0, 0], axes[1, 0]):
         for h, l in zip(*ax.get_legend_handles_labels()):
             if l not in l2:
                 h2.append(h); l2.append(l)
-    fig.legend(hs + h2, present + l2, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.005), frameon=False, fontsize=6.5)
+    fig.legend(hs + h2, labels + l2, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.01), frameon=False, fontsize=6.5)
     out = figure_dir(args.out)
     for ext in ("png", "pdf"):
         fig.savefig(out / f"planes.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
