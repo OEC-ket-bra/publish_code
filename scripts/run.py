@@ -522,16 +522,18 @@ def _init_full(cfg):
 
 def _job_full(spec):
     cfg, x = spec; _init_full(cfg); res = _F["res"]; t0 = time.time()
+    sep = cfg.get("separatrix")
     if cfg["method"] == "truth":
-        out = LF.measure_truth(x); me = []
+        out = LF.measure_truth(x, separatrix=sep); me = []
     elif cfg["method"] == "gain":
         rho = float(cfg["samples"][0]); W, fit, S, T = _F["models"][rho]; loop = LF.single_loop(res, W, S, T)
-        out = LF.measure_gain(loop, x); me = res.moving_eigs(x * W)
+        out = LF.measure_gain(loop, x, separatrix=sep); me = res.moving_eigs(x * W)
     else:
         rA, rB = (float(v) for v in cfg["samples"]); WA, _, SA, TA = _F["models"][rA]; WB, _, SB, TB = _F["models"][rB]; T = np.vstack([TA, TB]); S = np.vstack([SA, SB])
-        out = LF.measure_line(res, WA, WB, rA, rB, x, S[LF.even_rows(S.shape[0])], max(LF.reach_of(TA), LF.reach_of(TB)), T); s_ = (x - rA) / (rB - rA)
+        out = LF.measure_line(res, WA, WB, rA, rB, x, S[LF.even_rows(S.shape[0])], max(LF.reach_of(TA), LF.reach_of(TB)), T, separatrix=sep); s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
     row, sec, tail = LF.point_row(out, x); row["moving_eigs"] = [complex(v) for v in me]; row["seconds"] = round(time.time() - t0, 1)
+    row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
     return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail[::2], np.float32))
 
 
@@ -551,6 +553,10 @@ def full_events(rows, method):
     ev["hopf"] = [round(x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0), 4) for (x0, m0), (x1, m1) in zip(h[:-1], h[1:]) if (m0 - 1.0) * (m1 - 1.0) < 0]
     ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
     ev["leaves_from"] = next((r["x"] for r in rows if r["label"] in ("diverged", "saturated") and r["x"] > (ev["chaos_from"] if ev["chaos_from"] is not None else -1e9)), None)
+    sep = [(r["x"], {b["branch"]: b for b in r.get("separatrix", [])}) for r in rows]
+    sep = [(x, d["+"]) for x, d in sep if "+" in d and d["+"].get("captured_same_side") in ("same", "opposite")]
+    flips = [[x0, x1] for (x0, b0), (x1, b1) in zip(sep[:-1], sep[1:]) if b0["captured_same_side"] != b1["captured_same_side"]]
+    ev["homoclinic"] = flips                                # between which grid points the origin's unstable branch starts to be captured on the other side
     ev["labels"] = [[r["x"], r["label"]] for r in rows]
     return ev
 
@@ -574,15 +580,16 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
     ev = full_events(rows, cfg["method"]); ev["seconds"] = round(time.time() - t0, 1)
-    out.write_csv("points.csv", [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs")} for r in rows])
+    out.write_csv("points.csv", [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs", "separatrix")} for r in rows])
     out.write_csv("fixed_points.csv", [{"x": r["x"], "class": f["class"], "stable": f["stable"], "saturation": f["saturation"], "readout": f["readout"], "mod1": f["mods"][0],
                                         "mod2": f["mods"][1] if len(f["mods"]) > 1 else None, "mod3": f["mods"][2] if len(f["mods"]) > 2 else None, "pair_mod": f["pair_mod"]} for r in rows for f in r["fixed_points"]])
     out.write_csv("maxima.csv", [{"x": r["x"], "label": r["label"], "values": np.asarray(secs[f"sec_{k:05d}"], float)} for k, r in enumerate(rows)])
     out.write_csv("root_locus.csv", [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])])
     out.write_json("events.json", ev); np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
+    out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
     from collections import Counter
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
-    print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
+    print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
 
 
 KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle,

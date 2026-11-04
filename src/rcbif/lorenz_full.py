@@ -80,27 +80,29 @@ def equilibria(rho):
     eq = system(rho).equilibria(); return [v for v in eq.values()]
 
 
-def measure_gain(loop, eps, windows=WINDOWS, previous=()):
+def measure_gain(loop, eps, windows=WINDOWS, previous=(), separatrix=None):
     """The model of one sample at feedback gain eps, read by the one procedure from 8 of its training states."""
     S = loop.training_states
-    return sweep.measure_point(loop, float(eps), S[even_rows(S.shape[0])], windows, thresholds(), CHANNEL, previous_fixed_points=previous, keep_tails=1)
+    return sweep.measure_point(loop, float(eps), S[even_rows(S.shape[0])], windows, thresholds(), CHANNEL, previous_fixed_points=previous, keep_tails=1,
+                               separatrix=separatrix)
 
 
 def mixture(res, WA, WB, s, reach, T):
     return Loop(res, [WA, WB], [1.0 - s, s], dt=DT, th=thresholds(), reach=reach, le_steps=WINDOWS.le_steps, training_series=T)
 
 
-def measure_line(res, WA, WB, rA, rB, rho, starts, reach, T, windows=WINDOWS, previous=()):
+def measure_line(res, WA, WB, rA, rB, rho, starts, reach, T, windows=WINDOWS, previous=(), separatrix=None):
     """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (8 training states of the two)."""
     s = (rho - rA) / (rB - rA); loop = mixture(res, WA, WB, s, reach, T)
-    return sweep.measure_point(loop, 1.0, starts, windows, thresholds(), CHANNEL, previous_fixed_points=previous, target_equilibria=equilibria(rho), keep_tails=1)
+    return sweep.measure_point(loop, 1.0, starts, windows, thresholds(), CHANNEL, previous_fixed_points=previous, target_equilibria=equilibria(rho), keep_tails=1,
+                               separatrix=separatrix)
 
 
-def measure_truth(rho, rec=RECORD, windows=WINDOWS):
+def measure_truth(rho, rec=RECORD, windows=WINDOWS, separatrix=None):
     """The target at rho, read by the one procedure from 8 states of its records."""
     U = np.vstack([u[rec["warm"]:] for u in records(rho, rec)]); reach = max(reach_of(U), 1e-3)
     ref = ReferenceMap(systems=[system(rho)], weights=[1.0], dt=DT, substeps=SUBSTEPS, reach=reach, training_series=U)
-    return sweep.measure_point(ref, 1.0, U[even_rows(U.shape[0])], windows, thresholds(), CHANNEL, keep_tails=1)
+    return sweep.measure_point(ref, 1.0, U[even_rows(U.shape[0])], windows, thresholds(), CHANNEL, keep_tails=1, separatrix=separatrix)
 
 
 def point_row(out, x):
