@@ -1,0 +1,93 @@
+{
+  "config": {
+    "experiment": "rossler_ac_plane_mixture",
+    "kind": "rossler_plane",
+    "model": "mixture",
+    "description": "Rossler (a, c) plane, b = 0.2: the barycentric mixture of the single models at the triangle TA, read by measure_point at every point of the grid",
+    "reservoir": {
+      "seed": 0,
+      "n": 300,
+      "spectral_radius": 0.5,
+      "selection": "low",
+      "bias": 0.01
+    },
+    "input_strength": 0.1,
+    "triangle": [
+      [
+        0.12,
+        2.0
+      ],
+      [
+        0.35,
+        2.0
+      ],
+      [
+        0.12,
+        7.0
+      ]
+    ],
+    "grid": {
+      "a": [
+        0.02,
+        0.4,
+        0.01
+      ],
+      "c": [
+        0.1,
+        12.0,
+        0.1
+      ]
+    },
+    "workers": 16
+  },
+  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_plane_mixture.json",
+  "git_commit": "a83be58aec85af101b974bb09a248455f9f4d053",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "lambda1_gate": 0.071589,
+  "windows": {
+    "rollout_steps": 15231,
+    "rollout_transient": 7616,
+    "le_steps": 20309,
+    "max_extensions": 3
+  },
+  "record": {
+    "warm": 100,
+    "rows": 6000,
+    "check": 6000
+  },
+  "dt": 0.05,
+  "start": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "n_points": 4680,
+  "workers": 10,
+  "smoke": false,
+  "vertices": [
+    {
+      "a": 0.12,
+      "c": 2.0,
+      "fit": 1.4709275639971522e-10,
+      "reach": 6.029499900840335
+    },
+    {
+      "a": 0.35,
+      "c": 2.0,
+      "fit": 3.435840277561851e-10,
+      "reach": 10.990815493805881
+    },
+    {
+      "a": 0.12,
+      "c": 7.0,
+      "fit": 3.4529233600181955e-10,
+      "reach": 21.16978968013416
+    }
+  ],
+  "reach": 21.16978968013416
+}

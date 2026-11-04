@@ -1,0 +1,23 @@
+{
+  "config": {
+    "experiment": "rossler_ac_sections_plane_mixture",
+    "kind": "rossler_sections",
+    "of": "rossler_ac_plane_mixture",
+    "description": "the long sections and extrema counts (spiral / screw / funnel) of the chaotic and unresolved points of rossler_ac_plane_mixture",
+    "workers": 16
+  },
+  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_sections_plane_mixture.json",
+  "git_commit": "528da7b5000551efd10103c54af275e9509c5931-dirty",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "of": "rossler_ac_plane_mixture",
+  "model": "mixture",
+  "n_points": 433,
+  "eta": 0.01,
+  "workers": 8,
+  "smoke": false
+}

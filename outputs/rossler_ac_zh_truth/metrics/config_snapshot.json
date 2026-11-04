@@ -1,0 +1,50 @@
+{
+  "config": {
+    "experiment": "rossler_ac_zh_truth",
+    "kind": "rossler_plane",
+    "model": "truth",
+    "description": "the corner of the Zero-Hopf point (0.2, 0.4) of the Rossler (a, c) plane: the target",
+    "grid": {
+      "a": [
+        0.1,
+        0.3,
+        0.005
+      ],
+      "c": [
+        0.3,
+        1.2,
+        0.02
+      ]
+    },
+    "workers": 16
+  },
+  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_zh_truth.json",
+  "git_commit": "106d6dc9a887b15f41bb49e28ee6c5257c29750c",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "lambda1_gate": 0.071589,
+  "windows": {
+    "rollout_steps": 15231,
+    "rollout_transient": 7616,
+    "le_steps": 20309,
+    "max_extensions": 3
+  },
+  "record": {
+    "warm": 100,
+    "rows": 6000,
+    "check": 6000
+  },
+  "dt": 0.05,
+  "start": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "n_points": 1886,
+  "workers": 12,
+  "smoke": false
+}
