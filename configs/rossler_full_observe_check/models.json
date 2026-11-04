@@ -5,15 +5,15 @@
   "reservoir": {
     "seed": 0,
     "n": 300,
-    "spectral_radius": 0.5,
+    "spectral_radius": 0.1,
     "selection": "low",
     "bias": 0.01
   },
   "input_strengths": [
+    0.03,
     0.1,
     0.3,
-    1.0,
-    3.0
+    1.0
   ],
   "points": [
     [
