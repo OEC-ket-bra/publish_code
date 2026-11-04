@@ -313,7 +313,49 @@ def run_rossler_models(cfg, out: OutputDir, workers, smoke):
     print(f"done in {time.time() - t0:.0f} s")
 
 
-KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models}
+def _job_rossler_circle(spec):
+    cfg, k, a, c = spec; t0 = time.time(); u = R.record(a, c)
+    if u is None:
+        return {"k": k, "a": a, "c": c, "label": "record leaves", "truth_label": "record leaves", "seconds": 0.0}
+    res = _rossler_reservoir(cfg, float(cfg["input_strength"])); row, w_out = R.measure_single(res, a, c, u); t = R.measure_truth(a, c, u)
+    M = res.M(w_out)                                     # M = W_out W~_in (3 x 3): the readout in the input subspace
+    row.update(k=k, truth_label=t["label"], truth_lambda1=t.get("lambda1"), M=M.ravel().tolist(), seconds=round(time.time() - t0, 1))
+    return row
+
+
+def run_rossler_circle(cfg, out: OutputDir, workers, smoke):
+    """Single models at n points on the circle through the triangle's vertices (in the triangle's normalised coordinates), and the
+    principal components of their readouts in the input subspace, M = W_out W~_in (Tokunaga's picture: does the family of trained
+    machines carry the parameter plane?)."""
+    pts, th, vertex, cen, r = R.circumcircle_points(cfg["triangle"], int(cfg.get("n_points", 16)))
+    if smoke:
+        pts, th, vertex = pts[:4], th[:4], vertex[:4]
+    out.snapshot(cfg, {"lambda1_gate": R.LAMBDA1_GATE, "windows": R.WINDOWS.__dict__, "record": R.RECORD, "centre": cen.tolist(), "radius_normalised": r, "workers": workers, "smoke": smoke})
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        rows = list(ex.map(_job_rossler_circle, [(cfg, k, float(a), float(c)) for k, (a, c) in enumerate(pts)]))
+    for row, t, v in zip(rows, th, vertex):
+        row["theta"] = float(t); row["vertex"] = int(v); row["match"] = row["label"] == row["truth_label"]
+    live = [r_ for r_ in rows if "M" in r_]; X = np.array([r_["M"] for r_ in live]); mean = X.mean(axis=0)
+    U, S, Vt = np.linalg.svd(X - mean, full_matrices=False); var = S ** 2 / np.sum(S ** 2); scores = (X - mean) @ Vt.T
+    for r_, sc in zip(live, scores):
+        for j in range(min(3, sc.size)):
+            r_[f"pc{j + 1}"] = float(sc[j])
+    out.write_json("circle.json", {"rows": rows, "centre": cen.tolist(), "radius_normalised": r})
+    av = np.array([r_["a"] for r_ in live]); cv = np.array([r_["c"] for r_ in live])
+    corr = {f"M{i + 1}{j + 1}": {"a": float(np.corrcoef(X[:, 3 * i + j], av)[0, 1]), "c": float(np.corrcoef(X[:, 3 * i + j], cv)[0, 1]), "std": float(X[:, 3 * i + j].std())}
+            for i in range(3) for j in range(3)}
+    fits = {key: dict(zip(("intercept", "slope"), np.polyfit(par, X[:, idx], 1)[::-1].tolist())) for key, idx, par in (("M22_vs_a", 4, av), ("M33_vs_c", 8, cv))}
+    out.write_json("pca.json", {"explained_variance_ratio": var.tolist(), "singular_values": S.tolist(), "mean": mean.tolist(), "components": Vt.tolist(),
+                                "points": [r_["k"] for r_ in live], "M_entries": "row-major M = W_out W~_in, 3 x 3", "entry_correlations": corr, "entry_fits": fits})
+    keys = ("k", "theta", "a", "c", "vertex", "truth_label", "label", "match", "fit", "vpt_lyapunov_times", "state_median", "pc1", "pc2", "pc3", "seconds")
+    out.write_csv("circle.csv", [{**{kk: r_.get(kk) for kk in keys}, **{f"M{i + 1}{j + 1}": (r_["M"][3 * i + j] if "M" in r_ else None) for i in range(3) for j in range(3)}} for r_ in rows])
+    for r_ in rows:
+        print(f"  {r_['k']:2d} ({r_['a']:.4f}, {r_['c']:.3f}){' vertex' if r_.get('vertex', -1) >= 0 else '       '} truth {r_['truth_label']:12s} RC {r_['label']:12s} {'=' if r_['match'] else 'X'}  PC {[round(r_.get(f'pc{j}', float('nan')), 4) for j in (1, 2, 3)]}", flush=True)
+    print(f"== explained variance of vec(M): {np.round(var[:5], 4).tolist()} ; {len(live)}/{len(rows)} points trained ; {time.time() - t0:.0f} s")
+
+
+KINDS = {"pair": run_pair, "seeds": run_seeds, "models": run_models, "pairs": run_pairs, "rossler_models": run_rossler_models, "rossler_circle": run_rossler_circle}
 
 
 def main() -> int:

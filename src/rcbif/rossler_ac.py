@@ -147,3 +147,23 @@ def measure_single(res, a, c, u, rec=RECORD, windows=WINDOWS):
                               namer=namer(a, c, reach))
     row = {"a": float(a), "c": float(c), "fit": fit, "reach": reach, **vpt, **operating_point(res, u[w:], S, n), **summarise(out)}
     return row, w_out
+
+
+# ------------------------------------------------------------------------------------------------ the circle through a triangle
+def circumcircle_points(triangle, n=16):
+    """``n`` points evenly spaced on the circle through the triangle's vertices, drawn in the coordinates normalised by the
+    triangle's own extents (a / (a_max - a_min), c / (c_max - c_min)), starting at the first vertex. Returns (points (n x 2) in
+    (a, c), the angle of each point, the index of the vertex each point is (or -1), the centre in (a, c), the radius in the
+    normalised coordinates). In those coordinates a right isosceles triangle has its vertices 90 degrees apart, so with n a
+    multiple of 4 every vertex is one of the points."""
+    tri = np.asarray(triangle, float); lo = tri.min(axis=0); scale = np.ptp(tri, axis=0); z = (tri - lo) / scale
+    A, Bv, C = z; d = 2.0 * (A[0] * (Bv[1] - C[1]) + Bv[0] * (C[1] - A[1]) + C[0] * (A[1] - Bv[1]))
+    ux = ((A @ A) * (Bv[1] - C[1]) + (Bv @ Bv) * (C[1] - A[1]) + (C @ C) * (A[1] - Bv[1])) / d
+    uy = ((A @ A) * (C[0] - Bv[0]) + (Bv @ Bv) * (A[0] - C[0]) + (C @ C) * (Bv[0] - A[0])) / d
+    cen = np.array([ux, uy]); r = float(np.linalg.norm(A - cen)); th0 = float(np.arctan2(A[1] - cen[1], A[0] - cen[0]))
+    th = th0 + 2.0 * np.pi * np.arange(n) / n; pts = (cen + r * np.c_[np.cos(th), np.sin(th)]) * scale + lo
+    vertex = [next((k for k, v in enumerate(tri) if np.allclose(p, v, atol=1e-9)), -1) for p in pts]
+    for k, v in enumerate(vertex):                     # the vertices exactly (no round-off)
+        if v >= 0:
+            pts[k] = tri[v]
+    return pts, th, vertex, cen * scale + lo, r
