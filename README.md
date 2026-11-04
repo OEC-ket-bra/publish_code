@@ -47,7 +47,7 @@ Each run also follows the origin's unstable manifold (the separatrix) and report
 | `rossler_ac_curves` | the analytic bifurcation curves: the Hopf curves of P2 and P1, the fold c = 2 sqrt(ab), the Zero-Hopf point | `plot_rossler_plane.py` |
 | `rossler_ac_diag_truth`, `rossler_ac_diag_mixture` | the diagonal from the vertex (0.12, 2) through the textbook point (0.2, 5.7) to c = 12, 201 points | `plot_rossler_diag.py` |
 | `rossler_ac_sections_diag_truth`, `..._mixture` | the long first-return maps (Barrio's section) of the chaotic points of the diagonal: spiral / screw / funnel | `plot_rossler_returnmaps.py` |
-| `rossler_ac_models`, `rossler_ac_models_grid` | one single model per point (11 points; a coarse grid of 414) for the choice of the input strength | `plot_rossler_models.py`, `plot_rossler_strengths.py` |
+| `rossler_ac_models`, `rossler_ac_models_grid` | one single model per point (11 points; a coarse grid of 414) for the choice of the input strength | -- (tables) |
 
 **Fig. 3 -- Lorenz observed through x**
 
