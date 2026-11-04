@@ -57,7 +57,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 6.1,
+      "seconds": 4.7,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -127,7 +127,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 6.1,
+      "seconds": 4.6,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -190,7 +190,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 10.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.00041223975096673396,
       "match": true,
@@ -299,7 +299,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.3,
+      "seconds": 8.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003568379992150329,
       "match": true,
@@ -362,7 +362,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 8.6,
+      "seconds": 7.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0016188785158375936,
       "match": true,
@@ -448,7 +448,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.2,
+      "seconds": 8.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.0012104360756245288,
       "match": true,
@@ -511,7 +511,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 8.8,
+      "seconds": 8.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.0005072213308790032,
       "match": true,
@@ -597,7 +597,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.2,
+      "seconds": 8.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0002658747765567576,
       "match": true,
@@ -683,7 +683,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.2,
+      "seconds": 8.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.00014966522477919626,
       "match": true,
@@ -746,7 +746,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.1,
+      "seconds": 8.2,
       "truth_label": "period-1",
       "truth_lambda1": -8.311211052204948e-05,
       "match": true,
@@ -809,7 +809,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 8.9,
+      "seconds": 8.0,
       "truth_label": "period-1",
       "truth_lambda1": -4.444883944117936e-05,
       "match": true,
@@ -872,7 +872,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.0,
+      "seconds": 8.3,
       "truth_label": "period-1",
       "truth_lambda1": -3.8297437780183553e-05,
       "match": true,
@@ -935,7 +935,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.0,
+      "seconds": 8.4,
       "truth_label": "period-1",
       "truth_lambda1": -3.6687196733075546e-05,
       "match": true,
@@ -1067,7 +1067,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.5,
+      "seconds": 8.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.00010361831736564616,
       "match": true,
@@ -1222,7 +1222,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.9,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0002259686764968395,
       "match": true,
@@ -1377,7 +1377,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.0,
+      "seconds": 9.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003968567944646161,
       "match": true,
@@ -1486,7 +1486,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.7,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0005870458897797858,
       "match": true,
@@ -1648,7 +1648,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.8,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007609516691672296,
       "match": true,
@@ -1757,7 +1757,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.6,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008892603856368596,
       "match": true,
@@ -1866,7 +1866,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.9,
+      "seconds": 9.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.0009532207513149231,
       "match": true,
@@ -1975,7 +1975,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.8,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.000946618882071593,
       "match": true,
@@ -2061,7 +2061,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.7,
+      "seconds": 8.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008791552342149657,
       "match": true,
@@ -2170,7 +2170,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.9,
+      "seconds": 9.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007788538954923294,
       "match": true,
@@ -2233,7 +2233,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 6.4,
+      "seconds": 5.4,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -2296,7 +2296,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.7,
+      "seconds": 11.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008627285738184451,
       "match": true,
@@ -2359,7 +2359,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.1,
+      "seconds": 8.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001458038853817934,
       "match": true,
@@ -2445,7 +2445,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.5,
+      "seconds": 8.1,
       "truth_label": "period-1",
       "truth_lambda1": -3.935669356539323e-05,
       "match": true,
@@ -2531,7 +2531,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.7,
+      "seconds": 9.1,
       "truth_label": "period-1",
       "truth_lambda1": -2.6066680268892856e-05,
       "match": true,
@@ -2594,7 +2594,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.0,
+      "seconds": 8.3,
       "truth_label": "period-1",
       "truth_lambda1": -2.1137512279699097e-05,
       "match": true,
@@ -2657,7 +2657,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.7,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": 9.439854416448256e-06,
       "match": true,
@@ -2720,7 +2720,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.5,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013265959012083344,
       "match": true,
@@ -2806,7 +2806,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.7,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00017547507244419409,
       "match": true,
@@ -2869,7 +2869,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.6,
+      "seconds": 8.4,
       "truth_label": "period-1",
       "truth_lambda1": -1.0992832841909526e-05,
       "match": true,
@@ -2932,7 +2932,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.6,
+      "seconds": 8.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003990358253118672,
       "match": true,
@@ -2995,7 +2995,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.5,
+      "seconds": 8.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.000724987407122649,
       "match": true,
@@ -3081,7 +3081,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.9,
+      "seconds": 8.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007880713946816281,
       "match": true,
@@ -3213,7 +3213,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.0006130376436834194,
       "match": true,
@@ -3299,7 +3299,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 8.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004838124252773296,
       "match": true,
@@ -3408,7 +3408,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004448654695470555,
       "match": true,
@@ -3517,7 +3517,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 8.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.00040662681456354475,
       "match": true,
@@ -3626,7 +3626,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003559103824725885,
       "match": true,
@@ -3781,7 +3781,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": -0.00012532263290736706,
       "match": true,
@@ -3890,7 +3890,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": -0.00011854845834804435,
       "match": true,
@@ -4045,7 +4045,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 10.8,
       "truth_label": "period-2",
       "truth_lambda1": 0.00031760017930169726,
       "match": true,
@@ -4177,7 +4177,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 10.8,
       "truth_label": "period-2",
       "truth_lambda1": 2.1151867674801858e-05,
       "match": true,
@@ -4286,7 +4286,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 11.0,
       "truth_label": "period-2",
       "truth_lambda1": -0.0010900370832408763,
       "match": true,
@@ -4356,7 +4356,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 7.0,
+      "seconds": 5.9,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -4465,7 +4465,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": -1.3261491242790107e-05,
       "match": true,
@@ -4528,7 +4528,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00034628354465571524,
       "match": true,
@@ -4614,7 +4614,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00023666827669324562,
       "match": true,
@@ -4700,7 +4700,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00021373615585800615,
       "match": true,
@@ -4763,7 +4763,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.0,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": 8.455762742833251e-05,
       "match": true,
@@ -4849,7 +4849,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": 0.00010925335862114777,
       "match": true,
@@ -4935,7 +4935,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.0,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": 4.360351773280056e-05,
       "match": true,
@@ -5021,7 +5021,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": -0.002965349003249989,
       "match": true,
@@ -5130,7 +5130,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008900142323717564,
       "match": true,
@@ -5216,7 +5216,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008185225691712789,
       "match": true,
@@ -5418,7 +5418,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.8,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004136965177890088,
       "match": true,
@@ -5481,7 +5481,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 10.0,
       "truth_label": "period-2",
       "truth_lambda1": -0.00020906613721354114,
       "match": true,
@@ -5544,7 +5544,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.3,
       "truth_label": "period-2",
       "truth_lambda1": 0.00021269946440896035,
       "match": true,
@@ -5630,7 +5630,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.1,
       "truth_label": "period-2",
       "truth_lambda1": -0.0012953039759544213,
       "match": true,
@@ -5785,7 +5785,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 11.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.0005588660747340342,
       "match": true,
@@ -6141,7 +6141,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.1,
       "truth_label": "period-2",
       "truth_lambda1": -0.00013546631832614295,
       "match": true,
@@ -6250,7 +6250,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 10.5,
       "truth_label": "period-4",
       "truth_lambda1": -2.5407748590052582e-05,
       "match": true,
@@ -6359,7 +6359,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 10.6,
       "truth_label": "period-4",
       "truth_lambda1": -4.598108070146124e-05,
       "match": true,
@@ -6468,7 +6468,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.3,
+      "seconds": 11.0,
       "truth_label": "period-8",
       "truth_lambda1": 0.00010413341935539182,
       "match": true,
@@ -6577,7 +6577,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 10.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.025325665546435467,
       "match": true,
@@ -6615,7 +6615,7 @@
         },
         {
           "label": "unresolved",
-          "lambda1": 0.00024251166964101668,
+          "lambda1": NaN,
           "period": 0,
           "n_orbits": 4,
           "started_from": "fp0"
@@ -6647,7 +6647,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.1,
+      "seconds": 13.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00028952985756769515,
       "match": true,
@@ -6756,7 +6756,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": 0.00010788053416664952,
       "match": true,
@@ -6865,7 +6865,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.3,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013471399689386583,
       "match": true,
@@ -6951,7 +6951,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": 7.293830329306258e-05,
       "match": true,
@@ -7037,7 +7037,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 11.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001403757299877262,
       "match": true,
@@ -7100,7 +7100,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.0,
       "truth_label": "period-1",
       "truth_lambda1": -9.871160381850957e-05,
       "match": true,
@@ -7186,7 +7186,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": 5.9091600165271085e-05,
       "match": true,
@@ -7249,7 +7249,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 9.5,
       "truth_label": "period-1",
       "truth_lambda1": -4.461912091688493e-05,
       "match": true,
@@ -7358,7 +7358,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007607823382244193,
       "match": true,
@@ -7490,7 +7490,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 11.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.001414205541698186,
       "match": true,
@@ -7599,7 +7599,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.00013158514603507816,
       "match": true,
@@ -7754,7 +7754,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 12.3,
       "truth_label": "period-2",
       "truth_lambda1": -1.008031953465003e-07,
       "match": true,
@@ -8064,7 +8064,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 10.7,
       "truth_label": "period-2",
       "truth_lambda1": -0.0002076878618891664,
       "match": true,
@@ -8150,7 +8150,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 11.1,
       "truth_label": "period-4",
       "truth_lambda1": -0.00020578333994433952,
       "match": true,
@@ -8305,7 +8305,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.5,
       "truth_label": "period-4",
       "truth_lambda1": -0.00017902747394670545,
       "match": true,
@@ -8483,7 +8483,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.014372923466635604,
       "match": true,
@@ -8638,7 +8638,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.012681168330518789,
       "match": true,
@@ -8793,7 +8793,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.007419042710766859,
       "match": true,
@@ -8955,7 +8955,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.6,
+      "seconds": 14.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.03575547790155139,
       "match": true,
@@ -9110,7 +9110,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04816084247912788,
       "match": true,
@@ -9265,7 +9265,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0718126338316747,
       "match": true,
@@ -9443,7 +9443,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 12.9,
       "truth_label": "period-3",
       "truth_lambda1": -0.0015649646220461826,
       "match": true,
@@ -9529,7 +9529,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.0006740651889823533,
       "match": true,
@@ -9638,7 +9638,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.9,
       "truth_label": "period-1",
       "truth_lambda1": 2.2592623568637755e-05,
       "match": true,
@@ -9754,7 +9754,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.5,
       "truth_label": "period-1",
       "truth_lambda1": 0.00011858177921758925,
       "match": true,
@@ -9870,7 +9870,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.00016580260379968673,
       "match": true,
@@ -9933,7 +9933,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.0,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": -0.00012256572773209772,
       "match": true,
@@ -9996,7 +9996,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001277750039664437,
       "match": true,
@@ -10082,7 +10082,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013908065700933678,
       "match": true,
@@ -10191,7 +10191,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 10.2,
       "truth_label": "period-1",
       "truth_lambda1": 7.33438234216961e-05,
       "match": true,
@@ -10300,7 +10300,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.1,
       "truth_label": "period-2",
       "truth_lambda1": -0.001148100946166943,
       "match": true,
@@ -10363,7 +10363,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.5,
       "truth_label": "period-2",
       "truth_lambda1": -0.0008993990173501612,
       "match": true,
@@ -10937,7 +10937,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 11.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.03406313158226976,
       "match": true,
@@ -11092,7 +11092,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05891296021884996,
       "match": true,
@@ -11247,7 +11247,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06310707038088566,
       "match": true,
@@ -11448,7 +11448,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06242849276155749,
       "match": true,
@@ -11649,7 +11649,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.5,
       "truth_label": "period-3",
       "truth_lambda1": -0.0003164535011324001,
       "match": true,
@@ -11827,7 +11827,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.009755195100894072,
       "match": true,
@@ -12005,7 +12005,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06762214476840843,
       "match": true,
@@ -12160,7 +12160,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07672034563661016,
       "match": true,
@@ -12315,7 +12315,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.7,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.015535420020841009,
       "match": true,
@@ -12470,7 +12470,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07807501188628778,
       "match": true,
@@ -12579,7 +12579,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": 0.00034477349989331943,
       "match": true,
@@ -12665,7 +12665,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00021182900071962634,
       "match": true,
@@ -12781,7 +12781,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001382767114057854,
       "match": true,
@@ -12897,7 +12897,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.0,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00016318537567996683,
       "match": true,
@@ -12960,7 +12960,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.9,
+      "seconds": 9.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0009785634969727392,
       "match": true,
@@ -13076,7 +13076,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0013798119718163404,
       "match": true,
@@ -13185,7 +13185,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.1,
       "truth_label": "period-2",
       "truth_lambda1": 0.00041677684456240357,
       "match": true,
@@ -13271,7 +13271,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 9.6,
       "truth_label": "period-2",
       "truth_lambda1": -0.00015423348710680553,
       "match": true,
@@ -13380,7 +13380,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": -0.0003312380665178582,
       "match": true,
@@ -13489,7 +13489,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.3,
       "truth_label": "period-4",
       "truth_lambda1": -0.00017300758107491445,
       "match": true,
@@ -13598,7 +13598,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 11.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.019894313918251996,
       "match": true,
@@ -13684,7 +13684,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05898753825806265,
       "match": true,
@@ -13770,7 +13770,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06621178594630951,
       "match": true,
@@ -13902,7 +13902,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05144734759223216,
       "match": true,
@@ -14057,7 +14057,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 11.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.009308899401721459,
       "match": true,
@@ -14235,7 +14235,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06391185906967026,
       "match": true,
@@ -14413,7 +14413,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06195047299684697,
       "match": true,
@@ -14815,7 +14815,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.7,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08391470195225309,
       "match": true,
@@ -14970,7 +14970,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0671664992744991,
       "match": true,
@@ -15125,7 +15125,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.3,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08375452333362851,
       "match": true,
@@ -15303,7 +15303,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08698864334333604,
       "match": true,
@@ -15481,7 +15481,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09169558114594588,
       "match": true,
@@ -15567,7 +15567,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": 0.0003823475794259539,
       "match": true,
@@ -15706,7 +15706,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": 0.0003364512106618812,
       "match": true,
@@ -15822,7 +15822,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013819167520968785,
       "match": true,
@@ -15938,7 +15938,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 9.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.00025146565473991276,
       "match": true,
@@ -16054,7 +16054,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.0005314794463675229,
       "match": true,
@@ -16140,7 +16140,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.6,
       "truth_label": "period-2",
       "truth_lambda1": -0.0005729342863484864,
       "match": true,
@@ -16256,7 +16256,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 9.9,
+      "seconds": 9.7,
       "truth_label": "period-2",
       "truth_lambda1": -0.00027547262712217095,
       "match": true,
@@ -16342,7 +16342,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.1,
       "truth_label": "period-2",
       "truth_lambda1": 0.0013424955073913863,
       "match": true,
@@ -16474,7 +16474,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.4,
       "truth_label": "period-8",
       "truth_lambda1": -0.0011692242612942139,
       "match": true,
@@ -16583,7 +16583,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06132939210512079,
       "match": true,
@@ -16692,7 +16692,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06498604829350128,
       "match": true,
@@ -16778,7 +16778,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.6,
       "truth_label": "period-3",
       "truth_lambda1": -0.0020810435149618014,
       "match": true,
@@ -16933,7 +16933,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07765689535572963,
       "match": true,
@@ -17088,7 +17088,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.3,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08231763940437671,
       "match": true,
@@ -17243,7 +17243,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 12.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0863996759321722,
       "match": true,
@@ -17421,7 +17421,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 10.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07835413590639284,
       "match": true,
@@ -17576,7 +17576,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.7,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08097152641208072,
       "match": true,
@@ -17731,7 +17731,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09393605013086423,
       "match": true,
@@ -17909,7 +17909,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.7,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10012498168521686,
       "match": true,
@@ -18087,7 +18087,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09003193379020877,
       "match": true,
@@ -18219,7 +18219,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09186053215846474,
       "match": true,
@@ -18420,7 +18420,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 12.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08590393486376152,
       "match": true,
@@ -18684,7 +18684,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": -5.4784794124406515e-06,
       "match": true,
@@ -18770,7 +18770,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.00023150386159295487,
       "match": true,
@@ -18886,7 +18886,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.0006902954890318471,
       "match": true,
@@ -19002,7 +19002,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.0002102926395266091,
       "match": true,
@@ -19111,7 +19111,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 10.4,
       "truth_label": "period-2",
       "truth_lambda1": -0.0024441510906653263,
       "match": true,
@@ -19197,7 +19197,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.1,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.00048035665210134057,
       "match": true,
@@ -19329,7 +19329,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.3,
       "truth_label": "period-2",
       "truth_lambda1": -0.0004910336166886334,
       "match": true,
@@ -19461,7 +19461,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 9.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.021003512920150028,
       "match": true,
@@ -19593,7 +19593,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.5,
       "truth_label": "unresolved",
       "truth_lambda1": -0.0004816774743678925,
       "match": false,
@@ -19679,7 +19679,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.3,
       "truth_label": "period-3",
       "truth_lambda1": -0.0007997671711980638,
       "match": true,
@@ -19788,7 +19788,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06160938068760027,
       "match": true,
@@ -19897,7 +19897,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08198602707204662,
       "match": true,
@@ -20006,7 +20006,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 11.4,
       "truth_label": "period-4",
       "truth_lambda1": 0.00019917680792904253,
       "match": true,
@@ -20138,7 +20138,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 10.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09152863187365697,
       "match": true,
@@ -20316,7 +20316,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07536684187576234,
       "match": true,
@@ -20471,7 +20471,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0896414708169826,
       "match": true,
@@ -20603,7 +20603,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07656261028281834,
       "match": true,
@@ -20804,7 +20804,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08564012113827228,
       "match": true,
@@ -20982,7 +20982,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.3,
+      "seconds": 11.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10282655247570816,
       "match": true,
@@ -21361,7 +21361,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09323541922160161,
       "match": true,
@@ -21470,7 +21470,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08186156078189334,
       "match": true,
@@ -21602,7 +21602,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 10.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10067041712104975,
       "match": true,
@@ -21688,7 +21688,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 11.3,
       "truth_label": "period-1",
       "truth_lambda1": 6.528424811340484e-05,
       "match": true,
@@ -21804,7 +21804,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.9,
       "truth_label": "period-1",
       "truth_lambda1": 7.849064382231678e-05,
       "match": true,
@@ -22145,7 +22145,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.0,
       "truth_label": "period-2",
       "truth_lambda1": -0.0007256475731453527,
       "match": true,
@@ -22254,7 +22254,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 9.4,
       "truth_label": "period-2",
       "truth_lambda1": -0.00012851232741216629,
       "match": true,
@@ -22363,7 +22363,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.8,
       "truth_label": "unresolved",
       "truth_lambda1": -0.001922477293367945,
       "match": true,
@@ -22472,7 +22472,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.010005039490631687,
       "match": true,
@@ -22581,7 +22581,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.8,
       "truth_label": "period-3",
       "truth_lambda1": 0.00011556512046129495,
       "match": true,
@@ -22690,7 +22690,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.063485832583063,
       "match": true,
@@ -22799,7 +22799,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09147504666226035,
       "match": true,
@@ -22954,7 +22954,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04081183645714529,
       "match": true,
@@ -23109,7 +23109,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.017588356060227104,
       "match": true,
@@ -23310,7 +23310,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08564133103729468,
       "match": true,
@@ -23488,7 +23488,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.7,
+      "seconds": 12.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08889207292218122,
       "match": true,
@@ -23666,7 +23666,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09303117392585734,
       "match": true,
@@ -23821,7 +23821,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 12.0,
       "truth_label": "unresolved",
       "truth_lambda1": 0.00014629086016809377,
       "match": false,
@@ -23976,7 +23976,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10796447983432614,
       "match": true,
@@ -24131,7 +24131,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12223830804618502,
       "match": true,
@@ -24418,7 +24418,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1151611906346601,
       "match": true,
@@ -24573,7 +24573,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11659787987078524,
       "match": true,
@@ -24682,7 +24682,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10539159663286672,
       "match": true,
@@ -24791,7 +24791,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": 0.00021995653934670021,
       "match": true,
@@ -24907,7 +24907,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": 0.00037611663908933263,
       "match": true,
@@ -25248,7 +25248,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 9.8,
       "truth_label": "period-2",
       "truth_lambda1": 3.257306725848081e-05,
       "match": true,
@@ -25357,7 +25357,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.8,
       "truth_label": "period-4",
       "truth_lambda1": -0.0007435317557002584,
       "match": true,
@@ -25466,7 +25466,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04721361768607939,
       "match": true,
@@ -25575,7 +25575,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0469698042587842,
       "match": true,
@@ -25684,7 +25684,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.3,
+      "seconds": 10.8,
       "truth_label": "period-3",
       "truth_lambda1": 0.0009467647943086947,
       "match": true,
@@ -25839,7 +25839,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 10.5,
       "truth_label": "unresolved",
       "truth_lambda1": 0.0006865707217132466,
       "match": true,
@@ -26126,7 +26126,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09089731348842232,
       "match": true,
@@ -26304,7 +26304,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10046996858520077,
       "match": true,
@@ -26482,7 +26482,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.5,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.013318131170902477,
       "match": true,
@@ -26683,7 +26683,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.7,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11184468958766329,
       "match": true,
@@ -26907,7 +26907,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.5,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09584010189461765,
       "match": true,
@@ -27062,7 +27062,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 12.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0369067076103822,
       "match": true,
@@ -27194,7 +27194,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 11.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12833234003315566,
       "match": true,
@@ -27596,7 +27596,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.7,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1352362368715101,
       "match": true,
@@ -27728,7 +27728,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13764116714168467,
       "match": true,
@@ -27906,7 +27906,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.2,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11897934707505922,
       "match": true,
@@ -28153,7 +28153,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.0,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13983516356241038,
       "match": true,
@@ -28262,7 +28262,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": 0.0002780176571662418,
       "match": true,
@@ -28348,7 +28348,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001079793944820857,
       "match": true,
@@ -28464,7 +28464,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": 0.0009075723447493568,
       "match": true,
@@ -28580,7 +28580,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 10.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.00032360326265753054,
       "match": true,
@@ -28689,7 +28689,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.7,
       "truth_label": "period-2",
       "truth_lambda1": 0.0005524124860226338,
       "match": true,
@@ -28798,7 +28798,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 10.7,
       "truth_label": "period-4",
       "truth_lambda1": -0.0017578133641354082,
       "match": true,
@@ -28907,7 +28907,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 10.6,
       "truth_label": "period-6",
       "truth_lambda1": 0.001020585374684037,
       "match": true,
@@ -29016,7 +29016,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 10.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04876220250405758,
       "match": true,
@@ -29125,7 +29125,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 10.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.02176175247172369,
       "match": true,
@@ -29280,7 +29280,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.3,
+      "seconds": 11.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.013037697239373444,
       "match": true,
@@ -29412,7 +29412,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05983186648967424,
       "match": true,
@@ -29590,7 +29590,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09681288501505102,
       "match": true,
@@ -29768,7 +29768,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10884265379723282,
       "match": true,
@@ -29923,7 +29923,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1159990232820401,
       "match": true,
@@ -30078,7 +30078,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11557965854488401,
       "match": true,
@@ -30256,7 +30256,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12783599777063578,
       "match": true,
@@ -30411,7 +30411,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1310892841002808,
       "match": true,
@@ -30704,7 +30704,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.4,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1426084654863694,
       "match": true,
@@ -30859,7 +30859,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1499931717310677,
       "match": true,
@@ -31106,7 +31106,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.8,
+      "seconds": 14.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13697430867208119,
       "match": true,
@@ -31261,7 +31261,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.7,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14938625873934794,
       "match": true,
@@ -31416,7 +31416,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1378600155874473,
       "match": true,
@@ -31594,7 +31594,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.0,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14785788701555455,
       "match": true,
@@ -31680,7 +31680,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.0,
       "truth_label": "period-1",
       "truth_lambda1": 0.00039834327860165526,
       "match": true,
@@ -31796,7 +31796,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.00043963794869327194,
       "match": true,
@@ -31912,7 +31912,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.00037094909008588583,
       "match": true,
@@ -32021,7 +32021,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.0005318550089936082,
       "match": true,
@@ -32130,7 +32130,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 9.6,
       "truth_label": "period-2",
       "truth_lambda1": 0.0003426585848211886,
       "match": true,
@@ -32239,7 +32239,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.7,
       "truth_label": "period-4",
       "truth_lambda1": 0.0020531132216905753,
       "match": true,
@@ -32457,7 +32457,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.049780565789798205,
       "match": true,
@@ -32589,7 +32589,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 10.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09077872654022054,
       "match": true,
@@ -32698,7 +32698,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 10.6,
       "truth_label": "unresolved",
       "truth_lambda1": -0.0007728905395973005,
       "match": true,
@@ -32853,7 +32853,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.8,
+      "seconds": 10.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09489916810530971,
       "match": true,
@@ -33123,7 +33123,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.0,
+      "seconds": 14.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11346110766909262,
       "match": true,
@@ -33278,7 +33278,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12061524197021664,
       "match": true,
@@ -33456,7 +33456,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1306358728184668,
       "match": true,
@@ -33634,7 +33634,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.5,
+      "seconds": 12.8,
       "truth_label": "period-2",
       "truth_lambda1": 0.0011843940823572027,
       "match": true,
@@ -33858,7 +33858,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.5,
+      "seconds": 14.2,
       "truth_label": "period-2",
       "truth_lambda1": -9.579863029337188e-05,
       "match": true,
@@ -34151,7 +34151,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.0,
+      "seconds": 15.1,
       "truth_label": "period-4",
       "truth_lambda1": -0.0013119556964625637,
       "match": true,
@@ -34444,7 +34444,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.4,
+      "seconds": 15.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.051014499831958264,
       "match": true,
@@ -34645,7 +34645,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.3,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1476879423802583,
       "match": true,
@@ -34869,7 +34869,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.6,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1544359065370069,
       "match": true,
@@ -35294,7 +35294,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.4,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.16966800712880994,
       "match": true,
@@ -35610,7 +35610,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.1,
+      "seconds": 15.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15679129271023154,
       "match": true,
@@ -35719,7 +35719,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": 0.00038773720113620175,
       "match": true,
@@ -35835,7 +35835,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.6,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -9.66129903877e-05,
       "match": true,
@@ -35951,7 +35951,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.0008080706731589509,
       "match": true,
@@ -36037,7 +36037,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 9.1,
       "truth_label": "period-2",
       "truth_lambda1": -0.0008118600918506218,
       "match": true,
@@ -36123,7 +36123,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.4,
       "truth_label": "period-2",
       "truth_lambda1": 0.000290101785764092,
       "match": true,
@@ -36232,7 +36232,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.6,
       "truth_label": "period-2",
       "truth_lambda1": 0.002057839037286009,
       "match": true,
@@ -36341,7 +36341,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.5,
       "truth_label": "unresolved",
       "truth_lambda1": 0.00033978364517280014,
       "match": true,
@@ -36473,7 +36473,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.3,
+      "seconds": 10.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.046264716600000734,
       "match": true,
@@ -36605,7 +36605,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 11.6,
       "truth_label": "period-2",
       "truth_lambda1": -0.0006407584321905423,
       "match": true,
@@ -36760,7 +36760,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.5,
+      "seconds": 12.0,
       "truth_label": "period-4",
       "truth_lambda1": 0.0031098406323619137,
       "match": true,
@@ -37053,7 +37053,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.1,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06162980123594612,
       "match": true,
@@ -37277,7 +37277,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.2,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11865618462858185,
       "match": true,
@@ -37478,7 +37478,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 10.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14651394473408091,
       "match": true,
@@ -37834,7 +37834,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.9,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1606606903510549,
       "match": true,
@@ -38081,7 +38081,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.8,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1601199279727457,
       "match": true,
@@ -38529,7 +38529,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.4,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19012882177124826,
       "match": true,
@@ -38753,7 +38753,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.2,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1742927434255446,
       "match": true,
@@ -39092,7 +39092,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.2,
+      "seconds": 15.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18219068981904704,
       "match": true,
@@ -39339,7 +39339,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.1,
+      "seconds": 14.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1788596272419217,
       "match": true,
@@ -39517,7 +39517,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.3,
+      "seconds": 13.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1852517593493165,
       "match": true,
@@ -39833,7 +39833,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.2,
+      "seconds": 15.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18807841374536535,
       "match": true,
@@ -39919,7 +39919,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 10.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00036405689178008736,
       "match": true,
@@ -40035,7 +40035,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.000124961385699731,
       "match": true,
@@ -40144,7 +40144,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 10.6,
       "truth_label": "period-2",
       "truth_lambda1": 0.002202042620777312,
       "match": true,
@@ -40362,7 +40362,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 10.2,
       "truth_label": "period-2",
       "truth_lambda1": -0.002931539927946209,
       "match": true,
@@ -40494,7 +40494,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 10.8,
       "truth_label": "period-4",
       "truth_lambda1": -0.001165636386158807,
       "match": true,
@@ -40603,7 +40603,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 9.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.037886080659351784,
       "match": true,
@@ -40735,7 +40735,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.1,
+      "seconds": 10.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08181688455529856,
       "match": true,
@@ -40959,7 +40959,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 11.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12706557184019585,
       "match": true,
@@ -41137,7 +41137,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13759666865114806,
       "match": true,
@@ -41361,7 +41361,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.0,
+      "seconds": 13.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14242631287974422,
       "match": true,
@@ -41585,7 +41585,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.7,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.16561793627654928,
       "match": true,
@@ -41809,7 +41809,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.4,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15869569709848513,
       "match": true,
@@ -41941,7 +41941,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.6,
+      "seconds": 11.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.16066378562117978,
       "match": true,
@@ -42165,7 +42165,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.8,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1538803300546892,
       "match": true,
@@ -42366,7 +42366,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.1,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1626404366128187,
       "match": true,
@@ -42567,7 +42567,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.7,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18128569786655035,
       "match": true,
@@ -42791,7 +42791,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.4,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18053073391548716,
       "match": true,
@@ -43015,7 +43015,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.3,
+      "seconds": 13.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17785125295864063,
       "match": true,
@@ -43377,7 +43377,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.2,
+      "seconds": 14.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1874035007548267,
       "match": true,
@@ -43716,7 +43716,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.6,
+      "seconds": 15.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19754586960259357,
       "match": true,
@@ -44486,7 +44486,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 16.9,
+      "seconds": 18.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17350567779621898,
       "match": true,
@@ -44595,7 +44595,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 11.1,
       "truth_label": "period-1",
       "truth_lambda1": 5.040494849544065e-05,
       "match": true,
@@ -44681,7 +44681,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.4,
+      "seconds": 9.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0010204794509032465,
       "match": true,
@@ -44767,7 +44767,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.5,
       "truth_label": "period-2",
       "truth_lambda1": 0.0011286888167665967,
       "match": true,
@@ -44876,7 +44876,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.9,
+      "seconds": 11.2,
       "truth_label": "period-2",
       "truth_lambda1": 0.0015697702649270335,
       "match": true,
@@ -45008,7 +45008,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.3,
       "truth_label": "period-8",
       "truth_lambda1": 0.0014045482246218945,
       "match": true,
@@ -45140,7 +45140,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.040326276643376464,
       "match": false,
@@ -45272,7 +45272,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.2,
+      "seconds": 10.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10882547454776036,
       "match": true,
@@ -45496,7 +45496,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.9,
+      "seconds": 11.4,
       "truth_label": "period-2",
       "truth_lambda1": 0.0012420646962231197,
       "match": true,
@@ -45697,7 +45697,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1215626837486964,
       "match": true,
@@ -45875,7 +45875,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.5,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1526882789717428,
       "match": true,
@@ -46053,7 +46053,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.6,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15305512174703959,
       "match": true,
@@ -46254,7 +46254,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.8,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1541617707751168,
       "match": true,
@@ -46432,7 +46432,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.3,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17375105046025663,
       "match": true,
@@ -46640,7 +46640,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.6,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17062950576301958,
       "match": true,
@@ -46848,7 +46848,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.4,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1865663517527022,
       "match": true,
@@ -47072,7 +47072,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.6,
+      "seconds": 13.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17275873164162256,
       "match": true,
@@ -47342,7 +47342,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.1,
+      "seconds": 14.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17780090469396748,
       "match": true,
@@ -47704,7 +47704,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.6,
+      "seconds": 15.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19719715279579514,
       "match": true,
@@ -47974,7 +47974,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.6,
+      "seconds": 15.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20398881371189262,
       "match": true,
@@ -48244,7 +48244,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.8,
+      "seconds": 16.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20873443385701018,
       "match": true,
@@ -48537,7 +48537,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.6,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20988156057143137,
       "match": true,
@@ -48784,7 +48784,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.9,
+      "seconds": 14.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21626777270938555,
       "match": true,
@@ -48962,7 +48962,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.2,
+      "seconds": 15.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20915130598898,
       "match": true,
@@ -49059,7 +49059,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.0,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": 0.00019370313290024085,
       "match": true,
@@ -49145,7 +49145,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.2,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.0004123683283109673,
       "match": true,
@@ -49254,7 +49254,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 10.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.02550496672081819,
       "match": true,
@@ -49363,7 +49363,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.8,
+      "seconds": 10.9,
       "truth_label": "period-3",
       "truth_lambda1": 0.001387545081044494,
       "match": true,
@@ -49518,7 +49518,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.3,
+      "seconds": 13.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.060332764893873056,
       "match": true,
@@ -49650,7 +49650,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.0,
+      "seconds": 10.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09168742471412661,
       "match": true,
@@ -49851,7 +49851,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.7,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11286369594066502,
       "match": true,
@@ -50098,7 +50098,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.5,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10556721777315617,
       "match": true,
@@ -50477,7 +50477,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.9,
+      "seconds": 13.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19214729185775262,
       "match": true,
@@ -50655,7 +50655,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19283741668551332,
       "match": true,
@@ -50879,7 +50879,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.3,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20368901793395283,
       "match": true,
@@ -51103,7 +51103,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.0,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19406389417761744,
       "match": true,
@@ -51495,7 +51495,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 19.1,
+      "seconds": 19.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20954496153209395,
       "match": true,
@@ -51742,7 +51742,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.0,
+      "seconds": 14.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21308459227158885,
       "match": true,
@@ -51966,7 +51966,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.0,
+      "seconds": 15.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.221436707496667,
       "match": true,
@@ -52328,7 +52328,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 17.5,
+      "seconds": 18.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21957449433352802,
       "match": true,
@@ -52575,7 +52575,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.9,
+      "seconds": 16.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2311474097793695,
       "match": true,
@@ -53052,7 +53052,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 18.6,
+      "seconds": 19.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21373713890751567,
       "match": true,
@@ -53368,7 +53368,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.5,
+      "seconds": 15.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21762785948117905,
       "match": true,
@@ -53707,7 +53707,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.5,
+      "seconds": 15.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21161834881240937,
       "match": true,
@@ -54000,7 +54000,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.7,
+      "seconds": 15.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.22427533518363715,
       "match": true,
@@ -54097,7 +54097,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004283808435175311,
       "match": true,
@@ -54183,7 +54183,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.5,
+      "seconds": 10.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.0013114524500771115,
       "match": true,
@@ -54338,7 +54338,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07344094830631903,
       "match": true,
@@ -54493,7 +54493,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.4,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07450254429806767,
       "match": true,
@@ -54671,7 +54671,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.5,
+      "seconds": 11.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12239838646581615,
       "match": true,
@@ -54826,7 +54826,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.2,
+      "seconds": 11.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15408840976456664,
       "match": true,
@@ -55050,7 +55050,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.3,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14886215455189236,
       "match": true,
@@ -55205,7 +55205,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.4,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15876783708251624,
       "match": true,
@@ -55429,7 +55429,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.9,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19140204847751216,
       "match": true,
@@ -55538,7 +55538,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.1,
+      "seconds": 11.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19290087453922392,
       "match": true,
@@ -55739,7 +55739,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.7,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20385168033845924,
       "match": true,
@@ -55940,7 +55940,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.3,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21115277997870788,
       "match": true,
@@ -56256,7 +56256,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.7,
+      "seconds": 15.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2156978456926953,
       "match": true,
@@ -56526,7 +56526,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.2,
+      "seconds": 15.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.22212295293390125,
       "match": true,
@@ -56773,7 +56773,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.7,
+      "seconds": 15.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2402813495160035,
       "match": true,
@@ -56997,7 +56997,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.7,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.23983931405576406,
       "match": true,
@@ -57244,7 +57244,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 14.6,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.23739704704052958,
       "match": true,
@@ -57445,7 +57445,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.3,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.22381106708608578,
       "match": true,
@@ -57784,7 +57784,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.9,
+      "seconds": 15.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2470055244457888,
       "match": true,
@@ -57985,7 +57985,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 13.1,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.25341478229728853,
       "match": true,
@@ -58301,7 +58301,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.6,
+      "seconds": 15.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.24395536566564188,
       "match": true,
@@ -58663,7 +58663,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 15.7,
+      "seconds": 15.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.25512511761846474,
       "match": true,
@@ -58783,7 +58783,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.7,
+      "seconds": 9.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.0009152685502060243,
       "match": true,
@@ -58869,7 +58869,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 10.3,
+      "seconds": 9.4,
       "truth_label": "period-2",
       "truth_lambda1": 0.0014410976965246627,
       "match": true,
@@ -59001,7 +59001,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 11.4,
+      "seconds": 10.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07537165325560896,
       "match": true,
@@ -59156,7 +59156,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.0,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1241561332780654,
       "match": true,
@@ -59334,7 +59334,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.3,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12767132737260867,
       "match": true,
@@ -59535,7 +59535,7 @@
         }
       ],
       "gain": 0.1,
-      "seconds": 12.7,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1632795573391248,
       "match": true,
@@ -59797,7 +59797,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 7.7,
+      "seconds": 6.6,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -59867,7 +59867,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 7.0,
+      "seconds": 5.8,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -59930,7 +59930,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.1,
+      "seconds": 11.5,
       "truth_label": "period-1",
       "truth_lambda1": 0.00041223975096673396,
       "match": true,
@@ -60062,7 +60062,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.0,
+      "seconds": 11.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003568379992150329,
       "match": true,
@@ -60231,7 +60231,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0016188785158375936,
       "match": true,
@@ -60400,7 +60400,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0012104360756245288,
       "match": true,
@@ -60569,7 +60569,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0005072213308790032,
       "match": true,
@@ -60738,7 +60738,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.0002658747765567576,
       "match": true,
@@ -60847,7 +60847,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 8.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.00014966522477919626,
       "match": true,
@@ -60956,7 +60956,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 9.1,
       "truth_label": "period-1",
       "truth_lambda1": -8.311211052204948e-05,
       "match": true,
@@ -61065,7 +61065,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 8.9,
       "truth_label": "period-1",
       "truth_lambda1": -4.444883944117936e-05,
       "match": true,
@@ -61174,7 +61174,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": -3.8297437780183553e-05,
       "match": true,
@@ -61237,7 +61237,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.2,
+      "seconds": 8.7,
       "truth_label": "period-1",
       "truth_lambda1": -3.6687196733075546e-05,
       "match": true,
@@ -61346,7 +61346,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.00010361831736564616,
       "match": true,
@@ -61455,7 +61455,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 8.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.0002259686764968395,
       "match": true,
@@ -61564,7 +61564,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003968567944646161,
       "match": true,
@@ -61802,7 +61802,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0005870458897797858,
       "match": true,
@@ -61957,7 +61957,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007609516691672296,
       "match": true,
@@ -62043,7 +62043,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.1,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008892603856368596,
       "match": true,
@@ -62212,7 +62212,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 10.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.0009532207513149231,
       "match": true,
@@ -62381,7 +62381,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 9.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.000946618882071593,
       "match": true,
@@ -62536,7 +62536,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008791552342149657,
       "match": true,
@@ -62675,7 +62675,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007788538954923294,
       "match": true,
@@ -62784,7 +62784,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 7.8,
+      "seconds": 6.4,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -62847,7 +62847,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.3,
+      "seconds": 11.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008627285738184451,
       "match": true,
@@ -62956,7 +62956,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001458038853817934,
       "match": true,
@@ -63065,7 +63065,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.2,
+      "seconds": 8.7,
       "truth_label": "period-1",
       "truth_lambda1": -3.935669356539323e-05,
       "match": true,
@@ -63234,7 +63234,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -2.6066680268892856e-05,
       "match": true,
@@ -63403,7 +63403,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": -2.1137512279699097e-05,
       "match": true,
@@ -63512,7 +63512,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.1,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": 9.439854416448256e-06,
       "match": true,
@@ -63621,7 +63621,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 8.9,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013265959012083344,
       "match": true,
@@ -63730,7 +63730,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 8.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.00017547507244419409,
       "match": true,
@@ -63839,7 +63839,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -1.0992832841909526e-05,
       "match": true,
@@ -63948,7 +63948,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003990358253118672,
       "match": true,
@@ -64057,7 +64057,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.000724987407122649,
       "match": true,
@@ -64265,7 +64265,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007880713946816281,
       "match": true,
@@ -64328,7 +64328,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": -0.0006130376436834194,
       "match": true,
@@ -64391,7 +64391,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004838124252773296,
       "match": true,
@@ -64507,7 +64507,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004448654695470555,
       "match": true,
@@ -64570,7 +64570,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.00040662681456354475,
       "match": true,
@@ -64633,7 +64633,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0003559103824725885,
       "match": true,
@@ -64696,7 +64696,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 8.9,
       "truth_label": "period-2",
       "truth_lambda1": -0.00012532263290736706,
       "match": true,
@@ -64865,7 +64865,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.1,
+      "seconds": 10.3,
       "truth_label": "period-2",
       "truth_lambda1": -0.00011854845834804435,
       "match": true,
@@ -64928,7 +64928,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 8.7,
       "truth_label": "period-2",
       "truth_lambda1": 0.00031760017930169726,
       "match": true,
@@ -65037,7 +65037,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 9.7,
       "truth_label": "period-2",
       "truth_lambda1": 2.1151867674801858e-05,
       "match": true,
@@ -65206,7 +65206,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.1,
+      "seconds": 9.4,
       "truth_label": "period-2",
       "truth_lambda1": -0.0010900370832408763,
       "match": true,
@@ -65345,7 +65345,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 8.5,
+      "seconds": 6.7,
       "truth_label": "fixed point",
       "truth_lambda1": NaN,
       "match": true,
@@ -65431,7 +65431,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": -1.3261491242790107e-05,
       "match": true,
@@ -65540,7 +65540,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00034628354465571524,
       "match": true,
@@ -65709,7 +65709,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 8.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00023666827669324562,
       "match": true,
@@ -65878,7 +65878,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 8.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.00021373615585800615,
       "match": true,
@@ -65987,7 +65987,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 8.6,
       "truth_label": "period-1",
       "truth_lambda1": 8.455762742833251e-05,
       "match": true,
@@ -66096,7 +66096,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.2,
+      "seconds": 8.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00010925335862114777,
       "match": true,
@@ -66205,7 +66205,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": 4.360351773280056e-05,
       "match": true,
@@ -66314,7 +66314,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.002965349003249989,
       "match": true,
@@ -66430,7 +66430,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 8.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008900142323717564,
       "match": true,
@@ -66493,7 +66493,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 9.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0008185225691712789,
       "match": true,
@@ -66563,7 +66563,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.5,
+      "seconds": 11.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0005203860781716849,
       "match": true,
@@ -66679,7 +66679,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 9.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004136965177890088,
       "match": true,
@@ -66742,7 +66742,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 8.7,
       "truth_label": "period-2",
       "truth_lambda1": -0.00020906613721354114,
       "match": true,
@@ -66805,7 +66805,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.3,
       "truth_label": "period-2",
       "truth_lambda1": 0.00021269946440896035,
       "match": true,
@@ -66921,7 +66921,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 9.2,
       "truth_label": "period-2",
       "truth_lambda1": -0.0012953039759544213,
       "match": true,
@@ -66984,7 +66984,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 9.2,
       "truth_label": "period-2",
       "truth_lambda1": 0.0005588660747340342,
       "match": true,
@@ -67047,7 +67047,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 10.3,
       "truth_label": "period-2",
       "truth_lambda1": 1.7597700323940374e-05,
       "match": true,
@@ -67110,7 +67110,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.2,
+      "seconds": 8.6,
       "truth_label": "period-2",
       "truth_lambda1": -0.00013546631832614295,
       "match": true,
@@ -67279,7 +67279,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 9.2,
       "truth_label": "period-4",
       "truth_lambda1": -2.5407748590052582e-05,
       "match": true,
@@ -67448,7 +67448,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 9.4,
       "truth_label": "period-4",
       "truth_lambda1": -4.598108070146124e-05,
       "match": true,
@@ -67617,7 +67617,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 10.0,
       "truth_label": "period-8",
       "truth_lambda1": 0.00010413341935539182,
       "match": true,
@@ -67733,7 +67733,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 9.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.025325665546435467,
       "match": true,
@@ -67757,7 +67757,7 @@
       "lambda1": -0.0012394581999724793,
       "lambda2": -0.0005524335556257675,
       "lambda3": -0.8652387579339419,
-      "n_attractors": 2,
+      "n_attractors": 3,
       "n_diverged": 9,
       "n_saturated": 0,
       "rank2_label": "unresolved",
@@ -67766,14 +67766,21 @@
           "label": "period-1",
           "lambda1": -0.0012394581999724793,
           "period": 1,
-          "n_orbits": 14,
-          "started_from": "fp0,fp1,train"
+          "n_orbits": 9,
+          "started_from": "fp1,train"
         },
         {
           "label": "unresolved",
-          "lambda1": -0.000913275308392774,
+          "lambda1": NaN,
           "period": 0,
-          "n_orbits": 1,
+          "n_orbits": 4,
+          "started_from": "fp0"
+        },
+        {
+          "label": "unresolved",
+          "lambda1": NaN,
+          "period": 0,
+          "n_orbits": 2,
           "started_from": "fp1"
         }
       ],
@@ -67872,7 +67879,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 26.2,
+      "seconds": 18.0,
       "truth_label": "period-1",
       "truth_lambda1": 0.00028952985756769515,
       "match": true,
@@ -67981,7 +67988,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 8.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00010788053416664952,
       "match": true,
@@ -68113,7 +68120,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013471399689386583,
       "match": true,
@@ -68229,7 +68236,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.1,
       "truth_label": "period-1",
       "truth_lambda1": 7.293830329306258e-05,
       "match": true,
@@ -68398,7 +68405,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.0,
+      "seconds": 12.3,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001403757299877262,
       "match": true,
@@ -68507,7 +68514,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.2,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -9.871160381850957e-05,
       "match": true,
@@ -68616,7 +68623,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.0,
       "truth_label": "period-1",
       "truth_lambda1": 5.9091600165271085e-05,
       "match": true,
@@ -68732,7 +68739,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -4.461912091688493e-05,
       "match": true,
@@ -68901,7 +68908,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 9.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.0007607823382244193,
       "match": true,
@@ -69017,7 +69024,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 9.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.001414205541698186,
       "match": true,
@@ -69080,7 +69087,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 9.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.00013158514603507816,
       "match": true,
@@ -69143,7 +69150,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.7,
       "truth_label": "period-2",
       "truth_lambda1": -1.008031953465003e-07,
       "match": true,
@@ -69206,7 +69213,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.7,
       "truth_label": "period-2",
       "truth_lambda1": -0.0010830270191817285,
       "match": true,
@@ -69269,7 +69276,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 9.7,
       "truth_label": "period-2",
       "truth_lambda1": -0.0002076878618891664,
       "match": true,
@@ -69332,7 +69339,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 9.5,
       "truth_label": "period-4",
       "truth_lambda1": -0.00020578333994433952,
       "match": true,
@@ -69478,7 +69485,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 16.0,
       "truth_label": "period-4",
       "truth_lambda1": -0.00017902747394670545,
       "match": true,
@@ -69647,7 +69654,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.014372923466635604,
       "match": true,
@@ -69816,7 +69823,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 10.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.012681168330518789,
       "match": true,
@@ -69879,7 +69886,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 10.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.007419042710766859,
       "match": true,
@@ -70048,7 +70055,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.03575547790155139,
       "match": true,
@@ -70224,7 +70231,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.3,
+      "seconds": 13.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04816084247912788,
       "match": true,
@@ -70502,7 +70509,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 11.1,
       "truth_label": "period-3",
       "truth_lambda1": -0.0015649646220461826,
       "match": true,
@@ -70634,7 +70641,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 13.1,
       "truth_label": "period-1",
       "truth_lambda1": 0.0006740651889823533,
       "match": true,
@@ -70743,7 +70750,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 10.1,
       "truth_label": "period-1",
       "truth_lambda1": 2.2592623568637755e-05,
       "match": true,
@@ -70958,7 +70965,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 11.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00011858177921758925,
       "match": true,
@@ -71074,7 +71081,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": -0.00016580260379968673,
       "match": true,
@@ -71190,7 +71197,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.4,
       "truth_label": "period-1",
       "truth_lambda1": -0.00012256572773209772,
       "match": true,
@@ -71359,7 +71366,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001277750039664437,
       "match": true,
@@ -71475,7 +71482,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.0,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013908065700933678,
       "match": true,
@@ -71591,7 +71598,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 10.8,
       "truth_label": "period-1",
       "truth_lambda1": 7.33438234216961e-05,
       "match": true,
@@ -71707,7 +71714,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 11.4,
       "truth_label": "period-2",
       "truth_lambda1": -0.001148100946166943,
       "match": true,
@@ -71770,7 +71777,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 10.4,
       "truth_label": "period-2",
       "truth_lambda1": -0.0008993990173501612,
       "match": true,
@@ -71833,7 +71840,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 10.9,
       "truth_label": "period-2",
       "truth_lambda1": -0.00012285524498281103,
       "match": true,
@@ -71949,7 +71956,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 10.9,
       "truth_label": "period-4",
       "truth_lambda1": -0.0013936847051319327,
       "match": true,
@@ -72134,7 +72141,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 13.8,
       "truth_label": "period-4",
       "truth_lambda1": 0.0003289530064212261,
       "match": true,
@@ -72349,7 +72356,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.7,
+      "seconds": 13.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.03406313158226976,
       "match": true,
@@ -72518,7 +72525,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 11.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05891296021884996,
       "match": true,
@@ -72664,7 +72671,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 11.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06310707038088566,
       "match": true,
@@ -72833,7 +72840,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06242849276155749,
       "match": true,
@@ -73002,7 +73009,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 12.0,
       "truth_label": "period-3",
       "truth_lambda1": -0.0003164535011324001,
       "match": true,
@@ -73171,7 +73178,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.009755195100894072,
       "match": true,
@@ -73333,7 +73340,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06762214476840843,
       "match": true,
@@ -73518,7 +73525,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.3,
+      "seconds": 11.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07672034563661016,
       "match": true,
@@ -73733,7 +73740,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.0,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.015535420020841009,
       "match": true,
@@ -73994,7 +74001,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.9,
+      "seconds": 14.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07807501188628778,
       "match": true,
@@ -74133,7 +74140,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": 0.00034477349989331943,
       "match": true,
@@ -74265,7 +74272,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 11.3,
       "truth_label": "period-1",
       "truth_lambda1": 0.00021182900071962634,
       "match": true,
@@ -74434,7 +74441,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 10.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001382767114057854,
       "match": true,
@@ -74603,7 +74610,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.2,
+      "seconds": 15.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.00016318537567996683,
       "match": true,
@@ -74835,7 +74842,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.0013798119718163404,
       "match": true,
@@ -74951,7 +74958,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 11.6,
       "truth_label": "period-2",
       "truth_lambda1": 0.00041677684456240357,
       "match": true,
@@ -75014,7 +75021,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 11.8,
       "truth_label": "period-2",
       "truth_lambda1": -0.00015423348710680553,
       "match": true,
@@ -75130,7 +75137,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 11.0,
       "truth_label": "period-2",
       "truth_lambda1": -0.0003312380665178582,
       "match": true,
@@ -75246,7 +75253,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.2,
+      "seconds": 14.3,
       "truth_label": "period-4",
       "truth_lambda1": -0.00017300758107491445,
       "match": true,
@@ -75468,7 +75475,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.019894313918251996,
       "match": true,
@@ -75637,7 +75644,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05898753825806265,
       "match": true,
@@ -75806,7 +75813,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06621178594630951,
       "match": true,
@@ -75975,7 +75982,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.1,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05144734759223216,
       "match": true,
@@ -76144,7 +76151,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.8,
+      "seconds": 12.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.009308899401721459,
       "match": true,
@@ -76290,7 +76297,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.1,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06391185906967026,
       "match": true,
@@ -76498,7 +76505,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.9,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06195047299684697,
       "match": true,
@@ -76759,7 +76766,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.9,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0810473382300438,
       "match": true,
@@ -76944,7 +76951,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.4,
+      "seconds": 15.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08391470195225309,
       "match": true,
@@ -77159,7 +77166,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.4,
+      "seconds": 18.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0671664992744991,
       "match": true,
@@ -77443,7 +77450,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.2,
+      "seconds": 14.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08375452333362851,
       "match": true,
@@ -77690,7 +77697,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08698864334333604,
       "match": true,
@@ -77921,7 +77928,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.1,
+      "seconds": 16.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09169558114594588,
       "match": true,
@@ -78275,7 +78282,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.6,
       "truth_label": "period-1",
       "truth_lambda1": 0.0003364512106618812,
       "match": true,
@@ -78444,7 +78451,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 11.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00013819167520968785,
       "match": true,
@@ -78620,7 +78627,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.2,
+      "seconds": 13.6,
       "truth_label": "period-1",
       "truth_lambda1": -0.00025146565473991276,
       "match": true,
@@ -78852,7 +78859,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.2,
       "truth_label": "period-2",
       "truth_lambda1": -0.0005729342863484864,
       "match": true,
@@ -78968,7 +78975,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 10.5,
       "truth_label": "period-2",
       "truth_lambda1": -0.00027547262712217095,
       "match": true,
@@ -79031,7 +79038,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 10.3,
       "truth_label": "period-2",
       "truth_lambda1": 0.0013424955073913863,
       "match": true,
@@ -79253,7 +79260,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 10.8,
       "truth_label": "period-8",
       "truth_lambda1": -0.0011692242612942139,
       "match": true,
@@ -79690,7 +79697,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.1,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06498604829350128,
       "match": true,
@@ -79912,7 +79919,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 14.0,
       "truth_label": "period-3",
       "truth_lambda1": -0.0020810435149618014,
       "match": true,
@@ -80134,7 +80141,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.3,
+      "seconds": 14.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07765689535572963,
       "match": true,
@@ -80402,7 +80409,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.1,
+      "seconds": 15.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08231763940437671,
       "match": true,
@@ -80640,7 +80647,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.2,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0863996759321722,
       "match": true,
@@ -80908,7 +80915,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 19.8,
+      "seconds": 20.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07835413590639284,
       "match": true,
@@ -81178,7 +81185,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 16.0,
+      "seconds": 18.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08097152641208072,
       "match": true,
@@ -81425,7 +81432,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 14.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09393605013086423,
       "match": true,
@@ -81718,7 +81725,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 15.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10012498168521686,
       "match": true,
@@ -81942,7 +81949,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.1,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09003193379020877,
       "match": true,
@@ -82028,7 +82035,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.1,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09186053215846474,
       "match": true,
@@ -82252,7 +82259,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 14.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08590393486376152,
       "match": true,
@@ -82407,7 +82414,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.3,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09668762710621692,
       "match": true,
@@ -82569,7 +82576,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 10.8,
       "truth_label": "period-1",
       "truth_lambda1": -5.4784794124406515e-06,
       "match": true,
@@ -82731,7 +82738,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 10.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.00023150386159295487,
       "match": true,
@@ -82886,7 +82893,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.0,
       "truth_label": "period-1",
       "truth_lambda1": 0.0006902954890318471,
       "match": true,
@@ -83055,7 +83062,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.8,
+      "seconds": 15.9,
       "truth_label": "period-1",
       "truth_lambda1": -0.0002102926395266091,
       "match": true,
@@ -83224,7 +83231,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.3,
+      "seconds": 15.4,
       "truth_label": "period-2",
       "truth_lambda1": -0.0024441510906653263,
       "match": true,
@@ -83287,7 +83294,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.5,
       "truth_label": "period-2",
       "truth_lambda1": 0.00048035665210134057,
       "match": true,
@@ -83456,7 +83463,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 11.8,
       "truth_label": "period-2",
       "truth_lambda1": -0.0004910336166886334,
       "match": true,
@@ -83678,7 +83685,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 11.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.021003512920150028,
       "match": true,
@@ -83900,7 +83907,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 11.6,
       "truth_label": "unresolved",
       "truth_lambda1": -0.0004816774743678925,
       "match": false,
@@ -84099,7 +84106,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 14.2,
       "truth_label": "period-3",
       "truth_lambda1": -0.0007997671711980638,
       "match": true,
@@ -84360,7 +84367,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.6,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06160938068760027,
       "match": true,
@@ -84582,7 +84589,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.3,
+      "seconds": 15.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08198602707204662,
       "match": true,
@@ -84698,7 +84705,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.1,
+      "seconds": 12.3,
       "truth_label": "period-4",
       "truth_lambda1": 0.00019917680792904253,
       "match": true,
@@ -84945,7 +84952,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.5,
+      "seconds": 19.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09152863187365697,
       "match": true,
@@ -85144,7 +85151,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 19.5,
+      "seconds": 21.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07536684187576234,
       "match": true,
@@ -85738,7 +85745,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.1,
+      "seconds": 15.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08564012113827228,
       "match": true,
@@ -85953,7 +85960,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10282655247570816,
       "match": true,
@@ -86108,7 +86115,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.7,
+      "seconds": 12.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10808979666569855,
       "match": true,
@@ -86194,7 +86201,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 11.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09323541922160161,
       "match": true,
@@ -86386,7 +86393,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.9,
+      "seconds": 14.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08186156078189334,
       "match": true,
@@ -86656,7 +86663,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.9,
+      "seconds": 14.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10067041712104975,
       "match": true,
@@ -86795,7 +86802,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": 6.528424811340484e-05,
       "match": true,
@@ -86957,7 +86964,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 10.8,
       "truth_label": "period-1",
       "truth_lambda1": 7.849064382231678e-05,
       "match": true,
@@ -87179,7 +87186,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.3,
+      "seconds": 13.6,
       "truth_label": "period-1",
       "truth_lambda1": 0.0003750050574183591,
       "match": true,
@@ -87348,7 +87355,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 11.1,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004480766791310819,
       "match": true,
@@ -87517,7 +87524,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 10.9,
       "truth_label": "period-2",
       "truth_lambda1": -0.0007256475731453527,
       "match": true,
@@ -87686,7 +87693,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.1,
+      "seconds": 10.7,
       "truth_label": "period-2",
       "truth_lambda1": -0.00012851232741216629,
       "match": true,
@@ -87855,7 +87862,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 10.9,
       "truth_label": "unresolved",
       "truth_lambda1": -0.001922477293367945,
       "match": true,
@@ -88077,7 +88084,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.010005039490631687,
       "match": true,
@@ -88292,7 +88299,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 12.4,
       "truth_label": "period-3",
       "truth_lambda1": 0.00011556512046129495,
       "match": true,
@@ -88507,7 +88514,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 12.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.063485832583063,
       "match": true,
@@ -88752,7 +88759,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.1,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09147504666226035,
       "match": true,
@@ -88974,7 +88981,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.7,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04081183645714529,
       "match": true,
@@ -89212,7 +89219,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.6,
+      "seconds": 16.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.017588356060227104,
       "match": true,
@@ -89413,7 +89420,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 13.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08564133103729468,
       "match": true,
@@ -89667,7 +89674,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 17.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08889207292218122,
       "match": true,
@@ -89799,7 +89806,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.1,
+      "seconds": 14.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09303117392585734,
       "match": true,
@@ -89885,7 +89892,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.7,
       "truth_label": "unresolved",
       "truth_lambda1": 0.00014629086016809377,
       "match": true,
@@ -90149,7 +90156,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.3,
+      "seconds": 12.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12223830804618502,
       "match": true,
@@ -90419,7 +90426,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12635043595326612,
       "match": true,
@@ -90735,7 +90742,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.8,
+      "seconds": 16.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1151611906346601,
       "match": true,
@@ -91166,7 +91173,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 16.2,
+      "seconds": 16.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11659787987078524,
       "match": true,
@@ -91597,7 +91604,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.5,
+      "seconds": 19.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10539159663286672,
       "match": true,
@@ -91713,7 +91720,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.2,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": 0.00021995653934670021,
       "match": true,
@@ -91852,7 +91859,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 10.5,
       "truth_label": "period-1",
       "truth_lambda1": 0.00037611663908933263,
       "match": true,
@@ -91991,7 +91998,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 11.8,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004442505473201449,
       "match": true,
@@ -92160,7 +92167,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.9,
+      "seconds": 10.5,
       "truth_label": "period-2",
       "truth_lambda1": 0.0003468166789475848,
       "match": true,
@@ -92329,7 +92336,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 10.8,
       "truth_label": "period-2",
       "truth_lambda1": 3.257306725848081e-05,
       "match": true,
@@ -92498,7 +92505,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 11.1,
       "truth_label": "period-4",
       "truth_lambda1": -0.0007435317557002584,
       "match": true,
@@ -92720,7 +92727,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 10.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04721361768607939,
       "match": true,
@@ -93157,7 +93164,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.1,
+      "seconds": 14.5,
       "truth_label": "period-3",
       "truth_lambda1": 0.0009467647943086947,
       "match": true,
@@ -93626,7 +93633,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.0,
+      "seconds": 15.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.01543942655933547,
       "match": true,
@@ -93804,7 +93811,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.5,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09089731348842232,
       "match": true,
@@ -93913,7 +93920,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 12.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10046996858520077,
       "match": true,
@@ -94045,7 +94052,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.9,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.013318131170902477,
       "match": true,
@@ -94154,7 +94161,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11184468958766329,
       "match": true,
@@ -94362,7 +94369,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.2,
+      "seconds": 16.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09584010189461765,
       "match": true,
@@ -94586,7 +94593,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.5,
+      "seconds": 13.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0369067076103822,
       "match": true,
@@ -94856,7 +94863,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.7,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12833234003315566,
       "match": true,
@@ -95172,7 +95179,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.4,
+      "seconds": 15.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13570133098017406,
       "match": true,
@@ -95488,7 +95495,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 17.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1352362368715101,
       "match": true,
@@ -95910,7 +95917,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 18.6,
+      "seconds": 20.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13764116714168467,
       "match": true,
@@ -96111,7 +96118,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.8,
+      "seconds": 15.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11897934707505922,
       "match": true,
@@ -96358,7 +96365,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.4,
+      "seconds": 15.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13983516356241038,
       "match": true,
@@ -96497,7 +96504,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 10.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.0002780176571662418,
       "match": true,
@@ -96659,7 +96666,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0001079793944820857,
       "match": true,
@@ -96805,7 +96812,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.3,
+      "seconds": 13.5,
       "truth_label": "period-1",
       "truth_lambda1": 0.0009075723447493568,
       "match": true,
@@ -96974,7 +96981,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.3,
+      "seconds": 10.8,
       "truth_label": "period-2",
       "truth_lambda1": 0.00032360326265753054,
       "match": true,
@@ -97143,7 +97150,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 10.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.0005524124860226338,
       "match": true,
@@ -97312,7 +97319,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 11.1,
       "truth_label": "period-4",
       "truth_lambda1": -0.0017578133641354082,
       "match": true,
@@ -97580,7 +97587,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.5,
+      "seconds": 12.3,
       "truth_label": "period-6",
       "truth_lambda1": 0.001020585374684037,
       "match": true,
@@ -97795,7 +97802,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.0,
+      "seconds": 13.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.04876220250405758,
       "match": true,
@@ -98063,7 +98070,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.2,
+      "seconds": 16.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.02176175247172369,
       "match": true,
@@ -98241,7 +98248,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.6,
+      "seconds": 12.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.013037697239373444,
       "match": true,
@@ -98419,7 +98426,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.05983186648967424,
       "match": true,
@@ -98551,7 +98558,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.9,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09681288501505102,
       "match": true,
@@ -98706,7 +98713,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.3,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10884265379723282,
       "match": true,
@@ -98838,7 +98845,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.7,
+      "seconds": 13.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1159990232820401,
       "match": true,
@@ -98970,7 +98977,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11557965854488401,
       "match": true,
@@ -99102,7 +99109,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.4,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12783599777063578,
       "match": true,
@@ -99349,7 +99356,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1310892841002808,
       "match": true,
@@ -99780,7 +99787,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 16.4,
+      "seconds": 18.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1426084654863694,
       "match": true,
@@ -100050,7 +100057,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.3,
+      "seconds": 15.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1499931717310677,
       "match": true,
@@ -100412,7 +100419,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.0,
+      "seconds": 16.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13697430867208119,
       "match": true,
@@ -100682,7 +100689,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.0,
+      "seconds": 15.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14938625873934794,
       "match": true,
@@ -100929,7 +100936,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.2,
+      "seconds": 14.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1378600155874473,
       "match": true,
@@ -101153,7 +101160,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.5,
+      "seconds": 15.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14785788701555455,
       "match": true,
@@ -101239,7 +101246,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 10.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00039834327860165526,
       "match": true,
@@ -101378,7 +101385,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.6,
+      "seconds": 11.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.00043963794869327194,
       "match": true,
@@ -101547,7 +101554,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 10.7,
       "truth_label": "period-1",
       "truth_lambda1": -0.00037094909008588583,
       "match": true,
@@ -101746,7 +101753,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 10.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.0005318550089936082,
       "match": true,
@@ -101968,7 +101975,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 12.7,
       "truth_label": "period-2",
       "truth_lambda1": 0.0003426585848211886,
       "match": true,
@@ -102137,7 +102144,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 11.2,
       "truth_label": "period-4",
       "truth_lambda1": 0.0020531132216905753,
       "match": true,
@@ -102398,7 +102405,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.0037084671686915156,
       "match": true,
@@ -102567,7 +102574,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.049780565789798205,
       "match": true,
@@ -102891,7 +102898,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 11.5,
       "truth_label": "unresolved",
       "truth_lambda1": -0.0007728905395973005,
       "match": true,
@@ -103046,7 +103053,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.9,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09489916810530971,
       "match": true,
@@ -103247,7 +103254,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.1,
+      "seconds": 12.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11346110766909262,
       "match": true,
@@ -103471,7 +103478,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 14.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12061524197021664,
       "match": true,
@@ -103603,7 +103610,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.2,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1306358728184668,
       "match": true,
@@ -103811,7 +103818,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.6,
+      "seconds": 14.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.0011843940823572027,
       "match": true,
@@ -104035,7 +104042,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.5,
+      "seconds": 16.6,
       "truth_label": "period-2",
       "truth_lambda1": -9.579863029337188e-05,
       "match": true,
@@ -104296,7 +104303,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.2,
+      "seconds": 15.0,
       "truth_label": "period-4",
       "truth_lambda1": -0.0013119556964625637,
       "match": true,
@@ -104612,7 +104619,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.3,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.051014499831958264,
       "match": true,
@@ -104974,7 +104981,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 16.3,
+      "seconds": 17.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1476879423802583,
       "match": true,
@@ -105320,7 +105327,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 18.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1544359065370069,
       "match": true,
@@ -105528,7 +105535,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.0,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15628919248313364,
       "match": true,
@@ -105858,7 +105865,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 17.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.16966800712880994,
       "match": true,
@@ -106142,7 +106149,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.9,
+      "seconds": 16.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15679129271023154,
       "match": true,
@@ -106251,7 +106258,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.4,
       "truth_label": "period-1",
       "truth_lambda1": 0.00038773720113620175,
       "match": true,
@@ -106360,7 +106367,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.4,
+      "seconds": 9.9,
       "truth_label": "period-1",
       "truth_lambda1": -9.66129903877e-05,
       "match": true,
@@ -106529,7 +106536,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 13.7,
       "truth_label": "period-1",
       "truth_lambda1": 0.0008080706731589509,
       "match": true,
@@ -106973,7 +106980,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 10.7,
       "truth_label": "period-2",
       "truth_lambda1": 0.000290101785764092,
       "match": true,
@@ -107211,7 +107218,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.4,
+      "seconds": 12.1,
       "truth_label": "period-2",
       "truth_lambda1": 0.002057839037286009,
       "match": true,
@@ -107433,7 +107440,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.3,
+      "seconds": 12.6,
       "truth_label": "unresolved",
       "truth_lambda1": 0.00033978364517280014,
       "match": true,
@@ -107609,7 +107616,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 18.8,
+      "seconds": 20.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.046264716600000734,
       "match": true,
@@ -107831,7 +107838,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 12.2,
       "truth_label": "period-2",
       "truth_lambda1": -0.0006407584321905423,
       "match": true,
@@ -108101,7 +108108,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 14.5,
       "truth_label": "period-4",
       "truth_lambda1": 0.0031098406323619137,
       "match": true,
@@ -108385,7 +108392,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.5,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.06162980123594612,
       "match": true,
@@ -108662,7 +108669,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 17.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11865618462858185,
       "match": true,
@@ -108794,7 +108801,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.7,
+      "seconds": 11.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14651394473408091,
       "match": true,
@@ -109025,7 +109032,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.4,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15018838890865197,
       "match": true,
@@ -109302,7 +109309,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.5,
+      "seconds": 15.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1606606903510549,
       "match": true,
@@ -109526,7 +109533,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.1,
+      "seconds": 14.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1601199279727457,
       "match": true,
@@ -109796,7 +109803,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.7,
+      "seconds": 16.0,
       "truth_label": "period-3",
       "truth_lambda1": -0.0012233646237490375,
       "match": true,
@@ -110020,7 +110027,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 15.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19012882177124826,
       "match": true,
@@ -110205,7 +110212,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.9,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1742927434255446,
       "match": true,
@@ -110436,7 +110443,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18219068981904704,
       "match": true,
@@ -110637,7 +110644,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 13.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1788596272419217,
       "match": true,
@@ -110868,7 +110875,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.0,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1852517593493165,
       "match": true,
@@ -110977,7 +110984,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.1,
+      "seconds": 14.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18807841374536535,
       "match": true,
@@ -111093,7 +111100,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.7,
+      "seconds": 10.8,
       "truth_label": "period-1",
       "truth_lambda1": 0.00036405689178008736,
       "match": true,
@@ -111285,7 +111292,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 11.0,
       "truth_label": "period-1",
       "truth_lambda1": -0.000124961385699731,
       "match": true,
@@ -111454,7 +111461,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 11.3,
       "truth_label": "period-2",
       "truth_lambda1": 0.002202042620777312,
       "match": true,
@@ -111676,7 +111683,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 12.1,
       "truth_label": "period-2",
       "truth_lambda1": -0.004093556941457336,
       "match": true,
@@ -111845,7 +111852,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 11.5,
       "truth_label": "period-2",
       "truth_lambda1": -0.002931539927946209,
       "match": true,
@@ -112067,7 +112074,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.6,
+      "seconds": 14.7,
       "truth_label": "period-4",
       "truth_lambda1": -0.001165636386158807,
       "match": true,
@@ -112289,7 +112296,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.0,
+      "seconds": 15.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.037886080659351784,
       "match": true,
@@ -112490,7 +112497,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.3,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.08181688455529856,
       "match": true,
@@ -112645,7 +112652,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.2,
+      "seconds": 13.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12706557184019585,
       "match": true,
@@ -112777,7 +112784,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.0,
+      "seconds": 13.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.13759666865114806,
       "match": true,
@@ -112886,7 +112893,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 13.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14242631287974422,
       "match": true,
@@ -113110,7 +113117,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.2,
+      "seconds": 13.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.16561793627654928,
       "match": true,
@@ -113288,7 +113295,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.6,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15869569709848513,
       "match": true,
@@ -113443,7 +113450,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.2,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.16066378562117978,
       "match": true,
@@ -113690,7 +113697,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.3,
+      "seconds": 15.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1538803300546892,
       "match": true,
@@ -113928,7 +113935,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.6,
+      "seconds": 18.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1626404366128187,
       "match": true,
@@ -114129,7 +114136,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.18128569786655035,
       "match": true,
@@ -114577,7 +114584,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 14.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17785125295864063,
       "match": true,
@@ -114755,7 +114762,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1874035007548267,
       "match": true,
@@ -115147,7 +115154,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.4,
+      "seconds": 19.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19754586960259357,
       "match": true,
@@ -115302,7 +115309,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19039660812289633,
       "match": true,
@@ -115434,7 +115441,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17350567779621898,
       "match": true,
@@ -115550,7 +115557,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.5,
+      "seconds": 10.6,
       "truth_label": "period-1",
       "truth_lambda1": 5.040494849544065e-05,
       "match": true,
@@ -115858,7 +115865,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 10.2,
       "truth_label": "period-2",
       "truth_lambda1": 0.0011286888167665967,
       "match": true,
@@ -116027,7 +116034,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.2,
+      "seconds": 12.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.0015697702649270335,
       "match": true,
@@ -116272,7 +116279,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.0,
+      "seconds": 11.5,
       "truth_label": "period-8",
       "truth_lambda1": 0.0014045482246218945,
       "match": true,
@@ -116533,7 +116540,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.6,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.040326276643376464,
       "match": true,
@@ -116741,7 +116748,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.0,
+      "seconds": 19.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10882547454776036,
       "match": true,
@@ -116949,7 +116956,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.0,
+      "seconds": 15.0,
       "truth_label": "period-2",
       "truth_lambda1": 0.0012420646962231197,
       "match": true,
@@ -117150,7 +117157,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1215626837486964,
       "match": true,
@@ -117259,7 +117266,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 11.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1526882789717428,
       "match": true,
@@ -117598,7 +117605,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.4,
+      "seconds": 16.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15305512174703959,
       "match": true,
@@ -118043,7 +118050,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 19.5,
+      "seconds": 20.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1541617707751168,
       "match": true,
@@ -118313,7 +118320,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.1,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17375105046025663,
       "match": true,
@@ -118652,7 +118659,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.3,
+      "seconds": 17.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17062950576301958,
       "match": true,
@@ -119065,7 +119072,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 13.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1865663517527022,
       "match": true,
@@ -119381,7 +119388,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.8,
+      "seconds": 14.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17275873164162256,
       "match": true,
@@ -119520,7 +119527,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.1,
+      "seconds": 14.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17780090469396748,
       "match": true,
@@ -119652,7 +119659,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.6,
+      "seconds": 12.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19719715279579514,
       "match": true,
@@ -119844,7 +119851,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.2,
+      "seconds": 19.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20398881371189262,
       "match": true,
@@ -120059,7 +120066,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.5,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20873443385701018,
       "match": true,
@@ -120281,7 +120288,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 17.7,
+      "seconds": 19.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20988156057143137,
       "match": true,
@@ -120535,7 +120542,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 13.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21626777270938555,
       "match": true,
@@ -120713,7 +120720,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.1,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20915130598898,
       "match": true,
@@ -120916,7 +120923,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 14.0,
       "truth_label": "period-1",
       "truth_lambda1": 0.00019370313290024085,
       "match": true,
@@ -121085,7 +121092,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 13.8,
       "truth_label": "period-2",
       "truth_lambda1": 0.0004123683283109673,
       "match": true,
@@ -121621,7 +121628,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.7,
+      "seconds": 12.5,
       "truth_label": "period-3",
       "truth_lambda1": 0.001387545081044494,
       "match": true,
@@ -121806,7 +121813,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.5,
+      "seconds": 11.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.060332764893873056,
       "match": true,
@@ -122014,7 +122021,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.9,
+      "seconds": 12.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.09168742471412661,
       "match": true,
@@ -122192,7 +122199,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.9,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.11286369594066502,
       "match": true,
@@ -122347,7 +122354,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.6,
+      "seconds": 12.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.10556721777315617,
       "match": true,
@@ -122624,7 +122631,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 16.2,
+      "seconds": 16.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.17125490149116357,
       "match": true,
@@ -122917,7 +122924,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.4,
+      "seconds": 15.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19214729185775262,
       "match": true,
@@ -123164,7 +123171,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 13.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19283741668551332,
       "match": true,
@@ -123455,7 +123462,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 14.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20368901793395283,
       "match": true,
@@ -123769,7 +123776,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 16.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19406389417761744,
       "match": true,
@@ -124023,7 +124030,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 14.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20954496153209395,
       "match": true,
@@ -124277,7 +124284,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21308459227158885,
       "match": true,
@@ -124492,7 +124499,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 18.0,
+      "seconds": 20.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.221436707496667,
       "match": true,
@@ -124677,7 +124684,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 15.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21957449433352802,
       "match": true,
@@ -124878,7 +124885,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.4,
+      "seconds": 17.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2311474097793695,
       "match": true,
@@ -125056,7 +125063,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.9,
+      "seconds": 15.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21373713890751567,
       "match": true,
@@ -125241,7 +125248,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 16.0,
+      "seconds": 18.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21762785948117905,
       "match": true,
@@ -125419,7 +125426,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.9,
+      "seconds": 14.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21161834881240937,
       "match": true,
@@ -125574,7 +125581,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.1,
+      "seconds": 16.9,
       "truth_label": "chaotic",
       "truth_lambda1": 0.22427533518363715,
       "match": true,
@@ -125731,7 +125738,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.4,
+      "seconds": 14.2,
       "truth_label": "period-1",
       "truth_lambda1": -0.0004283808435175311,
       "match": true,
@@ -125877,7 +125884,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 14.7,
       "truth_label": "period-2",
       "truth_lambda1": 0.0013114524500771115,
       "match": true,
@@ -126145,7 +126152,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 11.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07344094830631903,
       "match": true,
@@ -126307,7 +126314,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.0,
+      "seconds": 12.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07450254429806767,
       "match": true,
@@ -126462,7 +126469,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.9,
+      "seconds": 13.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12239838646581615,
       "match": true,
@@ -126864,7 +126871,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.8,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.14886215455189236,
       "match": true,
@@ -127134,7 +127141,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.2,
+      "seconds": 15.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.15876783708251624,
       "match": true,
@@ -127404,7 +127411,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 14.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19140204847751216,
       "match": true,
@@ -127566,7 +127573,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 12.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.19290087453922392,
       "match": true,
@@ -127751,7 +127758,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.8,
+      "seconds": 14.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.20385168033845924,
       "match": true,
@@ -128005,7 +128012,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 14.2,
       "truth_label": "chaotic",
       "truth_lambda1": 0.21115277997870788,
       "match": true,
@@ -128213,7 +128220,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 15.9,
+      "seconds": 17.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2156978456926953,
       "match": true,
@@ -128543,7 +128550,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 14.4,
+      "seconds": 15.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.22212295293390125,
       "match": true,
@@ -128843,7 +128850,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.5,
+      "seconds": 13.8,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2402813495160035,
       "match": true,
@@ -129051,7 +129058,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.7,
+      "seconds": 13.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.23983931405576406,
       "match": true,
@@ -129206,7 +129213,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.6,
+      "seconds": 14.6,
       "truth_label": "chaotic",
       "truth_lambda1": 0.23739704704052958,
       "match": true,
@@ -129460,7 +129467,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.1,
+      "seconds": 13.4,
       "truth_label": "chaotic",
       "truth_lambda1": 0.22381106708608578,
       "match": true,
@@ -129684,7 +129691,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.7,
+      "seconds": 15.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.2470055244457888,
       "match": true,
@@ -129885,7 +129892,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 13.2,
+      "seconds": 13.1,
       "truth_label": "chaotic",
       "truth_lambda1": 0.25341478229728853,
       "match": true,
@@ -130109,7 +130116,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.0,
+      "seconds": 10.5,
       "truth_label": "chaotic",
       "truth_lambda1": 0.24395536566564188,
       "match": false,
@@ -130256,7 +130263,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.3,
+      "seconds": 11.0,
       "truth_label": "chaotic",
       "truth_lambda1": 0.25512511761846474,
       "match": false,
@@ -130436,7 +130443,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.1,
+      "seconds": 14.2,
       "truth_label": "period-1",
       "truth_lambda1": 0.0009152685502060243,
       "match": true,
@@ -130605,7 +130612,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 10.1,
+      "seconds": 10.9,
       "truth_label": "period-2",
       "truth_lambda1": 0.0014410976965246627,
       "match": true,
@@ -130873,7 +130880,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.9,
+      "seconds": 13.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.07537165325560896,
       "match": true,
@@ -131074,7 +131081,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.8,
+      "seconds": 14.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1241561332780654,
       "match": true,
@@ -131252,7 +131259,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 11.4,
+      "seconds": 13.3,
       "truth_label": "chaotic",
       "truth_lambda1": 0.12767132737260867,
       "match": true,
@@ -131522,7 +131529,7 @@
         }
       ],
       "gain": 0.3,
-      "seconds": 12.4,
+      "seconds": 16.7,
       "truth_label": "chaotic",
       "truth_lambda1": 0.1632795573391248,
       "match": true,
