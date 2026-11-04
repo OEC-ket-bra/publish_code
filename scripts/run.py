@@ -73,7 +73,7 @@ def _job_point(rho):
     G = _G
     return line.measure_point(G["res"], G["WA"], G["WB"], G["rA"], G["rB"], float(rho), G["starts"], G["reach"], G["gate"], G["windows"],
                               truth_shapes=G["truth"], detail=G["detail"], truth_lyap=abs(rho / G["truth_step"] - round(rho / G["truth_step"])) < 1e-9,
-                              truth_tu=G["truth_tu"], listen_steps=G["listen"], transient_steps=G.get("transient_steps", 0))
+                              truth_tu=G["truth_tu"], listen_steps=G["listen"], transient_steps=G.get("transient_steps", 0), detail_truth=G.get("detail_truth", True))
 
 
 def transient_steps_of(cfg):
@@ -81,11 +81,11 @@ def transient_steps_of(cfg):
     return int(round(float(cfg.get("transient_check_tu", 0.0)) / L.DT))
 
 
-def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_step, truth_tu, workers, stop, transient_steps=0):
+def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_step, truth_tu, workers, stop, transient_steps=0, detail_truth=True):
     """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
     starts = line.training_starts(W["states"][rA], W["states"][rB]); reach = max(W["reach"][rA], W["reach"][rB])
     G = dict(res=res, WA=W[rA], WB=W[rB], rA=rA, rB=rB, starts=starts, reach=reach, gate=gate, windows=windows, truth=truth, detail=detail,
-             truth_step=truth_step, truth_tu=truth_tu, listen=rec["warm_attractor"], transient_steps=transient_steps)
+             truth_step=truth_step, truth_tu=truth_tu, listen=rec["warm_attractor"], transient_steps=transient_steps, detail_truth=detail_truth)
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
             return line.sweep_pair(grid, rA, rB, _job_point, mapper=ex.map, batch=workers, stop=stop)
@@ -93,18 +93,47 @@ def sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, detail, truth_ste
     return line.sweep_pair(grid, rA, rB, _job_point, stop=stop)
 
 
+def _job_truth(spec):
+    """The target at one grid point (seed-independent: the seed study computes it once for all seeds)."""
+    rho, lyap, total_tu = spec
+    return line.truth_at(float(rho), lyap=bool(lyap), total_tu=float(total_tu))
+
+
+SEED_DETAIL = ("xmax", "tails", "truth", "transient_xmax", "transient_tail")    # the orbits and maxima a seed's figure and gif draw
+
+
 def _job_seed(spec):
-    """One seed of the seed study: the two single models, the sweep (no detail), the events and the route."""
+    """One seed of the seed study: the two single models, the sweep (with the orbits and maxima of every point, for the seed's
+    figure and gif; the target is added by the caller), the events and the route."""
     cfg, seed, gate, truth, grid = spec; t0 = time.time(); rA, rB = (float(v) for v in cfg["pair"])
     rec = records_from(cfg); windows = Windows.from_config(cfg["windows"]); res = reservoir_from(cfg, seed)
     rows, W = [], {"reach": {}, "states": {}}
     for rho in (rA, rB):
         row, w_out, S = single.train_at(res, rho, gate, rec, windows); rows.append(row); W[rho] = w_out; W["reach"][rho] = float(row["reach"]); W["states"][rho] = S
-    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, False, 1.0, rec["truth_tu"], 1, cfg.get("stop_when_all_diverged", True), transient_steps_of(cfg))
+    sw = sweep_one(res, W, rA, rB, rec, windows, gate, truth, grid, True, 1.0, rec["truth_tu"], 1, cfg.get("stop_when_all_diverged", True), transient_steps_of(cfg),
+                   detail_truth=False)
     ev = line.events(sw, rA, rB, tuple(cfg.get("shape_rhos", line.SHAPE_RHOS))); cls, flags = routes.route_class(ev, rA, rB); segs = routes.segments(ev["majority"])
+    a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
     return {"seed": int(seed), "single": [{k: r.get(k) for k in ("rho", "regime", "success", "fit", "vpt_in_sample_LT", "vpt_mean_LT", "label", "tent_distance", "tent_coverage", "loop_ls", "W_out_norm", "M")} for r in rows],
             "events": ev, "route_class": cls, "flags": flags, "segments": segs, "route": routes.route_string(segs), "rows": sw, "seconds": round(time.time() - t0, 1),
-            "net": {"A": res.a, "W_in": res.w_in, "b": res.b, "Q": res.q, "cfg": json.dumps(res.cfg)}, "W_out": {f"{rho:g}": W[rho] for rho in (rA, rB)}}
+            "net": {"A": res.a, "W_in": res.w_in, "b": res.b, "Q": res.q, "cfg": json.dumps(res.cfg)}, "W_out": {f"{rho:g}": W[rho] for rho in (rA, rB)},
+            "M_A": res.M(W[rA])[0].tolist(), "M_B": res.M(W[rB])[0].tolist(),
+            "spectrum": [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs]}
+
+
+def write_seed_run(base, cfg, r, truths, rA, rB, extra):
+    """One seed of the seed study laid out as a pair run, in outputs/<base>_s<seed>/ (not committed): the tables and orbits
+    that scripts/plot_partial_line.py and scripts/gif_partial_line.py read, with the target from the study's one computation per
+    grid point. Strips the orbits from the seed's rows (routes.json keeps the readings only)."""
+    o = OutputDir(f"{base}_s{r['seed']}"); sw = r["rows"]
+    for row in sw:
+        row["truth"] = truths[row["rho"]]
+    o.snapshot(dict(cfg, reservoir=dict(cfg["reservoir"], seed=r["seed"])), dict(extra, of=base, seed=r["seed"]))
+    o.write_json("events.json", dict(r["events"], route_class=r["route_class"], flags=r["flags"], route=r["route"], pair=[rA, rB], M_A=r["M_A"], M_B=r["M_B"], seconds=r["seconds"]))
+    write_sweep_tables(o, sw, rA, rB); o.write_csv("spectrum.csv", r["spectrum"]); o.write_json("single_models.json", {"rows": r["single"]})
+    np.savez_compressed(o.raw / "sweep.npz", rhos=np.array([q["rho"] for q in sw]), **{f"tail_{i}_{k}": t for i, q in enumerate(sw) for k, t in enumerate(q["tails"])},
+                        **{f"truth_x_{i}": q["truth"]["x"] for i, q in enumerate(sw)}, **{f"transient_{i}": q["transient_tail"] for i, q in enumerate(sw) if "transient_tail" in q})
+    r["rows"] = [{k: v for k, v in q.items() if k not in SEED_DETAIL} for q in sw]
 
 
 def _job_pair(spec):
@@ -201,10 +230,14 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
     gate = L.lambda1_gate(rec["truth_tu"]); shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)); truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
     out.snapshot(cfg, {"lambda1_gate": gate, "records": rec, "grid": grid.tolist(), "seeds": seeds, "workers": workers, "smoke": smoke})
     print(f"seed study: pair ({rA:g}, {rB:g}), seeds {seeds[0]}-{seeds[-1]}, grid {grid.min():g}..{grid.max():g} step {cfg['grid']['step']:g}, lambda_1 gate {gate:.6f}, {workers} workers", flush=True)
-    t0 = time.time()
+    t0 = time.time(); step = float(cfg.get("truth_lyapunov_step", 0.5))
     with ProcessPoolExecutor(max_workers=workers) as ex:
+        truths = dict(zip([float(v) for v in grid], ex.map(_job_truth, [(float(v), abs(v / step - round(v / step)) < 1e-9, rec["truth_tu"]) for v in grid])))
+        print(f"the target at {len(truths)} grid points: {time.time() - t0:.0f} s", flush=True)
         res = list(ex.map(_job_seed, [(cfg, s, gate, truth, grid) for s in seeds]))
     for r in res:
+        write_seed_run(out.root.name, cfg, r, truths, rA, rB, {"lambda1_gate": gate, "records": rec, "grid": grid.tolist(), "smoke": smoke})
+        r.pop("M_A"); r.pop("M_B"); r.pop("spectrum")
         net = r.pop("net"); W = r.pop("W_out"); (out.raw / "seeds").mkdir(exist_ok=True)
         np.savez_compressed(out.raw / "seeds" / f"s{r['seed']}.npz", **net, **{f"W_out_{k}": v for k, v in W.items()})
         print(f"seed {r['seed']:2d} | single {'/'.join('OK' if s['success'] else 'bad' for s in r['single'])} | Hopf C+ {r['events']['hopf_C+']} C- {r['events']['hopf_C-']} | end of chaos {r['events']['end_of_chaos']} | {r['route_class']} | {r['seconds']} s\n         route: {r['route']}", flush=True)

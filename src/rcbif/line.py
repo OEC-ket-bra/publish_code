@@ -98,10 +98,11 @@ def c_pm_of(fps, rho):
 
 
 def measure_point(res, WA, WB, rA, rB, rho, starts, reach, gate, windows, truth_shapes=None, detail=False, truth_lyap=False,
-                  truth_tu=1000.0, listen_steps=L.WARM_ATTR, previous=(), transient_steps=0):
+                  truth_tu=1000.0, listen_steps=L.WARM_ATTR, previous=(), transient_steps=0, detail_truth=True):
     """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`;
     ``transient_steps`` > 0 tests every chaotic attractor for a long transient (a 'transient chaos' is not an attractor: it is reported
-    under ``transients``, with the time each tested orbit took to leave it)."""
+    under ``transients``, with the time each tested orbit took to leave it). ``detail`` keeps the orbits and maxima the figures draw,
+    with the target at rho unless ``detail_truth`` is False (a caller that computes it once for many loops)."""
     s = (rho - rA) / (rB - rA); th = L.thresholds(gate)
     loop = Loop(res, [WA, WB], [1.0 - s, s], dt=L.DT, th=th, reach=reach, centre=0.0, le_steps=windows.le_steps, listen_steps=listen_steps)
     namer = lambda readout, others: L.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
@@ -133,7 +134,9 @@ def measure_point(res, WA, WB, rA, rB, rho, starts, reach, gate, windows, truth_
             if a["label"] == "fixed point":
                 near = [f for f in fp_rows if f["eq"] == a.get("fixed_point_class")]; fp_x = min((f["x"] for f in near), key=lambda x: abs(x - tails[k][-1, 0]), default=None)
             xm.append(invariant_maxima(a["label"], tails[k][:, 0], fp_x))
-        row["xmax"] = xm; row["tails"] = [t[:, 0] for t in tails]; row["truth"] = truth_at(rho, lyap=truth_lyap, total_tu=truth_tu)
+        row["xmax"] = xm; row["tails"] = [t[:, 0] for t in tails]
+        if detail_truth:
+            row["truth"] = truth_at(rho, lyap=truth_lyap, total_tu=truth_tu)
     return row
 
 

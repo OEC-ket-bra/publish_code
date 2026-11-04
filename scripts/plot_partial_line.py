@@ -83,7 +83,7 @@ def main() -> int:
     axa.plot([], [], color="0.45", lw=0.6, ls="--", label=f"truth: end of chaos {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}")
     for v in ([rc_end] if rc_end is not None else []) + hopf:
         axa.axvline(v, color="#1f4e9c", lw=0.6, ls=":")
-    axa.plot([], [], color="#1f4e9c", lw=0.6, ls=":", label=f"RC: end of chaos {rc_end:g}, Hopf {hopf_txt}")
+    axa.plot([], [], color="#1f4e9c", lw=0.6, ls=":", label=f"RC: end of chaos {'none' if rc_end is None else format(rc_end, 'g')}, Hopf {hopf_txt}")
     axa.legend(ncol=2, loc="upper left", bbox_to_anchor=(0.04, 1.0), **LEG); axa.set_ylabel(r"$|x|$ maxima"); axa.set_ylim(0, 42); axa.text(0.005, 0.97, "(a)", transform=axa.transAxes, va="top", fontsize=9)
     for v, lab in ((rA, r"$\rho_A$"), (rB, r"$\rho_B$")):
         axa.text(v, 42.5, lab, ha="center", va="bottom", fontsize=8)

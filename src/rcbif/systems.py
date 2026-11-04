@@ -3,8 +3,13 @@
 One integrator serves everything: :func:`flow_map` is the time-dt map phi_dt of
 the flow, evaluated by ``substeps`` steps of SciPy's DOP853
 (:class:`scipy.integrate.DOP853`, the 8th-order Dormand-Prince scheme behind
-``solve_ivp``) with the step fixed at dt / substeps -- ``first_step = max_step``
-and the error control switched off -- and vectorised over many states. The
+``solve_ivp``) with the step fixed at dt / substeps and no error control, and
+vectorised over many states. The step is SciPy's own (``rk_step`` of
+``scipy.integrate._ivp.rk``, with the tableau of :class:`~scipy.integrate.DOP853`)
+written out without the solver's bookkeeping, operation for operation, so the map
+is bit-for-bit the one of the solver object with ``first_step = max_step`` and its
+error estimate set to zero (:func:`_scipy_fixed_steps`, kept for the test), at
+about 1.5 times its speed on the small stacks of the measurements. The
 training series are orbits of this map (:func:`integrate`), the reference
 counterpart of the predictor iterates it (:mod:`rcbif.reference_map`,
 U_eps(u) = phi_dt(eps u)), and the teacher's Lyapunov exponents are those of the
@@ -69,7 +74,8 @@ class Lorenz(System):
     def rhs(self, u):
         s, r, b = self.params["sigma"], self.params["rho"], self.params["beta"]
         x, y, z = u[..., 0], u[..., 1], u[..., 2]
-        return np.stack([s * (y - x), x * (r - z) - y, x * y - b * z], axis=-1)
+        out = np.empty(np.shape(u)); out[..., 0] = s * (y - x); out[..., 1] = x * (r - z) - y; out[..., 2] = x * y - b * z
+        return out
 
     def jacobian(self, u):
         s, r, b = self.params["sigma"], self.params["rho"], self.params["beta"]
@@ -101,7 +107,8 @@ class Rossler(System):
     def rhs(self, u):
         a, b, c = self.params["a"], self.params["b"], self.params["c"]
         x, y, z = u[..., 0], u[..., 1], u[..., 2]
-        return np.stack([-y - z, x + a * y, b + z * (x - c)], axis=-1)
+        out = np.empty(np.shape(u)); out[..., 0] = -y - z; out[..., 1] = x + a * y; out[..., 2] = b + z * (x - c)
+        return out
 
     def jacobian(self, u):
         a, c = self.params["a"], self.params["c"]
@@ -182,8 +189,25 @@ class _FixedStepDOP853(DOP853):
         return 0.0
 
 
+_A, _B = DOP853.A, DOP853.B        # the tableau of SciPy's DOP853 (12 stages)
+
+
 def _fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
-    """``n`` steps of size ``h`` of DOP853 for ``dy/dt = f(y)``, on the flat vector ``y``."""
+    """``n`` steps of size ``h`` of DOP853 for ``dy/dt = f(y)``, on the flat vector ``y``: SciPy's ``rk_step`` written out (the
+    stages, the update with the weights B, the last stage reused as the first of the next step), the same operations in the same
+    order as :func:`_scipy_fixed_steps`, whose result it reproduces bit for bit (``tests/test_basic.py``)."""
+    K = np.empty((_A.shape[0] + 1, y.size)); f0 = f(y)
+    for _ in range(n):
+        K[0] = f0
+        for s in range(1, _A.shape[0]):
+            K[s] = f(y + np.dot(K[:s].T, _A[s, :s]) * h)
+        y = y + h * np.dot(K[:-1].T, _B)
+        f0 = f(y); K[-1] = f0
+    return y
+
+
+def _scipy_fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
+    """The same ``n`` steps by SciPy's solver object (the step fixed, the error estimate zero): the reference of :func:`_fixed_steps`."""
     solver = _FixedStepDOP853(lambda t, v: f(v), 0.0, y, n * h, first_step=h, max_step=h,
                               rtol=_NO_CONTROL, atol=_NO_CONTROL)
     for _ in range(n):

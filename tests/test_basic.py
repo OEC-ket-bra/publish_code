@@ -21,6 +21,19 @@ def test_fixed_step_map_matches_adaptive_integrator():
     assert np.max(np.abs(a - b)) < 1e-8
 
 
+def test_fixed_step_map_is_bit_for_bit_scipys_solver():
+    from rcbif import systems as S
+    rng = np.random.default_rng(0)
+    for sys_, dt, scale in ((S.Lorenz(10.0, 28.0, 8.0 / 3.0), 0.02, 15.0), (S.Rossler(0.2, 0.2, 5.7), 0.05, 5.0)):
+        for n in (1, 7, 64):
+            y = (rng.standard_normal((n, 3)) * scale).ravel(); f = lambda v: sys_.rhs(v.reshape(n, 3)).ravel()  # noqa: E731
+            assert np.array_equal(S._fixed_steps(f, y, dt / 2, 2), S._scipy_fixed_steps(f, y, dt / 2, 2))
+        u = np.array([1.0, 1.0, 1.0]); v = u.copy(); f = lambda w: sys_.rhs(w.reshape(1, 3)).ravel()  # noqa: E731
+        for _ in range(2000):
+            u = S._fixed_steps(f, u, dt / 2, 2); v = S._scipy_fixed_steps(f, v, dt / 2, 2)
+        assert np.array_equal(u, v)
+
+
 def test_preshaped_reservoir_is_deterministic_and_invariant():
     r1 = build_preshaped(3); r2 = build_preshaped(3)
     assert np.array_equal(r1.a, r2.a) and np.array_equal(r1.w_in, r2.w_in)
