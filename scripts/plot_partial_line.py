@@ -1,13 +1,14 @@
 """The partial-observation figure of the paper (Lorenz, x observed, two samples mixed along rho(s)), from the committed metrics
-of a ``pair`` run. Five panels:
+of a ``pair`` run. Four panels:
     (a) the bifurcation diagram along rho(s): |x| maxima on the rank-1 attractor (colour = label; a coexisting rank-2 attractor
         lighter), the target's (grey: the attractor's maxima, or |x| of C+- below 24.06), the RC's C+ and C- (filled = stable, hollow = unstable),
         the two samples (black lines), the target's end of chaos 24.06 and Hopf 24.74 (dashed), the RC's end of chaos and Hopf (dotted)
     (b) the first three Lyapunov exponents of the rank-1 attractor (colour and marker = exponent; rank 2 lighter) and the target's three (grey lines); symlog axis
-    (c) the readout in the invariant subspace, M(s) = W_out(s) W~_in = (1 - s) M_A + s M_B (three straight lines along rho(s))
-    (d) the spectrum of the preshaped A and the three eigenvalues the input subspace W~_in is built on, with the unit circle
-    (e) the root locus: the three moving eigenvalues of A + W_in W_out(s) along rho(s) (colour = rho(s)), the samples marked
-    python scripts/plot_partial_line.py [--experiment lorenz_partial_observe/pair] [--width 7.0 --height 8.4]
+    (c) the eigenvalues of the closed loop A + W_in W_out(s) along rho(s): the N - 3 that training leaves where the preshaped A has
+        them (grey, spectrum.csv) and the three it moves at every grid point (colour = rho(s)), with the unit circle
+    (d) the root locus: the three moving eigenvalues of A + W_in W_out(s) along rho(s) (colour = rho(s)), the samples marked
+    (no panel of M = W_out W~_in: the author, 2026-11-05)
+    python scripts/plot_partial_line.py [--experiment lorenz_partial_observe/pair] [--width 7.0 --height 7.6]
         -> figures/<experiment>/partial_line.png and .pdf
 """
 
@@ -22,7 +23,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LE_STYLE, LEG, OUTPUTS, colour, figure_dir, read_csv, read_json  # noqa: E402
 
-ZOOM = ((0.6, 1.5), (-0.45, 0.45))   # the window of the root locus (e)
+ZOOM = ((0.6, 1.5), (-0.45, 0.45))   # the window of the root locus (d)
 TRANSIENT = "#f1948a"                 # the RC's transient chaos (a long transient that lands on another attractor; not an attractor)
 RHO_ATTR, RHO_HOPF = 24.06, 24.7368
 
@@ -38,19 +39,19 @@ def c_pm_rows(fps, rho):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_partial_observe/pair"); ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=8.4); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_partial_observe/pair"); ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=7.6); args = ap.parse_args()
     m = OUTPUTS / args.experiment / "metrics"; ev = read_json(m / "events.json"); rA, rB = ev["pair"]
     pts = read_csv(m / "points.csv"); atts = read_csv(m / "attractors.csv"); fps = read_csv(m / "fixed_points.csv"); locus = read_csv(m / "root_locus.csv"); maxima = read_csv(m / "maxima.csv"); truth = read_csv(m / "truth.csv"); spec = read_csv(m / "spectrum.csv")
-    grid = np.array(sorted({p["rho"] for p in pts})); ss = (grid - rA) / (rB - rA); MA, MB = np.array(ev["M_A"]), np.array(ev["M_B"]); M_s = np.array([(1.0 - s) * MA + s * MB for s in ss])
+    grid = np.array(sorted({p["rho"] for p in pts})); MA, MB = np.array(ev["M_A"]), np.array(ev["M_B"])
     hopf = [min(ev[k], key=lambda v: abs(v - RHO_HOPF)) for k in ("hopf_C+", "hopf_C-") if ev[k]]; rc_end = ev["end_of_chaos"]
     hopf_txt = f"{np.mean(hopf):.2f}" if hopf and np.ptp(hopf) < 0.01 else "/".join(f"{v:.2f}" for v in hopf)   # one value when C+ and C- agree to the grid's resolution
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5})
-    fig = plt.figure(figsize=(args.width, args.height)); outer = fig.add_gridspec(2, 1, height_ratios=[3.5, 1.9], hspace=0.22)
-    top = outer[0].subgridspec(3, 1, height_ratios=[1.6, 1.25, 0.7], hspace=0.08); bottom = outer[1].subgridspec(1, 2, wspace=0.32)
-    axa = fig.add_subplot(top[0]); axb = fig.add_subplot(top[1], sharex=axa); axc = fig.add_subplot(top[2], sharex=axa); axd = fig.add_subplot(bottom[0]); axe = fig.add_subplot(bottom[1])
+    fig = plt.figure(figsize=(args.width, args.height)); outer = fig.add_gridspec(2, 1, height_ratios=[2.9, 1.9], hspace=0.22)
+    top = outer[0].subgridspec(2, 1, height_ratios=[1.6, 1.25], hspace=0.08); bottom = outer[1].subgridspec(1, 2, wspace=0.32)
+    axa = fig.add_subplot(top[0]); axb = fig.add_subplot(top[1], sharex=axa); axd = fig.add_subplot(bottom[0]); axe = fig.add_subplot(bottom[1])
     # (a) the bifurcation diagram
     for q in maxima:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0); rho = q["rho"]
@@ -67,7 +68,7 @@ def main() -> int:
     for rho in grid:
         for x, st in c_pm_rows(fps, rho):
             axa.plot(rho, abs(x), "o", color="k", mfc="k" if st else "none", ms=2.6, mew=0.7)
-    for ax in (axa, axb, axc):
+    for ax in (axa, axb):
         for v in (rA, rB):
             ax.axvline(v, color="k", lw=0.8)
         for v in (RHO_ATTR, RHO_HOPF):
@@ -98,28 +99,24 @@ def main() -> int:
         axb.plot([], [], mk, color=c, ms=3.5, label=f"RC $\\lambda_{j + 1}$")
     axb.set_yscale("symlog", linthresh=1.0, linscale=1.2); axb.set_ylim(-40, 2.5); axb.set_yticks([-30, -10, -3, -1, 0, 1, 2])
     axb.set_ylabel("Lyapunov exponents"); axb.legend(ncol=3, loc="upper right", bbox_to_anchor=(1.0, 0.40), **LEG); axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
-    # (c) the readout in the invariant subspace along the line
-    for j, ls in enumerate(("-", "--", ":")):
-        axc.plot(grid, M_s[:, j], ls, color="k", lw=1.0, label=f"$M_{j + 1}$")
-    axc.set_ylabel(r"$M = W_{\rm out}\,\tilde{W}_{\rm in}$"); axc.legend(ncol=3, loc="center left", bbox_to_anchor=(0.0, 0.42), **LEG)
-    axc.text(0.005, 0.95, "(c)", transform=axc.transAxes, va="top", fontsize=9); axc.set_xlabel(r"$\rho(s) = \rho_A + s\,(\rho_B - \rho_A)$"); axa.set_xlim(grid.min() - 0.3, grid.max() + 0.3)
-    for ax in (axa, axb):
-        plt.setp(ax.get_xticklabels(), visible=False)
-    # (d) the spectrum of A
-    th = np.linspace(0, 2 * np.pi, 400); axd.plot(np.cos(th), np.sin(th), color="0.75", lw=0.6)
-    axd.plot([e["re"] for e in spec], [e["im"] for e in spec], ".", color="0.55", ms=2.5, label="eigenvalues of $A$")
-    moved = [e for e in spec if e["moved_by_training"]]; axd.plot([e["re"] for e in moved], [e["im"] for e in moved], "o", color="k", ms=4, label="eigenvalues used for input subspace $\\tilde{W}_{\\rm in}$")
+    axb.set_xlabel(r"$\rho(s) = \rho_A + s\,(\rho_B - \rho_A)$"); axa.set_xlim(grid.min() - 0.3, grid.max() + 0.3); plt.setp(axa.get_xticklabels(), visible=False)
+    # (c) the eigenvalues of the closed loop along the line: the N - 3 not moved (grey) and the three moved at every grid point (colour = rho(s))
+    cmap = plt.get_cmap("viridis"); norm = plt.Normalize(grid.min(), grid.max())
+    th = np.linspace(0, 2 * np.pi, 400); axd.plot(np.cos(th), np.sin(th), color="0.75", lw=0.6, label="unit circle")
+    fixed = [e for e in spec if not e["moved_by_training"]]
+    axd.plot([e["re"] for e in fixed], [e["im"] for e in fixed], ".", color="0.45", ms=2.5, label=f"{len(fixed)} not moved by training")
+    axd.scatter([e["re"] for e in locus], [e["im"] for e in locus], c=[cmap(norm(e["rho"])) for e in locus], s=4, linewidths=0, label="the 3 moved by training")
     axd.set_xlim(-1.15, 1.6); axd.set_ylim(-1.15, 1.15); axd.set_aspect("equal"); axd.set_xlabel("Re"); axd.set_ylabel("Im"); axd.legend(loc="lower left", **LEG)
-    axd.text(0.02, 0.97, "(d)", transform=axd.transAxes, va="top", fontsize=9)
-    # (e) the root locus
-    cmap = plt.get_cmap("viridis"); norm = plt.Normalize(grid.min(), grid.max()); axe.plot(np.cos(th), np.sin(th), color="0.75", lw=0.6)
+    axd.text(0.02, 0.97, "(c)", transform=axd.transAxes, va="top", fontsize=9)
+    # (d) the root locus
+    axe.plot(np.cos(th), np.sin(th), color="0.75", lw=0.6)
     for e in locus:
         axe.plot(e["re"], e["im"], ".", color=cmap(norm(e["rho"])), ms=3)
     for v, mk, lab in ((rA, "s", r"$\rho_A$"), (rB, "D", r"$\rho_B$")):
         near = grid[int(np.argmin(np.abs(grid - v)))]; e = [q for q in locus if q["rho"] == near]
         axe.plot([q["re"] for q in e], [q["im"] for q in e], mk, color="k", mfc="none", ms=6, mew=0.8, label=lab)
     axe.set_xlim(*ZOOM[0]); axe.set_ylim(*ZOOM[1]); axe.set_aspect("equal"); axe.set_xlabel("Re"); axe.set_ylabel("Im"); axe.legend(loc="lower left", **LEG)
-    axe.text(0.02, 0.97, "(e)", transform=axe.transAxes, va="top", fontsize=9)
+    axe.text(0.02, 0.97, "(d)", transform=axe.transAxes, va="top", fontsize=9)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm); sm.set_array([]); cb = fig.colorbar(sm, ax=axe, fraction=0.046, pad=0.04); cb.set_label(r"$\rho(s)$", fontsize=7.5); cb.ax.tick_params(labelsize=7)
     out = figure_dir(args.experiment)
     for ext in ("png", "pdf"):

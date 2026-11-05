@@ -30,9 +30,9 @@ One experiment = one configuration file = one command, `python scripts/run.py co
 
 | experiment | what it computes | figure |
 | --- | --- | --- |
-| `lorenz_full_observe/line` | the models of the records at rho = 10 and 20, mixed as (1 - s) Phi_A + s Phi_B and read at rho(s) = 0 ... 45 (step 0.1) | `plot_lorenz_full.py` (`fig1_line`) |
+| `lorenz_full_observe/line` | the models of the records at rho = 10 and 20, mixed as (1 - s) Phi_A + s Phi_B and read at rho(s) = 0 ... 45 (step 0.1) | `plot_lorenz_full.py` (`fig1_line`), `gif_lorenz_full.py` (the animated sweep: the target's and the RC's orbits overlaid in (x, y, z), the Lorenz map of the z maxima, the closed loop's eigenvalues, the cursor on the bifurcation diagram and the exponents), `plot_lorenz_records.py` (the training records in (x, y, z)) |
 | `lorenz_full_observe/truth` | the target along the same grid, read by the same procedure | (laid under the line) |
-| `lorenz_full_observe/gain` | the rho = 20 model with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b), eps = 0.95 ... 1.15 (step 0.0025) | `plot_lorenz_full.py` (`fig1_gain`) |
+| `lorenz_full_observe/gain` | the rho = 20 model with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b), eps = 0.95 ... 1.15 (step 0.0025) | `plot_lorenz_full.py` (`fig1_gain`), `gif_lorenz_full.py --run lorenz_full_observe/gain` |
 | `lorenz_full_observe_seed/seeds` | the line and the gain over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else), by the same code on subsets of their grids (rho step 0.2, eps step 0.005): the events of every seed; each seed also laid out as a Fig. 1 run in `outputs/lorenz_full_observe_seed/s<kk>/<line or gain>/` (not committed) | `plot_full_seed_routes.py`; per seed `plot_lorenz_full.py --line lorenz_full_observe_seed/s<kk>/line --gain lorenz_full_observe_seed/s<kk>/gain --out lorenz_full_observe_seed/s<kk>` |
 
 Each run also follows the origin's unstable manifold (the separatrix) and reports where the side it is captured by flips (the homoclinic explosion).

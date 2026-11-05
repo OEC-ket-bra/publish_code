@@ -108,9 +108,11 @@ def draw(d, truth, method, xlabel, samples, mark, args):
         for x0, x1 in ev.get("homoclinic") or []:
             ax.axvspan(x0, x1, color=HOPF_BLUE, alpha=0.18, lw=0)
     order = ("chaotic", "transient chaos", "fixed point", "unresolved", "diverged", "saturated")
+    shown = []
     for lab in sorted(labs, key=lambda v: order.index(v) if v in order else 2.5):
-        if lab not in ("diverged", "saturated"):
-            axa.plot([], [], "s", color=TRANSIENT if lab == "transient chaos" else colour(lab), ms=4, label=f"RC: {lab}")
+        name = "period-k" if str(lab).startswith("period") else lab           # the periods share one colour, so one entry
+        if lab not in ("diverged", "saturated") and name not in shown:
+            axa.plot([], [], "s", color=TRANSIENT if lab == "transient chaos" else colour(lab), ms=4, label=f"RC: {name}"); shown.append(name)
     if truth is not None:
         axa.scatter([], [], s=8, color="0.72", label="target")
     axa.plot([], [], "ko", mfc="k", ms=2.6, label="RC's $C_\\pm$ (stable)"); axa.plot([], [], "ko", mfc="none", ms=2.6, mew=0.7, label="RC's $C_\\pm$ (unstable)")
@@ -123,9 +125,11 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     near = [float(np.max(v)) for v in sets if np.median(v) <= 2.5 * med] or [1.0]
     zmax = max(max(near), max([z for z in zs if z < 1.5 * max(near)], default=1.0)); ytop = 1.45 * zmax
     axa.set_ylim(min(-2.0, min(zs, default=0.0) - 1.0), ytop)
-    off = sorted({q["x"] for q in d["maxima"] if q["values"] is not None and np.size(q["values"]) and float(np.max(np.atleast_1d(q["values"]))) > ytop} | {x for x in grid for r, _ in c_pm(d["fps"], x) if r[2] > ytop})
-    if off:                                           # a far attractor or fixed point of the RC: marked at the top edge, not allowed to set the scale
-        axa.plot(off, np.full(len(off), 0.985 * ytop), "^", color="k", ms=3, label="RC: off scale (above)")
+    far = [(q["x"], float(np.median(np.atleast_1d(q["values"])))) for q in d["maxima"] if q["source"] == "rank1" and q["values"] is not None and np.size(q["values"]) and float(np.max(np.atleast_1d(q["values"]))) > ytop]
+    far += [(x, float(r[2])) for x in grid for r, _ in c_pm(d["fps"], x) if r[2] > ytop]
+    if far:                                           # a far attractor or fixed point of the RC: marked at the top edge, not allowed to set the scale
+        fx = sorted({x for x, _ in far}); fz = [z for _, z in far]
+        axa.plot(fx, np.full(len(fx), 0.985 * ytop), "^", color="k", ms=3, label=f"RC: attractor above the axis ($z$ {min(fz):.0f}-{max(fz):.0f})")
     axa.legend(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0), **LEG)
     for v, lab in zip(samples, mark):
         axa.text(v, 1.0, lab, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=8)
