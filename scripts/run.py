@@ -445,8 +445,9 @@ def path_points(p):
 def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     """The Rossler (a, c) plane (``grid``) or a segment through it (``path``), read point by point by the one procedure: the target
     (``model: truth``) or the barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv (labels,
-    exponents, the P1 / P2 census; for the mixture its weights and the moving eigenvalues), and raw/attractors.npz (the rank-1 attractor's
-    end state and the x maxima of its tail at every point; the maxima also as metrics/maxima.csv on a path)."""
+    exponents, the P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (the reservoir's
+    eigenvalues, flagged where the closed loop moves them), and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of
+    its tail at every point; the maxima also as metrics/maxima.csv on a path)."""
     if "path" in cfg:
         pts, ts = path_points(cfg["path"])
     else:
@@ -457,6 +458,9 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     if cfg.get("model", "truth") != "truth":
         _init_triangle(cfg); extra["vertices"] = _T["tri"].vertex_rows; extra["reach"] = _T["tri"].reach
     out.snapshot(cfg, extra)
+    if cfg.get("model", "truth") != "truth":                # the reservoir's spectrum, flagged where the closed loop moves it (the root locus figure)
+        res = _T["tri"].res; a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
+        out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs])
     print(f"Rossler plane ({cfg.get('model', 'truth')}): {len(pts)} points, {workers} workers", flush=True); t0 = time.time(); rows, ends, secs, maxima = [], {}, {}, []
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg,)) as ex:
         for k, (row, end, sec) in enumerate(ex.map(_job_plane, [(cfg, a, c) for a, c in pts], chunksize=2)):

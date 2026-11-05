@@ -1,10 +1,10 @@
 """The diagonal of the triangle in Fig. 2 (from the vertex with the smallest a through the textbook point to c = 12), from the committed
 metrics of the ``rossler_plane`` runs on the path: (a) the bifurcation diagram (x maxima on the rank-1 attractor; the target grey, the
 RC coloured by its label; shaded where every orbit of the RC diverged; the dash-dot line where the path leaves the triangle) with the
-period-doubling cascade, (b) the leading Lyapunov exponent of both, (c, d) the root locus of the mixture along the path -- the three
-moving eigenvalues of A + W_in W_out(a, c), colour = c: (c) the complex pair (upper branch) beside the unit circle, (d) the real one
-against c -- each beside exp(dt eig L(a, c)), L the linear part of the Rossler field (the pair's modulus exp(a dt / 2), the real
-eigenvalue exp(-c dt)).
+period-doubling cascade, (b) the leading Lyapunov exponent of both, (c, d) the root locus of the mixture along the path: (c) the
+eigenvalues of the closed loop A + W_in W_out(a, c) -- the N - 3 that training leaves where A_0 has them (spectrum.csv) and the three it
+moves, at every point of the path, colour = c -- with the unit circle; (d) the moved complex pair (upper branch) enlarged. Nothing of
+the target is drawn on (c, d).
     python scripts/plot_rossler_diag.py  ->  figures/rossler_full_observe/diagonal.png and .pdf
 """
 
@@ -44,7 +44,7 @@ def main() -> int:
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7, "ytick.labelsize": 7})
     fig = plt.figure(figsize=(7.2, 5.6)); gs = fig.add_gridspec(2, 2, width_ratios=[2.2, 1.0], height_ratios=[1.6, 1.0], hspace=0.2, wspace=0.3)
-    axa = fig.add_subplot(gs[0, 0]); axb = fig.add_subplot(gs[1, 0], sharex=axa); axc = fig.add_subplot(gs[0, 1]); axd = fig.add_subplot(gs[1, 1], sharex=axb)
+    axa = fig.add_subplot(gs[0, 0]); axb = fig.add_subplot(gs[1, 0], sharex=axa); axc = fig.add_subplot(gs[0, 1]); axd = fig.add_subplot(gs[1, 1])
     for q in MX["truth"]:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
         if v.size:
@@ -86,29 +86,29 @@ def main() -> int:
         axb.plot(c, l1, mk, color=col, ms=2.2, lw=1.0, label="target" if lab == "truth" else "RC")
     axb.axhline(0, color="0.8", lw=0.5, zorder=0); axb.set_ylabel(r"$\lambda_1$"); axb.set_xlabel("$c$ along the diagonal ($a$ = 0.12 + 0.0216 ($c$ - 2))"); axb.legend(loc="upper left", bbox_to_anchor=(0.05, 1.0), **LEG)
     axb.text(0.008, 0.96, "(b)", transform=axb.transAxes, fontsize=8.5, va="top")
-    # (c) the complex pair (upper branch), (d) the real eigenvalue against c; + / line: exp(dt eig L(a, c)), L the linear part of the
-    # Rossler field (the pair's modulus is exp(a dt / 2), the real eigenvalue exp(-c dt))
-    dt = float(snap["dt"]); cmap = plt.get_cmap("viridis"); cs = np.array([r["c"] for r in T["mixture"]]); norm = plt.Normalize(cs.min(), cs.max())
-    pr, pi, rr, ref = [], [], [], []
-    for r in T["mixture"]:
-        e = parse_complex(r.get("moving_eigs")); up = e[e.imag > 1e-9]; re = e[np.abs(e.imag) <= 1e-9]
-        Lin = np.array([[0.0, -1.0, -1.0], [1.0, r["a"], 0.0], [0.0, 0.0, -r["c"]]]); mu = np.exp(dt * np.linalg.eigvals(Lin))
-        pr.append(up[0].real if up.size else np.nan); pi.append(up[0].imag if up.size else np.nan); rr.append(re[0].real if re.size else np.nan)
-        ref.append((mu[mu.imag > 1e-9][0], float(mu[np.abs(mu.imag) <= 1e-9][0].real)))
-    pr, pi, rr = np.array(pr), np.array(pi), np.array(rr)
-    th = np.linspace(-0.2, 0.2, 400); axc.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
-    axc.scatter(pr, pi, c=cmap(norm(cs)), s=4, linewidths=0, label="RC")
-    axc.plot([m.real for m, _ in ref], [m.imag for m, _ in ref], "-", color="k", lw=0.7, label=r"$e^{\Delta t\,\lambda(L)}$")
-    pad = 0.0015; axc.set_xlim(min(np.nanmin(pr), 1.0) - pad, max(np.nanmax(pr), max(m.real for m, _ in ref)) + pad)
-    axc.set_ylim(min(np.nanmin(pi), min(m.imag for m, _ in ref)) - pad, max(np.nanmax(pi), max(m.imag for m, _ in ref)) + pad)
-    axc.set_xlabel("Re", labelpad=1); axc.set_ylabel("Im"); axc.set_title("(c) the complex pair", fontsize=8.5, loc="left"); axc.legend(loc="lower left", **LEG)
+    # (c) the eigenvalues of the closed loop A + W_in W_out(a, c) along the path: the N - 3 that training leaves where A_0 has them (grey,
+    # from spectrum.csv) and the three it moves at every point of the path, colour = c; (d) the moved complex pair (upper branch) enlarged
+    cmap = plt.get_cmap("viridis"); cs = np.array([r["c"] for r in T["mixture"]]); norm = plt.Normalize(cs.min(), cs.max())
+    spec = OUTPUTS / args.mixture / "metrics" / "spectrum.csv"
+    fixed = np.array([complex(r["re"], r["im"]) for r in read_csv(spec) if not r["moved_by_training"]]) if spec.exists() else np.zeros(0, complex)
+    mov = [(float(r["c"]), parse_complex(r.get("moving_eigs"))) for r in T["mixture"]]
+    allc = np.concatenate([np.full(e.size, c) for c, e in mov]); alle = np.concatenate([e for _, e in mov])
+    th = np.linspace(0.0, 2.0 * np.pi, 720)
+    for ax in (axc, axd):
+        ax.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
+    if fixed.size:
+        axc.scatter(fixed.real, fixed.imag, s=2.5, color="0.4", linewidths=0, label=f"{fixed.size} not moved by training")
+    else:
+        print("no spectrum.csv in the mixture run: only the moved eigenvalues are drawn on (c)")
+    axc.scatter(alle.real, alle.imag, c=cmap(norm(allc)), s=3, linewidths=0, label="the 3 moved by training")
+    axc.set_aspect("equal"); axc.set_xlim(-1.12, 1.12); axc.set_ylim(-1.12, 1.12)
+    axc.set_xlabel("Re", labelpad=1); axc.set_ylabel("Im"); axc.set_title("(c) eigenvalues of $A + W_{\\rm in} W_{\\rm out}$", fontsize=8.5, loc="left"); axc.legend(loc="lower left", **LEG)
     axc.tick_params(labelsize=6)
-    axd.scatter(cs, rr, c=cmap(norm(cs)), s=4, linewidths=0, label="RC")
-    axd.plot(cs, [v for _, v in ref], "-", color="k", lw=0.7, label=r"$e^{-c\,\Delta t}$")
-    for x, ls, col in ((5.7, "--", "k"),) + (((c_exit, "-.", "#1f4e9c"),) if c_exit is not None else ()):
-        axd.axvline(x, color=col, lw=0.6, ls=ls)
-    axd.set_xlabel("$c$"); axd.set_ylabel("real eigenvalue"); axd.text(0.03, 0.05, "(d)", transform=axd.transAxes, fontsize=8.5); axd.legend(loc="upper right", **LEG)
-    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm); sm.set_array([]); cb = fig.colorbar(sm, ax=axc, fraction=0.05, pad=0.03); cb.set_label("$c$", fontsize=7.5)
+    up = alle[alle.imag > 1e-9]; upc = allc[alle.imag > 1e-9]
+    axd.scatter(up.real, up.imag, c=cmap(norm(upc)), s=4, linewidths=0)
+    pad = 0.0015; axd.set_xlim(min(float(up.real.min()), 1.0) - pad, float(up.real.max()) + pad); axd.set_ylim(float(up.imag.min()) - pad, float(up.imag.max()) + pad)
+    axd.set_xlabel("Re", labelpad=1); axd.set_ylabel("Im"); axd.set_title("(d) the moved complex pair", fontsize=8.5, loc="left"); axd.tick_params(labelsize=6); axd.legend(loc="lower left", **LEG)
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm); sm.set_array([]); cb = fig.colorbar(sm, ax=axd, fraction=0.05, pad=0.03); cb.set_label("$c$", fontsize=7.5)
     out = figure_dir(args.out)
     for ext in ("png", "pdf"):
         fig.savefig(out / f"diagonal.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
