@@ -1,24 +1,23 @@
 {
   "config": {
-    "experiment": "rossler_ac_curves",
+    "experiment": "rossler_full_observe/curves",
     "kind": "rossler_curves",
     "description": "the bifurcation curves of the Rossler (a, c) plane: the target's Hopf curves of P2 and P1, the fold and the Zero-Hopf point (analytic); the Hopf crossings of every plane's census",
     "of": [
-      "rossler_ac_plane_truth",
-      "rossler_ac_plane_mixture",
-      "rossler_ac_zh_truth",
-      "rossler_ac_zh_mixture",
-      "rossler_ac_zh_rc_mixture"
+      "rossler_full_observe/plane_truth",
+      "rossler_full_observe/plane_mixture",
+      "rossler_full_observe/zh_truth",
+      "rossler_full_observe/zh_rc"
     ],
     "c_range": [
       0.1,
-      12.0
+      10.0
     ],
     "dc": 0.01,
     "workers": 1
   },
-  "config_file": "configs/rossler_ac_curves.json",
-  "git_commit": "f49a0f7421f216ee7cd1e575999f4a67b0fcd9be",
+  "config_file": "configs/rossler_full_observe/curves.json",
+  "git_commit": "93cb3dc275fd2d32570c81372b38bdf18c4cb604",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -26,10 +25,9 @@
     "platform": "Windows-11-10.0.26200-SP0"
   },
   "of": [
-    "rossler_ac_plane_truth",
-    "rossler_ac_plane_mixture",
-    "rossler_ac_zh_truth",
-    "rossler_ac_zh_mixture",
-    "rossler_ac_zh_rc_mixture"
+    "rossler_full_observe/plane_truth",
+    "rossler_full_observe/plane_mixture",
+    "rossler_full_observe/zh_truth",
+    "rossler_full_observe/zh_rc"
   ]
 }
