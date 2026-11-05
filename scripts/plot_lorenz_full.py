@@ -2,7 +2,8 @@
 the line (the models of two record sets mixed along rho(s), the target laid under it) -> fig1_line, and the gain (the model of one record
 set at feedback gain eps) -> fig1_gain. Four panels each:
     (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label; transient chaos lighter, beside it), the target's (grey:
-        the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable),
+        the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable;
+        a stable fixed point that is neither of them nor the origin, hollow diamond),
         the samples (black lines), the target's homoclinic explosion, chaotic attractor and Hopf (dashed), the RC's (dotted; its
         homoclinic explosion shaded between the grid points where the origin's unstable branch changes side)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
@@ -54,6 +55,13 @@ def c_pm(fps, x):
         if cand:
             f = min(cand, key=lambda q: float(np.linalg.norm(readout(q)))); out.append((readout(f), bool(f["stable"])))
     return out
+
+
+def other_stable(d, ylim):
+    """The RC's stable, unsaturated fixed points that are neither the origin nor of the mirror pair (e.g. the members of a pair the
+    census does not name C+-, being too asymmetric), within the axis. [(x, z)]."""
+    return [(f["x"], float(readout(f)[2])) for f in d["fps"] if f["stable"] and f["saturation"] < 0.5 and f["class"] not in ("origin", "mirror pair")
+            and ylim[0] <= float(readout(f)[2]) <= ylim[1]]
 
 
 def events_text(ev):
@@ -132,7 +140,10 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     if far:                                           # a far attractor or fixed point of the RC: marked at the top edge, not allowed to set the scale
         fx = sorted({x for x, _ in far}); fz = [z for _, z in far]
         axa.plot(fx, np.full(len(fx), 0.985 * ytop), "^", color="k", ms=3, label=f"RC: attractor above the axis ($z$ {min(fz):.0f}-{max(fz):.0f})")
-    axa.legend(**(dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)) if method == "line" else dict(ncol=1, loc="upper right", bbox_to_anchor=(0.995, 0.93))), **LEG)   # clear of the data
+    other = other_stable(d, axa.get_ylim())
+    if other:                                         # stable fixed points that are neither C+- nor the origin (e.g. the members of an asymmetric pair)
+        axa.plot([x for x, _ in other], [z for _, z in other], "D", color="0.25", mfc="none", ms=2.2, mew=0.6, label="RC: other stable fixed point")
+    axa.legend(**(dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)) if method == "line" else dict(ncol=1, loc="upper right", bbox_to_anchor=(0.995, 0.80))), **LEG)   # clear of the data
     for v, lab in zip(samples, mark):
         axa.text(v, 1.0, lab, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=8)
     # (b) the three Lyapunov exponents
@@ -145,7 +156,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
         if ml.size:
             axb.plot(ml[:, 0], ml[:, 1], mk, color=c, ms=1.8, mew=0.3, label=f"RC $\\lambda_{j + 1}$")
     axb.set_yscale("symlog", linthresh=1.0, linscale=1.2); axb.set_ylim(-40, 2.5); axb.set_yticks([-30, -10, -3, -1, 0, 1, 2]); axb.axhline(0.0, color="0.85", lw=0.5, zorder=0)
-    axb.set_ylabel("Lyapunov exponents"); axb.legend(ncol=3 if truth is not None else 3, loc="lower left", bbox_to_anchor=(0.0, 0.3), **LEG); axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
+    axb.set_ylabel("Lyapunov exponents"); axb.legend(**(dict(ncol=3, loc="lower left", bbox_to_anchor=(0.0, 0.3)) if method == "line" else dict(ncol=3, loc="best")), **LEG); axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
     axb.set_xlabel(xlabel); plt.setp(axa.get_xticklabels(), visible=False); axa.set_xlim(grid.min() - 2 * dx - 1e-9 - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
     # (c) the closed loop's spectrum along the sweep; (d) the root locus
     cmap = plt.get_cmap("viridis"); norm = plt.Normalize(grid.min(), grid.max())
