@@ -1,11 +1,11 @@
 {
   "config": {
-    "experiment": "lorenz_full_seeds",
+    "experiment": "lorenz_full_observe_seed/seeds",
     "kind": "lorenz_full_seeds",
-    "description": "Fig. 1 over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_line / lorenz_full_gain, run by the same code on grids that are subsets of theirs; the events of every seed",
-    "line": "lorenz_full_line",
-    "gain": "lorenz_full_gain",
-    "truth": "lorenz_full_truth",
+    "description": "Fig. 1 over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_observe/line / lorenz_full_observe/gain, run by the same code on grids that are subsets of theirs; the events of every seed",
+    "line": "lorenz_full_observe/line",
+    "gain": "lorenz_full_observe/gain",
+    "truth": "lorenz_full_observe/truth",
     "seeds": [
       0,
       19
@@ -17,15 +17,15 @@
         "step": 0.2
       },
       "gain": {
-        "lo": 0.6,
+        "lo": 0.95,
         "hi": 1.15,
         "step": 0.005
       }
     },
     "workers": 28
   },
-  "config_file": "configs/lorenz_full_seeds.json",
-  "git_commit": "5d9928d60a8ee0fd93efaf19b5b46010d3e71105",
+  "config_file": "configs/lorenz_full_observe_seed/seeds.json",
+  "git_commit": "901b15d22053ac17a24f3257028aa07aa310c6a2",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -34,14 +34,14 @@
   },
   "methods": {
     "line": {
-      "experiment": "lorenz_full_line",
+      "experiment": "lorenz_full_observe/line",
       "kind": "lorenz_full",
       "method": "line",
       "description": "Lorenz fully observed: the models of the records at rho = 10 and 20 mixed along rho (method 1), read by measure_point",
       "reservoir": {
         "seed": 0,
         "n": 300,
-        "spectral_radius": 0.5,
+        "spectral_radius": 0.1,
         "selection": "low",
         "bias": 0.01
       },
@@ -64,14 +64,14 @@
       "workers": 12
     },
     "gain": {
-      "experiment": "lorenz_full_gain",
+      "experiment": "lorenz_full_observe/gain",
       "kind": "lorenz_full",
       "method": "gain",
       "description": "Lorenz fully observed: the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
       "reservoir": {
         "seed": 0,
         "n": 300,
-        "spectral_radius": 0.5,
+        "spectral_radius": 0.1,
         "selection": "low",
         "bias": 0.01
       },
@@ -80,7 +80,7 @@
         20.0
       ],
       "grid": {
-        "lo": 0.6,
+        "lo": 0.95,
         "hi": 1.15,
         "step": 0.005
       },
