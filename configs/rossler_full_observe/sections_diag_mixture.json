@@ -1,7 +1,0 @@
-{
-  "experiment": "rossler_full_observe/sections_diag_mixture",
-  "kind": "rossler_sections",
-  "of": "rossler_full_observe/diag_mixture",
-  "description": "the long sections and extrema counts (spiral / screw / funnel) of the chaotic and unresolved points of rossler_full_observe/diag_mixture",
-  "workers": 16
-}

@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_rossler_diag import parse_complex  # noqa: E402
+from plot_rossler_line import parse_complex  # noqa: E402
 from plot_rossler_plane import COLOURS  # noqa: E402
 from plot_style import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
 
@@ -90,7 +90,7 @@ def draw(data, snap, i, lims, view=(24.0, -58.0)):
             xl = widen(xl, p["tail"][:, 0]); yl = widen(yl, p["tail"][:, 1]); zl = widen(zl, p["tail"][:, 2])
         sl = widen(sl, p["ys"])
     col = colour(m["label"], m["kind"])
-    fig = plt.figure(figsize=(13.0, 9.2)); gs = fig.add_gridspec(2, 3, height_ratios=[1.7, 1.0], width_ratios=[1.65, 1.0, 1.0], hspace=0.28, wspace=0.4)
+    fig = plt.figure(figsize=(13.0, 9.2)); gs = fig.add_gridspec(2, 3, height_ratios=[1.7, 1.0], width_ratios=[1.65, 1.0, 1.0], hspace=0.28, wspace=0.5)
     ax3 = fig.add_subplot(gs[0, 0], projection="3d"); axr = fig.add_subplot(gs[0, 1]); axc = fig.add_subplot(gs[0, 2]); axb = fig.add_subplot(gs[1, :])
     # the two orbits overlaid in (x, y, z)
     def desc(p):
