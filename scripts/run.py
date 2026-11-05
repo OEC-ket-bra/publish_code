@@ -610,7 +610,9 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     """Lorenz fully observed along one axis: ``method`` line (the two samples' models mixed along rho), gain (the first sample's model at
     feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv, fixed_points.csv,
     maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the line and the gain spectrum.csv (the
-    reservoir's eigenvalues, flagged where the closed loop moves them) and records.csv (the records of the samples, the warm-up rows
+    reservoir's eigenvalues, flagged where the closed loop moves them; for the random input layer, which moves them all, the closed
+    loop's eigenvalues at each sample's model, flagged outside the disc of A_0 -- root_locus.csv then holds, at every point, the
+    eigenvalues outside that disc, and events.json their fewest and most) and records.csv (the records of the samples, the warm-up rows
     flagged); raw/tails.npz."""
     g = cfg["grid"]; xs = np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
     if smoke:
@@ -627,6 +629,8 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
     ev = full_events(rows, cfg["method"]); ev["seconds"] = round(time.time() - t0, 1)
+    if cfg["method"] != "truth" and res.cfg.get("selection") == "random":   # how many eigenvalues training puts outside the disc of A_0
+        n_moved = [len(r["moving_eigs"]) for r in rows]; ev["moved_count"] = [min(n_moved), max(n_moved)]
     out.write_csv("points.csv", [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs", "separatrix")} for r in rows])
     out.write_csv("fixed_points.csv", [{"x": r["x"], "class": f["class"], "stable": f["stable"], "saturation": f["saturation"], "readout": f["readout"], "mod1": f["mods"][0],
                                         "mod2": f["mods"][1] if len(f["mods"]) > 1 else None, "mod3": f["mods"][2] if len(f["mods"]) > 2 else None, "pair_mod": f["pair_mod"]} for r in rows for f in r["fixed_points"]])
@@ -635,9 +639,14 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     out.write_csv("root_locus.csv", [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])])
     out.write_json("events.json", ev); np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
-    if cfg["method"] != "truth":                        # the reservoir's spectrum (flagged where the closed loop moves it) and the records it was trained on
+    if cfg["method"] != "truth" and res.cfg.get("selection") == "random":   # no eigenvalue of A stays put: the closed loop's whole spectrum at each sample's model
+        disc = float(np.max(np.abs(res.lam0))) * (1.0 + 1e-6)
+        out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": f"{rho:g}"}
+                                       for rho in cfg["samples"] for v in np.linalg.eigvals(res.a + res.w_in @ _F["models"][float(rho)][0])])
+    elif cfg["method"] != "truth":                      # the reservoir's spectrum (flagged where the closed loop moves it)
         a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
         out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs])
+    if cfg["method"] != "truth":                        # the records the models were trained on
         out.write_csv("records.csv", [{"rho": float(rho), "start": k, "step": i, "warm": i < LF.RECORD["warm"], "x": float(u[i, 0]), "y": float(u[i, 1]), "z": float(u[i, 2])}
                                       for rho in cfg["samples"] for k, u in enumerate(LF.records(float(rho))) for i in range(u.shape[0])])
     from collections import Counter
@@ -655,9 +664,10 @@ def first_above(xs, x0):
 def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     """Fig. 1 over reservoir seeds: A_0 changes, and with it the eigenvectors that make W_in; nothing else. For every seed, the line and
     the gain of Fig. 1 -- the configs named by ``line`` and ``gain``, run by the same code (run_lorenz_full) on this config's grids, which
-    are subsets of Fig. 1's -- each laid out as a Fig. 1 run in outputs/<group>_seed/s<kk>/<method>/ (not committed; the seed's figure:
-    scripts/plot_lorenz_full.py --line <group>_seed/s<kk>/line --gain <group>_seed/s<kk>/gain). Writes seeds.csv (the events of every
-    seed and method), seeds.json (the same with the label of every grid point) and summary.json (each event over the seeds)."""
+    are subsets of Fig. 1's -- each laid out as a Fig. 1 run in outputs/<group>_seed/s<kk>/<run>/ (<run> = the name of the config: line,
+    gain; line_random, gain_random for the control; not committed; the seed's figure: scripts/plot_lorenz_full.py --line
+    <group>_seed/s<kk>/line --gain <group>_seed/s<kk>/gain). Writes seeds.csv (the events of every seed and method), seeds.json (the
+    same with the label of every grid point) and summary.json (each event over the seeds)."""
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:
         seeds = seeds[:2]
@@ -669,7 +679,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     t0 = time.time(); res_rows = []
     for s in seeds:
         for m, sub in subs.items():
-            c = dict(sub, reservoir=dict(sub["reservoir"], seed=int(s)), experiment=f"{Path(out.name).parent}/s{s:02d}/{m}")
+            c = dict(sub, reservoir=dict(sub["reservoir"], seed=int(s)), experiment=f"{Path(out.name).parent}/s{s:02d}/{Path(cfg[m]).name}")
             _F.clear()                                      # the main process's reservoir and models are those of the previous seed
             ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
             top = 1.0 if m == "gain" else max(float(v) for v in c["samples"])      # where the samples sit: eps = 1 on the gain axis
@@ -687,7 +697,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
                                  "hopf_C+_above": r["hopf_C+_above"], "hopf_C-_above": r["hopf_C-_above"], "chaos_from": r["events"]["chaos_from"], "leaves_from": r["events"]["leaves_from"],
                                  "transient_chaos": np.asarray([t[0] for t in r["events"]["transient_chaos"]], float), "n_chaotic": count(r["events"], "chaotic"),
                                  "n_diverged": count(r["events"], "diverged"), "n_saturated": count(r["events"], "saturated"), "n_unresolved": count(r["events"], "unresolved"),
-                                 "seconds": r["events"]["seconds"]} for r in res_rows])
+                                 **({"moved_count": np.asarray(r["events"]["moved_count"], float)} if "moved_count" in r["events"] else {}), "seconds": r["events"]["seconds"]} for r in res_rows])
     summ = {"seeds": seeds, "seconds": round(time.time() - t0, 1)}
     for m in subs:
         rr = [r for r in res_rows if r["method"] == m]; summ[m] = {}

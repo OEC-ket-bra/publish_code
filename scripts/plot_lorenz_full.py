@@ -7,10 +7,12 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
         homoclinic explosion shaded between the grid points where the origin's unstable branch changes side)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
     (c) the eigenvalues of the closed loop A + W_in W_out along the sweep: the N - 3 that training leaves where A_0 has them (grey,
-        spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle
-    (d) the root locus: the three moving eigenvalues enlarged (colour = the sweep variable), the samples marked
+        spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle. For the control with
+        a random input layer, which moves every eigenvalue: grey = the closed loop's eigenvalues inside the disc of A_0 at the
+        samples' models, colour = those outside that disc at every point, the disc drawn dashed
+    (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the samples marked
     python scripts/plot_lorenz_full.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
-        [--out lorenz_full_observe]  ->  figures/<out>/fig1_line.png, fig1_gain.png and .pdf
+        [--out lorenz_full_observe]  ->  figures/<out>/fig1_<run>.png and .pdf (<run> = the run's name: line, gain, line_random, ...)
 """
 
 from __future__ import annotations
@@ -147,14 +149,17 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     axb.set_xlabel(xlabel); plt.setp(axa.get_xticklabels(), visible=False); axa.set_xlim(grid.min() - 2 * dx - 1e-9 - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
     # (c) the closed loop's spectrum along the sweep; (d) the root locus
     cmap = plt.get_cmap("viridis"); norm = plt.Normalize(grid.min(), grid.max())
+    rsv = d["snap"].get("reservoir", {}); rnd = rsv.get("selection") == "random"; sr = float(rsv.get("sr", 0.0))
     fixed = np.array([complex(r["re"], r["im"]) for r in d["spectrum"] if not r["moved_by_training"]]) if d["spectrum"] else np.zeros(0, complex)
     lx = np.array([q["x"] for q in d["locus"]]); le = np.array([complex(q["re"], q["im"]) for q in d["locus"]])
     th = np.linspace(0.0, 2.0 * np.pi, 720)
     for ax in (axc, axd):
         ax.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
+    if rnd:
+        axc.plot(sr * np.cos(th), sr * np.sin(th), color="0.3", lw=0.6, ls="--", label=f"disc of $A_0$ ($|\\mu|$ = {sr:g})")
     if fixed.size:
-        axc.scatter(fixed.real, fixed.imag, s=2.5, color="0.4", linewidths=0, label=f"{fixed.size} not moved by training")
-    axc.scatter(le.real, le.imag, c=cmap(norm(lx)), s=4, linewidths=0, label="the 3 moved by training")
+        axc.scatter(fixed.real, fixed.imag, s=2.5, color="0.4", linewidths=0, label="inside the disc ($W_{\\rm cl}$ at the samples)" if rnd else f"{fixed.size} not moved by training")
+    axc.scatter(le.real, le.imag, c=cmap(norm(lx)), s=4, linewidths=0, label="outside the disc" if rnd else "the 3 moved by training")
     R = max(1.12, float(np.max(np.abs(le))) + 0.06); axc.set_aspect("equal"); axc.set_xlim(-R, R); axc.set_ylim(-R, R)
     axc.set_xlabel("Re", labelpad=1); axc.set_ylabel("Im"); axc.legend(loc="lower left", **LEG); axc.text(0.02, 0.97, "(c)", transform=axc.transAxes, va="top", fontsize=9)
     axd.scatter(le.real, le.imag, c=cmap(norm(lx)), s=4, linewidths=0)
@@ -165,6 +170,8 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     axd.set_xlim(cx - 0.6 * span, cx + 0.6 * span); axd.set_ylim(cy - 0.6 * span, cy + 0.6 * span); axd.set_aspect("equal")
     axd.set_xlabel("Re", labelpad=1); axd.set_ylabel("Im"); axd.legend(loc="lower left", **LEG); axd.text(0.02, 0.97, "(d)", transform=axd.transAxes, va="top", fontsize=9)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm); sm.set_array([]); cb = fig.colorbar(sm, ax=axd, fraction=0.046, pad=0.04); cb.set_label(xlabel.split(" = ")[0] + ("$" if " = " in xlabel else ""), fontsize=7.5); cb.ax.tick_params(labelsize=7)
+    if rnd:
+        axa.set_title(f"control: random input layer (reservoir seed {rsv.get('seed')}; W_in dense uniform, column norm {rsv.get('gain'):g})", fontsize=8.5, pad=13)
     return fig
 
 
@@ -177,7 +184,7 @@ def main() -> int:
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5})
     out = figure_dir(args.out)
-    for name, d in (("line", line), ("gain", gain)):
+    for name, run, d in (("line", args.line, line), ("gain", args.gain, gain)):
         if d is None:
             continue
         if name == "line":
@@ -186,8 +193,8 @@ def main() -> int:
         else:
             fig = draw(d, None, "gain", r"feedback gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",), args)
         for ext in ("png", "pdf"):
-            fig.savefig(out / f"fig1_{name}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
-        plt.close(fig); print("saved", out / f"fig1_{name}.png", "| RC:", events_text(d["events"]))
+            fig.savefig(out / f"fig1_{Path(run).name}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+        plt.close(fig); print("saved", out / f"fig1_{Path(run).name}.png", "| RC:", events_text(d["events"]))
     return 0
 
 

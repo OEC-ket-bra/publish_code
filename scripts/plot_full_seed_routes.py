@@ -1,8 +1,10 @@
-"""The routes of a ``lorenz_full_observe_seed/seeds`` run (Fig. 1 over reservoir seeds): for the line (rho) and the gain (eps), one strip per seed of the
+"""The routes of the ``lorenz_full_seeds`` runs (Fig. 1 over reservoir seeds), one row of panels per run -- the analytic input layer
+(seeds) above its control with a random input layer (seeds_random): for the line (rho) and the gain (eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; marked on each strip the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
-read as the homoclinic explosion) and the points of transient chaos (pink, above).
-    python scripts/plot_full_seed_routes.py [--experiment lorenz_full_observe_seed/seeds]  ->  figures/<group>_seed/routes.png
+read as the homoclinic explosion) and the points of transient chaos (pink, above). A run without committed tables is skipped.
+    python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe_seed/seeds lorenz_full_observe_seed/seeds_random"]
+        ->  figures/<group>_seed/routes.png
 """
 
 from __future__ import annotations
@@ -46,14 +48,31 @@ def one_point_blips(flips):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--experiment", default="lorenz_full_observe_seed/seeds"); ap.add_argument("--truth", default="lorenz_full_observe/truth"); args = ap.parse_args()
-    d = read_json(OUTPUTS / args.experiment / "metrics" / "seeds.json"); seeds = d["seeds"]
+    ap = argparse.ArgumentParser(); ap.add_argument("--experiments", default="lorenz_full_observe_seed/seeds lorenz_full_observe_seed/seeds_random")
+    ap.add_argument("--truth", default="lorenz_full_observe/truth"); args = ap.parse_args()
+    runs = [(e, read_json(OUTPUTS / e / "metrics" / "seeds.json")) for e in args.experiments.split() if (OUTPUTS / e / "metrics" / "seeds.json").exists()]
     truth = read_json(OUTPUTS / args.truth / "metrics" / "events.json")
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    h = 0.3 * (len(seeds) + 2) + 1.2
-    fig, axes = plt.subplots(1, 2, figsize=(15, h), gridspec_kw={"width_ratios": [1.6, 1.0]})
+    hs = [0.3 * (len(d["seeds"]) + 2) + 0.6 for _, d in runs]
+    fig, axs = plt.subplots(len(runs), 2, figsize=(15, sum(hs) + 0.8), gridspec_kw={"width_ratios": [1.6, 1.0], "height_ratios": hs}, squeeze=False)
+    for (exp, d), axes in zip(runs, axs):
+        draw_run(axes, exp, d, truth)
+    for lab, c in LABEL_COLOURS.items():
+        axs[0, 0].plot([], [], "s", color=c, label=lab)
+    axs[0, 0].plot([], [], "s", color="#e67e22", label="period-k"); axs[0, 0].plot([], [], "s", color=TRANSIENT, label="transient chaos (4000 tu test)")
+    axs[0, 0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)"); axs[0, 0].plot([], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)")
+    axs[0, 0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
+    fig.legend(*axs[0, 0].get_legend_handles_labels(), fontsize=7.5, ncol=6, loc="lower center", **LEG)
+    fig.suptitle(f"Fig. 1 over {len(runs[0][1]['seeds'])} reservoir seeds (A_0, and with it W_in; nothing else): rank-1 label of measure_point along the sweep", fontsize=9.5)
+    fig.tight_layout(rect=(0, 0.6 / (sum(hs) + 0.8), 1, 0.985)); out = figure_dir(Path(runs[0][0]).parent) / "routes.png"; fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
+    return 0
+
+
+def draw_run(axes, exp, d, truth):
+    seeds = d["seeds"]; snap = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")
+    rnd = snap.get("methods", {}).get("line", {}).get("reservoir", {}).get("selection") == "random"; who = "random input layer (control)" if rnd else "analytic input layer"
     for ax, m in zip(axes, ("line", "gain")):
         rows = {r["seed"]: r for r in d["rows"] if r["method"] == m}
         xs = np.array(sorted({x for r in rows.values() for x, _ in r["events"]["labels"]})); step = float(np.min(np.diff(xs))) if xs.size > 1 else 1.0
@@ -70,19 +89,10 @@ def main() -> int:
                 ax.axvline(v, color="k", lw=0.8)
             for v in RHO_EVENTS:
                 ax.axvline(v, color="0.5", lw=0.6, ls="--")
-            ax.set_xlabel("rho(s)"); ax.set_title("line: the models at rho = 10 and 20 mixed; black = samples, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74", fontsize=8.5)
+            ax.set_xlabel("rho(s)"); ax.set_title(f"{who} -- line: the models at rho = 10 and 20 mixed; black = samples, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74", fontsize=8.5)
         else:
-            ax.axvline(1.0, color="k", lw=0.8); ax.set_xlabel("eps"); ax.set_title("gain: the rho = 20 model at feedback gain eps; black = eps 1", fontsize=8.5)
+            ax.axvline(1.0, color="k", lw=0.8); ax.set_xlabel("eps"); ax.set_title(f"{who} -- gain: the rho = 20 model at feedback gain eps; black = eps 1", fontsize=8.5)
         ax.set_yticks([]); ax.set_xlim(xs.min() - 0.12 * np.ptp(xs), xs.max() + 0.01 * np.ptp(xs)); ax.set_ylim(-0.8, len(seeds) + 0.8)
-    for lab, c in LABEL_COLOURS.items():
-        axes[0].plot([], [], "s", color=c, label=lab)
-    axes[0].plot([], [], "s", color="#e67e22", label="period-k"); axes[0].plot([], [], "s", color=TRANSIENT, label="transient chaos (4000 tu test)")
-    axes[0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)"); axes[0].plot([], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)")
-    axes[0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
-    fig.legend(*axes[0].get_legend_handles_labels(), fontsize=7.5, ncol=6, loc="lower center", **LEG)
-    fig.suptitle(f"Fig. 1 over {len(seeds)} reservoir seeds (A_0, and with it W_in's eigenvectors; nothing else): rank-1 label of measure_point along the sweep", fontsize=9.5)
-    fig.tight_layout(rect=(0, 0.06, 1, 0.97)); out = figure_dir(Path(args.experiment).parent) / "routes.png"; fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
-    return 0
 
 
 if __name__ == "__main__":

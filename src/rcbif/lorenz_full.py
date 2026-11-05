@@ -3,8 +3,9 @@
 * the target: sigma = 10, beta = 8/3, rho the parameter; the time-dt map of :mod:`rcbif.systems` (DOP853, dt = 0.02, two substeps);
 * the records: four orbits from next to the origin, (+-1, +-1, 0) and (+-1, +-1, 10), nothing discarded, warm-up 50 + 500 rows each
   (the departure from the unstable origin and the approach to the attractor; below the chaos the damped spirals onto C+-);
-* the reservoir: the common one (:func:`rcbif.preshape.build_symmetric`: symmetric A_0, N = 300, spectral radius 0.5; W_in on the
-  three eigenvectors of the most negative eigenvalues, one per coordinate, column norm = the input strength);
+* the reservoir: the common one (:func:`rcbif.preshape.build_symmetric`: symmetric A_0, N = 300, the spectral radius of the config
+  (0.1 in Fig. 1); W_in on the three eigenvectors of the most negative eigenvalues, one per coordinate, column norm = the input
+  strength; the control: a random W_in of the same column norm);
 * the readout: one least-squares fit over the rows of the four records (each driven from the zero state);
 * method 1, the line: the models of two samples rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.mixing.Loop`), read at
   rho(s) = rho_A + s (rho_B - rho_A);

@@ -58,7 +58,12 @@ class PreshapedReservoir:
         return np.asarray(w_out, float) @ self.q
 
     def moving_eigs(self, w_out):
-        """The three eigenvalues of A + W_in W_out that training moves: eig(R + C M)."""
+        """The eigenvalues of A + W_in W_out that training moves. For an input layer in an invariant subspace of A, the three of
+        eig(R + C M) (the other N - 3 stay where A has them). For the random input layer (``selection`` "random") no eigenvalue of A
+        stays put; the eigenvalues of the whole closed loop outside the disc of A_0 (|mu| > its spectral radius), by decreasing modulus."""
+        if self.cfg.get("selection") == "random":
+            mu = np.linalg.eigvals(self.a + self.w_in @ np.asarray(w_out, float)); disc = float(np.max(np.abs(self.lam0))) * (1.0 + 1e-6)
+            mu = mu[np.abs(mu) > disc]; return mu[np.argsort(-np.abs(mu), kind="stable")]
         return np.linalg.eigvals(self.r + self.c_in @ self.M(w_out))
 
     def save(self, fn):
@@ -85,11 +90,18 @@ def build_symmetric(seed, gain=1.0, n=300, sr=0.5, d_in=3, bias=0.01, selection=
     """The reservoir of the full-observation experiments: A = A_0 itself (no preshaping); W_in = gain * [v_1, v_2, v_3], the
     eigenvectors of the three most negative eigenvalues (``"low"``; ``"high"``: the three largest), one per observed coordinate
     (each column of norm ``gain``, the input strength; the series is in physical units). A Q = Q R holds exactly with
-    R = diag(lambda_1, lambda_2, lambda_3), so the closed loop A + W_in W_out moves only the three eigenvalues of R + C M."""
-    a0, lam, v, _ = symmetric_a0(seed, n, sr)
-    idx = [0, 1, 2] if selection == "low" else [n - 1, n - 2, n - 3]
+    R = diag(lambda_1, lambda_2, lambda_3), so the closed loop A + W_in W_out moves only the three eigenvalues of R + C M.
+    ``"random"`` is the control: the conventional dense input layer, uniform entries in [-1, 1] drawn from the second stream of the
+    seed (so W_in's seed is A_0's) with each column scaled to norm ``gain`` -- the same column norm, only the directions differ; Q is
+    then an orthonormal basis of the columns of W_in, not invariant under A, and the closed loop moves every eigenvalue."""
+    a0, lam, v, rng_in = symmetric_a0(seed, n, sr)
     if d_in != 3:
         raise ValueError("the full-observation input layer is one eigenvector per coordinate, d = 3")
+    if selection == "random":
+        w = rng_in.uniform(-1.0, 1.0, (n, d_in)); w_in = float(gain) * w / np.linalg.norm(w, axis=0, keepdims=True); q = np.linalg.qr(w_in)[0]
+        cfg = dict(seed=int(seed), n=n, sr=sr, d_in=d_in, gain=float(gain), bias=bias, selection=selection, kind="symmetric", eigenvalues=None)
+        return PreshapedReservoir(a=a0, w_in=w_in, b=bias * np.ones(n), q=q, cfg=cfg, lam0=lam, a0=a0)
+    idx = [0, 1, 2] if selection == "low" else [n - 1, n - 2, n - 3]
     q = v[:, idx]; w_in = float(gain) * q
     cfg = dict(seed=int(seed), n=n, sr=sr, d_in=d_in, gain=float(gain), bias=bias, selection=selection, kind="symmetric",
                eigenvalues=[float(lam[i]) for i in idx])
