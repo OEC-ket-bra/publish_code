@@ -40,7 +40,7 @@
     "workers": 16
   },
   "config_file": "configs/rossler_full_observe/diag_mixture.json",
-  "git_commit": "8c7067046031df4d6efdfd91f657dc799cbf562d",
+  "git_commit": "dfcd85cb91baa9e4cd93c590f7753ec4ec18a89e",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -66,7 +66,7 @@
     0.0
   ],
   "n_points": 201,
-  "workers": 4,
+  "workers": 16,
   "smoke": false,
   "vertices": [
     {
