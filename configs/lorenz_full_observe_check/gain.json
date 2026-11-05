@@ -6,7 +6,7 @@
   "reservoir": {
     "seed": 0,
     "n": 300,
-    "spectral_radius": 0.5,
+    "spectral_radius": 0.1,
     "selection": "low",
     "bias": 0.01
   },
@@ -15,7 +15,7 @@
     20.0
   ],
   "grid": {
-    "lo": 0.6,
+    "lo": 0.95,
     "hi": 1.15,
     "step": 0.01
   },

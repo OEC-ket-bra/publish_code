@@ -609,7 +609,9 @@ def full_events(rows, method):
 def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     """Lorenz fully observed along one axis: ``method`` line (the two samples' models mixed along rho), gain (the first sample's model at
     feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv, fixed_points.csv,
-    maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json; raw/tails.npz."""
+    maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the line and the gain spectrum.csv (the
+    reservoir's eigenvalues, flagged where the closed loop moves them) and records.csv (the records of the samples, the warm-up rows
+    flagged); raw/tails.npz."""
     g = cfg["grid"]; xs = np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
     if smoke:
         xs = xs[:: max(1, len(xs) // 10)][:10]
@@ -633,6 +635,11 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     out.write_csv("root_locus.csv", [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])])
     out.write_json("events.json", ev); np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
+    if cfg["method"] != "truth":                        # the reservoir's spectrum (flagged where the closed loop moves it) and the records it was trained on
+        a_eigs = np.linalg.eigvals(res.a); r_eigs = np.linalg.eigvals(res.r)
+        out.write_csv("spectrum.csv", [{"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)} for v in a_eigs])
+        out.write_csv("records.csv", [{"rho": float(rho), "start": k, "step": i, "warm": i < LF.RECORD["warm"], "x": float(u[i, 0]), "y": float(u[i, 1]), "z": float(u[i, 2])}
+                                      for rho in cfg["samples"] for k, u in enumerate(LF.records(float(rho))) for i in range(u.shape[0])])
     from collections import Counter
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
     print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
