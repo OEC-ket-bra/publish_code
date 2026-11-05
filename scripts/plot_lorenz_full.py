@@ -130,7 +130,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     if far:                                           # a far attractor or fixed point of the RC: marked at the top edge, not allowed to set the scale
         fx = sorted({x for x, _ in far}); fz = [z for _, z in far]
         axa.plot(fx, np.full(len(fx), 0.985 * ytop), "^", color="k", ms=3, label=f"RC: attractor above the axis ($z$ {min(fz):.0f}-{max(fz):.0f})")
-    axa.legend(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0), **LEG)
+    axa.legend(**(dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)) if method == "line" else dict(ncol=1, loc="upper right", bbox_to_anchor=(0.995, 0.93))), **LEG)   # clear of the data
     for v, lab in zip(samples, mark):
         axa.text(v, 1.0, lab, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=8)
     # (b) the three Lyapunov exponents

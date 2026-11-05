@@ -103,7 +103,9 @@ def draw(data, snap, i, lims, view=(24.0, -58.0)):
             ax3.text2D(0.5, 0.55 - 0.1 * zo, f"{who}: {p['label']}", transform=ax3.transAxes, ha="center", va="center", fontsize=11, color=cc)
     ax3.set_xlim(*xl); ax3.set_ylim(*yl); ax3.set_zlim(*zl); ax3.set_xlabel("$x$", labelpad=2); ax3.set_ylabel("$y$", labelpad=2); ax3.set_zlabel("$z$", labelpad=2)
     ax3.view_init(elev=view[0], azim=view[1]); ax3.tick_params(labelsize=7, pad=1); ax3.set_box_aspect((4.0, 4.0, 3.2), zoom=1.18)
-    ax3.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 0.97))
+    leg = ax3.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 0.97))
+    for h in leg.get_lines():
+        h.set_linewidth(2.0)                              # the orbits are drawn thin; their legend keys need not be
     ax3.set_title(f"target: {desc(t)}\nRC: {desc(m)}", fontsize=9.5, pad=0)
     # the first-return map of Barrio's section
     axr.plot([sl[0], sl[1]], [sl[0], sl[1]], color="0.8", lw=0.6)

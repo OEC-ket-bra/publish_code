@@ -74,7 +74,9 @@ def draw(run, truth, x, ctx):
         ax3.plot([r[0]], [r[1]], [r[2]], "o", color="k", mfc="k" if st else "none", mew=1.4, ms=7)
     ax3.plot([], [], "ko", mfc="k", ms=6, label="RC's $C_\\pm$: stable"); ax3.plot([], [], "ko", mfc="none", mew=1.4, ms=6, label="RC's $C_\\pm$: unstable")
     ax3.set_xlim(*xl); ax3.set_ylim(*yl); ax3.set_zlim(*zl); ax3.view_init(elev=VIEW[0], azim=VIEW[1]); ax3.set_box_aspect((1.0, 1.0, 1.0), zoom=1.15)
-    ax3.set_xlabel("$x$", labelpad=1); ax3.set_ylabel("$y$", labelpad=1); ax3.set_zlabel("$z$", labelpad=1); ax3.tick_params(labelsize=7, pad=0); ax3.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 1.0))
+    ax3.set_xlabel("$x$", labelpad=1); ax3.set_ylabel("$y$", labelpad=1); ax3.set_zlabel("$z$", labelpad=1); ax3.tick_params(labelsize=7, pad=0); leg = ax3.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 1.0))
+    for h in leg.get_lines():
+        h.set_linewidth(2.0)                              # the orbits are drawn thin; their legend keys need not be
     tl_ = ""
     if truth is not None:
         tp = next((q for q in truth["points"] if round(float(q["x"]), 6) == key), None); tl_ = f"target: {tp['label'] if tp else '-'};  "
