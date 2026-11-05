@@ -1,0 +1,18 @@
+{
+  "experiment": "rossler_full_observe/line_c4_truth",
+  "kind": "rossler_plane",
+  "model": "truth",
+  "description": "the horizontal line c = 4 of the Rossler (a, c) plane, a 0.02 ... 0.40 (191 points, step 0.002): the target",
+  "path": {
+    "start": [
+      0.02,
+      4.0
+    ],
+    "end": [
+      0.4,
+      4.0
+    ],
+    "n": 191
+  },
+  "workers": 16
+}

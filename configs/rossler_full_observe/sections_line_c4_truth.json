@@ -1,0 +1,9 @@
+{
+  "experiment": "rossler_full_observe/sections_line_c4_truth",
+  "kind": "rossler_sections",
+  "of": "rossler_full_observe/line_c4_truth",
+  "description": "the long sections, extrema counts (spiral / screw / funnel) and orbit tails of every point of rossler_full_observe/line_c4_truth (the animated line)",
+  "points": "all",
+  "tail": 4000,
+  "workers": 16
+}

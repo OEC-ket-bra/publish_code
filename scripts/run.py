@@ -481,42 +481,48 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 
 
 def _job_sections_loop(spec):
-    cfg, a, c, end = spec
-    _init_triangle(cfg); xs, ys = RP.loop_sections(_T["tri"].loop(a, c), end, a, c)
+    cfg, a, c, end, tail = spec
+    _init_triangle(cfg); xs, ys, tl = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, tail=tail)
     if xs is None:
-        return {"a": a, "c": c, "kind_y": "diverged"}, None, None
-    return {"a": a, "c": c, **RP.section_row(xs, ys)}, xs.astype(np.float32), ys.astype(np.float32)
+        return {"a": a, "c": c, "kind_y": "diverged"}, None, None, None
+    return {"a": a, "c": c, **RP.section_row(xs, ys)}, xs.astype(np.float32), ys.astype(np.float32), (None if tl is None else tl.astype(np.float32))
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
-    """The long sections of every chaotic or unresolved point of a plane (or path) experiment ``of``, and the extrema counts of their
-    first-return maps (x maxima; Barrio's section -y at x = x_P2, dx/dt > 0): spiral / screw / funnel / banded. The target is integrated
-    from the rank-1 attractor's end state as one batch (2000 x maxima per point, at most 15000 tu, 500 tu discarded); the mixture's loop
-    runs 250000 steps from its end state (the first 10000 dropped)."""
+    """The long sections of every chaotic or unresolved point of a plane (or path) experiment ``of`` (``points: all``: of every point
+    with an end state), and the extrema counts of their first-return maps (x maxima; Barrio's section -y at x = x_P2, dx/dt > 0): spiral /
+    screw / funnel / banded. The target is integrated from the rank-1 attractor's end state as one batch (2000 x maxima per point, at most
+    15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000 dropped). With ``tail`` (steps)
+    the orbit's last states go to raw/sections.npz too (tail_<index>; the animated line)."""
     src = OUTPUTS / cfg["of"]; rows = list(csv_rows(src / "metrics" / "plane.csv")); snap = json.load(open(src / "metrics" / "config_snapshot.json", encoding="utf-8"))
-    z = np.load(src / "raw" / "attractors.npz"); model = snap["config"].get("model", "truth")
-    sel = [r for r in rows if r["label"] in ("chaotic", "unresolved") and f"end_{int(r['index']):05d}" in z.files]
+    z = np.load(src / "raw" / "attractors.npz"); model = snap["config"].get("model", "truth"); tail = int(cfg.get("tail", 0))
+    every = cfg.get("points", "chaotic") == "all"
+    sel = [r for r in rows if (every or r["label"] in ("chaotic", "unresolved")) and f"end_{int(r['index']):05d}" in z.files]
     if smoke:
         sel = sel[:6]
-    out.snapshot(cfg, {"of": cfg["of"], "model": model, "n_points": len(sel), "eta": RP.ETA, "workers": workers, "smoke": smoke})
-    print(f"sections of {cfg['of']} ({model}): {len(sel)} chaotic / unresolved points", flush=True); t0 = time.time(); res, raws = [], {}
+    out.snapshot(cfg, {"of": cfg["of"], "model": model, "n_points": len(sel), "points": "all" if every else "chaotic / unresolved", "tail": tail, "eta": RP.ETA, "workers": workers, "smoke": smoke})
+    print(f"sections of {cfg['of']} ({model}): {len(sel)} {'points' if every else 'chaotic / unresolved points'}", flush=True); t0 = time.time(); res, raws = [], {}
     if model == "truth":
         a = np.array([float(r["a"]) for r in sel]); c = np.array([float(r["c"]) for r in sel]); st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
         for lo in range(0, len(sel), 500):                                  # batches of 500 points
-            xs, ys, dead = RP.truth_sections(a[lo: lo + 500], c[lo: lo + 500], st[lo: lo + 500])
+            xs, ys, dead, tails = RP.truth_sections(a[lo: lo + 500], c[lo: lo + 500], st[lo: lo + 500], tail=tail)
             for i in range(len(xs)):
                 k = lo + i; r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
                 r.update({"kind_y": "escaped"} if dead[i] else RP.section_row(xs[i], ys[i])); res.append(r)
                 raws[f"x_{int(sel[k]['index']):05d}"] = xs[i].astype(np.float32); raws[f"y_{int(sel[k]['index']):05d}"] = ys[i].astype(np.float32)
+                if tails is not None and not dead[i]:
+                    raws[f"tail_{int(sel[k]['index']):05d}"] = tails[i].astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
     else:
         cfg_m = dict(snap["config"])
         with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg_m,)) as ex:
-            jobs = [(cfg_m, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"]) for r in sel]
-            for k, (row, xs, ys) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
+            jobs = [(cfg_m, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"], tail) for r in sel]
+            for k, (row, xs, ys, tl) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
                 row["index"] = int(sel[k]["index"]); res.append(row)
                 if xs is not None:
                     raws[f"x_{row['index']:05d}"] = xs; raws[f"y_{row['index']:05d}"] = ys
+                if tl is not None:
+                    raws[f"tail_{row['index']:05d}"] = tl
                 if (k + 1) % 200 == 0 or k + 1 == len(sel):
                     print(f"  {k + 1}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
     out.write_csv("sections.csv", res); np.savez_compressed(out.raw / "sections.npz", **raws)
