@@ -1,23 +1,23 @@
 {
   "config": {
-    "experiment": "rossler_ac_sections_plane_truth",
+    "experiment": "rossler_full_observe/sections_plane_truth",
     "kind": "rossler_sections",
-    "of": "rossler_ac_plane_truth",
-    "description": "the long sections and extrema counts (spiral / screw / funnel) of the chaotic and unresolved points of rossler_ac_plane_truth",
+    "of": "rossler_full_observe/plane_truth",
+    "description": "the long sections and extrema counts (spiral / screw / funnel) of the chaotic and unresolved points of rossler_full_observe/plane_truth",
     "workers": 16
   },
-  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_sections_plane_truth.json",
-  "git_commit": "5d9928d60a8ee0fd93efaf19b5b46010d3e71105",
+  "config_file": "configs/rossler_full_observe/sections_plane_truth.json",
+  "git_commit": "f1f1a598f1eb42782bfc2823d87c0880d0de9417",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
     "platform": "Windows-11-10.0.26200-SP0"
   },
-  "of": "rossler_ac_plane_truth",
+  "of": "rossler_full_observe/plane_truth",
   "model": "truth",
-  "n_points": 1943,
+  "n_points": 1416,
   "eta": 0.01,
-  "workers": 1,
+  "workers": 16,
   "smoke": false
 }
