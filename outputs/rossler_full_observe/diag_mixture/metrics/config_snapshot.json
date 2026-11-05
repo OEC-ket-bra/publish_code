@@ -1,13 +1,13 @@
 {
   "config": {
-    "experiment": "rossler_ac_diag_mixture",
+    "experiment": "rossler_full_observe/diag_mixture",
     "kind": "rossler_plane",
     "model": "mixture",
     "description": "the diagonal of TA: from the vertex (0.12, 2) through the textbook point (0.2, 5.7) to c = 12, the mixture of TA (201 points)",
     "reservoir": {
       "seed": 0,
       "n": 300,
-      "spectral_radius": 0.5,
+      "spectral_radius": 0.1,
       "selection": "low",
       "bias": 0.01
     },
@@ -39,8 +39,8 @@
     },
     "workers": 16
   },
-  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_diag_mixture.json",
-  "git_commit": "7dc92e05bf9282e6b3a4703089291bac267cef80",
+  "config_file": "configs/rossler_full_observe/diag_mixture.json",
+  "git_commit": "8c7067046031df4d6efdfd91f657dc799cbf562d",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -72,19 +72,19 @@
     {
       "a": 0.12,
       "c": 2.0,
-      "fit": 1.4709275639971522e-10,
+      "fit": 4.854980371814541e-10,
       "reach": 6.029499900840335
     },
     {
       "a": 0.35,
       "c": 2.0,
-      "fit": 3.435840277561851e-10,
+      "fit": 4.0404960848720524e-10,
       "reach": 10.990815493805881
     },
     {
       "a": 0.12,
       "c": 7.0,
-      "fit": 3.4529233600181955e-10,
+      "fit": 1.2609924249748418e-10,
       "reach": 21.16978968013416
     }
   ],
