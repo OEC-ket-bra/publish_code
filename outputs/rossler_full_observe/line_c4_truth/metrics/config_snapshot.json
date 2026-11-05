@@ -1,0 +1,49 @@
+{
+  "config": {
+    "experiment": "rossler_full_observe/line_c4_truth",
+    "kind": "rossler_plane",
+    "model": "truth",
+    "description": "the horizontal line c = 4 of the Rossler (a, c) plane, a 0.02 ... 0.40 (191 points, step 0.002): the target",
+    "path": {
+      "start": [
+        0.02,
+        4.0
+      ],
+      "end": [
+        0.4,
+        4.0
+      ],
+      "n": 191
+    },
+    "workers": 16
+  },
+  "config_file": "configs/rossler_full_observe/line_c4_truth.json",
+  "git_commit": "91de463d14f0c85e4fc305310fb045673d7df787",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "lambda1_gate": 0.071589,
+  "windows": {
+    "rollout_steps": 15231,
+    "rollout_transient": 7616,
+    "le_steps": 20309,
+    "max_extensions": 3
+  },
+  "record": {
+    "warm": 100,
+    "rows": 6000,
+    "check": 6000
+  },
+  "dt": 0.05,
+  "start": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "n_points": 191,
+  "workers": 16,
+  "smoke": false
+}
