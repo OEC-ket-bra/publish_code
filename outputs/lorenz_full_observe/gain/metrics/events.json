@@ -1,600 +1,32 @@
 {
-  "origin_unstable": 0.88,
-  "mirror_pair_from": 0.88,
+  "origin_unstable": null,
+  "mirror_pair_from": 0.95,
   "hopf_C+": [
-    1.0048
+    1.0052
   ],
   "hopf_C-": [
-    1.0042
+    1.0049
   ],
   "hopf": [
-    1.0042,
-    1.0048
+    1.0049,
+    1.0052
   ],
   "chaos_from": 1.005,
-  "leaves_from": 1.035,
+  "leaves_from": null,
   "homoclinic": [
     [
-      0.99,
-      0.9925
-    ],
-    [
-      1.0025,
-      1.0125
-    ],
-    [
-      1.0125,
-      1.02
+      0.9875,
+      0.99
     ]
   ],
   "transient_chaos": [
     [
-      1.0025,
-      180.0,
-      270.0
+      1.04,
+      3910.0,
+      3910.0
     ]
   ],
   "labels": [
-    [
-      0.6,
-      "fixed point"
-    ],
-    [
-      0.6025,
-      "fixed point"
-    ],
-    [
-      0.605,
-      "fixed point"
-    ],
-    [
-      0.6075,
-      "fixed point"
-    ],
-    [
-      0.61,
-      "fixed point"
-    ],
-    [
-      0.6125,
-      "fixed point"
-    ],
-    [
-      0.615,
-      "fixed point"
-    ],
-    [
-      0.6175,
-      "fixed point"
-    ],
-    [
-      0.62,
-      "fixed point"
-    ],
-    [
-      0.6225,
-      "fixed point"
-    ],
-    [
-      0.625,
-      "fixed point"
-    ],
-    [
-      0.6275,
-      "fixed point"
-    ],
-    [
-      0.63,
-      "fixed point"
-    ],
-    [
-      0.6325,
-      "fixed point"
-    ],
-    [
-      0.635,
-      "fixed point"
-    ],
-    [
-      0.6375,
-      "fixed point"
-    ],
-    [
-      0.64,
-      "fixed point"
-    ],
-    [
-      0.6425,
-      "fixed point"
-    ],
-    [
-      0.645,
-      "fixed point"
-    ],
-    [
-      0.6475,
-      "fixed point"
-    ],
-    [
-      0.65,
-      "fixed point"
-    ],
-    [
-      0.6525,
-      "fixed point"
-    ],
-    [
-      0.655,
-      "fixed point"
-    ],
-    [
-      0.6575,
-      "fixed point"
-    ],
-    [
-      0.66,
-      "fixed point"
-    ],
-    [
-      0.6625,
-      "fixed point"
-    ],
-    [
-      0.665,
-      "fixed point"
-    ],
-    [
-      0.6675,
-      "fixed point"
-    ],
-    [
-      0.67,
-      "fixed point"
-    ],
-    [
-      0.6725,
-      "fixed point"
-    ],
-    [
-      0.675,
-      "fixed point"
-    ],
-    [
-      0.6775,
-      "fixed point"
-    ],
-    [
-      0.68,
-      "fixed point"
-    ],
-    [
-      0.6825,
-      "fixed point"
-    ],
-    [
-      0.685,
-      "fixed point"
-    ],
-    [
-      0.6875,
-      "fixed point"
-    ],
-    [
-      0.69,
-      "fixed point"
-    ],
-    [
-      0.6925,
-      "fixed point"
-    ],
-    [
-      0.695,
-      "fixed point"
-    ],
-    [
-      0.6975,
-      "fixed point"
-    ],
-    [
-      0.7,
-      "fixed point"
-    ],
-    [
-      0.7025,
-      "fixed point"
-    ],
-    [
-      0.705,
-      "fixed point"
-    ],
-    [
-      0.7075,
-      "fixed point"
-    ],
-    [
-      0.71,
-      "fixed point"
-    ],
-    [
-      0.7125,
-      "fixed point"
-    ],
-    [
-      0.715,
-      "fixed point"
-    ],
-    [
-      0.7175,
-      "fixed point"
-    ],
-    [
-      0.72,
-      "fixed point"
-    ],
-    [
-      0.7225,
-      "fixed point"
-    ],
-    [
-      0.725,
-      "fixed point"
-    ],
-    [
-      0.7275,
-      "fixed point"
-    ],
-    [
-      0.73,
-      "fixed point"
-    ],
-    [
-      0.7325,
-      "fixed point"
-    ],
-    [
-      0.735,
-      "fixed point"
-    ],
-    [
-      0.7375,
-      "fixed point"
-    ],
-    [
-      0.74,
-      "fixed point"
-    ],
-    [
-      0.7425,
-      "fixed point"
-    ],
-    [
-      0.745,
-      "fixed point"
-    ],
-    [
-      0.7475,
-      "fixed point"
-    ],
-    [
-      0.75,
-      "fixed point"
-    ],
-    [
-      0.7525,
-      "fixed point"
-    ],
-    [
-      0.755,
-      "fixed point"
-    ],
-    [
-      0.7575,
-      "fixed point"
-    ],
-    [
-      0.76,
-      "fixed point"
-    ],
-    [
-      0.7625,
-      "fixed point"
-    ],
-    [
-      0.765,
-      "fixed point"
-    ],
-    [
-      0.7675,
-      "fixed point"
-    ],
-    [
-      0.77,
-      "fixed point"
-    ],
-    [
-      0.7725,
-      "fixed point"
-    ],
-    [
-      0.775,
-      "fixed point"
-    ],
-    [
-      0.7775,
-      "fixed point"
-    ],
-    [
-      0.78,
-      "fixed point"
-    ],
-    [
-      0.7825,
-      "fixed point"
-    ],
-    [
-      0.785,
-      "fixed point"
-    ],
-    [
-      0.7875,
-      "fixed point"
-    ],
-    [
-      0.79,
-      "fixed point"
-    ],
-    [
-      0.7925,
-      "fixed point"
-    ],
-    [
-      0.795,
-      "fixed point"
-    ],
-    [
-      0.7975,
-      "fixed point"
-    ],
-    [
-      0.8,
-      "fixed point"
-    ],
-    [
-      0.8025,
-      "fixed point"
-    ],
-    [
-      0.805,
-      "fixed point"
-    ],
-    [
-      0.8075,
-      "fixed point"
-    ],
-    [
-      0.81,
-      "fixed point"
-    ],
-    [
-      0.8125,
-      "fixed point"
-    ],
-    [
-      0.815,
-      "fixed point"
-    ],
-    [
-      0.8175,
-      "fixed point"
-    ],
-    [
-      0.82,
-      "fixed point"
-    ],
-    [
-      0.8225,
-      "fixed point"
-    ],
-    [
-      0.825,
-      "fixed point"
-    ],
-    [
-      0.8275,
-      "fixed point"
-    ],
-    [
-      0.83,
-      "fixed point"
-    ],
-    [
-      0.8325,
-      "fixed point"
-    ],
-    [
-      0.835,
-      "fixed point"
-    ],
-    [
-      0.8375,
-      "fixed point"
-    ],
-    [
-      0.84,
-      "fixed point"
-    ],
-    [
-      0.8425,
-      "fixed point"
-    ],
-    [
-      0.845,
-      "fixed point"
-    ],
-    [
-      0.8475,
-      "fixed point"
-    ],
-    [
-      0.85,
-      "fixed point"
-    ],
-    [
-      0.8525,
-      "fixed point"
-    ],
-    [
-      0.855,
-      "fixed point"
-    ],
-    [
-      0.8575,
-      "fixed point"
-    ],
-    [
-      0.86,
-      "fixed point"
-    ],
-    [
-      0.8625,
-      "fixed point"
-    ],
-    [
-      0.865,
-      "fixed point"
-    ],
-    [
-      0.8675,
-      "fixed point"
-    ],
-    [
-      0.87,
-      "fixed point"
-    ],
-    [
-      0.8725,
-      "fixed point"
-    ],
-    [
-      0.875,
-      "fixed point"
-    ],
-    [
-      0.8775,
-      "fixed point"
-    ],
-    [
-      0.88,
-      "fixed point"
-    ],
-    [
-      0.8825,
-      "fixed point"
-    ],
-    [
-      0.885,
-      "fixed point"
-    ],
-    [
-      0.8875,
-      "fixed point"
-    ],
-    [
-      0.89,
-      "fixed point"
-    ],
-    [
-      0.8925,
-      "fixed point"
-    ],
-    [
-      0.895,
-      "fixed point"
-    ],
-    [
-      0.8975,
-      "fixed point"
-    ],
-    [
-      0.9,
-      "fixed point"
-    ],
-    [
-      0.9025,
-      "fixed point"
-    ],
-    [
-      0.905,
-      "fixed point"
-    ],
-    [
-      0.9075,
-      "fixed point"
-    ],
-    [
-      0.91,
-      "fixed point"
-    ],
-    [
-      0.9125,
-      "fixed point"
-    ],
-    [
-      0.915,
-      "fixed point"
-    ],
-    [
-      0.9175,
-      "fixed point"
-    ],
-    [
-      0.92,
-      "fixed point"
-    ],
-    [
-      0.9225,
-      "fixed point"
-    ],
-    [
-      0.925,
-      "fixed point"
-    ],
-    [
-      0.9275,
-      "fixed point"
-    ],
-    [
-      0.93,
-      "fixed point"
-    ],
-    [
-      0.9325,
-      "fixed point"
-    ],
-    [
-      0.935,
-      "fixed point"
-    ],
-    [
-      0.9375,
-      "fixed point"
-    ],
-    [
-      0.94,
-      "fixed point"
-    ],
-    [
-      0.9425,
-      "fixed point"
-    ],
-    [
-      0.945,
-      "fixed point"
-    ],
-    [
-      0.9475,
-      "fixed point"
-    ],
     [
       0.95,
       "fixed point"
@@ -721,7 +153,7 @@
     ],
     [
       1.0275,
-      "chaotic"
+      "period-6"
     ],
     [
       1.03,
@@ -729,196 +161,196 @@
     ],
     [
       1.0325,
-      "period-1"
+      "chaotic"
     ],
     [
       1.035,
-      "diverged"
+      "chaotic"
     ],
     [
       1.0375,
-      "diverged"
+      "chaotic"
     ],
     [
       1.04,
-      "diverged"
+      "period-2"
     ],
     [
       1.0425,
-      "diverged"
+      "period-2"
     ],
     [
       1.045,
-      "diverged"
+      "period-1"
     ],
     [
       1.0475,
-      "diverged"
+      "fixed point"
     ],
     [
       1.05,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0525,
-      "diverged"
+      "fixed point"
     ],
     [
       1.055,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0575,
-      "diverged"
+      "fixed point"
     ],
     [
       1.06,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0625,
-      "diverged"
+      "fixed point"
     ],
     [
       1.065,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0675,
-      "diverged"
+      "fixed point"
     ],
     [
       1.07,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0725,
-      "diverged"
+      "fixed point"
     ],
     [
       1.075,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0775,
-      "diverged"
+      "fixed point"
     ],
     [
       1.08,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0825,
-      "diverged"
+      "fixed point"
     ],
     [
       1.085,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0875,
-      "diverged"
+      "fixed point"
     ],
     [
       1.09,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0925,
-      "diverged"
+      "fixed point"
     ],
     [
       1.095,
-      "diverged"
+      "fixed point"
     ],
     [
       1.0975,
-      "diverged"
+      "fixed point"
     ],
     [
       1.1,
-      "diverged"
+      "fixed point"
     ],
     [
       1.1025,
-      "diverged"
+      "fixed point"
     ],
     [
       1.105,
-      "diverged"
+      "fixed point"
     ],
     [
       1.1075,
-      "diverged"
+      "fixed point"
     ],
     [
       1.11,
-      "diverged"
+      "fixed point"
     ],
     [
       1.1125,
-      "diverged"
+      "fixed point"
     ],
     [
       1.115,
-      "diverged"
+      "fixed point"
     ],
     [
       1.1175,
-      "diverged"
+      "unresolved"
     ],
     [
       1.12,
-      "diverged"
+      "unresolved"
     ],
     [
       1.1225,
-      "diverged"
+      "unresolved"
     ],
     [
       1.125,
-      "diverged"
+      "unresolved"
     ],
     [
       1.1275,
-      "diverged"
+      "unresolved"
     ],
     [
       1.13,
-      "diverged"
+      "unresolved"
     ],
     [
       1.1325,
-      "diverged"
+      "unresolved"
     ],
     [
       1.135,
-      "diverged"
+      "unresolved"
     ],
     [
       1.1375,
-      "diverged"
+      "unresolved"
     ],
     [
       1.14,
-      "diverged"
+      "unresolved"
     ],
     [
       1.1425,
-      "diverged"
+      "unresolved"
     ],
     [
       1.145,
-      "diverged"
+      "unresolved"
     ],
     [
       1.1475,
-      "diverged"
+      "unresolved"
     ],
     [
       1.15,
-      "diverged"
+      "unresolved"
     ]
   ],
-  "seconds": 109.8
+  "seconds": 106.1
 }

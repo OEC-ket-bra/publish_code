@@ -1,13 +1,13 @@
 {
   "config": {
-    "experiment": "lorenz_full_gain",
+    "experiment": "lorenz_full_observe/gain",
     "kind": "lorenz_full",
     "method": "gain",
     "description": "Lorenz fully observed: the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
     "reservoir": {
       "seed": 0,
       "n": 300,
-      "spectral_radius": 0.5,
+      "spectral_radius": 0.1,
       "selection": "low",
       "bias": 0.01
     },
@@ -16,7 +16,7 @@
       20.0
     ],
     "grid": {
-      "lo": 0.6,
+      "lo": 0.95,
       "hi": 1.15,
       "step": 0.0025
     },
@@ -28,8 +28,8 @@
     "transient_check_tu": 4000.0,
     "workers": 12
   },
-  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/lorenz_full_gain.json",
-  "git_commit": "4d953cc96500067f20963203ea4538e7e500cf7d",
+  "config_file": "configs/lorenz_full_observe/gain.json",
+  "git_commit": "6cf33c1a92752896a6a11afc2c0ade9f601ef7e7",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -72,27 +72,27 @@
   "dt": 0.02,
   "checks": {
     "20": {
-      "fit": 5.5845158188879406e-11,
+      "fit": 8.996272342209102e-11,
       "reach": 35.1395235920177
     }
   },
   "reservoir": {
     "seed": 0,
     "n": 300,
-    "sr": 0.5,
+    "sr": 0.1,
     "d_in": 3,
     "gain": 0.1,
     "bias": 0.01,
     "selection": "low",
     "kind": "symmetric",
     "eigenvalues": [
-      -0.4976228380259901,
-      -0.4825615949409438,
-      -0.474738642027117
+      -0.09952456760519802,
+      -0.09651231898818877,
+      -0.0949477284054234
     ]
   },
   "transient_steps": 200000,
-  "n_points": 221,
+  "n_points": 81,
   "workers": 4,
   "smoke": false
 }

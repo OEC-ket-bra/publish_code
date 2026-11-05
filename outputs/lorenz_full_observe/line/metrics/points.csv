@@ -1,452 +1,452 @@
 x,label,period,lambda1,lambda2,lambda3,rank2_label,n_attractors,n_starts,n_diverged,n_saturated,transient_chaos,transient_lifetime_median,transient_lifetime_max,transient_lands_on,seconds
-0.0,fixed point,0,nan,nan,nan,,1,40,31,0,False,,,,5.5
-0.1,fixed point,0,nan,nan,nan,,1,34,25,0,False,,,,6.2
-0.2,fixed point,0,nan,nan,nan,,1,34,25,0,False,,,,5.5
-0.3,fixed point,0,nan,nan,nan,,1,34,25,0,False,,,,5.2
-0.4,fixed point,0,nan,nan,nan,,1,40,28,0,False,,,,6.0
-0.5,fixed point,0,nan,nan,nan,,1,34,25,0,False,,,,6.0
-0.6,fixed point,0,nan,nan,nan,,1,28,19,0,False,,,,5.2
-0.7,fixed point,0,nan,nan,nan,,1,40,29,0,False,,,,6.6
-0.8,fixed point,0,nan,nan,nan,,1,34,24,0,False,,,,4.8
-0.9,fixed point,0,nan,nan,nan,,1,40,27,0,False,,,,6.0
-1.0,fixed point,0,nan,nan,nan,,1,40,30,0,False,,,,6.3
-1.1,fixed point,0,nan,nan,nan,fixed point,3,34,24,0,False,,,,5.6
-1.2,fixed point,0,nan,nan,nan,fixed point,2,42,30,0,False,,,,6.5
-1.3,fixed point,0,nan,nan,nan,fixed point,2,36,23,0,False,,,,6.6
-1.4,fixed point,0,nan,nan,nan,fixed point,2,48,33,0,False,,,,6.7
-1.5,fixed point,0,nan,nan,nan,fixed point,2,42,32,0,False,,,,6.6
-1.6,fixed point,0,nan,nan,nan,fixed point,2,42,32,0,False,,,,6.2
-1.7,fixed point,0,nan,nan,nan,fixed point,2,36,25,0,False,,,,5.9
-1.8,fixed point,0,nan,nan,nan,fixed point,2,48,32,0,False,,,,7.3
-1.9,fixed point,0,nan,nan,nan,fixed point,2,42,26,0,False,,,,6.8
-2.0,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,6.9
-2.1,fixed point,0,nan,nan,nan,fixed point,2,48,34,0,False,,,,6.4
-2.2,fixed point,0,nan,nan,nan,fixed point,2,42,28,0,False,,,,6.6
-2.3,fixed point,0,nan,nan,nan,fixed point,2,42,26,0,False,,,,7.2
-2.4,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,6.5
-2.5,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,6.3
-2.6,fixed point,0,nan,nan,nan,fixed point,2,36,26,0,False,,,,6.8
-2.7,fixed point,0,nan,nan,nan,fixed point,2,36,26,0,False,,,,6.4
-2.8,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,5.9
-2.9,fixed point,0,nan,nan,nan,fixed point,2,36,23,0,False,,,,6.2
-3.0,fixed point,0,nan,nan,nan,fixed point,2,36,23,0,False,,,,6.3
-3.1,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,5.6
-3.2,fixed point,0,nan,nan,nan,fixed point,2,42,26,0,False,,,,6.0
-3.3,fixed point,0,nan,nan,nan,fixed point,2,36,23,0,False,,,,5.7
-3.4,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,6.6
-3.5,fixed point,0,nan,nan,nan,fixed point,2,36,26,0,False,,,,5.4
-3.6,fixed point,0,nan,nan,nan,fixed point,2,36,26,0,False,,,,6.3
-3.7,fixed point,0,nan,nan,nan,fixed point,2,42,32,0,False,,,,6.7
-3.8,fixed point,0,nan,nan,nan,fixed point,2,30,20,0,False,,,,5.7
-3.9,fixed point,0,nan,nan,nan,fixed point,2,42,29,0,False,,,,6.2
-4.0,fixed point,0,nan,nan,nan,fixed point,2,36,23,0,False,,,,6.4
-4.1,fixed point,0,nan,nan,nan,fixed point,2,46,35,0,False,,,,6.4
-4.2,fixed point,0,nan,nan,nan,fixed point,2,34,21,0,False,,,,6.1
-4.3,fixed point,0,nan,nan,nan,fixed point,2,40,30,0,False,,,,5.8
-4.4,fixed point,0,nan,nan,nan,fixed point,2,40,27,0,False,,,,6.7
-4.5,fixed point,0,nan,nan,nan,fixed point,2,46,33,0,False,,,,6.8
-4.6,fixed point,0,nan,nan,nan,fixed point,2,46,30,0,False,,,,7.4
-4.7,fixed point,0,nan,nan,nan,fixed point,2,40,27,0,False,,,,6.3
-4.8,fixed point,0,nan,nan,nan,fixed point,2,54,35,0,False,,,,7.4
-4.9,fixed point,0,nan,nan,nan,fixed point,2,36,23,0,False,,,,6.2
-5.0,fixed point,0,nan,nan,nan,fixed point,2,30,20,0,False,,,,5.5
-5.1,fixed point,0,nan,nan,nan,fixed point,2,30,16,0,False,,,,5.2
-5.2,fixed point,0,nan,nan,nan,fixed point,2,36,24,0,False,,,,6.1
-5.3,fixed point,0,nan,nan,nan,fixed point,2,34,23,0,False,,,,6.6
-5.4,fixed point,0,nan,nan,nan,fixed point,2,24,14,0,False,,,,5.5
-5.5,fixed point,0,nan,nan,nan,fixed point,2,24,14,0,False,,,,5.2
-5.6,fixed point,0,nan,nan,nan,fixed point,2,34,21,0,False,,,,5.9
-5.7,fixed point,0,nan,nan,nan,fixed point,2,24,11,0,False,,,,4.9
-5.8,fixed point,0,nan,nan,nan,fixed point,2,18,8,0,False,,,,4.5
-5.9,fixed point,0,nan,nan,nan,fixed point,2,24,11,0,False,,,,4.9
-6.0,fixed point,0,nan,nan,nan,fixed point,2,18,7,0,False,,,,4.5
-6.1,fixed point,0,nan,nan,nan,fixed point,2,24,11,0,False,,,,6.0
-6.2,fixed point,0,nan,nan,nan,fixed point,2,18,7,0,False,,,,4.7
-6.3,fixed point,0,nan,nan,nan,fixed point,2,18,8,0,False,,,,4.9
-6.4,fixed point,0,nan,nan,nan,fixed point,2,18,8,0,False,,,,4.8
-6.5,fixed point,0,nan,nan,nan,fixed point,2,24,14,0,False,,,,5.0
-6.6,fixed point,0,nan,nan,nan,fixed point,2,30,20,0,False,,,,4.7
-6.7,fixed point,0,nan,nan,nan,fixed point,2,24,14,0,False,,,,4.9
-6.8,fixed point,0,nan,nan,nan,fixed point,2,30,19,0,False,,,,5.5
-6.9,fixed point,0,nan,nan,nan,fixed point,2,18,6,0,False,,,,4.8
-7.0,fixed point,0,nan,nan,nan,fixed point,2,18,7,0,False,,,,5.0
-7.1,fixed point,0,nan,nan,nan,fixed point,2,18,8,0,False,,,,5.2
-7.2,fixed point,0,nan,nan,nan,fixed point,2,18,7,0,False,,,,4.8
-7.3,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,5.2
-7.4,fixed point,0,nan,nan,nan,fixed point,2,18,7,0,False,,,,4.8
-7.5,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,4.2
-7.6,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,5.4
-7.7,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,4.4
-7.8,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,5.3
-7.9,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,4.9
-8.0,fixed point,0,nan,nan,nan,fixed point,2,18,6,0,False,,,,4.8
-8.1,fixed point,0,nan,nan,nan,fixed point,2,18,6,0,False,,,,4.4
-8.2,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,4.5
-8.3,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,4.3
-8.4,fixed point,0,nan,nan,nan,fixed point,2,18,2,0,False,,,,3.8
-8.5,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,4.6
-8.6,fixed point,0,nan,nan,nan,fixed point,2,18,2,0,False,,,,4.7
-8.7,fixed point,0,nan,nan,nan,fixed point,2,18,2,0,False,,,,5.1
-8.8,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,4.4
-8.9,fixed point,0,nan,nan,nan,fixed point,2,18,2,0,False,,,,3.8
-9.0,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,4.0
-9.1,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,4.3
-9.2,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,3.6
-9.3,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.0
-9.4,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,4.2
-9.5,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,3.9
-9.6,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.3
-9.7,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.4
-9.8,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.3
-9.9,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.2
-10.0,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,3.7
-10.1,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,3.9
-10.2,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,4.2
-10.3,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,3.6
-10.4,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.2
-10.5,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.1
-10.6,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.6
-10.7,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.0
-10.8,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.0
-10.9,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.0
-11.0,fixed point,0,nan,nan,nan,fixed point,2,14,1,0,False,,,,3.7
-11.1,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.3
-11.2,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.2
-11.3,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.4
-11.4,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.7
-11.5,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.6
-11.6,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,5.2
-11.7,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-11.8,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,4.6
-11.9,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-12.0,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-12.1,fixed point,0,nan,nan,nan,fixed point,2,22,1,0,False,,,,4.5
-12.2,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.1
-12.3,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.5
-12.4,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-12.5,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.9
-12.6,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.8
-12.7,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,5.2
-12.8,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-12.9,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,5.0
-13.0,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,5.0
-13.1,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.5
-13.2,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.4
-13.3,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.9
-13.4,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.1
-13.5,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.1
-13.6,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,5.0
-13.7,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,5.2
-13.8,fixed point,0,nan,nan,nan,fixed point,2,24,0,0,False,,,,5.5
-13.9,fixed point,0,nan,nan,nan,fixed point,2,24,0,0,False,,,,4.3
-14.0,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.8
-14.1,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,6.1
-14.2,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,6.0
-14.3,fixed point,0,nan,nan,nan,fixed point,2,20,0,0,False,,,,5.6
-14.4,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,5.6
-14.5,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,6.2
-14.6,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.7
-14.7,fixed point,0,nan,nan,nan,fixed point,2,20,0,0,False,,,,5.0
-14.8,fixed point,0,nan,nan,nan,fixed point,2,20,0,0,False,,,,5.1
-14.9,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,6.0
-15.0,fixed point,0,nan,nan,nan,fixed point,2,30,0,0,False,,,,5.5
-15.1,fixed point,0,nan,nan,nan,fixed point,2,34,0,0,False,,,,5.3
-15.2,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.8
-15.3,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.6
-15.4,fixed point,0,nan,nan,nan,fixed point,2,30,0,0,False,,,,5.2
-15.5,fixed point,0,nan,nan,nan,fixed point,2,30,0,0,False,,,,5.2
-15.6,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,5.5
-15.7,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,6.5
-15.8,fixed point,0,nan,nan,nan,fixed point,2,34,0,0,False,,,,5.7
-15.9,fixed point,0,nan,nan,nan,fixed point,2,30,0,0,False,,,,4.9
-16.0,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,5.1
-16.1,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.6
-16.2,fixed point,0,nan,nan,nan,fixed point,2,34,0,0,False,,,,6.0
-16.3,fixed point,0,nan,nan,nan,fixed point,2,24,0,0,False,,,,5.1
-16.4,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.6
-16.5,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.2
-16.6,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.7
-16.7,fixed point,0,nan,nan,nan,fixed point,2,34,0,0,False,,,,4.9
-16.8,fixed point,0,nan,nan,nan,fixed point,2,34,0,0,False,,,,5.9
-16.9,fixed point,0,nan,nan,nan,fixed point,2,24,0,0,False,,,,4.2
-17.0,fixed point,0,nan,nan,nan,fixed point,2,24,0,0,False,,,,5.0
-17.1,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-17.2,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.8
-17.3,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,4.2
-17.4,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.8
-17.5,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.8
-17.6,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.6
-17.7,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,4.9
-17.8,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.7
-17.9,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.1
-18.0,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,5.9
-18.1,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,4.5
-18.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.3
-18.3,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.9
-18.4,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.9
-18.5,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.2
-18.6,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.9
-18.7,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.7
-18.8,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.7
-18.9,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.3
-19.0,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.0
-19.1,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.6
-19.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.4
-19.3,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.8
-19.4,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.7
-19.5,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.7
-19.6,fixed point,0,nan,nan,nan,fixed point,2,16,2,0,False,,,,3.0
-19.7,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.6
-19.8,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,3.1
-19.9,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.1
-20.0,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,2.7
-20.1,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.4
-20.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.4
-20.3,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,2.8
-20.4,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.3
-20.5,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,2.9
-20.6,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.5
-20.7,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,3.0
-20.8,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,3.3
-20.9,fixed point,0,nan,nan,nan,fixed point,3,18,0,0,False,,,,3.9
-21.0,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,3.7
-21.1,fixed point,0,nan,nan,nan,fixed point,2,14,1,0,False,,,,3.6
-21.2,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,3.8
-21.3,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,3.3
-21.4,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,3.6
-21.5,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,3.7
-21.6,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,3.6
-21.7,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,True,90.0,180.0,fixed point,14.0
-21.8,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,3.3
-21.9,fixed point,0,nan,nan,nan,fixed point,3,24,8,0,False,,,,4.5
-22.0,fixed point,0,nan,nan,nan,fixed point,3,18,1,0,False,,,,4.1
-22.1,fixed point,0,nan,nan,nan,fixed point,3,18,4,0,True,90.0,180.0,fixed point,14.6
-22.2,fixed point,0,nan,nan,nan,fixed point,3,18,4,0,False,,,,3.4
-22.3,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,4.2
-22.4,fixed point,0,nan,nan,nan,fixed point,4,24,10,0,False,,,,4.6
-22.5,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,True,90.0,90.0,fixed point,12.5
-22.6,fixed point,0,nan,nan,nan,fixed point,4,24,9,0,False,,,,4.1
-22.7,fixed point,0,nan,nan,nan,fixed point,2,24,10,0,False,,,,3.6
-22.8,fixed point,0,nan,nan,nan,fixed point,2,24,9,0,True,360.0,540.0,fixed point,20.3
-22.9,fixed point,0,nan,nan,nan,fixed point,2,24,9,0,True,180.0,360.0,fixed point,17.3
-23.0,fixed point,0,nan,nan,nan,fixed point,3,24,8,0,False,,,,4.4
-23.1,fixed point,0,nan,nan,nan,fixed point,2,24,8,0,True,180.0,720.0,fixed point,23.4
-23.2,fixed point,0,nan,nan,nan,fixed point,3,18,3,0,True,225.0,360.0,fixed point,19.2
-23.3,fixed point,0,nan,nan,nan,fixed point,4,24,9,0,True,360.0,450.0,fixed point,19.8
-23.4,fixed point,0,nan,nan,nan,fixed point,2,24,6,0,True,360.0,540.0,fixed point,21.9
-23.5,fixed point,0,nan,nan,nan,fixed point,2,24,7,0,True,450.0,900.0,fixed point,22.2
-23.6,fixed point,0,nan,nan,nan,fixed point,2,24,8,0,True,360.0,810.0,fixed point,24.1
-23.7,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,True,540.0,1080.0,fixed point,22.5
-23.8,fixed point,0,nan,nan,nan,,1,18,4,0,True,585.0,1620.0,fixed point,22.6
-23.9,fixed point,0,nan,nan,nan,,1,18,4,0,True,585.0,1620.0,fixed point,21.0
-24.0,fixed point,0,nan,nan,nan,,1,18,4,0,True,450.0,1080.0,fixed point,21.5
-24.1,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,True,1260.0,2970.0,fixed point,22.4
-24.2,fixed point,0,nan,nan,nan,,1,18,4,0,True,1620.0,3780.0,fixed point,22.7
-24.3,fixed point,0,nan,nan,nan,,1,22,4,0,True,675.0,1890.0,fixed point,26.4
-24.4,fixed point,0,nan,nan,nan,fixed point,2,22,4,0,True,2070.0,3690.0,fixed point,25.2
-24.5,fixed point,0,nan,nan,nan,,1,22,4,0,True,2340.0,2700.0,fixed point,24.6
-24.6,fixed point,0,nan,nan,nan,,1,22,4,0,True,1170.0,2250.0,fixed point,24.9
-24.7,fixed point,0,nan,nan,nan,,1,22,4,0,True,1800.0,1800.0,fixed point,23.3
-24.8,fixed point,0,nan,nan,nan,fixed point,2,22,4,0,True,3240.0,3870.0,fixed point,24.0
-24.9,chaotic,0,0.7609261673962475,0.008970238201494715,-14.495416375119147,fixed point,2,22,4,0,False,,,,23.1
-25.0,chaotic,0,0.7308872956033066,0.01310337626879191,-14.465040630614903,fixed point,2,22,4,0,False,,,,23.2
-25.1,chaotic,0,0.6381016562947663,0.009711088571600144,-14.402671963476813,fixed point,2,22,4,0,False,,,,23.6
-25.2,chaotic,0,0.8216313014297526,-0.02072813481595785,-14.521168701563017,fixed point,2,22,3,0,False,,,,23.2
-25.3,chaotic,0,0.8182593748413785,0.01878968557818525,-14.55007959635713,,1,22,3,0,False,,,,24.0
-25.4,chaotic,0,0.8802666061686325,0.002189349913918503,-14.58995909306242,,1,22,3,0,False,,,,22.5
-25.5,chaotic,0,0.7559362675337552,0.007385823006544822,-14.512542447053159,,1,22,3,0,False,,,,24.0
-25.6,chaotic,0,0.813862114127993,-0.005708866418860782,-14.563668970406932,,1,28,7,0,False,,,,23.7
-25.7,chaotic,0,0.47171914632767564,0.03309826157116376,-14.29979223606502,,1,28,9,0,False,,,,23.6
-25.8,chaotic,0,0.8948266866074344,-0.006488837538510008,-14.607014861294862,unresolved,2,38,12,0,False,,,,26.4
-25.9,chaotic,0,0.8456874013240285,0.019341534885380745,-14.569877302147377,,1,32,7,0,False,,,,27.8
-26.0,chaotic,0,0.835502955493972,-0.0061709530947690406,-14.578330215353432,,1,32,7,0,False,,,,25.5
-26.1,chaotic,0,0.7885575858507439,0.010008220936393362,-14.545718351303718,,1,38,12,0,False,,,,26.2
-26.2,chaotic,0,0.8386055637527939,0.013413129425046555,-14.59164528196379,,1,36,9,0,False,,,,24.8
-26.3,chaotic,0,0.8669229661078637,0.01969551441099418,-14.60499282179255,,1,42,15,0,False,,,,25.5
-26.4,chaotic,0,0.8523704143973588,0.0027525436741641534,-14.606580813479635,,1,42,15,0,False,,,,24.7
-26.5,chaotic,0,0.7180107049694023,0.014109244876320329,-14.535856866307325,,1,36,9,0,False,,,,25.1
-26.6,chaotic,0,0.7313245669366232,0.03556177431541891,-14.54669648984668,,1,36,12,0,False,,,,24.5
-26.7,chaotic,0,0.8123187053335433,0.008201032499163196,-14.586571450495422,,1,48,24,0,False,,,,25.1
-26.8,chaotic,0,0.8319728799896692,-0.015254453363673185,-14.584163057764785,,1,36,12,0,False,,,,23.7
-26.9,chaotic,0,0.8379543185026576,-0.011308204990975776,-14.610117735102984,,1,36,8,0,False,,,,23.2
-27.0,chaotic,0,0.7820009609074691,0.0020418408601602855,-14.590618926490722,,1,42,17,0,False,,,,24.7
-27.1,chaotic,0,0.8443222936626783,0.003912810248898307,-14.61095680366322,,1,36,12,0,False,,,,24.4
-27.2,chaotic,0,0.8366313967993734,0.005624595925230009,-14.618571078329179,,1,36,12,0,False,,,,25.0
-27.3,chaotic,0,0.8351292047866091,0.006718174990542407,-14.62433948762755,,1,42,18,0,False,,,,24.6
-27.4,chaotic,0,0.8200381709241491,0.007569326102459665,-14.616633986990818,,1,48,24,0,False,,,,25.0
-27.5,chaotic,0,0.8025803466513154,-0.0033997187221391813,-14.617048807440144,,1,42,18,0,False,,,,24.5
-27.6,chaotic,0,0.7174672462174617,-0.002634741538676812,-14.565610346556829,,1,30,6,0,False,,,,23.6
-27.7,chaotic,0,0.772613197765921,0.006980488741717349,-14.61560237532303,,1,30,6,0,False,,,,23.9
-27.8,chaotic,0,0.7730222084225655,0.015083109378626927,-14.622854234786491,,1,30,6,0,False,,,,23.5
-27.9,chaotic,0,0.8139377573643337,0.007613562649226986,-14.63719203909708,,1,30,7,0,False,,,,24.4
-28.0,chaotic,0,0.7812577533964157,0.014744137246299513,-14.629121442266815,,1,48,23,0,False,,,,24.9
-28.1,chaotic,0,0.8292349013617291,0.004654635817582839,-14.66077505595049,,1,36,13,0,False,,,,23.5
-28.2,chaotic,0,0.853295924574749,-0.013254599895816458,-14.665703067657118,,1,30,7,0,False,,,,24.6
-28.3,chaotic,0,0.7801691461259213,0.018710317832017286,-14.658800762086704,,1,30,8,0,False,,,,24.0
-28.4,chaotic,0,0.8435741578412962,0.004594187978474109,-14.675472333099174,,1,36,15,0,False,,,,24.7
-28.5,chaotic,0,0.8535525352845035,-0.023377660024373994,-14.67277822173156,,1,30,9,0,False,,,,23.6
-28.6,chaotic,0,0.879296101326474,-0.0032254510828722683,-14.709014557092207,,1,30,9,0,False,,,,22.9
-28.7,chaotic,0,0.8994990229418962,0.0008874901563350047,-14.713640463742708,,1,36,15,0,False,,,,24.2
-28.8,chaotic,0,0.7167013577876755,0.01773461898931676,-14.643568798287667,,1,30,9,0,False,,,,24.1
-28.9,chaotic,0,0.7045505441079861,-0.0038865238202015207,-14.615525686637437,,1,36,15,0,False,,,,24.7
-29.0,chaotic,0,0.8748352742992352,0.001256681167331897,-14.72298889636722,,1,36,15,0,False,,,,24.2
-29.1,chaotic,0,0.7268566746299668,0.017653907645277103,-14.65060054664967,,1,30,9,0,False,,,,23.9
-29.2,chaotic,0,0.7506050430471402,-0.0018374296499187206,-14.67292183039051,,1,42,21,0,False,,,,23.6
-29.3,chaotic,0,0.8472707317950863,-0.008316969823961063,-14.725940884010278,,1,42,21,0,False,,,,23.3
-29.4,chaotic,0,0.7562420930826352,-0.022704672982630212,-14.692570700643548,,1,36,15,0,False,,,,24.1
-29.5,chaotic,0,0.8142831074466138,-0.007301470682327992,-14.712069040361097,,1,30,9,0,False,,,,23.7
-29.6,chaotic,0,0.8061969264331437,0.0073082555886304955,-14.72237982557031,,1,36,15,0,False,,,,24.0
-29.7,chaotic,0,0.6822025912777803,0.010131509779293002,-14.674678790692209,,1,30,9,0,False,,,,24.6
-29.8,chaotic,0,0.8330241681996325,-0.010941847493469051,-14.738452841393661,,1,24,3,0,False,,,,23.2
-29.9,chaotic,0,0.7906807587762413,-0.014382978896580691,-14.725824901532977,,1,30,9,0,False,,,,22.9
-30.0,chaotic,0,0.8234176169012802,0.0166204794113647,-14.737498538573506,,1,36,15,0,False,,,,24.3
-30.1,chaotic,0,0.7817042617485886,-0.005857011079791643,-14.737000676523998,,1,30,9,0,False,,,,24.1
-30.2,chaotic,0,0.7405171122909308,0.01465566311406971,-14.735812170880452,,1,36,15,0,False,,,,23.5
-30.3,chaotic,0,0.7539890670987915,0.015801613869394774,-14.732070521870307,,1,30,9,0,False,,,,23.4
-30.4,chaotic,0,0.8227435921579649,0.003482500478548587,-14.775473125754775,,1,36,15,0,False,,,,24.4
-30.5,chaotic,0,0.7448257977022028,0.009224270033478003,-14.754162977319925,,1,30,9,0,False,,,,24.4
-30.6,chaotic,0,0.7860851796957897,-0.003556526973840658,-14.781838652184137,,1,36,15,0,False,,,,23.5
-30.7,chaotic,0,0.6400961194272978,-0.002642233003172089,-14.708628913803324,,1,30,9,0,False,,,,23.4
-30.8,chaotic,0,0.5938853800494266,0.0018361257295487887,-14.685727521942015,,1,30,9,0,False,,,,23.2
-30.9,chaotic,0,0.8308328499361997,-0.01550193521104556,-14.808122721506782,,1,36,15,0,False,,,,23.4
-31.0,chaotic,0,0.7433094095323235,-0.009567951740128249,-14.774561906048053,,1,30,8,0,False,,,,24.0
-31.1,chaotic,0,0.6782541917289783,-0.010100169417824696,-14.734211556211783,,1,30,9,0,False,,,,23.3
-31.2,chaotic,0,0.8097062340553848,-0.031644882263724715,-14.803676702548286,,1,30,6,0,False,,,,23.1
-31.3,chaotic,0,0.7289451924438536,0.0014421141354915496,-14.792355798859832,,1,30,6,0,False,,,,24.2
-31.4,chaotic,0,0.587007570393321,0.0012124005951317642,-14.745812386134949,,1,30,6,0,False,,,,23.4
-31.5,chaotic,0,0.9037229709963639,0.004684419631258726,-14.875691848859738,,1,36,12,0,False,,,,23.6
-31.6,chaotic,0,0.7335754471016346,0.01994435476121366,-14.833305086362461,,1,36,12,0,False,,,,24.0
-31.7,chaotic,0,0.5693425009447808,-0.003247632182913889,-14.779371073340696,,1,36,12,0,False,,,,23.1
-31.8,chaotic,0,0.9720257785833755,-0.008919233546660018,-14.945030551249596,,1,30,6,0,False,,,,23.5
-31.9,chaotic,0,0.7513863172849627,0.0033669992646895614,-14.847923325720782,,1,36,12,0,False,,,,23.8
-32.0,chaotic,0,0.7967264283249214,-0.008708264687692889,-14.882730638762498,,1,36,12,0,False,,,,23.5
-32.1,chaotic,0,0.8045800633119682,-0.020405653597414024,-14.900417512269257,,1,36,15,0,False,,,,23.4
-32.2,chaotic,0,0.6915184598210503,-0.014557900590445188,-14.847423929113559,,1,36,12,0,False,,,,23.8
-32.3,chaotic,0,0.6878648021713635,0.010651476370275128,-14.868477453415482,,1,42,18,0,False,,,,23.0
-32.4,chaotic,0,0.6323803465697485,0.0075360821283524055,-14.828509084763025,,1,42,18,0,False,,,,23.4
-32.5,chaotic,0,0.5435174071681467,0.016726847915455874,-14.81628709059232,,1,42,18,0,False,,,,22.7
-32.6,chaotic,0,0.601415739502468,0.005406278606349928,-14.870298642711857,,1,36,12,0,False,,,,23.2
-32.7,chaotic,0,0.6871300900228718,-0.017517999479527622,-14.89580690957038,,1,42,18,0,False,,,,23.2
-32.8,chaotic,0,0.6791889697288085,-0.0002663045422267162,-14.924955208283347,,1,42,18,0,False,,,,23.5
-32.9,chaotic,0,0.6897316076458371,0.022028936049981622,-14.924304232056205,,1,30,9,0,False,,,,23.2
-33.0,chaotic,0,0.7920039017441322,0.008572231278781803,-14.968771071082278,,1,36,15,0,False,,,,23.5
-33.1,chaotic,0,0.7847344058910634,-0.018941664545881243,-14.95807348747816,,1,30,9,0,False,,,,23.2
-33.2,chaotic,0,0.7385418004908316,-0.0023360401607275595,-14.969420685196605,,1,36,12,0,False,,,,23.2
-33.3,chaotic,0,0.6438851335496868,-0.01131703069146416,-14.955857749282151,,1,36,12,0,False,,,,23.1
-33.4,chaotic,0,0.7413438815350561,0.0034760207852666094,-14.985831014459794,,1,36,12,0,False,,,,24.0
-33.5,chaotic,0,0.6335117410824528,0.00025424740477571667,-14.974159613749114,,1,42,18,0,False,,,,23.6
-33.6,chaotic,0,0.4923006068207232,-0.026225160041019064,-14.9173072679939,,1,42,18,0,False,,,,24.0
-33.7,chaotic,0,0.6449903128764337,0.007132635096895038,-14.969441048677087,,1,30,9,0,False,,,,23.2
-33.8,chaotic,0,0.61146241015913,-0.011293906534752629,-15.002629964779315,,1,42,18,0,False,,,,23.1
-33.9,chaotic,0,0.5584112051764215,0.020679138181899044,-14.979027058184752,,1,42,18,0,False,,,,24.0
-34.0,chaotic,0,0.6201658059014884,-0.040126394392921906,-14.989049336129971,,1,42,18,0,False,,,,23.4
-34.1,chaotic,0,0.542977028814297,0.015857045535069992,-15.015211033378,,1,48,24,0,False,,,,23.8
-34.2,chaotic,0,0.5257288847815897,-0.002797416502319531,-14.993024372676109,,1,42,18,0,False,,,,23.8
-34.3,chaotic,0,0.4616159174236284,0.06718436042841557,-15.022020116858878,,1,48,24,0,False,,,,24.0
-34.4,chaotic,0,0.6575741378791587,-0.011250535519016122,-15.074976620728167,,1,54,30,0,False,,,,24.0
-34.5,chaotic,0,0.6514534739368004,-0.03204803989133141,-15.063318000332245,,1,42,18,0,False,,,,23.9
-34.6,chaotic,0,0.623413567028407,-0.015742626997033264,-15.100742275427868,,1,48,24,0,False,,,,24.2
-34.7,chaotic,0,0.587758520938899,0.002300817029224413,-15.073528093904681,,1,42,18,0,False,,,,23.5
-34.8,chaotic,0,0.781843793324403,0.0006657869613015807,-15.139805775959172,,1,42,18,0,False,,,,23.3
-34.9,chaotic,0,0.5525360547995251,0.01050406015424907,-15.09469348684577,,1,48,24,0,False,,,,24.1
-35.0,chaotic,0,0.5609035202100846,0.0004981597008981531,-15.12741175142577,,1,36,12,0,False,,,,23.9
-35.1,chaotic,0,0.516320866539353,-0.023807676784110974,-15.094885354265372,,1,42,18,0,False,,,,23.5
-35.2,chaotic,0,0.6057685007144259,-0.0075758118273204465,-15.154326487001141,,1,42,18,0,False,,,,23.8
-35.3,chaotic,0,0.5271516729769615,-0.017673606572834382,-15.111602874020196,,1,36,12,0,False,,,,23.2
-35.4,chaotic,0,0.5252200599426432,0.007469257319842432,-15.142383692124394,,1,54,30,0,False,,,,24.7
-35.5,chaotic,0,0.5427379189359047,0.023037563070393622,-15.167400224588409,,1,36,12,0,False,,,,23.6
-35.6,chaotic,0,0.51073533055369,-0.013921046617275825,-15.190357661360917,,1,42,18,0,False,,,,23.3
-35.7,chaotic,0,0.5495908498732602,-0.0021811224054254933,-15.188783272860052,,1,36,12,0,False,,,,23.2
-35.8,chaotic,0,0.4364461988567907,-0.0026845812984720584,-15.184853621470118,,1,36,12,0,False,,,,22.8
-35.9,chaotic,0,0.3886946447715727,0.01755395382387116,-15.192021928883687,,1,36,12,0,False,,,,23.8
-36.0,chaotic,0,0.502323353551434,-0.027254402515239286,-15.19718452730087,,1,42,18,0,False,,,,23.4
-36.1,chaotic,0,0.47081592137726236,-0.0249001608783796,-15.194123511961264,,1,42,18,0,False,,,,23.5
-36.2,chaotic,0,0.6029216241385118,-0.00902741577561726,-15.2835849440539,,1,42,18,0,False,,,,23.9
-36.3,chaotic,0,0.6072002171507449,-0.0033285719707949017,-15.27354665741096,,1,42,18,0,False,,,,24.1
-36.4,chaotic,0,0.5469422969818185,0.012457739613370161,-15.276183574221443,,1,48,24,0,False,,,,23.1
-36.5,chaotic,0,0.5793650576087975,-0.004298129995283942,-15.317045387300587,,1,54,30,0,False,,,,23.9
-36.6,chaotic,0,0.3685890808642413,0.017388935147639565,-15.262118580433755,,1,42,18,0,False,,,,23.9
-36.7,chaotic,0,0.5498210170110734,-0.0026705579094353465,-15.327804409867351,,1,48,24,0,False,,,,24.1
-36.8,chaotic,0,0.4203184367905277,-0.008102895434997969,-15.305237627649106,,1,42,18,0,False,,,,23.5
-36.9,chaotic,0,0.5471647222223962,0.011377366119852485,-15.379518741829157,,1,48,24,0,False,,,,23.6
-37.0,chaotic,0,0.45553195778384736,0.0021970808622467043,-15.348189130016697,,1,48,24,0,False,,,,24.4
-37.1,chaotic,0,0.5118652988649366,0.009106393437939543,-15.417160594463661,,1,36,12,0,False,,,,23.3
-37.2,chaotic,0,0.5199887299347075,0.015427452989277834,-15.357205571732802,,1,48,24,0,False,,,,23.5
-37.3,chaotic,0,0.5121055292660054,0.00923021899203149,-15.401854103830331,,1,36,12,0,False,,,,23.3
-37.4,chaotic,0,0.38896419113846303,0.02155987160175278,-15.411304471974812,,1,36,12,0,False,,,,24.3
-37.5,chaotic,0,0.5176262544202902,0.005192251277963786,-15.427838587150216,,1,36,12,0,False,,,,23.6
-37.6,chaotic,0,0.4814493223783876,-0.0005983059421362044,-15.453904218899089,,1,36,12,0,False,,,,23.2
-37.7,chaotic,0,0.4451109272455948,0.0009350511776649845,-15.387353436438463,,1,42,18,0,False,,,,23.6
-37.8,chaotic,0,0.34021138308895443,0.003564465171595325,-15.411137551249828,,1,36,12,0,False,,,,23.4
-37.9,chaotic,0,0.4773360787231536,-0.019207196220414672,-15.481876553923849,,1,42,18,0,False,,,,23.0
-38.0,chaotic,0,0.43179251912658706,-0.0023575616271935902,-15.466909957430596,,1,48,24,0,False,,,,24.1
-38.1,chaotic,0,0.5325636415739647,0.006114850958314839,-15.528092452503655,,1,48,24,0,False,,,,24.3
-38.2,chaotic,0,0.43388919896618805,-0.011172882455439929,-15.54472181163977,,1,42,18,0,False,,,,23.6
-38.3,chaotic,0,0.45847935975528686,-0.006024244336846367,-15.535498978079143,,1,48,24,0,False,,,,24.2
-38.4,chaotic,0,0.41312913838525933,-0.022679824389840897,-15.542202077762779,,1,48,24,0,False,,,,23.9
-38.5,chaotic,0,0.17532195364506906,-0.010953400127963841,-15.370416979463252,,1,42,18,0,False,,,,24.0
-38.6,chaotic,0,0.5255788039801034,-0.004486612024233513,-15.620573708178037,,1,42,18,0,False,,,,23.6
-38.7,chaotic,0,0.572667217680001,-0.018576456934837515,-15.652839015524608,,1,36,12,0,False,,,,24.2
-38.8,chaotic,0,0.30087422837050065,0.016596535438752,-15.58043598672778,,1,42,21,0,False,,,,23.3
-38.9,chaotic,0,0.4903327225794029,-0.00809226533736387,-15.66313576709592,,1,42,18,0,False,,,,23.1
-39.0,chaotic,0,0.4109826038679836,-0.006226856404475527,-15.626266226961791,,1,36,15,0,False,,,,22.9
-39.1,chaotic,0,0.38222815790622156,-0.019832835456818756,-15.638007560046264,,1,36,12,0,False,,,,23.4
-39.2,chaotic,0,0.5525894033735239,0.011045804878774523,-15.745420387444906,,1,36,15,0,False,,,,23.5
-39.3,chaotic,0,0.32132018622890296,-0.0039033938875302275,-15.65868373609275,,1,36,15,0,False,,,,23.7
-39.4,chaotic,0,0.3427892989937137,-0.016430876925973253,-15.680189863377045,,1,36,13,0,False,,,,22.6
-39.5,chaotic,0,0.44902151902454146,-0.003968785885688948,-15.716708989595029,,1,36,13,0,False,,,,23.4
-39.6,chaotic,0,0.40321707603829005,-0.023041072026006488,-15.700281500572189,,1,30,9,0,False,,,,22.3
-39.7,chaotic,0,0.3682428823457039,-0.0012180458150923394,-15.737954114700035,,1,36,12,0,False,,,,23.5
-39.8,chaotic,0,0.4458763748505838,-0.003089852494271001,-15.796707953174671,,1,36,12,0,False,,,,23.9
-39.9,chaotic,0,0.4372615064852492,-0.01112791828500406,-15.7704431928806,,1,36,12,0,False,,,,23.6
-40.0,chaotic,0,0.43712665716571714,-0.006693700601203535,-15.77751666373232,,1,30,9,0,False,,,,22.8
-40.1,chaotic,0,0.3688436579234253,0.017494495307131493,-15.790419073841846,,1,36,12,0,False,,,,23.4
-40.2,chaotic,0,0.4998263429761003,-0.0066016132567130285,-15.87532676252711,,1,48,24,0,False,,,,24.1
-40.3,chaotic,0,0.2595630842509204,-0.00951494744092074,-15.804991654842922,,1,42,18,0,False,,,,23.2
-40.4,chaotic,0,0.4308506725681741,-0.0036904562185984726,-15.882063584513562,,1,42,21,0,False,,,,23.0
-40.5,chaotic,0,0.5148325518809066,0.005729496775027747,-15.909010095918935,,1,48,24,0,False,,,,23.8
-40.6,chaotic,0,0.4951787683553744,0.0005621607920306842,-15.96632409197952,,1,48,24,0,False,,,,23.9
-40.7,chaotic,0,0.39096352727917866,-0.023625495823033433,-15.91652019028418,,1,36,15,0,False,,,,23.3
-40.8,chaotic,0,0.3290738142164507,0.00693287089879171,-15.889248313554335,,1,42,18,0,False,,,,23.9
-40.9,chaotic,0,0.4454699733777838,0.0224560272962684,-15.997358939246206,,1,36,15,0,False,,,,23.5
-41.0,chaotic,0,0.3619825469629431,0.012152983706678203,-15.973173696004478,,1,42,19,0,False,,,,23.6
-41.1,chaotic,0,0.4063129074196775,-0.012068040570469065,-15.966023705032184,,1,36,13,0,False,,,,22.2
-41.2,chaotic,0,0.4164064481802638,0.013886666065394107,-16.03360314622604,,1,30,9,0,False,,,,22.7
-41.3,chaotic,0,0.05829588690141698,-0.025790973663053794,-15.827912455036568,,1,36,13,0,False,,,,23.3
-41.4,chaotic,0,0.45027804846370867,0.0005853957555327587,-16.07567533060041,,1,36,13,0,False,,,,23.3
-41.5,chaotic,0,0.27027337583606903,-0.008657594638145742,-16.04381176472361,,1,30,9,0,False,,,,23.6
-41.6,chaotic,0,0.34979044989983527,0.009883349498272888,-16.088897974670594,,1,30,9,0,False,,,,22.7
-41.7,chaotic,0,0.3889518655370344,-0.022173243702650374,-16.07840479703329,,1,36,14,0,False,,,,23.7
-41.8,chaotic,0,0.3067382667215295,-0.001098429839031039,-16.094836793939628,,1,42,20,0,False,,,,23.9
-41.9,chaotic,0,0.2800983676519584,-0.01879706976644344,-16.074741339143028,,1,36,14,0,False,,,,23.4
-42.0,chaotic,0,0.4281732022143167,-0.005849628819403138,-16.18446566041351,,1,30,9,0,False,,,,22.5
-42.1,chaotic,0,0.4193195634400803,-0.0024327803293956738,-16.20438449614537,,1,48,26,0,False,,,,23.8
-42.2,chaotic,0,0.35658045304537717,0.004016425312798639,-16.226230674146727,,1,30,9,0,False,,,,23.6
-42.3,chaotic,0,0.3364487526761222,0.011620636508716154,-16.25987775974676,,1,30,9,0,False,,,,24.2
-42.4,chaotic,0,0.33754579545489954,-0.0033900412934473106,-16.231549775285682,,1,30,9,0,False,,,,23.5
-42.5,chaotic,0,0.29713911067333193,-0.006818486646745632,-16.237059248514832,,1,42,21,0,False,,,,24.7
-42.6,chaotic,0,0.2758762138241827,-0.0017764965618414803,-16.273169367048464,,1,30,10,0,False,,,,23.4
-42.7,chaotic,0,0.25507918513921074,-0.0015183920468450328,-16.22644017940727,,1,36,16,0,False,,,,23.8
-42.8,chaotic,0,0.43513286363816017,-0.004325634388038183,-16.333861673355564,,1,30,10,0,False,,,,23.2
-42.9,chaotic,0,0.28111002511161465,-0.016703694362833612,-16.319938995168158,,1,30,10,0,False,,,,23.3
-43.0,chaotic,0,0.3905727589528955,0.016496048726580913,-16.325914714976864,,1,30,10,0,False,,,,24.6
-43.1,chaotic,0,0.3093572694625418,-0.004337381359284176,-16.388218782137837,,1,36,16,0,False,,,,24.9
-43.2,chaotic,0,0.3843547965410215,-0.006134865672061969,-16.383286332445937,,1,42,22,0,False,,,,24.2
-43.3,chaotic,0,0.2864754114293741,0.01913911734231341,-16.47498556478978,,1,30,10,0,False,,,,24.2
-43.4,chaotic,0,0.32886417829111947,0.00014053189564596012,-16.423004963978524,,1,42,23,0,False,,,,24.2
-43.5,chaotic,0,0.33174629402120925,0.015255377134796867,-16.491251623550674,,1,36,17,0,False,,,,24.2
-43.6,chaotic,0,0.29548643199592584,0.00021537206157155853,-16.536654695930974,,1,36,17,0,False,,,,23.9
-43.7,chaotic,0,0.3698840856865068,-0.013697187287937234,-16.51541900914252,,1,36,16,0,False,,,,23.7
-43.8,chaotic,0,0.2874879866922579,-0.007167906511166049,-16.515826223283312,,1,36,16,0,False,,,,23.9
-43.9,chaotic,0,0.42245378864457167,-0.009681736521755949,-16.57370090649859,,1,30,11,0,False,,,,23.6
-44.0,chaotic,0,0.3345158688072827,0.014704267302756488,-16.56583965867299,,1,30,11,0,False,,,,23.7
-44.1,chaotic,0,0.31663893062051024,-0.009340689961903363,-16.55801157589088,,1,36,16,0,False,,,,24.6
-44.2,chaotic,0,0.43142488438062926,-0.0009540131807305981,-16.608374988201003,,1,42,22,0,False,,,,24.1
-44.3,chaotic,0,0.24404447570314838,-0.010206156995748167,-16.68094317983447,,1,36,16,0,False,,,,23.5
-44.4,chaotic,0,0.3430778417389962,-0.009715965988790673,-16.58651527686568,,1,30,11,0,False,,,,24.1
-44.5,chaotic,0,0.3225531126116485,-0.014545213866756865,-16.690817099010562,,1,36,16,0,False,,,,24.0
-44.6,chaotic,0,0.27661202301094695,0.027456672617966173,-16.698655517954606,,1,30,11,0,False,,,,23.1
-44.7,chaotic,0,0.18399439788642905,0.027309876909475516,-16.753622473630013,,1,30,11,0,False,,,,22.6
-44.8,chaotic,0,0.2462999210283566,-0.030093052977643104,-16.781769210008747,,1,30,11,0,False,,,,22.0
-44.9,chaotic,0,0.2583111364908494,-0.012373129541218197,-16.83635736431027,,1,36,15,0,False,,,,21.5
-45.0,chaotic,0,0.2565501664244775,-0.022576239820254224,-16.83992767262721,,1,36,15,0,False,,,,20.6
+0.0,fixed point,0,nan,nan,nan,,1,20,9,0,False,,,,8.6
+0.1,fixed point,0,nan,nan,nan,,1,22,11,0,False,,,,8.4
+0.2,fixed point,0,nan,nan,nan,,1,16,5,0,False,,,,8.8
+0.3,fixed point,0,nan,nan,nan,,1,20,10,0,False,,,,7.8
+0.4,fixed point,0,nan,nan,nan,,1,14,4,0,False,,,,7.7
+0.5,fixed point,0,nan,nan,nan,,1,28,17,0,False,,,,9.4
+0.6,fixed point,0,nan,nan,nan,,1,14,4,0,False,,,,7.2
+0.7,fixed point,0,nan,nan,nan,,1,20,9,0,False,,,,8.6
+0.8,fixed point,0,nan,nan,nan,,1,22,11,0,False,,,,9.6
+0.9,fixed point,0,nan,nan,nan,,1,20,10,0,False,,,,8.0
+1.0,fixed point,0,nan,nan,nan,,1,22,11,0,False,,,,7.9
+1.1,fixed point,0,nan,nan,nan,fixed point,3,16,5,0,False,,,,8.5
+1.2,fixed point,0,nan,nan,nan,fixed point,2,24,11,0,False,,,,10.8
+1.3,fixed point,0,nan,nan,nan,fixed point,2,22,10,0,False,,,,8.3
+1.4,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,7.6
+1.5,fixed point,0,nan,nan,nan,fixed point,2,22,10,0,False,,,,7.9
+1.6,fixed point,0,nan,nan,nan,fixed point,2,22,10,0,False,,,,7.6
+1.7,fixed point,0,nan,nan,nan,fixed point,2,16,4,0,False,,,,6.7
+1.8,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,7.4
+1.9,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,8.4
+2.0,fixed point,0,nan,nan,nan,fixed point,2,20,5,0,False,,,,7.8
+2.1,fixed point,0,nan,nan,nan,fixed point,2,22,7,0,False,,,,7.4
+2.2,fixed point,0,nan,nan,nan,fixed point,2,22,6,0,False,,,,7.2
+2.3,fixed point,0,nan,nan,nan,fixed point,2,16,3,0,False,,,,7.3
+2.4,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,7.6
+2.5,fixed point,0,nan,nan,nan,fixed point,2,16,4,0,False,,,,7.5
+2.6,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,8.4
+2.7,fixed point,0,nan,nan,nan,fixed point,2,16,4,0,False,,,,7.4
+2.8,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,5.6
+2.9,fixed point,0,nan,nan,nan,fixed point,2,22,7,0,False,,,,5.8
+3.0,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,6.0
+3.1,fixed point,0,nan,nan,nan,fixed point,2,20,5,0,False,,,,7.7
+3.2,fixed point,0,nan,nan,nan,fixed point,2,22,9,0,False,,,,7.7
+3.3,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.3
+3.4,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.5
+3.5,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,7.4
+3.6,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,7.3
+3.7,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.2
+3.8,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,8.0
+3.9,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,7.1
+4.0,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.4
+4.1,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,7.6
+4.2,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,5.3
+4.3,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,5.1
+4.4,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,6.6
+4.5,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,6.5
+4.6,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,8.2
+4.7,fixed point,0,nan,nan,nan,fixed point,2,18,2,0,False,,,,8.8
+4.8,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,6.2
+4.9,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.4
+5.0,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.9
+5.1,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.5
+5.2,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.9
+5.3,fixed point,0,nan,nan,nan,fixed point,2,18,6,0,False,,,,7.4
+5.4,fixed point,0,nan,nan,nan,fixed point,2,18,6,0,False,,,,8.4
+5.5,fixed point,0,nan,nan,nan,fixed point,2,24,6,0,False,,,,7.8
+5.6,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,6.6
+5.7,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,7.6
+5.8,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,7.1
+5.9,fixed point,0,nan,nan,nan,fixed point,2,26,9,0,False,,,,6.7
+6.0,fixed point,0,nan,nan,nan,fixed point,2,20,6,0,False,,,,5.2
+6.1,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,6.1
+6.2,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,5.6
+6.3,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,5.2
+6.4,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,6.2
+6.5,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,7.4
+6.6,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,6.7
+6.7,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,6.8
+6.8,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,5.3
+6.9,fixed point,0,nan,nan,nan,fixed point,2,18,6,0,False,,,,7.3
+7.0,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,6.8
+7.1,fixed point,0,nan,nan,nan,fixed point,2,18,7,0,False,,,,7.8
+7.2,fixed point,0,nan,nan,nan,fixed point,2,16,3,0,False,,,,6.6
+7.3,fixed point,0,nan,nan,nan,fixed point,2,24,10,0,False,,,,6.5
+7.4,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,6.7
+7.5,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,5.7
+7.6,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,5.7
+7.7,fixed point,0,nan,nan,nan,fixed point,2,14,1,0,False,,,,5.2
+7.8,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,6.4
+7.9,fixed point,0,nan,nan,nan,fixed point,2,18,5,0,False,,,,6.5
+8.0,fixed point,0,nan,nan,nan,fixed point,2,18,3,0,False,,,,5.6
+8.1,fixed point,0,nan,nan,nan,fixed point,2,18,4,0,False,,,,6.4
+8.2,fixed point,0,nan,nan,nan,fixed point,2,12,1,0,False,,,,4.7
+8.3,fixed point,0,nan,nan,nan,fixed point,2,12,1,0,False,,,,5.8
+8.4,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,6.1
+8.5,fixed point,0,nan,nan,nan,fixed point,2,12,1,0,False,,,,5.1
+8.6,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,5.0
+8.7,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,5.8
+8.8,fixed point,0,nan,nan,nan,fixed point,2,14,1,0,False,,,,6.4
+8.9,fixed point,0,nan,nan,nan,fixed point,2,14,2,0,False,,,,5.7
+9.0,fixed point,0,nan,nan,nan,fixed point,2,18,1,0,False,,,,6.8
+9.1,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,6.4
+9.2,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.2
+9.3,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,6.0
+9.4,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,5.9
+9.5,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.9
+9.6,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,6.2
+9.7,fixed point,0,nan,nan,nan,fixed point,2,18,0,0,False,,,,5.3
+9.8,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.4
+9.9,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.2
+10.0,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.6
+10.1,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.1
+10.2,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.7
+10.3,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.0
+10.4,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.4
+10.5,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.4
+10.6,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.6
+10.7,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.9
+10.8,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.4
+10.9,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.9
+11.0,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.2
+11.1,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.3
+11.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.3
+11.3,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.6
+11.4,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.9
+11.5,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.5
+11.6,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.4
+11.7,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.5
+11.8,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.6
+11.9,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.6
+12.0,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.6
+12.1,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.6
+12.2,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,4.9
+12.3,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.1
+12.4,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.8
+12.5,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.2
+12.6,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,7.5
+12.7,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.6
+12.8,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.2
+12.9,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.4
+13.0,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.1
+13.1,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,6.1
+13.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,6.7
+13.3,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.9
+13.4,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.9
+13.5,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.2
+13.6,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.2
+13.7,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.2
+13.8,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.8
+13.9,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.4
+14.0,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,7.3
+14.1,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,5.2
+14.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.3
+14.3,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,7.8
+14.4,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,6.7
+14.5,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,6.7
+14.6,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,5.1
+14.7,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,6.4
+14.8,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,6.3
+14.9,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,6.4
+15.0,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,6.5
+15.1,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,6.4
+15.2,fixed point,0,nan,nan,nan,fixed point,2,20,0,0,False,,,,6.4
+15.3,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,7.5
+15.4,fixed point,0,nan,nan,nan,fixed point,2,36,0,0,False,,,,6.1
+15.5,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,6.7
+15.6,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,6.0
+15.7,fixed point,0,nan,nan,nan,fixed point,2,32,0,0,False,,,,5.9
+15.8,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,5.0
+15.9,fixed point,0,nan,nan,nan,fixed point,2,20,0,0,False,,,,5.8
+16.0,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,5.6
+16.1,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,5.7
+16.2,fixed point,0,nan,nan,nan,fixed point,2,24,0,0,False,,,,6.5
+16.3,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,6.5
+16.4,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,6.5
+16.5,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,5.8
+16.6,fixed point,0,nan,nan,nan,fixed point,2,28,0,0,False,,,,5.9
+16.7,fixed point,0,nan,nan,nan,fixed point,2,26,0,0,False,,,,5.8
+16.8,fixed point,0,nan,nan,nan,fixed point,2,34,0,0,False,,,,7.0
+16.9,fixed point,0,nan,nan,nan,fixed point,2,22,0,0,False,,,,7.6
+17.0,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.4
+17.1,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.6
+17.2,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.0
+17.3,fixed point,0,nan,nan,nan,fixed point,3,14,0,0,False,,,,7.0
+17.4,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.9
+17.5,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.8
+17.6,fixed point,0,nan,nan,nan,fixed point,2,16,0,0,False,,,,6.5
+17.7,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,5.9
+17.8,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,4.5
+17.9,fixed point,0,nan,nan,nan,fixed point,2,12,0,0,False,,,,6.1
+18.0,fixed point,0,nan,nan,nan,fixed point,3,18,0,0,False,,,,7.2
+18.1,fixed point,0,nan,nan,nan,fixed point,3,12,0,0,False,,,,5.4
+18.2,fixed point,0,nan,nan,nan,fixed point,3,12,0,0,False,,,,6.1
+18.3,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.1
+18.4,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.2
+18.5,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.2
+18.6,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.2
+18.7,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.9
+18.8,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.3
+18.9,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.5
+19.0,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.9
+19.1,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.1
+19.2,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,7.1
+19.3,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,4.8
+19.4,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.5
+19.5,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.1
+19.6,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.3
+19.7,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.7
+19.8,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.0
+19.9,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.0
+20.0,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,False,,,,7.0
+20.1,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.0
+20.2,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.4
+20.3,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,4.7
+20.4,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,4.3
+20.5,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.7
+20.6,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.3
+20.7,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.3
+20.8,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,4.9
+20.9,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.8
+21.0,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.2
+21.1,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.7
+21.2,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.6
+21.3,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.8
+21.4,fixed point,0,nan,nan,nan,fixed point,4,10,0,0,False,,,,5.8
+21.5,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.9
+21.6,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.5
+21.7,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.3
+21.8,fixed point,0,-0.09052258150679425,-0.10964494093274285,-13.48429043503917,fixed point,4,10,0,0,False,,,,7.6
+21.9,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,6.6
+22.0,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.0
+22.1,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,False,,,,6.7
+22.2,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,True,90.0,90.0,fixed point,18.2
+22.3,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,90.0,270.0,fixed point,21.6
+22.4,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,False,,,,6.1
+22.5,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,True,90.0,90.0,fixed point,15.4
+22.6,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,False,,,,6.1
+22.7,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,False,,,,5.0
+22.8,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,False,,,,5.0
+22.9,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,90.0,90.0,fixed point,15.1
+23.0,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,90.0,810.0,fixed point,20.0
+23.1,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,True,135.0,270.0,fixed point,19.6
+23.2,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,360.0,450.0,fixed point,19.5
+23.3,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,90.0,360.0,fixed point,21.4
+23.4,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,False,,,,6.0
+23.5,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,270.0,1350.0,fixed point,23.3
+23.6,fixed point,0,nan,nan,nan,fixed point,3,10,0,0,True,90.0,90.0,fixed point,14.2
+23.7,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,270.0,360.0,fixed point,21.8
+23.8,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,180.0,900.0,fixed point,25.1
+23.9,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,270.0,630.0,fixed point,25.5
+24.0,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,315.0,540.0,fixed point,25.5
+24.1,fixed point,0,nan,nan,nan,,1,10,0,0,True,270.0,1710.0,fixed point,29.9
+24.2,fixed point,0,nan,nan,nan,fixed point,2,10,0,0,True,90.0,90.0,fixed point,15.2
+24.3,fixed point,0,nan,nan,nan,,1,10,0,0,True,585.0,1440.0,fixed point,25.4
+24.4,fixed point,0,nan,nan,nan,,1,10,0,0,True,900.0,3240.0,fixed point,25.4
+24.5,fixed point,0,nan,nan,nan,unresolved,2,14,0,0,True,450.0,900.0,fixed point,34.7
+24.6,fixed point,0,nan,nan,nan,,1,14,0,0,True,1035.0,2880.0,fixed point,33.3
+24.7,fixed point,0,nan,nan,nan,,1,14,0,0,True,945.0,1980.0,fixed point,31.1
+24.8,fixed point,0,nan,nan,nan,,1,14,0,0,True,1260.0,2700.0,fixed point,29.6
+24.9,fixed point,0,nan,nan,nan,,1,14,0,0,True,1080.0,2970.0,fixed point,30.5
+25.0,fixed point,0,nan,nan,nan,,1,14,0,0,True,2070.0,3870.0,fixed point,27.8
+25.1,fixed point,0,nan,nan,nan,,1,14,0,0,True,2205.0,3330.0,fixed point,29.7
+25.2,fixed point,0,nan,nan,nan,,1,14,0,0,True,1710.0,2790.0,fixed point,29.2
+25.3,fixed point,0,nan,nan,nan,,1,14,0,0,True,2790.0,3510.0,fixed point,29.0
+25.4,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,True,2610.0,3600.0,fixed point,29.4
+25.5,fixed point,0,nan,nan,nan,,1,14,0,0,True,3060.0,3420.0,fixed point,28.6
+25.6,fixed point,0,nan,nan,nan,,1,14,0,0,True,3060.0,3420.0,fixed point,29.6
+25.7,fixed point,0,nan,nan,nan,,1,14,0,0,True,1260.0,1260.0,fixed point,29.3
+25.8,chaotic,0,0.7730076910868798,-0.006588575781949779,-14.448117746596544,fixed point,2,14,0,0,False,,,,29.3
+25.9,chaotic,0,0.8106771286382413,0.0011212424929375998,-14.487658158681102,fixed point,2,14,0,0,False,,,,28.8
+26.0,chaotic,0,0.853729907823594,0.016749105570100287,-14.537111433144023,fixed point,2,14,0,0,False,,,,28.7
+26.1,chaotic,0,0.8305856484936496,-0.00480678287549596,-14.502732642415841,fixed point,2,14,0,0,False,,,,29.6
+26.2,chaotic,0,0.8213422008834091,0.009003278699614944,-14.510431896723007,,1,14,0,0,False,,,,30.1
+26.3,chaotic,0,0.7604329789697167,0.0012729532297079238,-14.446197860086004,,1,14,0,0,False,,,,29.4
+26.4,chaotic,0,0.8602986421111091,-0.014413218593753606,-14.516787258074269,,1,14,0,0,False,,,,29.9
+26.5,chaotic,0,0.8296062426946799,0.004941100693096876,-14.5073454729536,,1,14,0,0,False,,,,29.4
+26.6,chaotic,0,0.738123715254267,-0.021597365694467022,-14.405510632719276,,1,14,0,0,False,,,,28.6
+26.7,chaotic,0,0.8665744339064336,0.00012756011439693927,-14.533651585715315,unresolved,2,18,0,0,False,,,,31.5
+26.8,chaotic,0,0.6883355164537591,0.006818120650532286,-14.403619530200467,,1,18,0,0,False,,,,32.7
+26.9,chaotic,0,0.928504002677878,-0.006346237716312837,-14.588461827665519,,1,18,0,0,False,,,,33.3
+27.0,chaotic,0,0.8535952770819011,-0.008308931976454104,-14.523847062101892,,1,18,0,0,False,,,,31.6
+27.1,chaotic,0,0.6239496409340063,-0.001480217793097387,-14.334017543567812,,1,18,0,0,False,,,,29.8
+27.2,chaotic,0,0.7767096618656324,0.018462727608715927,-14.481475027465864,,1,18,0,0,False,,,,31.4
+27.3,chaotic,0,0.7755223945526065,0.0033487252393075407,-14.469311631545548,,1,18,0,0,False,,,,29.4
+27.4,chaotic,0,0.8632294289039235,0.0011349873425780697,-14.54206771387971,,1,18,0,0,False,,,,30.6
+27.5,chaotic,0,0.8712062955228587,0.0034126526582237407,-14.552450508738723,,1,18,0,0,False,,,,30.8
+27.6,chaotic,0,0.9375263383876999,0.02135992063790135,-14.601449084780905,,1,18,0,0,False,,,,29.5
+27.7,chaotic,0,0.6063313440451324,-0.0031162148831567348,-14.330759626242967,,1,18,0,0,False,,,,29.3
+27.8,chaotic,0,0.7864870649325142,0.007347561857048667,-14.48271200249577,,1,18,0,0,False,,,,30.2
+27.9,chaotic,0,0.818489696809995,0.015831828720515077,-14.517457448759405,,1,18,0,0,False,,,,29.2
+28.0,chaotic,0,0.5437585567848896,0.01020868130063499,-14.291747277494142,,1,18,0,0,False,,,,28.7
+28.1,chaotic,0,0.859173214072615,-0.010791532235364953,-14.524768765822337,,1,18,0,0,False,,,,29.8
+28.2,chaotic,0,0.9006500714390788,0.011072100176487217,-14.573189043800655,,1,18,0,0,False,,,,29.1
+28.3,chaotic,0,0.7980810708472441,-0.0016527197497321058,-14.483073639454204,,1,18,0,0,False,,,,29.9
+28.4,chaotic,0,0.7871133694850668,0.018487932455020305,-14.486955676967858,,1,18,0,0,False,,,,28.8
+28.5,chaotic,0,0.8162915524488803,-0.005857834125484286,-14.506996372778222,,1,18,0,0,False,,,,28.9
+28.6,chaotic,0,0.8706376825585597,0.018585927967119983,-14.538881696959645,,1,18,0,0,False,,,,29.1
+28.7,chaotic,0,0.8726755048219234,0.002147876620932856,-14.556909064708915,,1,18,0,0,False,,,,29.2
+28.8,chaotic,0,0.6725923041493131,0.002916578120206493,-14.399603869851054,,1,18,0,0,False,,,,29.1
+28.9,chaotic,0,0.769653802291301,-0.006014712932325429,-14.467829419028485,,1,18,0,0,False,,,,28.4
+29.0,chaotic,0,0.7640862884952737,0.010807332062822328,-14.475242209177985,,1,18,0,0,False,,,,28.5
+29.1,chaotic,0,0.8443084459442194,0.006306378169610948,-14.52520389701486,,1,18,0,0,False,,,,29.3
+29.2,chaotic,0,0.7350764390738213,0.006189425704241938,-14.444608096601463,,1,18,0,0,False,,,,29.3
+29.3,chaotic,0,0.7662625342706316,-0.002383411453142592,-14.469805492939916,,1,18,0,0,False,,,,29.2
+29.4,chaotic,0,0.7547659606559829,-0.009724525598887397,-14.456112082415299,,1,18,0,0,False,,,,28.4
+29.5,chaotic,0,0.8943523768863475,-0.009506009149932161,-14.563570536041139,,1,18,0,0,False,,,,28.9
+29.6,chaotic,0,0.7299516382360242,-0.0038475212823566047,-14.44690292699178,,1,18,0,0,False,,,,28.3
+29.7,chaotic,0,0.817321109935497,0.004863353173091876,-14.519241011822329,,1,18,0,0,False,,,,28.9
+29.8,chaotic,0,0.83624080249581,-0.002120956889802703,-14.523568364730355,,1,18,0,0,False,,,,29.2
+29.9,chaotic,0,0.8887280708435087,-0.0038624848490460117,-14.560881885879128,,1,18,0,0,False,,,,28.8
+30.0,chaotic,0,0.8206765686529869,-0.003968261388215619,-14.51514841099168,,1,18,0,0,False,,,,27.8
+30.1,chaotic,0,0.9012610098235314,-0.014174158071452187,-14.560432628601522,,1,18,0,0,False,,,,28.5
+30.2,chaotic,0,0.5611251153016608,0.011691270646586111,-14.329012829339094,,1,18,0,0,False,,,,29.0
+30.3,chaotic,0,0.8287926397266344,-0.01499230324763138,-14.52078391888998,,1,18,0,0,False,,,,28.1
+30.4,chaotic,0,0.719090272593839,0.011171806263871766,-14.465291490927148,,1,18,0,0,False,,,,28.6
+30.5,chaotic,0,0.8134707206484743,-0.0029628940696643674,-14.515239580335187,,1,24,3,0,False,,,,29.6
+30.6,chaotic,0,0.7969743761401178,0.0012200496787099383,-14.492629612806462,,1,18,0,0,False,,,,29.6
+30.7,chaotic,0,0.8625492181541954,-0.0001311845473839589,-14.548025643527494,,1,18,0,0,False,,,,29.1
+30.8,chaotic,0,0.7294953557621776,-0.0013369793106079095,-14.45555531242648,,1,18,0,0,False,,,,28.8
+30.9,chaotic,0,0.7399441473193829,-0.015965590777211613,-14.466050846945954,,1,18,0,0,False,,,,29.0
+31.0,chaotic,0,0.6786603291907961,-0.006602289744480377,-14.416012803344156,,1,18,0,0,False,,,,29.2
+31.1,chaotic,0,0.7158833698568977,0.008156977831211377,-14.456398629116556,,1,18,0,0,False,,,,29.2
+31.2,chaotic,0,0.926124555542189,0.0023675209973757876,-14.589948649745768,,1,18,0,0,False,,,,27.8
+31.3,chaotic,0,0.7399902511504814,0.000997066809816538,-14.462044225954118,,1,18,0,0,False,,,,27.3
+31.4,chaotic,0,0.7289969296481039,-4.860961521424955e-05,-14.451524867693612,,1,18,0,0,False,,,,28.3
+31.5,chaotic,0,0.7693005113023142,0.006296180523546993,-14.501125427820627,,1,18,0,0,False,,,,27.0
+31.6,chaotic,0,0.8586779125913893,0.004464316378132576,-14.5590763579329,,1,18,0,0,False,,,,27.6
+31.7,chaotic,0,0.8592902761886191,0.011364407249172221,-14.540655327409201,,1,18,0,0,False,,,,27.8
+31.8,chaotic,0,0.7395135671479918,-0.003907384150593207,-14.475278789620843,,1,18,0,0,False,,,,28.3
+31.9,chaotic,0,0.7253557807422943,0.01023904822742521,-14.468418583986162,,1,18,0,0,False,,,,28.3
+32.0,chaotic,0,0.7778082480574898,0.003810005711658077,-14.505778387689555,,1,18,0,0,False,,,,27.6
+32.1,chaotic,0,0.6471772916035918,0.04453281281549503,-14.428956879846801,,1,18,0,0,False,,,,28.0
+32.2,chaotic,0,0.6599595754297708,0.00737308022568337,-14.403311310293537,,1,24,2,0,False,,,,28.8
+32.3,chaotic,0,0.549292833517973,-0.01682355709057589,-14.330203856073172,,1,18,0,0,False,,,,27.7
+32.4,chaotic,0,0.7489250844321862,-0.004458633247954377,-14.48983198694736,,1,18,0,0,False,,,,27.5
+32.5,chaotic,0,0.880024898689003,0.007858307391392162,-14.5747882376432,,1,18,0,0,False,,,,28.6
+32.6,chaotic,0,0.821661053760408,0.009500306796999161,-14.536615326251292,,1,18,0,0,False,,,,27.3
+32.7,chaotic,0,0.7749575900659759,-0.006876608182995802,-14.510904029680782,,1,18,0,0,False,,,,28.2
+32.8,chaotic,0,0.47742253898638165,0.009362998464424257,-14.310526103485707,,1,18,0,0,False,,,,27.2
+32.9,chaotic,0,0.8204209292632254,0.030978958278451763,-14.551350101049515,,1,18,0,0,False,,,,28.1
+33.0,chaotic,0,0.6343512648187102,0.018121579013462997,-14.434651506253307,,1,24,4,0,False,,,,27.9
+33.1,chaotic,0,0.7054272758407445,-0.011057001699937822,-14.464991044351338,,1,24,6,0,False,,,,28.7
+33.2,chaotic,0,0.8508657641904473,-0.005656980031139218,-14.56154564686619,,1,18,0,0,False,,,,27.6
+33.3,chaotic,0,0.781739012239962,-0.01687457562190285,-14.495603132447684,,1,18,0,0,False,,,,27.5
+33.4,chaotic,0,0.6505689365358197,-0.0033015208171146993,-14.412421889839328,,1,24,4,0,False,,,,28.8
+33.5,chaotic,0,0.6493026832971723,-0.0005313196671209703,-14.428473990533469,,1,24,6,0,False,,,,28.0
+33.6,chaotic,0,0.6149397797703359,0.003606123272611497,-14.428341938923444,,1,24,3,0,False,,,,28.1
+33.7,chaotic,0,0.7254698876428843,0.0005445262027866171,-14.474739638832965,,1,18,0,0,False,,,,28.9
+33.8,chaotic,0,0.7304944539491594,-0.0015345471296872497,-14.473710151652824,,1,18,0,0,False,,,,27.1
+33.9,chaotic,0,0.6295412090805421,-0.0025010516188922333,-14.429357769296633,,1,18,0,0,False,,,,27.9
+34.0,chaotic,0,0.6152720051857834,0.01086624156097385,-14.424861005525328,,1,18,0,0,False,,,,27.8
+34.1,chaotic,0,0.49163379226702053,0.003992027021376132,-14.324144200929299,,1,24,6,0,False,,,,28.2
+34.2,chaotic,0,0.7161765172840754,-0.003350659346864017,-14.489997491735016,,1,18,0,0,False,,,,27.7
+34.3,chaotic,0,0.5686604519915012,0.005505261499427429,-14.385385156311983,,1,24,5,0,False,,,,27.4
+34.4,chaotic,0,0.5459878845709858,0.014027083150001196,-14.377815870824673,,1,18,0,0,False,,,,27.5
+34.5,chaotic,0,0.788333646906866,-0.010700055113382206,-14.528625359663113,,1,18,0,0,False,,,,27.7
+34.6,chaotic,0,0.7537247734410405,0.01472924670553105,-14.490365868293651,,1,24,5,0,False,,,,27.5
+34.7,chaotic,0,0.6736244852586565,0.0012867339943084836,-14.441314923457702,,1,18,0,0,False,,,,27.6
+34.8,chaotic,0,0.8481193493249933,-0.013623866917915138,-14.5513463939582,,1,18,0,0,False,,,,27.9
+34.9,chaotic,0,0.44419408810366706,-0.0031842328492631463,-14.318562751415866,,1,18,0,0,False,,,,28.3
+35.0,chaotic,0,0.5998066319572551,-0.0015381219025494008,-14.420029389010558,,1,18,0,0,False,,,,28.5
+35.1,chaotic,0,0.6768253989985775,0.004275645649210315,-14.462917725338489,,1,18,0,0,False,,,,27.2
+35.2,chaotic,0,0.7091862789993291,-0.0011691541392450724,-14.485998448778897,,1,18,0,0,False,,,,27.9
+35.3,chaotic,0,0.7574147965448618,0.007158579236555877,-14.50331870097012,,1,18,0,0,False,,,,27.5
+35.4,chaotic,0,0.6036258248820426,-0.006352191534335969,-14.42507962887311,,1,18,0,0,False,,,,27.5
+35.5,chaotic,0,0.566487126719668,0.008239128811449444,-14.406384901924529,,1,18,0,0,False,,,,27.8
+35.6,chaotic,0,0.5381573394171396,0.013404524669126928,-14.39194617584103,,1,18,0,0,False,,,,26.8
+35.7,chaotic,0,0.7465629126731543,-0.011145470540018895,-14.50930131012946,,1,18,0,0,False,,,,27.3
+35.8,chaotic,0,0.39705180145789093,-0.003322222600490953,-14.290900459065641,,1,18,0,0,False,,,,27.6
+35.9,chaotic,0,0.7988287159717673,0.005964451774638729,-14.540099241247864,,1,18,0,0,False,,,,27.1
+36.0,chaotic,0,0.7663318426431202,-0.0016768629558399182,-14.52838854628955,,1,24,4,0,False,,,,27.8
+36.1,chaotic,0,0.442851533955745,0.006822383839723838,-14.303297805892417,,1,18,0,0,False,,,,29.0
+36.2,chaotic,0,0.8688494803285954,-0.008741692393067425,-14.5797005259805,,1,18,0,0,False,,,,28.0
+36.3,chaotic,0,0.7697621551415608,-0.02885100140300771,-14.500948764694602,,1,18,0,0,False,,,,28.6
+36.4,chaotic,0,0.5200296163486199,0.0015490042881507074,-14.38945671129758,,1,18,0,0,False,,,,28.0
+36.5,chaotic,0,0.56487182139497,-0.009998619129595673,-14.391644526971344,,1,18,0,0,False,,,,27.7
+36.6,chaotic,0,0.3774599802853348,-0.007310479737341429,-14.293331791520533,,1,18,0,0,False,,,,28.1
+36.7,chaotic,0,0.5716146977907124,-0.02596357579463451,-14.399663994032071,,1,18,0,0,False,,,,28.0
+36.8,chaotic,0,0.6532226912995165,0.0010742739042681625,-14.461147003026273,,1,18,0,0,False,,,,27.6
+36.9,chaotic,0,0.5424185525081041,0.005383586072485431,-14.389038313820665,,1,18,0,0,False,,,,27.2
+37.0,chaotic,0,0.7578890797925835,-0.005935413460659667,-14.519146072534907,,1,18,0,0,False,,,,27.4
+37.1,chaotic,0,0.5134164751596436,-0.017564335920579478,-14.371382616084736,,1,18,0,0,False,,,,27.3
+37.2,chaotic,0,0.6295700126476002,0.01370845210699413,-14.473606547467144,,1,18,0,0,False,,,,27.7
+37.3,chaotic,0,0.5328792961891862,0.001965854783496988,-14.4124777659036,,1,18,0,0,False,,,,28.2
+37.4,chaotic,0,0.638671729669269,-0.014012117504822395,-14.471892468047622,,1,18,0,0,False,,,,27.4
+37.5,chaotic,0,0.6770391247371033,-0.002684079756532403,-14.507451618234462,,1,24,6,0,False,,,,28.7
+37.6,chaotic,0,0.41103734820605653,0.005802049830959817,-14.346178798875162,,1,18,0,0,False,,,,29.9
+37.7,chaotic,0,0.4451632831995113,-0.004431270800222913,-14.364398586637847,,1,18,0,0,False,,,,30.5
+37.8,chaotic,0,0.5905201522285783,-0.0028973080017577167,-14.444674659548062,,1,18,0,0,False,,,,29.2
+37.9,chaotic,0,0.6498076036440263,0.0020404064843570417,-14.497134126875757,,1,18,0,0,False,,,,28.6
+38.0,chaotic,0,0.518297932714072,-0.008442741658930821,-14.414947650446269,,1,18,0,0,False,,,,29.5
+38.1,chaotic,0,0.4943784404160639,0.014394075732213032,-14.402251212597147,,1,18,0,0,False,,,,28.7
+38.2,chaotic,0,0.5156205977268575,-0.008554772357362204,-14.403656418183289,,1,18,0,0,False,,,,29.1
+38.3,chaotic,0,0.5649199903070027,0.014041594482528164,-14.45794804502488,,1,18,0,0,False,,,,29.5
+38.4,chaotic,0,0.3968214871601463,-0.017678864735261417,-14.337813810776268,,1,18,0,0,False,,,,28.8
+38.5,chaotic,0,0.4535928867795162,-0.008184142072135286,-14.373164055740983,,1,18,0,0,False,,,,29.3
+38.6,chaotic,0,0.47172559933032415,0.010246292786915136,-14.407048667723906,,1,18,0,0,False,,,,29.0
+38.7,chaotic,0,0.518743727188469,0.011302649008693268,-14.408483441897157,,1,18,0,0,False,,,,28.6
+38.8,chaotic,0,0.4171098363308238,-0.01401132980444405,-14.36266580065981,,1,18,0,0,False,,,,29.1
+38.9,chaotic,0,0.3469254946215083,0.011875188782740914,-14.343108427298064,,1,18,0,0,False,,,,29.5
+39.0,chaotic,0,0.49892327124724756,-0.00544770641111468,-14.429746311713728,,1,18,0,0,False,,,,29.5
+39.1,chaotic,0,0.6753499498550107,0.004781284634899055,-14.542562521425323,,1,18,0,0,False,,,,29.5
+39.2,chaotic,0,0.43550663922860877,-0.011911204715645376,-14.38443512092829,,1,18,0,0,False,,,,30.6
+39.3,chaotic,0,0.41043517934008267,-0.005821513151470601,-14.378233577967562,,1,18,0,0,False,,,,29.5
+39.4,chaotic,0,0.28302612826555124,0.011680990818473612,-14.317467364594629,,1,18,0,0,False,,,,30.8
+39.5,chaotic,0,0.4684727240109549,0.006060565844155325,-14.456411526840778,,1,18,0,0,False,,,,30.5
+39.6,chaotic,0,0.426124946798058,0.005440278021347498,-14.376837286396452,,1,18,0,0,False,,,,31.6
+39.7,chaotic,0,0.40714062351134794,-0.019336403412480777,-14.373357015210672,,1,18,0,0,False,,,,29.9
+39.8,chaotic,0,0.540511699154934,-0.0005824836222427609,-14.453304751299994,,1,18,0,0,False,,,,30.8
+39.9,chaotic,0,0.39240987817586037,-0.0017532685190688587,-14.389064412951962,,1,18,0,0,False,,,,30.2
+40.0,chaotic,0,0.4940563456644478,-0.013627874513284028,-14.451333182435585,,1,18,0,0,False,,,,30.1
+40.1,chaotic,0,0.35960564653233923,0.0017446112988444788,-14.37292081129899,,1,18,0,0,False,,,,30.7
+40.2,chaotic,0,0.4255217611235375,-0.01137170477280282,-14.409469445066481,,1,18,0,0,False,,,,30.9
+40.3,chaotic,0,0.5434916880946967,-0.01205010273664716,-14.468385853631649,,1,18,0,0,False,,,,31.0
+40.4,chaotic,0,0.2782134585447395,-0.00945857350161752,-14.32181390936924,,1,18,0,0,False,,,,32.4
+40.5,chaotic,0,0.2707852591412337,-0.0019458686611790652,-14.314283663497646,,1,30,12,0,False,,,,35.4
+40.6,chaotic,0,0.4258156586433332,-0.006867203660671566,-14.422374381151334,unresolved,2,18,0,0,False,,,,34.0
+40.7,chaotic,0,0.30458314690015015,-0.015339067450968366,-14.353503917849029,,1,14,0,0,False,,,,29.4
+40.8,chaotic,0,0.3900610329105613,0.02246324539977981,-14.461212379128643,,1,20,6,0,False,,,,29.1
+40.9,fixed point,0,nan,nan,nan,,1,20,6,0,False,,,,8.2
+41.0,chaotic,0,0.542024748379206,0.003210008356069766,-14.548336958472005,,1,26,12,0,False,,,,29.8
+41.1,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,8.0
+41.2,chaotic,0,0.3024570300530466,-0.0016258266588543787,-14.382552869211843,,1,14,0,0,False,,,,28.4
+41.3,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,7.1
+41.4,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.7
+41.5,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.4
+41.6,fixed point,0,nan,nan,nan,,1,14,0,0,True,180.0,180.0,fixed point,15.7
+41.7,fixed point,0,nan,nan,nan,unresolved,2,14,0,0,False,,,,7.5
+41.8,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,7.3
+41.9,fixed point,0,nan,nan,nan,unresolved,2,14,0,0,False,,,,6.5
+42.0,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,5.8
+42.1,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.2
+42.2,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.3
+42.3,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.5
+42.4,fixed point,0,nan,nan,nan,fixed point,2,14,0,0,False,,,,6.9
+42.5,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,7.1
+42.6,fixed point,0,nan,nan,nan,,1,20,6,0,False,,,,6.9
+42.7,fixed point,0,nan,nan,nan,,1,20,5,0,False,,,,7.7
+42.8,fixed point,0,nan,nan,nan,,1,20,5,0,False,,,,7.6
+42.9,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.4
+43.0,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,7.2
+43.1,fixed point,0,nan,nan,nan,,1,20,6,0,False,,,,7.7
+43.2,fixed point,0,nan,nan,nan,,1,20,6,0,False,,,,8.5
+43.3,fixed point,0,nan,nan,nan,,1,26,11,0,False,,,,8.3
+43.4,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,9.0
+43.5,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,8.4
+43.6,fixed point,0,nan,nan,nan,,1,20,5,0,False,,,,9.2
+43.7,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,9.1
+43.8,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,8.4
+43.9,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,8.3
+44.0,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,7.0
+44.1,fixed point,0,nan,nan,nan,,1,20,6,0,False,,,,7.8
+44.2,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.9
+44.3,fixed point,0,nan,nan,nan,,1,20,5,0,False,,,,8.3
+44.4,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,7.9
+44.5,fixed point,0,nan,nan,nan,,1,20,4,0,False,,,,7.3
+44.6,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,8.2
+44.7,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.6
+44.8,fixed point,0,nan,nan,nan,,1,20,6,0,False,,,,6.6
+44.9,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.3
+45.0,fixed point,0,nan,nan,nan,,1,14,0,0,False,,,,6.1
