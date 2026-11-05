@@ -1,0 +1,1994 @@
+{
+  "origin_unstable": null,
+  "mirror_pair_from": 6.6,
+  "hopf_C+": [
+    23.8349
+  ],
+  "hopf_C-": [
+    24.897
+  ],
+  "hopf": [
+    23.8349,
+    24.897
+  ],
+  "chaos_from": 24.7,
+  "leaves_from": 36.1,
+  "homoclinic": [
+    [
+      13.6,
+      13.7
+    ],
+    [
+      23.4,
+      23.5
+    ],
+    [
+      27.4,
+      27.6
+    ],
+    [
+      29.5,
+      29.6
+    ],
+    [
+      31.2,
+      31.5
+    ],
+    [
+      31.6,
+      31.8
+    ],
+    [
+      31.8,
+      31.9
+    ]
+  ],
+  "transient_chaos": [
+    [
+      22.7,
+      180.0,
+      180.0
+    ],
+    [
+      22.9,
+      90.0,
+      270.0
+    ],
+    [
+      23.0,
+      270.0,
+      360.0
+    ],
+    [
+      23.1,
+      90.0,
+      180.0
+    ],
+    [
+      23.2,
+      90.0,
+      90.0
+    ],
+    [
+      23.3,
+      90.0,
+      180.0
+    ],
+    [
+      23.4,
+      270.0,
+      1080.0
+    ],
+    [
+      23.6,
+      270.0,
+      630.0
+    ],
+    [
+      23.7,
+      270.0,
+      1620.0
+    ],
+    [
+      23.8,
+      270.0,
+      360.0
+    ],
+    [
+      24.0,
+      630.0,
+      1800.0
+    ],
+    [
+      24.1,
+      810.0,
+      1620.0
+    ],
+    [
+      24.3,
+      900.0,
+      2070.0
+    ],
+    [
+      24.4,
+      1440.0,
+      2880.0
+    ],
+    [
+      24.5,
+      585.0,
+      810.0
+    ],
+    [
+      24.6,
+      2520.0,
+      3600.0
+    ],
+    [
+      31.8,
+      3910.0,
+      3910.0
+    ],
+    [
+      34.8,
+      3910.0,
+      3910.0
+    ],
+    [
+      36.1,
+      3806.4,
+      3806.4
+    ],
+    [
+      36.2,
+      1964.6999999999998,
+      3154.64
+    ],
+    [
+      36.4,
+      758.1600000000001,
+      3538.76
+    ],
+    [
+      36.5,
+      756.85,
+      2234.18
+    ],
+    [
+      36.6,
+      122.46000000000001,
+      500.82
+    ],
+    [
+      36.7,
+      19.12,
+      53.84
+    ],
+    [
+      36.8,
+      266.08000000000004,
+      1748.16
+    ],
+    [
+      37.0,
+      30.230000000000004,
+      62.160000000000004
+    ],
+    [
+      38.1,
+      96.83,
+      124.02
+    ]
+  ],
+  "labels": [
+    [
+      0.0,
+      "period-1"
+    ],
+    [
+      0.1,
+      "fixed point"
+    ],
+    [
+      0.2,
+      "fixed point"
+    ],
+    [
+      0.3,
+      "fixed point"
+    ],
+    [
+      0.4,
+      "fixed point"
+    ],
+    [
+      0.5,
+      "fixed point"
+    ],
+    [
+      0.6,
+      "fixed point"
+    ],
+    [
+      0.7,
+      "fixed point"
+    ],
+    [
+      0.8,
+      "fixed point"
+    ],
+    [
+      0.9,
+      "fixed point"
+    ],
+    [
+      1.0,
+      "fixed point"
+    ],
+    [
+      1.1,
+      "fixed point"
+    ],
+    [
+      1.2,
+      "fixed point"
+    ],
+    [
+      1.3,
+      "fixed point"
+    ],
+    [
+      1.4,
+      "fixed point"
+    ],
+    [
+      1.5,
+      "fixed point"
+    ],
+    [
+      1.6,
+      "fixed point"
+    ],
+    [
+      1.7,
+      "fixed point"
+    ],
+    [
+      1.8,
+      "fixed point"
+    ],
+    [
+      1.9,
+      "fixed point"
+    ],
+    [
+      2.0,
+      "fixed point"
+    ],
+    [
+      2.1,
+      "fixed point"
+    ],
+    [
+      2.2,
+      "fixed point"
+    ],
+    [
+      2.3,
+      "fixed point"
+    ],
+    [
+      2.4,
+      "fixed point"
+    ],
+    [
+      2.5,
+      "fixed point"
+    ],
+    [
+      2.6,
+      "fixed point"
+    ],
+    [
+      2.7,
+      "fixed point"
+    ],
+    [
+      2.8,
+      "fixed point"
+    ],
+    [
+      2.9,
+      "fixed point"
+    ],
+    [
+      3.0,
+      "fixed point"
+    ],
+    [
+      3.1,
+      "fixed point"
+    ],
+    [
+      3.2,
+      "fixed point"
+    ],
+    [
+      3.3,
+      "fixed point"
+    ],
+    [
+      3.4,
+      "fixed point"
+    ],
+    [
+      3.5,
+      "fixed point"
+    ],
+    [
+      3.6,
+      "fixed point"
+    ],
+    [
+      3.7,
+      "fixed point"
+    ],
+    [
+      3.8,
+      "fixed point"
+    ],
+    [
+      3.9,
+      "fixed point"
+    ],
+    [
+      4.0,
+      "fixed point"
+    ],
+    [
+      4.1,
+      "fixed point"
+    ],
+    [
+      4.2,
+      "fixed point"
+    ],
+    [
+      4.3,
+      "fixed point"
+    ],
+    [
+      4.4,
+      "fixed point"
+    ],
+    [
+      4.5,
+      "fixed point"
+    ],
+    [
+      4.6,
+      "fixed point"
+    ],
+    [
+      4.7,
+      "fixed point"
+    ],
+    [
+      4.8,
+      "fixed point"
+    ],
+    [
+      4.9,
+      "fixed point"
+    ],
+    [
+      5.0,
+      "fixed point"
+    ],
+    [
+      5.1,
+      "fixed point"
+    ],
+    [
+      5.2,
+      "fixed point"
+    ],
+    [
+      5.3,
+      "fixed point"
+    ],
+    [
+      5.4,
+      "fixed point"
+    ],
+    [
+      5.5,
+      "fixed point"
+    ],
+    [
+      5.6,
+      "fixed point"
+    ],
+    [
+      5.7,
+      "fixed point"
+    ],
+    [
+      5.8,
+      "fixed point"
+    ],
+    [
+      5.9,
+      "fixed point"
+    ],
+    [
+      6.0,
+      "fixed point"
+    ],
+    [
+      6.1,
+      "fixed point"
+    ],
+    [
+      6.2,
+      "fixed point"
+    ],
+    [
+      6.3,
+      "fixed point"
+    ],
+    [
+      6.4,
+      "fixed point"
+    ],
+    [
+      6.5,
+      "fixed point"
+    ],
+    [
+      6.6,
+      "fixed point"
+    ],
+    [
+      6.7,
+      "fixed point"
+    ],
+    [
+      6.8,
+      "fixed point"
+    ],
+    [
+      6.9,
+      "fixed point"
+    ],
+    [
+      7.0,
+      "fixed point"
+    ],
+    [
+      7.1,
+      "fixed point"
+    ],
+    [
+      7.2,
+      "fixed point"
+    ],
+    [
+      7.3,
+      "fixed point"
+    ],
+    [
+      7.4,
+      "fixed point"
+    ],
+    [
+      7.5,
+      "fixed point"
+    ],
+    [
+      7.6,
+      "fixed point"
+    ],
+    [
+      7.7,
+      "fixed point"
+    ],
+    [
+      7.8,
+      "fixed point"
+    ],
+    [
+      7.9,
+      "fixed point"
+    ],
+    [
+      8.0,
+      "fixed point"
+    ],
+    [
+      8.1,
+      "fixed point"
+    ],
+    [
+      8.2,
+      "fixed point"
+    ],
+    [
+      8.3,
+      "fixed point"
+    ],
+    [
+      8.4,
+      "fixed point"
+    ],
+    [
+      8.5,
+      "fixed point"
+    ],
+    [
+      8.6,
+      "fixed point"
+    ],
+    [
+      8.7,
+      "fixed point"
+    ],
+    [
+      8.8,
+      "fixed point"
+    ],
+    [
+      8.9,
+      "fixed point"
+    ],
+    [
+      9.0,
+      "fixed point"
+    ],
+    [
+      9.1,
+      "fixed point"
+    ],
+    [
+      9.2,
+      "fixed point"
+    ],
+    [
+      9.3,
+      "fixed point"
+    ],
+    [
+      9.4,
+      "fixed point"
+    ],
+    [
+      9.5,
+      "fixed point"
+    ],
+    [
+      9.6,
+      "fixed point"
+    ],
+    [
+      9.7,
+      "fixed point"
+    ],
+    [
+      9.8,
+      "fixed point"
+    ],
+    [
+      9.9,
+      "fixed point"
+    ],
+    [
+      10.0,
+      "fixed point"
+    ],
+    [
+      10.1,
+      "fixed point"
+    ],
+    [
+      10.2,
+      "fixed point"
+    ],
+    [
+      10.3,
+      "fixed point"
+    ],
+    [
+      10.4,
+      "fixed point"
+    ],
+    [
+      10.5,
+      "fixed point"
+    ],
+    [
+      10.6,
+      "fixed point"
+    ],
+    [
+      10.7,
+      "fixed point"
+    ],
+    [
+      10.8,
+      "fixed point"
+    ],
+    [
+      10.9,
+      "fixed point"
+    ],
+    [
+      11.0,
+      "fixed point"
+    ],
+    [
+      11.1,
+      "fixed point"
+    ],
+    [
+      11.2,
+      "fixed point"
+    ],
+    [
+      11.3,
+      "fixed point"
+    ],
+    [
+      11.4,
+      "fixed point"
+    ],
+    [
+      11.5,
+      "fixed point"
+    ],
+    [
+      11.6,
+      "fixed point"
+    ],
+    [
+      11.7,
+      "fixed point"
+    ],
+    [
+      11.8,
+      "fixed point"
+    ],
+    [
+      11.9,
+      "fixed point"
+    ],
+    [
+      12.0,
+      "fixed point"
+    ],
+    [
+      12.1,
+      "fixed point"
+    ],
+    [
+      12.2,
+      "fixed point"
+    ],
+    [
+      12.3,
+      "fixed point"
+    ],
+    [
+      12.4,
+      "fixed point"
+    ],
+    [
+      12.5,
+      "fixed point"
+    ],
+    [
+      12.6,
+      "fixed point"
+    ],
+    [
+      12.7,
+      "fixed point"
+    ],
+    [
+      12.8,
+      "fixed point"
+    ],
+    [
+      12.9,
+      "fixed point"
+    ],
+    [
+      13.0,
+      "fixed point"
+    ],
+    [
+      13.1,
+      "fixed point"
+    ],
+    [
+      13.2,
+      "fixed point"
+    ],
+    [
+      13.3,
+      "fixed point"
+    ],
+    [
+      13.4,
+      "fixed point"
+    ],
+    [
+      13.5,
+      "fixed point"
+    ],
+    [
+      13.6,
+      "fixed point"
+    ],
+    [
+      13.7,
+      "fixed point"
+    ],
+    [
+      13.8,
+      "fixed point"
+    ],
+    [
+      13.9,
+      "fixed point"
+    ],
+    [
+      14.0,
+      "fixed point"
+    ],
+    [
+      14.1,
+      "fixed point"
+    ],
+    [
+      14.2,
+      "fixed point"
+    ],
+    [
+      14.3,
+      "fixed point"
+    ],
+    [
+      14.4,
+      "fixed point"
+    ],
+    [
+      14.5,
+      "fixed point"
+    ],
+    [
+      14.6,
+      "fixed point"
+    ],
+    [
+      14.7,
+      "fixed point"
+    ],
+    [
+      14.8,
+      "fixed point"
+    ],
+    [
+      14.9,
+      "fixed point"
+    ],
+    [
+      15.0,
+      "fixed point"
+    ],
+    [
+      15.1,
+      "fixed point"
+    ],
+    [
+      15.2,
+      "fixed point"
+    ],
+    [
+      15.3,
+      "fixed point"
+    ],
+    [
+      15.4,
+      "fixed point"
+    ],
+    [
+      15.5,
+      "fixed point"
+    ],
+    [
+      15.6,
+      "fixed point"
+    ],
+    [
+      15.7,
+      "fixed point"
+    ],
+    [
+      15.8,
+      "fixed point"
+    ],
+    [
+      15.9,
+      "fixed point"
+    ],
+    [
+      16.0,
+      "fixed point"
+    ],
+    [
+      16.1,
+      "fixed point"
+    ],
+    [
+      16.2,
+      "fixed point"
+    ],
+    [
+      16.3,
+      "fixed point"
+    ],
+    [
+      16.4,
+      "fixed point"
+    ],
+    [
+      16.5,
+      "fixed point"
+    ],
+    [
+      16.6,
+      "fixed point"
+    ],
+    [
+      16.7,
+      "fixed point"
+    ],
+    [
+      16.8,
+      "fixed point"
+    ],
+    [
+      16.9,
+      "fixed point"
+    ],
+    [
+      17.0,
+      "fixed point"
+    ],
+    [
+      17.1,
+      "fixed point"
+    ],
+    [
+      17.2,
+      "fixed point"
+    ],
+    [
+      17.3,
+      "fixed point"
+    ],
+    [
+      17.4,
+      "fixed point"
+    ],
+    [
+      17.5,
+      "fixed point"
+    ],
+    [
+      17.6,
+      "fixed point"
+    ],
+    [
+      17.7,
+      "fixed point"
+    ],
+    [
+      17.8,
+      "fixed point"
+    ],
+    [
+      17.9,
+      "fixed point"
+    ],
+    [
+      18.0,
+      "fixed point"
+    ],
+    [
+      18.1,
+      "fixed point"
+    ],
+    [
+      18.2,
+      "fixed point"
+    ],
+    [
+      18.3,
+      "fixed point"
+    ],
+    [
+      18.4,
+      "fixed point"
+    ],
+    [
+      18.5,
+      "fixed point"
+    ],
+    [
+      18.6,
+      "fixed point"
+    ],
+    [
+      18.7,
+      "fixed point"
+    ],
+    [
+      18.8,
+      "fixed point"
+    ],
+    [
+      18.9,
+      "fixed point"
+    ],
+    [
+      19.0,
+      "fixed point"
+    ],
+    [
+      19.1,
+      "fixed point"
+    ],
+    [
+      19.2,
+      "fixed point"
+    ],
+    [
+      19.3,
+      "fixed point"
+    ],
+    [
+      19.4,
+      "fixed point"
+    ],
+    [
+      19.5,
+      "fixed point"
+    ],
+    [
+      19.6,
+      "fixed point"
+    ],
+    [
+      19.7,
+      "fixed point"
+    ],
+    [
+      19.8,
+      "fixed point"
+    ],
+    [
+      19.9,
+      "fixed point"
+    ],
+    [
+      20.0,
+      "fixed point"
+    ],
+    [
+      20.1,
+      "fixed point"
+    ],
+    [
+      20.2,
+      "fixed point"
+    ],
+    [
+      20.3,
+      "fixed point"
+    ],
+    [
+      20.4,
+      "fixed point"
+    ],
+    [
+      20.5,
+      "fixed point"
+    ],
+    [
+      20.6,
+      "fixed point"
+    ],
+    [
+      20.7,
+      "fixed point"
+    ],
+    [
+      20.8,
+      "fixed point"
+    ],
+    [
+      20.9,
+      "fixed point"
+    ],
+    [
+      21.0,
+      "fixed point"
+    ],
+    [
+      21.1,
+      "fixed point"
+    ],
+    [
+      21.2,
+      "fixed point"
+    ],
+    [
+      21.3,
+      "fixed point"
+    ],
+    [
+      21.4,
+      "fixed point"
+    ],
+    [
+      21.5,
+      "fixed point"
+    ],
+    [
+      21.6,
+      "fixed point"
+    ],
+    [
+      21.7,
+      "fixed point"
+    ],
+    [
+      21.8,
+      "fixed point"
+    ],
+    [
+      21.9,
+      "fixed point"
+    ],
+    [
+      22.0,
+      "fixed point"
+    ],
+    [
+      22.1,
+      "fixed point"
+    ],
+    [
+      22.2,
+      "fixed point"
+    ],
+    [
+      22.3,
+      "fixed point"
+    ],
+    [
+      22.4,
+      "fixed point"
+    ],
+    [
+      22.5,
+      "fixed point"
+    ],
+    [
+      22.6,
+      "fixed point"
+    ],
+    [
+      22.7,
+      "fixed point"
+    ],
+    [
+      22.8,
+      "fixed point"
+    ],
+    [
+      22.9,
+      "fixed point"
+    ],
+    [
+      23.0,
+      "fixed point"
+    ],
+    [
+      23.1,
+      "fixed point"
+    ],
+    [
+      23.2,
+      "fixed point"
+    ],
+    [
+      23.3,
+      "fixed point"
+    ],
+    [
+      23.4,
+      "fixed point"
+    ],
+    [
+      23.5,
+      "fixed point"
+    ],
+    [
+      23.6,
+      "fixed point"
+    ],
+    [
+      23.7,
+      "fixed point"
+    ],
+    [
+      23.8,
+      "fixed point"
+    ],
+    [
+      23.9,
+      "fixed point"
+    ],
+    [
+      24.0,
+      "fixed point"
+    ],
+    [
+      24.1,
+      "fixed point"
+    ],
+    [
+      24.2,
+      "unresolved"
+    ],
+    [
+      24.3,
+      "fixed point"
+    ],
+    [
+      24.4,
+      "fixed point"
+    ],
+    [
+      24.5,
+      "fixed point"
+    ],
+    [
+      24.6,
+      "fixed point"
+    ],
+    [
+      24.7,
+      "chaotic"
+    ],
+    [
+      24.8,
+      "chaotic"
+    ],
+    [
+      24.9,
+      "chaotic"
+    ],
+    [
+      25.0,
+      "chaotic"
+    ],
+    [
+      25.1,
+      "chaotic"
+    ],
+    [
+      25.2,
+      "chaotic"
+    ],
+    [
+      25.3,
+      "chaotic"
+    ],
+    [
+      25.4,
+      "chaotic"
+    ],
+    [
+      25.5,
+      "chaotic"
+    ],
+    [
+      25.6,
+      "chaotic"
+    ],
+    [
+      25.7,
+      "chaotic"
+    ],
+    [
+      25.8,
+      "chaotic"
+    ],
+    [
+      25.9,
+      "chaotic"
+    ],
+    [
+      26.0,
+      "chaotic"
+    ],
+    [
+      26.1,
+      "chaotic"
+    ],
+    [
+      26.2,
+      "chaotic"
+    ],
+    [
+      26.3,
+      "chaotic"
+    ],
+    [
+      26.4,
+      "chaotic"
+    ],
+    [
+      26.5,
+      "chaotic"
+    ],
+    [
+      26.6,
+      "chaotic"
+    ],
+    [
+      26.7,
+      "chaotic"
+    ],
+    [
+      26.8,
+      "chaotic"
+    ],
+    [
+      26.9,
+      "chaotic"
+    ],
+    [
+      27.0,
+      "chaotic"
+    ],
+    [
+      27.1,
+      "chaotic"
+    ],
+    [
+      27.2,
+      "chaotic"
+    ],
+    [
+      27.3,
+      "chaotic"
+    ],
+    [
+      27.4,
+      "chaotic"
+    ],
+    [
+      27.5,
+      "chaotic"
+    ],
+    [
+      27.6,
+      "chaotic"
+    ],
+    [
+      27.7,
+      "chaotic"
+    ],
+    [
+      27.8,
+      "chaotic"
+    ],
+    [
+      27.9,
+      "chaotic"
+    ],
+    [
+      28.0,
+      "chaotic"
+    ],
+    [
+      28.1,
+      "chaotic"
+    ],
+    [
+      28.2,
+      "chaotic"
+    ],
+    [
+      28.3,
+      "chaotic"
+    ],
+    [
+      28.4,
+      "chaotic"
+    ],
+    [
+      28.5,
+      "chaotic"
+    ],
+    [
+      28.6,
+      "chaotic"
+    ],
+    [
+      28.7,
+      "chaotic"
+    ],
+    [
+      28.8,
+      "chaotic"
+    ],
+    [
+      28.9,
+      "chaotic"
+    ],
+    [
+      29.0,
+      "chaotic"
+    ],
+    [
+      29.1,
+      "chaotic"
+    ],
+    [
+      29.2,
+      "chaotic"
+    ],
+    [
+      29.3,
+      "chaotic"
+    ],
+    [
+      29.4,
+      "chaotic"
+    ],
+    [
+      29.5,
+      "chaotic"
+    ],
+    [
+      29.6,
+      "chaotic"
+    ],
+    [
+      29.7,
+      "chaotic"
+    ],
+    [
+      29.8,
+      "chaotic"
+    ],
+    [
+      29.9,
+      "chaotic"
+    ],
+    [
+      30.0,
+      "chaotic"
+    ],
+    [
+      30.1,
+      "chaotic"
+    ],
+    [
+      30.2,
+      "chaotic"
+    ],
+    [
+      30.3,
+      "chaotic"
+    ],
+    [
+      30.4,
+      "chaotic"
+    ],
+    [
+      30.5,
+      "chaotic"
+    ],
+    [
+      30.6,
+      "chaotic"
+    ],
+    [
+      30.7,
+      "chaotic"
+    ],
+    [
+      30.8,
+      "chaotic"
+    ],
+    [
+      30.9,
+      "chaotic"
+    ],
+    [
+      31.0,
+      "chaotic"
+    ],
+    [
+      31.1,
+      "chaotic"
+    ],
+    [
+      31.2,
+      "chaotic"
+    ],
+    [
+      31.3,
+      "chaotic"
+    ],
+    [
+      31.4,
+      "chaotic"
+    ],
+    [
+      31.5,
+      "chaotic"
+    ],
+    [
+      31.6,
+      "chaotic"
+    ],
+    [
+      31.7,
+      "chaotic"
+    ],
+    [
+      31.8,
+      "chaotic"
+    ],
+    [
+      31.9,
+      "chaotic"
+    ],
+    [
+      32.0,
+      "chaotic"
+    ],
+    [
+      32.1,
+      "chaotic"
+    ],
+    [
+      32.2,
+      "chaotic"
+    ],
+    [
+      32.3,
+      "chaotic"
+    ],
+    [
+      32.4,
+      "chaotic"
+    ],
+    [
+      32.5,
+      "chaotic"
+    ],
+    [
+      32.6,
+      "chaotic"
+    ],
+    [
+      32.7,
+      "chaotic"
+    ],
+    [
+      32.8,
+      "chaotic"
+    ],
+    [
+      32.9,
+      "chaotic"
+    ],
+    [
+      33.0,
+      "chaotic"
+    ],
+    [
+      33.1,
+      "chaotic"
+    ],
+    [
+      33.2,
+      "chaotic"
+    ],
+    [
+      33.3,
+      "chaotic"
+    ],
+    [
+      33.4,
+      "chaotic"
+    ],
+    [
+      33.5,
+      "chaotic"
+    ],
+    [
+      33.6,
+      "chaotic"
+    ],
+    [
+      33.7,
+      "chaotic"
+    ],
+    [
+      33.8,
+      "chaotic"
+    ],
+    [
+      33.9,
+      "chaotic"
+    ],
+    [
+      34.0,
+      "chaotic"
+    ],
+    [
+      34.1,
+      "chaotic"
+    ],
+    [
+      34.2,
+      "chaotic"
+    ],
+    [
+      34.3,
+      "chaotic"
+    ],
+    [
+      34.4,
+      "chaotic"
+    ],
+    [
+      34.5,
+      "chaotic"
+    ],
+    [
+      34.6,
+      "chaotic"
+    ],
+    [
+      34.7,
+      "chaotic"
+    ],
+    [
+      34.8,
+      "chaotic"
+    ],
+    [
+      34.9,
+      "period-2"
+    ],
+    [
+      35.0,
+      "chaotic"
+    ],
+    [
+      35.1,
+      "period-2"
+    ],
+    [
+      35.2,
+      "period-2"
+    ],
+    [
+      35.3,
+      "period-2"
+    ],
+    [
+      35.4,
+      "period-2"
+    ],
+    [
+      35.5,
+      "chaotic"
+    ],
+    [
+      35.6,
+      "chaotic"
+    ],
+    [
+      35.7,
+      "chaotic"
+    ],
+    [
+      35.8,
+      "chaotic"
+    ],
+    [
+      35.9,
+      "chaotic"
+    ],
+    [
+      36.0,
+      "chaotic"
+    ],
+    [
+      36.1,
+      "diverged"
+    ],
+    [
+      36.2,
+      "diverged"
+    ],
+    [
+      36.3,
+      "chaotic"
+    ],
+    [
+      36.4,
+      "diverged"
+    ],
+    [
+      36.5,
+      "diverged"
+    ],
+    [
+      36.6,
+      "diverged"
+    ],
+    [
+      36.7,
+      "diverged"
+    ],
+    [
+      36.8,
+      "diverged"
+    ],
+    [
+      36.9,
+      "period-3"
+    ],
+    [
+      37.0,
+      "diverged"
+    ],
+    [
+      37.1,
+      "diverged"
+    ],
+    [
+      37.2,
+      "diverged"
+    ],
+    [
+      37.3,
+      "diverged"
+    ],
+    [
+      37.4,
+      "diverged"
+    ],
+    [
+      37.5,
+      "diverged"
+    ],
+    [
+      37.6,
+      "period-4"
+    ],
+    [
+      37.7,
+      "diverged"
+    ],
+    [
+      37.8,
+      "diverged"
+    ],
+    [
+      37.9,
+      "diverged"
+    ],
+    [
+      38.0,
+      "diverged"
+    ],
+    [
+      38.1,
+      "diverged"
+    ],
+    [
+      38.2,
+      "chaotic"
+    ],
+    [
+      38.3,
+      "chaotic"
+    ],
+    [
+      38.4,
+      "chaotic"
+    ],
+    [
+      38.5,
+      "period-6"
+    ],
+    [
+      38.6,
+      "chaotic"
+    ],
+    [
+      38.7,
+      "chaotic"
+    ],
+    [
+      38.8,
+      "chaotic"
+    ],
+    [
+      38.9,
+      "chaotic"
+    ],
+    [
+      39.0,
+      "period-8"
+    ],
+    [
+      39.1,
+      "period-4"
+    ],
+    [
+      39.2,
+      "period-4"
+    ],
+    [
+      39.3,
+      "period-4"
+    ],
+    [
+      39.4,
+      "period-2"
+    ],
+    [
+      39.5,
+      "period-2"
+    ],
+    [
+      39.6,
+      "period-2"
+    ],
+    [
+      39.7,
+      "period-2"
+    ],
+    [
+      39.8,
+      "period-2"
+    ],
+    [
+      39.9,
+      "diverged"
+    ],
+    [
+      40.0,
+      "diverged"
+    ],
+    [
+      40.1,
+      "diverged"
+    ],
+    [
+      40.2,
+      "diverged"
+    ],
+    [
+      40.3,
+      "diverged"
+    ],
+    [
+      40.4,
+      "diverged"
+    ],
+    [
+      40.5,
+      "diverged"
+    ],
+    [
+      40.6,
+      "diverged"
+    ],
+    [
+      40.7,
+      "diverged"
+    ],
+    [
+      40.8,
+      "diverged"
+    ],
+    [
+      40.9,
+      "diverged"
+    ],
+    [
+      41.0,
+      "diverged"
+    ],
+    [
+      41.1,
+      "diverged"
+    ],
+    [
+      41.2,
+      "diverged"
+    ],
+    [
+      41.3,
+      "diverged"
+    ],
+    [
+      41.4,
+      "diverged"
+    ],
+    [
+      41.5,
+      "diverged"
+    ],
+    [
+      41.6,
+      "diverged"
+    ],
+    [
+      41.7,
+      "diverged"
+    ],
+    [
+      41.8,
+      "diverged"
+    ],
+    [
+      41.9,
+      "diverged"
+    ],
+    [
+      42.0,
+      "diverged"
+    ],
+    [
+      42.1,
+      "diverged"
+    ],
+    [
+      42.2,
+      "diverged"
+    ],
+    [
+      42.3,
+      "diverged"
+    ],
+    [
+      42.4,
+      "diverged"
+    ],
+    [
+      42.5,
+      "diverged"
+    ],
+    [
+      42.6,
+      "diverged"
+    ],
+    [
+      42.7,
+      "diverged"
+    ],
+    [
+      42.8,
+      "diverged"
+    ],
+    [
+      42.9,
+      "diverged"
+    ],
+    [
+      43.0,
+      "diverged"
+    ],
+    [
+      43.1,
+      "diverged"
+    ],
+    [
+      43.2,
+      "diverged"
+    ],
+    [
+      43.3,
+      "diverged"
+    ],
+    [
+      43.4,
+      "diverged"
+    ],
+    [
+      43.5,
+      "diverged"
+    ],
+    [
+      43.6,
+      "diverged"
+    ],
+    [
+      43.7,
+      "diverged"
+    ],
+    [
+      43.8,
+      "diverged"
+    ],
+    [
+      43.9,
+      "diverged"
+    ],
+    [
+      44.0,
+      "diverged"
+    ],
+    [
+      44.1,
+      "diverged"
+    ],
+    [
+      44.2,
+      "diverged"
+    ],
+    [
+      44.3,
+      "diverged"
+    ],
+    [
+      44.4,
+      "diverged"
+    ],
+    [
+      44.5,
+      "diverged"
+    ],
+    [
+      44.6,
+      "diverged"
+    ],
+    [
+      44.7,
+      "diverged"
+    ],
+    [
+      44.8,
+      "diverged"
+    ],
+    [
+      44.9,
+      "diverged"
+    ],
+    [
+      45.0,
+      "diverged"
+    ]
+  ],
+  "seconds": 316.4,
+  "moved_count": [
+    7,
+    10
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "config": {
+    "experiment": "lorenz_full_observe/gain_random",
+    "kind": "lorenz_full",
+    "method": "gain",
+    "description": "Lorenz fully observed, the control with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed): the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
+    "reservoir": {
+      "seed": 0,
+      "n": 300,
+      "spectral_radius": 0.1,
+      "selection": "random",
+      "bias": 0.01
+    },
+    "input_strength": 0.1,
+    "samples": [
+      20.0
+    ],
+    "grid": {
+      "lo": 0.95,
+      "hi": 1.15,
+      "step": 0.0025
+    },
+    "separatrix": {
+      "delta": 1e-08,
+      "horizon_time_units": 500.0,
+      "block_time_units": 25.0
+    },
+    "transient_check_tu": 4000.0,
+    "workers": 12
+  },
+  "config_file": "configs/lorenz_full_observe/gain_random.json",
+  "git_commit": "9873ac5fd3ddcd9594f685e01a0977d708e6634f",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "lambda1_gate": 0.903649,
+  "windows": {
+    "rollout_steps": 6000,
+    "rollout_transient": 1500,
+    "le_steps": 4000,
+    "max_extensions": 16
+  },
+  "record": {
+    "warm": 50,
+    "rows": 500
+  },
+  "starts": [
+    [
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      -1.0,
+      -1.0,
+      0.0
+    ],
+    [
+      1.0,
+      1.0,
+      10.0
+    ],
+    [
+      -1.0,
+      -1.0,
+      10.0
+    ]
+  ],
+  "dt": 0.02,
+  "checks": {
+    "20": {
+      "fit": 7.242161184884955e-11,
+      "reach": 35.1395235920177
+    }
+  },
+  "reservoir": {
+    "seed": 0,
+    "n": 300,
+    "sr": 0.1,
+    "d_in": 3,
+    "gain": 0.1,
+    "bias": 0.01,
+    "selection": "random",
+    "kind": "symmetric",
+    "eigenvalues": null
+  },
+  "transient_steps": 200000,
+  "n_points": 81,
+  "workers": 8,
+  "smoke": false
+}
