@@ -1,6 +1,6 @@
 {
   "config": {
-    "experiment": "rossler_ac_plane_truth",
+    "experiment": "rossler_full_observe/plane_truth",
     "kind": "rossler_plane",
     "model": "truth",
     "description": "Rossler (a, c) plane, b = 0.2: the target at every point of the grid, read by measure_point from 8 states of its record from (0.5, 0, 0)",
@@ -12,14 +12,14 @@
       ],
       "c": [
         0.1,
-        12.0,
+        10.0,
         0.1
       ]
     },
     "workers": 16
   },
-  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/rossler_ac_plane_truth.json",
-  "git_commit": "4d953cc96500067f20963203ea4538e7e500cf7d",
+  "config_file": "configs/rossler_full_observe/plane_truth.json",
+  "git_commit": "11b69ab32914b57bf078febb165d100db02fe2ae",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -44,7 +44,7 @@
     0.0,
     0.0
   ],
-  "n_points": 4680,
-  "workers": 14,
+  "n_points": 3900,
+  "workers": 8,
   "smoke": false
 }

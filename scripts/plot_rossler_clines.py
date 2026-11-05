@@ -2,7 +2,7 @@
 on the plane's own grid (c step 0.1), the target in the left column and the RC (the mixture of the triangle's vertex models) in the right,
 each coloured by its own label; shaded where the line is outside the triangle. From the committed plane.csv and the x maxima of the
 attractors' tails in raw/attractors.npz of the two ``rossler_plane`` runs (no new computation).
-    python scripts/plot_rossler_clines.py [--a 0.12 0.16 0.2 0.24 0.28] [--cmax 12]  ->  figures/rossler_full_observe/c_lines.png
+    python scripts/plot_rossler_clines.py [--a 0.12 0.16 0.2 0.24 0.28] [--cmax 10]  ->  figures/rossler_full_observe/c_lines.png
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def spans(cs, outside, half):
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--truth", default="rossler_full_observe/plane_truth"); ap.add_argument("--mixture", default="rossler_full_observe/plane_mixture")
-    ap.add_argument("--a", nargs="+", type=float, default=[0.12, 0.16, 0.20, 0.24, 0.28]); ap.add_argument("--cmax", type=float, default=12.0)
+    ap.add_argument("--a", nargs="+", type=float, default=[0.12, 0.16, 0.20, 0.24, 0.28]); ap.add_argument("--cmax", type=float, default=10.0)
     ap.add_argument("--out", default="rossler_full_observe"); args = ap.parse_args()
     runs = {k: (read_csv(OUTPUTS / v / "metrics" / "plane.csv"), np.load(OUTPUTS / v / "raw" / "attractors.npz")) for k, v in (("target", args.truth), ("RC", args.mixture))}
     inside = {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("inside") for r in runs["RC"][0]}

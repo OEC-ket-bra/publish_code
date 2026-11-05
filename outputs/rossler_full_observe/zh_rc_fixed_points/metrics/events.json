@@ -5,603 +5,645 @@
       "hopf": [],
       "fold": null,
       "lowest_c": 0.01,
-      "n_at_lowest": 1,
+      "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 55,
-      "seconds": 24.3
+      "n_outside_box": 0,
+      "seconds": 38.6
     },
     {
       "a": 0.071,
       "hopf": [],
       "fold": null,
       "lowest_c": 0.01,
-      "n_at_lowest": 1,
+      "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 40,
-      "seconds": 32.9
+      "n_outside_box": 0,
+      "seconds": 32.4
     },
     {
       "a": 0.076,
       "hopf": [],
       "fold": null,
       "lowest_c": 0.01,
-      "n_at_lowest": 1,
+      "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 70,
-      "seconds": 41.2
+      "n_outside_box": 14,
+      "seconds": 30.4
     },
     {
       "a": 0.081,
       "hopf": [
-        1.1547
+        1.1548
       ],
       "fold": null,
       "lowest_c": 0.01,
-      "n_at_lowest": 1,
+      "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 36,
-      "seconds": 32.6
+      "n_outside_box": 34,
+      "seconds": 35.8
     },
     {
       "a": 0.086,
       "hopf": [
-        1.0869
+        1.0871
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 41,
-      "seconds": 28.7
+      "n_outside_box": 42,
+      "seconds": 32.7
     },
     {
       "a": 0.091,
       "hopf": [
-        1.0238
+        1.0241
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 43,
-      "seconds": 24.8
+      "n_outside_box": 110,
+      "seconds": 41.3
     },
     {
       "a": 0.096,
       "hopf": [
-        0.9647
+        0.9651
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 86,
-      "seconds": 21.4
+      "n_outside_box": 126,
+      "seconds": 39.8
     },
     {
       "a": 0.101,
       "hopf": [
-        0.9091
+        0.9094
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 135,
-      "seconds": 25.4
+      "n_outside_box": 187,
+      "seconds": 44.9
     },
     {
       "a": 0.106,
       "hopf": [
-        0.8568
+        0.8569
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 131,
-      "seconds": 24.8
+      "n_outside_box": 74,
+      "seconds": 36.5
     },
     {
       "a": 0.111,
       "hopf": [
-        0.8071
+        0.8069
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 117,
-      "seconds": 29.7
+      "n_outside_box": 74,
+      "seconds": 40.9
     },
     {
       "a": 0.116,
       "hopf": [
-        0.7599
+        0.7592
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 107,
-      "seconds": 32.0
+      "n_outside_box": 89,
+      "seconds": 39.5
     },
     {
       "a": 0.121,
       "hopf": [
-        0.7149
+        0.7135
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 108,
-      "seconds": 30.9
+      "n_outside_box": 109,
+      "seconds": 45.2
     },
     {
       "a": 0.126,
       "hopf": [
-        0.6718
+        0.6695
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 103,
-      "seconds": 32.8
+      "n_outside_box": 59,
+      "seconds": 29.3
     },
     {
       "a": 0.131,
       "hopf": [
-        0.6304
+        0.6271
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 96,
-      "seconds": 30.5
+      "n_outside_box": 59,
+      "seconds": 39.9
     },
     {
       "a": 0.136,
       "hopf": [
-        0.5906
+        0.5859
       ],
       "fold": null,
       "lowest_c": 0.01,
       "n_at_lowest": 2,
       "n_c": 59,
-      "n_outside_box": 56,
-      "seconds": 20.6
+      "n_outside_box": 73,
+      "seconds": 34.4
     },
     {
       "a": 0.141,
       "hopf": [
-        0.5522
+        0.5458
       ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 20.9
-    },
-    {
-      "a": 0.146,
-      "hopf": [
-        0.5151
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 19.5
-    },
-    {
-      "a": 0.151,
-      "hopf": [
-        0.4791
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 22.1
-    },
-    {
-      "a": 0.156,
-      "hopf": [
-        0.4441
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 19.3
-    },
-    {
-      "a": 0.161,
-      "hopf": [
-        0.4101
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 24.5
-    },
-    {
-      "a": 0.166,
-      "hopf": [
-        0.377
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 21.0
-    },
-    {
-      "a": 0.171,
-      "hopf": [
-        0.3449
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 22.9
-    },
-    {
-      "a": 0.176,
-      "hopf": [
-        0.3135
-      ],
-      "fold": null,
-      "lowest_c": 0.01,
-      "n_at_lowest": 2,
-      "n_c": 59,
-      "n_outside_box": 59,
-      "seconds": 23.1
-    },
-    {
-      "a": 0.181,
-      "hopf": [
-        0.2832
-      ],
-      "fold": 0.0118,
+      "fold": 0.01242,
       "lowest_c": 0.03,
       "n_at_lowest": 2,
       "n_c": 58,
       "n_outside_box": 58,
       "fold_grid": 0.02,
       "fold_interval": [
-        0.01172,
-        0.01188
+        0.01234,
+        0.0125
       ],
-      "inner_pair_mod_at_fold": 0.9990113589337377,
+      "inner_pair_mod_at_fold": 0.9993251783147991,
       "inner_stable_at_fold": true,
-      "seconds": 29.6
+      "seconds": 40.7
     },
     {
-      "a": 0.186,
+      "a": 0.146,
       "hopf": [
-        0.2538
+        0.5066
       ],
-      "fold": 0.02008,
+      "fold": 0.0207,
       "lowest_c": 0.03,
       "n_at_lowest": 2,
       "n_c": 58,
-      "n_outside_box": 54,
+      "n_outside_box": 86,
       "fold_grid": 0.02,
       "fold_interval": [
-        0.02,
-        0.02016
+        0.02062,
+        0.02078
       ],
-      "inner_pair_mod_at_fold": 0.9990882914655782,
+      "inner_pair_mod_at_fold": 0.9993769672997435,
       "inner_stable_at_fold": true,
-      "seconds": 26.5
+      "seconds": 44.6
     },
     {
-      "a": 0.191,
+      "a": 0.151,
       "hopf": [
-        0.2257
+        0.468
       ],
-      "fold": 0.02836,
+      "fold": 0.02867,
       "lowest_c": 0.03,
       "n_at_lowest": 2,
       "n_c": 58,
       "n_outside_box": 59,
       "fold_grid": 0.02,
       "fold_interval": [
-        0.02828,
-        0.02844
+        0.02859,
+        0.02875
       ],
-      "inner_pair_mod_at_fold": 0.999188310565178,
+      "inner_pair_mod_at_fold": 0.9994355760313275,
       "inner_stable_at_fold": true,
-      "seconds": 30.0
+      "seconds": 47.8
     },
     {
-      "a": 0.196,
+      "a": 0.156,
       "hopf": [
-        0.199
+        0.43
       ],
-      "fold": 0.03633,
+      "fold": 0.03664,
       "lowest_c": 0.05,
       "n_at_lowest": 2,
       "n_c": 57,
       "n_outside_box": 59,
       "fold_grid": 0.04,
       "fold_interval": [
-        0.03625,
-        0.03641
+        0.03656,
+        0.03672
       ],
-      "inner_pair_mod_at_fold": 0.999268250739105,
+      "inner_pair_mod_at_fold": 0.9994872554459077,
       "inner_stable_at_fold": true,
-      "seconds": 28.3
+      "seconds": 47.3
     },
     {
-      "a": 0.201,
+      "a": 0.161,
       "hopf": [
-        0.1743
+        0.3922
       ],
-      "fold": 0.0443,
+      "fold": 0.04445,
       "lowest_c": 0.05,
       "n_at_lowest": 2,
       "n_c": 57,
-      "n_outside_box": 55,
+      "n_outside_box": 59,
       "fold_grid": 0.04,
       "fold_interval": [
-        0.04422,
-        0.04437
+        0.04437,
+        0.04453
       ],
-      "inner_pair_mod_at_fold": 0.99936474838499,
+      "inner_pair_mod_at_fold": 0.9995422261933324,
       "inner_stable_at_fold": true,
-      "seconds": 26.2
+      "seconds": 40.0
     },
     {
-      "a": 0.206,
+      "a": 0.166,
       "hopf": [
-        0.1518
+        0.3545
       ],
-      "fold": 0.05195,
+      "fold": 0.05211,
       "lowest_c": 0.07,
       "n_at_lowest": 2,
       "n_c": 56,
-      "n_outside_box": 51,
+      "n_outside_box": 59,
       "fold_grid": 0.06,
       "fold_interval": [
-        0.05188,
-        0.05203
+        0.05203,
+        0.05219
       ],
-      "inner_pair_mod_at_fold": 0.9994425612029387,
+      "inner_pair_mod_at_fold": 0.9995989343372697,
       "inner_stable_at_fold": true,
-      "seconds": 18.2
+      "seconds": 47.3
     },
     {
-      "a": 0.211,
+      "a": 0.171,
       "hopf": [
-        0.1324
+        0.3165
       ],
       "fold": 0.05961,
       "lowest_c": 0.07,
       "n_at_lowest": 2,
       "n_c": 56,
-      "n_outside_box": 47,
+      "n_outside_box": 59,
       "fold_grid": 0.06,
       "fold_interval": [
         0.05953,
         0.05969
       ],
-      "inner_pair_mod_at_fold": 0.9995355464022064,
+      "inner_pair_mod_at_fold": 0.9996570727398488,
       "inner_stable_at_fold": true,
-      "seconds": 19.2
+      "seconds": 44.2
     },
     {
-      "a": 0.216,
+      "a": 0.176,
       "hopf": [
-        0.1166
+        0.2781
       ],
-      "fold": 0.06711,
+      "fold": 0.06695,
       "lowest_c": 0.07,
       "n_at_lowest": 2,
       "n_c": 56,
-      "n_outside_box": 0,
+      "n_outside_box": 59,
       "fold_grid": 0.06,
       "fold_interval": [
-        0.06703,
-        0.06719
+        0.06688,
+        0.06703
       ],
-      "inner_pair_mod_at_fold": 0.9996242817569128,
+      "inner_pair_mod_at_fold": 0.9997163998880211,
       "inner_stable_at_fold": true,
-      "seconds": 18.5
+      "seconds": 48.5
+    },
+    {
+      "a": 0.181,
+      "hopf": [
+        0.2388
+      ],
+      "fold": 0.07414,
+      "lowest_c": 0.09,
+      "n_at_lowest": 2,
+      "n_c": 55,
+      "n_outside_box": 56,
+      "fold_grid": 0.08,
+      "fold_interval": [
+        0.07406,
+        0.07422
+      ],
+      "inner_pair_mod_at_fold": 0.9997766485131864,
+      "inner_stable_at_fold": true,
+      "seconds": 51.1
+    },
+    {
+      "a": 0.186,
+      "hopf": [
+        0.1982
+      ],
+      "fold": 0.08133,
+      "lowest_c": 0.09,
+      "n_at_lowest": 2,
+      "n_c": 55,
+      "n_outside_box": 100,
+      "fold_grid": 0.08,
+      "fold_interval": [
+        0.08125,
+        0.08141
+      ],
+      "inner_pair_mod_at_fold": 0.9998376126472098,
+      "inner_stable_at_fold": true,
+      "seconds": 57.5
+    },
+    {
+      "a": 0.191,
+      "hopf": [
+        0.1562
+      ],
+      "fold": 0.08836,
+      "lowest_c": 0.09,
+      "n_at_lowest": 2,
+      "n_c": 55,
+      "n_outside_box": 56,
+      "fold_grid": 0.08,
+      "fold_interval": [
+        0.08828,
+        0.08844
+      ],
+      "inner_pair_mod_at_fold": 0.9998996877953845,
+      "inner_stable_at_fold": true,
+      "seconds": 45.7
+    },
+    {
+      "a": 0.196,
+      "hopf": [
+        0.1146
+      ],
+      "fold": 0.09523,
+      "lowest_c": 0.11,
+      "n_at_lowest": 2,
+      "n_c": 54,
+      "n_outside_box": 52,
+      "fold_grid": 0.1,
+      "fold_interval": [
+        0.09516,
+        0.09531
+      ],
+      "inner_pair_mod_at_fold": 0.9999623743917159,
+      "inner_stable_at_fold": true,
+      "seconds": 44.0
+    },
+    {
+      "a": 0.201,
+      "hopf": [],
+      "fold": 0.10195,
+      "lowest_c": 0.11,
+      "n_at_lowest": 2,
+      "n_c": 54,
+      "n_outside_box": 48,
+      "fold_grid": 0.1,
+      "fold_interval": [
+        0.10188,
+        0.10203
+      ],
+      "inner_pair_mod_at_fold": 1.0000249263393726,
+      "inner_stable_at_fold": false,
+      "seconds": 50.0
+    },
+    {
+      "a": 0.206,
+      "hopf": [],
+      "fold": 0.10867,
+      "lowest_c": 0.11,
+      "n_at_lowest": 2,
+      "n_c": 54,
+      "n_outside_box": 46,
+      "fold_grid": 0.1,
+      "fold_interval": [
+        0.10859,
+        0.10875
+      ],
+      "inner_pair_mod_at_fold": 1.0000893491684137,
+      "inner_stable_at_fold": false,
+      "seconds": 45.3
+    },
+    {
+      "a": 0.211,
+      "hopf": [],
+      "fold": 0.11523,
+      "lowest_c": 0.13,
+      "n_at_lowest": 2,
+      "n_c": 53,
+      "n_outside_box": 41,
+      "fold_grid": 0.12,
+      "fold_interval": [
+        0.11516,
+        0.11531
+      ],
+      "inner_pair_mod_at_fold": 1.0001529335303918,
+      "inner_stable_at_fold": false,
+      "seconds": 38.8
+    },
+    {
+      "a": 0.216,
+      "hopf": [],
+      "fold": 0.1218,
+      "lowest_c": 0.13,
+      "n_at_lowest": 2,
+      "n_c": 53,
+      "n_outside_box": 0,
+      "fold_grid": 0.12,
+      "fold_interval": [
+        0.12172,
+        0.12187
+      ],
+      "inner_pair_mod_at_fold": 1.0002198485674485,
+      "inner_stable_at_fold": false,
+      "seconds": 34.8
     },
     {
       "a": 0.221,
-      "hopf": [
-        0.1051
-      ],
-      "fold": 0.07445,
-      "lowest_c": 0.09,
+      "hopf": [],
+      "fold": 0.1282,
+      "lowest_c": 0.13,
       "n_at_lowest": 2,
-      "n_c": 55,
+      "n_c": 53,
       "n_outside_box": 0,
-      "fold_grid": 0.08,
+      "fold_grid": 0.12,
       "fold_interval": [
-        0.07438,
-        0.07453
+        0.12812,
+        0.12828
       ],
-      "inner_pair_mod_at_fold": 0.9997099478675161,
-      "inner_stable_at_fold": true,
-      "seconds": 19.4
+      "inner_pair_mod_at_fold": 1.0002852863896599,
+      "inner_stable_at_fold": false,
+      "seconds": 39.7
     },
     {
       "a": 0.226,
-      "hopf": [
-        0.0985
-      ],
-      "fold": 0.08164,
-      "lowest_c": 0.09,
+      "hopf": [],
+      "fold": 0.13461,
+      "lowest_c": 0.15,
       "n_at_lowest": 2,
-      "n_c": 55,
-      "n_outside_box": 49,
-      "fold_grid": 0.08,
+      "n_c": 52,
+      "n_outside_box": 0,
+      "fold_grid": 0.14,
       "fold_interval": [
-        0.08156,
-        0.08172
+        0.13453,
+        0.13469
       ],
-      "inner_pair_mod_at_fold": 0.9997914826971077,
-      "inner_stable_at_fold": true,
-      "seconds": 23.0
+      "inner_pair_mod_at_fold": 1.0003541928892774,
+      "inner_stable_at_fold": false,
+      "seconds": 34.3
     },
     {
       "a": 0.231,
-      "hopf": [
-        0.0973
-      ],
-      "fold": 0.08883,
-      "lowest_c": 0.09,
+      "hopf": [],
+      "fold": 0.14086,
+      "lowest_c": 0.15,
       "n_at_lowest": 2,
-      "n_c": 55,
-      "n_outside_box": 59,
-      "fold_grid": 0.08,
+      "n_c": 52,
+      "n_outside_box": 0,
+      "fold_grid": 0.14,
       "fold_interval": [
-        0.08875,
-        0.08891
+        0.14078,
+        0.14094
       ],
-      "inner_pair_mod_at_fold": 0.9998839385008403,
-      "inner_stable_at_fold": true,
-      "seconds": 22.3
+      "inner_pair_mod_at_fold": 1.0004213243330264,
+      "inner_stable_at_fold": false,
+      "seconds": 39.9
     },
     {
       "a": 0.236,
       "hopf": [],
-      "fold": 0.09586,
-      "lowest_c": 0.11,
+      "fold": 0.14711,
+      "lowest_c": 0.15,
       "n_at_lowest": 2,
-      "n_c": 54,
+      "n_c": 52,
       "n_outside_box": 0,
-      "fold_grid": 0.1,
+      "fold_grid": 0.14,
       "fold_interval": [
-        0.09578,
-        0.09594
+        0.14703,
+        0.14719
       ],
-      "inner_pair_mod_at_fold": 0.9999713708053835,
-      "inner_stable_at_fold": true,
-      "seconds": 21.5
+      "inner_pair_mod_at_fold": 1.0004916646654272,
+      "inner_stable_at_fold": false,
+      "seconds": 39.0
     },
     {
       "a": 0.241,
       "hopf": [],
-      "fold": 0.10273,
-      "lowest_c": 0.11,
+      "fold": 0.1532,
+      "lowest_c": 0.17,
       "n_at_lowest": 2,
-      "n_c": 54,
+      "n_c": 51,
       "n_outside_box": 0,
-      "fold_grid": 0.1,
+      "fold_grid": 0.16,
       "fold_interval": [
-        0.10266,
-        0.10281
+        0.15313,
+        0.15328
       ],
-      "inner_pair_mod_at_fold": 1.0000545083050634,
+      "inner_pair_mod_at_fold": 1.0005599835070627,
       "inner_stable_at_fold": false,
-      "seconds": 21.5
+      "seconds": 39.7
     },
     {
       "a": 0.246,
       "hopf": [],
-      "fold": 0.10945,
-      "lowest_c": 0.11,
+      "fold": 0.15914,
+      "lowest_c": 0.17,
       "n_at_lowest": 2,
-      "n_c": 54,
-      "n_outside_box": 59,
-      "fold_grid": 0.1,
+      "n_c": 51,
+      "n_outside_box": 0,
+      "fold_grid": 0.16,
       "fold_interval": [
-        0.10938,
-        0.10953
+        0.15906,
+        0.15922
       ],
-      "inner_pair_mod_at_fold": 1.000128802559298,
+      "inner_pair_mod_at_fold": 1.0006236125045707,
       "inner_stable_at_fold": false,
-      "seconds": 23.2
+      "seconds": 36.9
     },
     {
       "a": 0.251,
       "hopf": [],
-      "fold": 0.11617,
-      "lowest_c": 0.13,
+      "fold": 0.16523,
+      "lowest_c": 0.17,
       "n_at_lowest": 2,
-      "n_c": 53,
-      "n_outside_box": 46,
-      "fold_grid": 0.12,
+      "n_c": 51,
+      "n_outside_box": 0,
+      "fold_grid": 0.16,
       "fold_interval": [
-        0.11609,
-        0.11625
+        0.16516,
+        0.16531
       ],
-      "inner_pair_mod_at_fold": 1.0002153731336445,
+      "inner_pair_mod_at_fold": 1.0007002848018602,
       "inner_stable_at_fold": false,
-      "seconds": 21.7
+      "seconds": 36.4
     },
     {
       "a": 0.256,
       "hopf": [],
-      "fold": 0.12289,
-      "lowest_c": 0.13,
+      "fold": 0.17102,
+      "lowest_c": 0.19,
       "n_at_lowest": 2,
-      "n_c": 53,
-      "n_outside_box": 59,
-      "fold_grid": 0.12,
+      "n_c": 50,
+      "n_outside_box": 0,
+      "fold_grid": 0.18,
       "fold_interval": [
-        0.12281,
-        0.12297
+        0.17094,
+        0.17109
       ],
-      "inner_pair_mod_at_fold": 1.000312773523374,
+      "inner_pair_mod_at_fold": 1.0007628041010632,
       "inner_stable_at_fold": false,
-      "seconds": 16.3
+      "seconds": 35.1
     },
     {
       "a": 0.261,
       "hopf": [],
-      "fold": 0.12945,
-      "lowest_c": 0.13,
+      "fold": 0.17695,
+      "lowest_c": 0.19,
       "n_at_lowest": 2,
-      "n_c": 53,
-      "n_outside_box": 51,
-      "fold_grid": 0.12,
+      "n_c": 50,
+      "n_outside_box": 0,
+      "fold_grid": 0.18,
       "fold_interval": [
-        0.12938,
-        0.12953
+        0.17688,
+        0.17703
       ],
-      "inner_pair_mod_at_fold": 1.0004009512077814,
+      "inner_pair_mod_at_fold": 1.0008408389984242,
       "inner_stable_at_fold": false,
-      "seconds": 21.6
+      "seconds": 35.3
     },
     {
       "a": 0.266,
       "hopf": [],
-      "fold": 0.13586,
-      "lowest_c": 0.15,
+      "fold": 0.18273,
+      "lowest_c": 0.19,
       "n_at_lowest": 2,
-      "n_c": 52,
-      "n_outside_box": 55,
-      "fold_grid": 0.14,
+      "n_c": 50,
+      "n_outside_box": 0,
+      "fold_grid": 0.18,
       "fold_interval": [
-        0.13578,
-        0.13594
+        0.18266,
+        0.18281
       ],
-      "inner_pair_mod_at_fold": 1.0004829436792435,
+      "inner_pair_mod_at_fold": 1.000912668580171,
       "inner_stable_at_fold": false,
-      "seconds": 21.0
+      "seconds": 32.1
     }
   ],
   "zero_hopf": [
-    0.2377,
-    0.0982
+    0.199,
+    0.0993
   ],
   "zero_hopf_how": "the inner fixed point's complex pair reaches modulus 1 on the fold",
   "grid": {
@@ -616,5 +658,5 @@
       0.02
     ]
   },
-  "seconds": 90.3
+  "seconds": 143.0
 }
