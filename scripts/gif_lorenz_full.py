@@ -4,11 +4,13 @@
                  the RC's C+ and C- (filled = stable, hollow = unstable)
     top middle   the first-return map of the z maxima (z_n -> z_{n+1}, the Lorenz map): the target grey, the RC coloured, the diagonal
     top right    the eigenvalues of the closed loop A + W_in W_out at this point: the N - 3 that training leaves where A_0 has them (grey,
-                 spectrum.csv) and the three it moves (enlarged; their moduli in the legend), the unit circle
+                 spectrum.csv) and the three it moves (enlarged; their moduli in the legend), the unit circle; with a random input layer
+                 (which moves every eigenvalue) the disc of A_0, the closed loop at the samples inside it (grey) and this point's
+                 eigenvalues outside it (enlarged), as in fig1_<run>'s (c)
     middle       the bifurcation diagram along the sweep (z maxima; the target grey, the RC by label, its C+-), the samples, the cursor
     bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
     python scripts/gif_lorenz_full.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
-        -> figures/<group>/<method>.gif, or one png per value of --frames (figures/<group>/<method>_<value>.png)
+        -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png)
 """
 
 from __future__ import annotations
@@ -95,9 +97,12 @@ def draw(run, truth, x, ctx):
     # the closed loop's spectrum at this point
     me = np.array([complex(q["re"], q["im"]) for q in d["locus"] if round(float(q["x"]), 6) == key]); fixed = ctx["fixed"]
     th = np.linspace(0, 2 * np.pi, 400); axc.plot(np.cos(th), np.sin(th), color="0.78", lw=0.7)
-    axc.scatter(fixed.real, fixed.imag, s=3, color="0.55", linewidths=0, label=f"{fixed.size} not moved by training")
+    if ctx["rnd"]:                                        # a random input layer moves every eigenvalue; drawn as fig1_<run>'s (c)
+        axc.plot(ctx["sr"] * np.cos(th), ctx["sr"] * np.sin(th), color="0.3", lw=0.6, ls="--", label=f"disc of $A_0$ ($|\\mu|$ = {ctx['sr']:g})")
+    axc.scatter(fixed.real, fixed.imag, s=3, color="0.55", linewidths=0, label="inside the disc ($W_{\\rm cl}$ at the samples)" if ctx["rnd"] else f"{fixed.size} not moved by training")
     if me.size:
-        axc.scatter(me.real, me.imag, s=46, color="#1f77b4", edgecolors="k", linewidths=0.6, label="the 3 moved: |.| = " + ", ".join(f"{abs(v):.3f}" for v in sorted(me, key=abs, reverse=True)))
+        top = ", ".join(f"{abs(v):.3f}" for v in sorted(me, key=abs, reverse=True)[:3])
+        axc.scatter(me.real, me.imag, s=46, color="#1f77b4", edgecolors="k", linewidths=0.6, label=f"{me.size} outside the disc: |.| = {top}" + (", ..." if me.size > 3 else "") if ctx["rnd"] else "the 3 moved: |.| = " + top)
     axc.set_aspect("equal"); axc.set_xlim(-ctx["R"], ctx["R"]); axc.set_ylim(-ctx["R"], ctx["R"]); axc.set_xlabel("Re"); axc.set_ylabel("Im")
     axc.set_title("eigenvalues of $A + W_{\\rm in} W_{\\rm out}$", fontsize=9.5); axc.legend(fontsize=7, loc="lower left")
     # the bifurcation diagram
@@ -165,6 +170,9 @@ def main() -> int:
         samples, marks, xlabel, var = smp, (r"$\rho_A$", r"$\rho_B$"), r"$\rho(s) = \rho_A + s\,(\rho_B - \rho_A)$", "rho(s)"; title = f"the line: the models of rho = {smp[0]:g} and {smp[1]:g} mixed"
     else:
         samples, marks, xlabel, var = [1.0], (r"$\varepsilon = 1$",), r"feedback gain $\varepsilon$", "eps"; title = f"the gain: the model of rho = {smp[0]:g} at feedback gain eps"
+    rsv = d["snap"].get("reservoir", {}); rnd = rsv.get("selection") == "random"
+    if rnd:
+        title = f"control, random input layer (seed {rsv.get('seed')}, W_in dense uniform, column norm {rsv.get('gain'):g}); " + title
     tails = tails_of(args.run); ttails = tails_of(args.truth) if truth is not None else {}
     sets = [v for mx in maxima_of(d).values() for lb, v in mx.values() if lb != "fixed point" and v.size] + ([v for mx in maxima_of(truth).values() for lb, v in mx.values() if lb != "fixed point" and v.size] if truth is not None else [])
     med = float(np.median([np.median(v) for v in sets])) if sets else 1.0                # a set whose median is far above the others' is a far attractor
@@ -173,21 +181,22 @@ def main() -> int:
     ctx = {"grid": grid, "method": method, "samples": samples, "marks": marks, "xlabel": xlabel, "var": var, "title": title, "tails": tails, "truth_tails": ttails,
            "max": maxima_of(d), "truth_max": maxima_of(truth) if truth is not None else {}, "lims": limits([t for t in list(tails.values()) + list(ttails.values()) if np.all(np.isfinite(t))]),
            "zlim": (min(0.0, float(np.min(zvals)) - 2.0), 1.3 * float(np.max(zvals)) + 4.0), "dx": 0.3 * (grid[1] - grid[0]) if grid.size > 1 else 0.0,
-           "fixed": np.array([complex(r["re"], r["im"]) for r in spec if not r["moved_by_training"]]) if spec else np.zeros(0, complex), "R": max(1.12, float(np.max(np.abs(me))) + 0.06) if me.size else 1.12}
-    group = args.run.split("/")[0]; out = figure_dir(group)
+           "fixed": np.array([complex(r["re"], r["im"]) for r in spec if not r["moved_by_training"]]) if spec else np.zeros(0, complex), "R": max(1.12, float(np.max(np.abs(me))) + 0.06) if me.size else 1.12,
+           "rnd": rnd, "sr": float(rsv.get("sr", 0.0))}
+    group, name = args.run.split("/")[0], args.run.split("/")[-1]; out = figure_dir(group)    # named by the run (line, line_random, ...)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     if args.frames:
         for v in (float(s) for s in args.frames.split()):
-            x = grid[int(np.argmin(np.abs(grid - v)))]; fig = draw(d, truth, x, ctx); fn = out / f"{method}_{x:g}.png"; fig.savefig(fn, dpi=args.dpi); plt.close(fig); print("saved", fn)
+            x = grid[int(np.argmin(np.abs(grid - v)))]; fig = draw(d, truth, x, ctx); fn = out / f"{name}_{x:g}.png"; fig.savefig(fn, dpi=args.dpi); plt.close(fig); print("saved", fn)
         return 0
     every = args.every or (2 if method == "line" else 1)
     from PIL import Image
     frames = []
     for x in grid[::every]:
         fig = draw(d, truth, x, ctx); buf = io.BytesIO(); fig.savefig(buf, format="png", dpi=args.dpi); plt.close(fig); buf.seek(0); frames.append(Image.open(buf).convert("P", palette=Image.ADAPTIVE))
-    fn = out / f"{method}.gif"; frames[0].save(fn, save_all=True, append_images=frames[1:], duration=150, loop=0); print("saved", fn, len(frames), "frames")
+    fn = out / f"{name}.gif"; frames[0].save(fn, save_all=True, append_images=frames[1:], duration=150, loop=0); print("saved", fn, len(frames), "frames")
     return 0
 
 
