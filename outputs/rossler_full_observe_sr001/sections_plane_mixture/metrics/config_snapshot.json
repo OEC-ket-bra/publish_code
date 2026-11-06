@@ -1,0 +1,25 @@
+{
+  "config": {
+    "experiment": "rossler_full_observe_sr001/sections_plane_mixture",
+    "kind": "rossler_sections",
+    "of": "rossler_full_observe_sr001/plane_mixture",
+    "description": "A_0 at spectral radius 0.01 (as rossler_full_observe/sections_plane_mixture otherwise): the long sections and extrema counts (spiral / screw / funnel) of the chaotic and unresolved points of rossler_full_observe/plane_mixture",
+    "workers": 16
+  },
+  "config_file": "configs/rossler_full_observe_sr001/sections_plane_mixture.json",
+  "git_commit": "95b4fa204a8281a9892dadf9e09eac9b7238e4bc",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "of": "rossler_full_observe_sr001/plane_mixture",
+  "model": "mixture",
+  "n_points": 821,
+  "points": "chaotic / unresolved",
+  "tail": 0,
+  "eta": 0.01,
+  "workers": 16,
+  "smoke": false
+}

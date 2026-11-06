@@ -1,0 +1,95 @@
+{
+  "config": {
+    "experiment": "rossler_full_observe_sr001_check/models",
+    "kind": "rossler_models",
+    "description": "A_0 at spectral radius 0.01 (as rossler_full_observe_check/models otherwise): Rossler (a, c) plane, b = 0.2, fully observed: one single model per point (the triangle's vertices, the textbook point and points of every kind), for several input strengths -- is each closed loop the target?",
+    "reservoir": {
+      "seed": 0,
+      "n": 300,
+      "spectral_radius": 0.01,
+      "selection": "low",
+      "bias": 0.01
+    },
+    "input_strengths": [
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "points": [
+      [
+        0.12,
+        2.0
+      ],
+      [
+        0.35,
+        2.0
+      ],
+      [
+        0.12,
+        7.0
+      ],
+      [
+        0.2,
+        5.7
+      ],
+      [
+        0.05,
+        1.5
+      ],
+      [
+        0.1,
+        10.0
+      ],
+      [
+        0.25,
+        9.0
+      ],
+      [
+        0.3,
+        6.0
+      ],
+      [
+        0.15,
+        12.0
+      ],
+      [
+        0.25,
+        12.0
+      ],
+      [
+        0.37,
+        3.0
+      ]
+    ],
+    "workers": 24
+  },
+  "config_file": "configs/rossler_full_observe_sr001_check/models.json",
+  "git_commit": "95b4fa204a8281a9892dadf9e09eac9b7238e4bc",
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "lambda1_gate": 0.071589,
+  "windows": {
+    "rollout_steps": 15231,
+    "rollout_transient": 7616,
+    "le_steps": 20309,
+    "max_extensions": 3
+  },
+  "record": {
+    "warm": 100,
+    "rows": 6000,
+    "check": 6000
+  },
+  "dt": 0.05,
+  "start": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "workers": 24,
+  "smoke": false
+}
