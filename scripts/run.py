@@ -575,10 +575,59 @@ def _job_full(spec):
     return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail[::2], np.float32)), np.asarray(tsec, np.float32)
 
 
+def origin_losses(rows, lead):
+    """Every grid interval, scanning upward, over which the origin loses stability (its leading multiplier's modulus through 1), and
+    how: the leading multiplier at the upper point (real positive, real negative or complex), the interpolated crossing, and the new
+    fixed points next to the origin -- at the upper point, the (at most two) unsaturated fixed points other than the origin that lie
+    nearer to it than any fixed point other than the origin did at the lower point (distance: the largest coordinate of the
+    difference of the readouts), with name, stability and readout. ``kind``: 'pitchfork' -- a real positive multiplier and two new
+    fixed points on opposite sides of x = 0, named as a mirror pair; 'asymmetric pitchfork' -- the same, not a mirror pair (the model
+    breaks x -> -x); 'real, one-sided' -- a real positive multiplier otherwise; 'flip' / 'Hopf' for a real negative / complex one."""
+    def others(r, origin):
+        o = np.asarray(origin["readout"], float)
+        return sorted(((float(np.max(np.abs(np.asarray(q["readout"], float) - o))), i, q) for i, q in enumerate(r["fixed_points"])
+                       if q is not origin and q["class"] != "origin" and q["saturation"] < 0.5), key=lambda v: v[:2])
+    out = []
+    for r0, r1 in zip(rows[:-1], rows[1:]):
+        f0, f1 = lead(r0, "origin"), lead(r1, "origin")
+        if not (f0 and f1 and f0["mods"][0] < 1.0 <= f1["mods"][0]):
+            continue
+        re, im = f1["mu1"]; m0, m1 = f0["mods"][0], f1["mods"][0]
+        mult = "complex" if abs(im) > 1e-9 else ("real positive" if re > 0 else "real negative")
+        before = others(r0, f0); d0 = before[0][0] if before else np.inf
+        new = [q for d, _, q in others(r1, f1) if d < d0][:2]
+        sides = sorted(float(np.sign(q["readout"][0])) for q in new)
+        if mult == "complex":
+            kind = "Hopf"
+        elif mult == "real negative":
+            kind = "flip"
+        elif len(new) == 2 and sides == [-1.0, 1.0]:
+            kind = "pitchfork" if all(q["class"] == "mirror pair" for q in new) else "asymmetric pitchfork"
+        else:
+            kind = "real, one-sided"
+        out.append({"between": [r0["x"], r1["x"]], "x": round(r0["x"] + (1.0 - m0) * (r1["x"] - r0["x"]) / (m1 - m0), 4), "multiplier": mult, "kind": kind,
+                    "new_fixed_points": [{"class": q["class"], "stable": q["stable"], "readout": [round(v, 4) for v in q["readout"]]} for q in new]})
+    return out
+
+
+def runs_of(xs):
+    """Consecutive grid points (the grid's own spacing) as [first, last] runs."""
+    if not xs:
+        return []
+    step = min((b - a for a, b in zip(xs[:-1], xs[1:])), default=0.0); out = [[xs[0], xs[0]]]
+    for a, b in zip(xs[:-1], xs[1:]):
+        if b - a > 1.5 * step:
+            out.append([b, b])
+        else:
+            out[-1][1] = b
+    return out
+
+
 def full_events(rows, method):
-    """The events along the sweep, read off the census and the labels: where the origin loses stability (its leading multiplier through
-    1), where the mirror pair C+- appears and where its complex pair crosses the unit circle (Hopf), and where the rank-1 label first
-    becomes chaotic and first leaves the target (diverged / saturated), scanning upward."""
+    """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
+    leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
+    pair crosses the unit circle (Hopf), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
+    saturated), scanning upward; the label and, for a fixed point, the name of the rank-1 attractor at every grid point."""
     ev = {}
 
     def lead(r, cls):
@@ -586,6 +635,9 @@ def full_events(rows, method):
         return f[0] if f else None
     o = [(r["x"], lead(r, "origin")) for r in rows]; o = [(x, f["mods"][0]) for x, f in o if f]
     ev["origin_unstable"] = next((x1 for (x0, m0), (x1, m1) in zip(o[:-1], o[1:]) if m0 < 1.0 <= m1), None)
+    ev["origin_stable"] = runs_of([x for x, m in o if m < 1.0])
+    ev["origin_losses"] = origin_losses(rows, lead)
+    ev["pitchfork"] = next((d["x"] for d in ev["origin_losses"] if d["kind"] in ("pitchfork", "asymmetric pitchfork")), None)
     ev["mirror_pair_from"] = next((r["x"] for r in rows if lead(r, "mirror pair")), None)
 
     def member(r, sign):                                   # C+ (readout x > 0) or C- (x < 0) of the mirror pair, tracked separately
@@ -603,6 +655,7 @@ def full_events(rows, method):
     ev["homoclinic"] = flips                                # between which grid points the origin's unstable branch starts to be captured on the other side
     ev["transient_chaos"] = [[r["x"], r.get("transient_lifetime_median"), r.get("transient_lifetime_max")] for r in rows if r.get("transient_chaos")]
     ev["labels"] = [[r["x"], r["label"]] for r in rows]
+    ev["fixed_point_class"] = [[r["x"], r["fixed_point_class"]] for r in rows if r["label"] == "fixed point"]
     return ev
 
 
@@ -633,7 +686,8 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         n_moved = [len(r["moving_eigs"]) for r in rows]; ev["moved_count"] = [min(n_moved), max(n_moved)]
     out.write_csv("points.csv", [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs", "separatrix")} for r in rows])
     out.write_csv("fixed_points.csv", [{"x": r["x"], "class": f["class"], "stable": f["stable"], "saturation": f["saturation"], "readout": f["readout"], "mod1": f["mods"][0],
-                                        "mod2": f["mods"][1] if len(f["mods"]) > 1 else None, "mod3": f["mods"][2] if len(f["mods"]) > 2 else None, "pair_mod": f["pair_mod"]} for r in rows for f in r["fixed_points"]])
+                                        "mod2": f["mods"][1] if len(f["mods"]) > 1 else None, "mod3": f["mods"][2] if len(f["mods"]) > 2 else None, "pair_mod": f["pair_mod"],
+                                        "mu1_re": f["mu1"][0], "mu1_im": f["mu1"][1]} for r in rows for f in r["fixed_points"]])
     out.write_csv("maxima.csv", [{"x": r["x"], "label": r["label"], "source": "rank1", "values": np.asarray(secs[f"sec_{k:05d}"], float)} for k, r in enumerate(rows)]
                   + [{"x": r["x"], "label": "transient chaos", "source": "transient", "values": np.asarray(tsecs[k], float)} for k, r in enumerate(rows) if tsecs[k].size])
     out.write_csv("root_locus.csv", [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])])
@@ -651,7 +705,8 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
                                       for rho in cfg["samples"] for k, u in enumerate(LF.records(float(rho))) for i in range(u.shape[0])])
     from collections import Counter
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
-    print(f"events: origin unstable {ev['origin_unstable']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
+    print(f"origin stable on {ev['origin_stable']}; loses stability: " + "; ".join(f"{d['between']} {d['kind']} ({d['multiplier']}, {len(d['new_fixed_points'])} new next to it)" for d in ev["origin_losses"]), flush=True)
+    print(f"events: origin unstable {ev['origin_unstable']}, pitchfork {ev['pitchfork']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s", flush=True)
     print(f"transient chaos [x, median, max lifetime (tu)]: {ev['transient_chaos']}", flush=True)
     return ev, checks
 
@@ -685,14 +740,15 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
             top = 1.0 if m == "gain" else max(float(v) for v in c["samples"])      # where the samples sit: eps = 1 on the gain axis
             res_rows.append({"seed": int(s), "method": m, "fits": checks, "events": ev, "hopf_C+_above": first_above(ev["hopf_C+"], top),
                              "hopf_C-_above": first_above(ev["hopf_C-"], top)})
-            print(f"== seed {s:2d} {m}: origin unstable {ev['origin_unstable']}, homoclinic {ev['homoclinic'][:2]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, "
+            print(f"== seed {s:2d} {m}: origin stable {ev['origin_stable']}, loses stability {[(d['between'], d['kind']) for d in ev['origin_losses']]}, homoclinic {ev['homoclinic'][:2]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, "
                   f"leaves from {ev['leaves_from']}, transient chaos at {[t[0] for t in ev['transient_chaos']]}", flush=True)
     out.write_json("seeds.json", {"seeds": seeds, "truth_line": {k: truth.get(k) for k in ("origin_unstable", "homoclinic", "hopf", "chaos_from", "transient_chaos")}, "rows": res_rows})
 
     def count(ev, lab):
         return sum(1 for _, q in ev["labels"] if q == lab)
     out.write_csv("seeds.csv", [{"seed": r["seed"], "method": r["method"], "fit_max": max(v["fit"] for v in r["fits"].values()), "origin_unstable": r["events"]["origin_unstable"],
-                                 "mirror_pair_from": r["events"]["mirror_pair_from"], "homoclinic": np.asarray(r["events"]["homoclinic"][0] if r["events"]["homoclinic"] else [], float),
+                                 "origin_stable": np.asarray(r["events"]["origin_stable"], float).ravel(), "origin_loss_kinds": "|".join(d["kind"] for d in r["events"]["origin_losses"]),
+                                 "pitchfork": r["events"]["pitchfork"], "mirror_pair_from": r["events"]["mirror_pair_from"], "homoclinic": np.asarray(r["events"]["homoclinic"][0] if r["events"]["homoclinic"] else [], float),
                                  "n_homoclinic_flips": len(r["events"]["homoclinic"]), "hopf_C+": np.asarray(r["events"]["hopf_C+"], float), "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
                                  "hopf_C+_above": r["hopf_C+_above"], "hopf_C-_above": r["hopf_C-_above"], "chaos_from": r["events"]["chaos_from"], "leaves_from": r["events"]["leaves_from"],
                                  "transient_chaos": np.asarray([t[0] for t in r["events"]["transient_chaos"]], float), "n_chaotic": count(r["events"], "chaotic"),
@@ -701,12 +757,15 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     summ = {"seeds": seeds, "seconds": round(time.time() - t0, 1)}
     for m in subs:
         rr = [r for r in res_rows if r["method"] == m]; summ[m] = {}
-        for key, get in (("origin_unstable", lambda r: r["events"]["origin_unstable"]), ("homoclinic_first_flip", lambda r: r["events"]["homoclinic"][0][1] if r["events"]["homoclinic"] else None),
+        summ[m]["origin_never_stable"] = sum(1 for r in rr if not r["events"]["origin_stable"])
+        summ[m]["first_origin_loss_kind"] = {r["seed"]: (r["events"]["origin_losses"][0]["kind"] if r["events"]["origin_losses"] else None) for r in rr}
+        for key, get in (("origin_unstable", lambda r: r["events"]["origin_unstable"]), ("pitchfork", lambda r: r["events"]["pitchfork"]), ("homoclinic_first_flip", lambda r: r["events"]["homoclinic"][0][1] if r["events"]["homoclinic"] else None),
                          ("hopf_C+_above", lambda r: r["hopf_C+_above"]), ("hopf_C-_above", lambda r: r["hopf_C-_above"]), ("chaos_from", lambda r: r["events"]["chaos_from"]),
                          ("leaves_from", lambda r: r["events"]["leaves_from"])):
             v = {r["seed"]: get(r) for r in rr}; f = [x for x in v.values() if x is not None]
             summ[m][key] = {"found": len(f), "of": len(rr), "median": float(np.median(f)) if f else None, "min": min(f) if f else None, "max": max(f) if f else None, "by_seed": v}
-        print(f"== {m}: " + "; ".join(f"{k} {d['found']}/{d['of']} median {d['median']} [{d['min']}, {d['max']}]" for k, d in summ[m].items()), flush=True)
+        print(f"== {m}: origin never stable {summ[m]['origin_never_stable']}/{len(rr)}; " + "; ".join(f"{k} {d['found']}/{d['of']} median {d['median']} [{d['min']}, {d['max']}]"
+              for k, d in summ[m].items() if isinstance(d, dict) and "found" in d), flush=True)
     out.write_json("summary.json", summ)
     print(f"done in {summ['seconds']} s", flush=True)
 

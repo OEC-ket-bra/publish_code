@@ -1,6 +1,8 @@
 """The routes of the ``lorenz_full_seeds`` runs (Fig. 1 over reservoir seeds), one row of panels per run -- the analytic input layer
 (seeds) above its control with a random input layer (seeds_random): for the line (rho) and the gain (eps), one strip per seed of the
-rank-1 label along the sweep, the target's strip on top of the line's; marked on each strip the RC's Hopf points (C+ down-triangle, C- up-
+rank-1 label along the sweep, the target's strip on top of the line's; a fixed point is painted by its name (the origin, the mirror
+pair C+-, other -- off the z axis with no mirror image, the C+- of a model that breaks x -> -x -- or on the z axis); marked on each
+strip the pitchfork of the origin (diamond; hollow when its pair is not a mirror pair), the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
 read as the homoclinic explosion) and the points of transient chaos (pink, above). A run without committed tables is skipped.
     python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe_seed/seeds lorenz_full_observe_seed/seeds_random"]
@@ -19,12 +21,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LABEL_COLOURS, LEG, OUTPUTS, colour, figure_dir, read_json  # noqa: E402
 
 TRANSIENT = "#f1948a"                                   # transient chaos, as in the Fig. 1 and Fig. 3 figures
+FIXED = {"origin": ("#9ecae1", None), "mirror pair": (LABEL_COLOURS["fixed point"], None), "other": (LABEL_COLOURS["fixed point"], "////"),
+         "z-axis": ("#0b1d40", None)}                   # a fixed point by its name: colour, hatch
+FIXED_NAMES = {"origin": "fixed point: the origin", "mirror pair": "fixed point: C+- (mirror pair)",
+               "other": "fixed point: other (no mirror image)", "z-axis": "fixed point: on the z axis"}
 RHO_EVENTS = (13.926, 24.06, 24.7368)                   # the target: homoclinic explosion, end of chaos, Hopf of C+-
 
 
 def strip(ax, y, ev, step, hopf=True):
+    names = {round(float(x), 6): c for x, c in ev.get("fixed_point_class", [])}
     for x, lab in ev["labels"]:
-        ax.barh(y, step, left=x - step / 2, height=0.8, color=colour(lab), linewidth=0)
+        c, h = FIXED.get(names.get(round(float(x), 6)), (colour(lab), None)) if lab == "fixed point" else (colour(lab), None)
+        ax.barh(y, step, left=x - step / 2, height=0.8, color=c, linewidth=0, hatch=h, edgecolor="white" if h else None)
+    for d in ev.get("origin_losses", []):                 # the pitchfork of the origin (hollow: its pair is not a mirror pair)
+        if d["kind"] in ("pitchfork", "asymmetric pitchfork"):
+            ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="k" if d["kind"] == "pitchfork" else "white")
     for x, _, _ in ev.get("transient_chaos", []):
         ax.barh(y + 0.32, step, left=x - step / 2, height=0.16, color=TRANSIENT, linewidth=0)
     if hopf:
@@ -59,12 +70,17 @@ def main() -> int:
     fig, axs = plt.subplots(len(runs), 2, figsize=(15, sum(hs) + 0.8), gridspec_kw={"width_ratios": [1.6, 1.0], "height_ratios": hs}, squeeze=False)
     for (exp, d), axes in zip(runs, axs):
         draw_run(axes, exp, d, truth)
+    from matplotlib.patches import Patch
+    hl = [(Patch(facecolor=c, hatch=h, edgecolor="white" if h else c), FIXED_NAMES[name]) for name, (c, h) in FIXED.items()]
     for lab, c in LABEL_COLOURS.items():
-        axs[0, 0].plot([], [], "s", color=c, label=lab)
+        if lab != "fixed point":
+            axs[0, 0].plot([], [], "s", color=c, label=lab)
     axs[0, 0].plot([], [], "s", color="#e67e22", label="period-k"); axs[0, 0].plot([], [], "s", color=TRANSIENT, label="transient chaos (4000 tu test)")
+    axs[0, 0].plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin (hollow: not a mirror pair)")
     axs[0, 0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)"); axs[0, 0].plot([], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)")
     axs[0, 0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
-    fig.legend(*axs[0, 0].get_legend_handles_labels(), fontsize=7.5, ncol=6, loc="lower center", **LEG)
+    h, l = axs[0, 0].get_legend_handles_labels()
+    fig.legend([p for p, _ in hl] + h, [n for _, n in hl] + l, fontsize=7.5, ncol=6, loc="lower center", **LEG)
     fig.suptitle(f"Fig. 1 over {len(runs[0][1]['seeds'])} reservoir seeds: rank-1 label of measure_point along the sweep", fontsize=9.5)
     fig.tight_layout(rect=(0, 0.6 / (sum(hs) + 0.8), 1, 0.985)); out = figure_dir(Path(runs[0][0]).parent) / "routes.png"; fig.savefig(out, dpi=110); plt.close(fig); print("saved", out)
     return 0
