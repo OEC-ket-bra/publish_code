@@ -6,7 +6,7 @@
     top right    the eigenvalues of the closed loop A + W_in W_out at this point: the N - 3 that training leaves where A_0 has them
                  (spectrum.csv, grey) and the three it moves (enlarged; the modulus of the moved pair in the legend), the unit circle
     bottom       the bifurcation diagram along the line (x maxima of the rank-1 attractor; the target grey, the RC by label), the cursor
-    python scripts/gif_rossler_line.py [--line line_c4] [--group rossler_full_observe] [--frames "0.23 0.33"] [--dpi 80] [--view 24 -58]
+    python scripts/gif_rossler_line.py [--line line_c4] [--group rossler_full_observe] [--truth-group <group of the target's runs>] [--frames "0.23 0.33"] [--dpi 80] [--view 24 -58]
         -> figures/<group>/<line>.gif, or one png per value of --frames (figures/<group>/<line>_a<value>.png)
 """
 
@@ -33,10 +33,11 @@ def colour(label, kind=None):
     return COLOURS.get(label, "#ff7f0e" if str(label).startswith("period") else "k")
 
 
-def load(group, line):
+def load(group, line, truth_group=None):
     out = {}
     for model in ("truth", "mixture"):
-        base = OUTPUTS / group / f"{line}_{model}"; sec = OUTPUTS / group / f"sections_{line}_{model}"
+        g = (truth_group or group) if model == "truth" else group
+        base = OUTPUTS / g / f"{line}_{model}"; sec = OUTPUTS / g / f"sections_{line}_{model}"
         rows = sorted(read_csv(base / "metrics" / "plane.csv"), key=lambda r: int(r["index"]))
         maxima = {int(round(float(q["t"]) * (len(rows) - 1))): (np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)) for q in read_csv(base / "metrics" / "maxima.csv")}
         kinds = {int(r["index"]): r for r in read_csv(sec / "metrics" / "sections.csv")} if (sec / "metrics" / "sections.csv").exists() else {}
@@ -158,9 +159,10 @@ def draw(data, snap, i, lims, view=(24.0, -58.0)):
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--line", default="line_c4"); ap.add_argument("--group", default="rossler_full_observe")
+    ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
     ap.add_argument("--frames", default="", help="space-separated values of a: save those frames as png and no gif"); ap.add_argument("--dpi", type=int, default=80)
     ap.add_argument("--view", type=float, nargs=2, default=(24.0, -58.0), metavar=("ELEV", "AZIM"), help="the viewpoint of the (x, y, z) panel"); args = ap.parse_args()
-    data, snap = load(args.group, args.line); grid = np.array([p["a"] for p in data["mixture"]]); lims = limits([data["truth"], data["mixture"]]); out = figure_dir(args.group)
+    data, snap = load(args.group, args.line, args.truth_group); grid = np.array([p["a"] for p in data["mixture"]]); lims = limits([data["truth"], data["mixture"]]); out = figure_dir(args.group)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

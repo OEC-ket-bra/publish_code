@@ -6,7 +6,8 @@ path runs of the target and of the mixture and of their ``rossler_sections`` run
     (c) the eigenvalues of the closed loop A + W_in W_out(a, c) along the line: the N - 3 that training leaves where A_0 has them (grey,
         spectrum.csv) and the three it moves, at every point of the line (colour = a), with the unit circle
     (d) the moved complex pair (upper branch) enlarged, colour = a
-    python scripts/plot_rossler_line.py [--line line_c4] [--group rossler_full_observe]  ->  figures/<group>/<line>.png and .pdf
+    python scripts/plot_rossler_line.py [--line line_c4] [--group rossler_full_observe] [--truth-group <group of the target's runs>]
+        ->  figures/<group>/<line>.png and .pdf
 """
 
 from __future__ import annotations
@@ -50,8 +51,9 @@ def load(group, line, model):
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--line", default="line_c4"); ap.add_argument("--group", default="rossler_full_observe")
+    ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
     ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=7.0); args = ap.parse_args()
-    T = load(args.group, args.line, "truth"); M = load(args.group, args.line, "mixture"); snap = read_json(OUTPUTS / args.group / f"{args.line}_mixture" / "metrics" / "config_snapshot.json")
+    T = load(args.truth_group or args.group, args.line, "truth"); M = load(args.group, args.line, "mixture"); snap = read_json(OUTPUTS / args.group / f"{args.line}_mixture" / "metrics" / "config_snapshot.json")
     a = np.array([r["a"] for r in M]); c0 = float(M[0]["c"]); h = 0.5 * (a[1] - a[0])
     import matplotlib
     matplotlib.use("Agg")

@@ -27,7 +27,8 @@ POINTS = "spiral:sections_line_c4:0.23,4 screw:sections_line_c4:0.33,4 funnel:se
 
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--points", default=POINTS, help="kind:sections run (without _truth / _mixture):a,c, space-separated")
-    ap.add_argument("--group", default="rossler_full_observe"); args = ap.parse_args()
+    ap.add_argument("--group", default="rossler_full_observe"); ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
+    args = ap.parse_args()
     pts = []
     for item in args.points.split():
         kind, run, ac = item.split(":"); a, c = (float(v) for v in ac.split(",")); pts.append((kind, run, a, c))
@@ -38,7 +39,7 @@ def main() -> int:
     fig, axes = plt.subplots(2, len(pts), figsize=(2.4 * len(pts), 4.8))
     for j, (kind, run, a, c) in enumerate(pts):
         for row, (model, who, col) in enumerate((("truth", "target", "0.35"), ("mixture", "RC", "#c0392b"))):
-            ax = axes[row, j]; base = OUTPUTS / args.group / f"{run}_{model}"
+            ax = axes[row, j]; base = OUTPUTS / ((args.truth_group or args.group) if model == "truth" else args.group) / f"{run}_{model}"
             rows = read_csv(base / "metrics" / "sections.csv"); z = np.load(base / "raw" / "sections.npz")
             r = min(rows, key=lambda q: abs(q["a"] - a) + abs(q["c"] - c)); i = int(r["index"])
             if abs(r["a"] - a) > 1e-6 or abs(r["c"] - c) > 1e-6 or f"y_{i:05d}" not in z.files:

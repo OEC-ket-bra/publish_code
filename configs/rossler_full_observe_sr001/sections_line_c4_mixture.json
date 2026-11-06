@@ -1,0 +1,9 @@
+{
+  "experiment": "rossler_full_observe_sr001/sections_line_c4_mixture",
+  "kind": "rossler_sections",
+  "of": "rossler_full_observe_sr001/line_c4_mixture",
+  "description": "A_0 at spectral radius 0.01 (as rossler_full_observe/sections_line_c4_mixture otherwise): the long sections, extrema counts (spiral / screw / funnel) and orbit tails of every point of rossler_full_observe/line_c4_mixture (the animated line)",
+  "points": "all",
+  "tail": 4000,
+  "workers": 16
+}
