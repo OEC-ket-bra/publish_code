@@ -16,7 +16,7 @@
       20.0
     ],
     "grid": {
-      "lo": 0.95,
+      "lo": 0.8,
       "hi": 1.15,
       "step": 0.0025
     },
@@ -29,7 +29,7 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/gain.json",
-  "git_commit": "6cf33c1a92752896a6a11afc2c0ade9f601ef7e7",
+  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -92,7 +92,7 @@
     ]
   },
   "transient_steps": 200000,
-  "n_points": 81,
-  "workers": 4,
+  "n_points": 141,
+  "workers": 6,
   "smoke": false
 }

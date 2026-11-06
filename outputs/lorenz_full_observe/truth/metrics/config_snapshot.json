@@ -30,7 +30,7 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/truth.json",
-  "git_commit": "6cf33c1a92752896a6a11afc2c0ade9f601ef7e7",
+  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",

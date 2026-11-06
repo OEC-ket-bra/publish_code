@@ -30,7 +30,7 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/line_random.json",
-  "git_commit": "9873ac5fd3ddcd9594f685e01a0977d708e6634f",
+  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",

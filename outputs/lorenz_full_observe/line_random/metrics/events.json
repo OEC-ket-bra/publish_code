@@ -1,5 +1,9 @@
 {
   "origin_unstable": null,
+  "origin_stable": [],
+  "origin_losses": [],
+  "pitchfork": null,
+  "pitchfork_asymmetry": null,
   "mirror_pair_from": 6.6,
   "hopf_C+": [
     23.8349
@@ -1986,7 +1990,989 @@
       "diverged"
     ]
   ],
-  "seconds": 316.4,
+  "fixed_point_class": [
+    [
+      0.1,
+      "other"
+    ],
+    [
+      0.2,
+      "other"
+    ],
+    [
+      0.3,
+      "other"
+    ],
+    [
+      0.4,
+      "other"
+    ],
+    [
+      0.5,
+      "other"
+    ],
+    [
+      0.6,
+      "other"
+    ],
+    [
+      0.7,
+      "other"
+    ],
+    [
+      0.8,
+      "other"
+    ],
+    [
+      0.9,
+      "other"
+    ],
+    [
+      1.0,
+      "other"
+    ],
+    [
+      1.1,
+      "other"
+    ],
+    [
+      1.2,
+      "other"
+    ],
+    [
+      1.3,
+      "other"
+    ],
+    [
+      1.4,
+      "other"
+    ],
+    [
+      1.5,
+      "other"
+    ],
+    [
+      1.6,
+      "other"
+    ],
+    [
+      1.7,
+      "other"
+    ],
+    [
+      1.8,
+      "other"
+    ],
+    [
+      1.9,
+      "other"
+    ],
+    [
+      2.0,
+      "other"
+    ],
+    [
+      2.1,
+      "other"
+    ],
+    [
+      2.2,
+      "other"
+    ],
+    [
+      2.3,
+      "other"
+    ],
+    [
+      2.4,
+      "other"
+    ],
+    [
+      2.5,
+      "other"
+    ],
+    [
+      2.6,
+      "other"
+    ],
+    [
+      2.7,
+      "other"
+    ],
+    [
+      2.8,
+      "other"
+    ],
+    [
+      2.9,
+      "other"
+    ],
+    [
+      3.0,
+      "other"
+    ],
+    [
+      3.1,
+      "other"
+    ],
+    [
+      3.2,
+      "other"
+    ],
+    [
+      3.3,
+      "other"
+    ],
+    [
+      3.4,
+      "other"
+    ],
+    [
+      3.5,
+      "other"
+    ],
+    [
+      3.6,
+      "other"
+    ],
+    [
+      3.7,
+      "other"
+    ],
+    [
+      3.8,
+      "other"
+    ],
+    [
+      3.9,
+      "other"
+    ],
+    [
+      4.0,
+      "other"
+    ],
+    [
+      4.1,
+      "other"
+    ],
+    [
+      4.2,
+      "other"
+    ],
+    [
+      4.3,
+      "other"
+    ],
+    [
+      4.4,
+      "other"
+    ],
+    [
+      4.5,
+      "other"
+    ],
+    [
+      4.6,
+      "other"
+    ],
+    [
+      4.7,
+      "other"
+    ],
+    [
+      4.8,
+      "other"
+    ],
+    [
+      4.9,
+      "other"
+    ],
+    [
+      5.0,
+      "other"
+    ],
+    [
+      5.1,
+      "other"
+    ],
+    [
+      5.2,
+      "other"
+    ],
+    [
+      5.3,
+      "other"
+    ],
+    [
+      5.4,
+      "other"
+    ],
+    [
+      5.5,
+      "other"
+    ],
+    [
+      5.6,
+      "other"
+    ],
+    [
+      5.7,
+      "other"
+    ],
+    [
+      5.8,
+      "other"
+    ],
+    [
+      5.9,
+      "other"
+    ],
+    [
+      6.0,
+      "other"
+    ],
+    [
+      6.1,
+      "other"
+    ],
+    [
+      6.2,
+      "other"
+    ],
+    [
+      6.3,
+      "other"
+    ],
+    [
+      6.4,
+      "other"
+    ],
+    [
+      6.5,
+      "other"
+    ],
+    [
+      6.6,
+      "mirror pair"
+    ],
+    [
+      6.7,
+      "mirror pair"
+    ],
+    [
+      6.8,
+      "mirror pair"
+    ],
+    [
+      6.9,
+      "mirror pair"
+    ],
+    [
+      7.0,
+      "mirror pair"
+    ],
+    [
+      7.1,
+      "mirror pair"
+    ],
+    [
+      7.2,
+      "mirror pair"
+    ],
+    [
+      7.3,
+      "mirror pair"
+    ],
+    [
+      7.4,
+      "mirror pair"
+    ],
+    [
+      7.5,
+      "mirror pair"
+    ],
+    [
+      7.6,
+      "mirror pair"
+    ],
+    [
+      7.7,
+      "mirror pair"
+    ],
+    [
+      7.8,
+      "mirror pair"
+    ],
+    [
+      7.9,
+      "mirror pair"
+    ],
+    [
+      8.0,
+      "mirror pair"
+    ],
+    [
+      8.1,
+      "mirror pair"
+    ],
+    [
+      8.2,
+      "mirror pair"
+    ],
+    [
+      8.3,
+      "mirror pair"
+    ],
+    [
+      8.4,
+      "mirror pair"
+    ],
+    [
+      8.5,
+      "mirror pair"
+    ],
+    [
+      8.6,
+      "mirror pair"
+    ],
+    [
+      8.7,
+      "mirror pair"
+    ],
+    [
+      8.8,
+      "mirror pair"
+    ],
+    [
+      8.9,
+      "mirror pair"
+    ],
+    [
+      9.0,
+      "mirror pair"
+    ],
+    [
+      9.1,
+      "mirror pair"
+    ],
+    [
+      9.2,
+      "mirror pair"
+    ],
+    [
+      9.3,
+      "mirror pair"
+    ],
+    [
+      9.4,
+      "mirror pair"
+    ],
+    [
+      9.5,
+      "mirror pair"
+    ],
+    [
+      9.6,
+      "mirror pair"
+    ],
+    [
+      9.7,
+      "mirror pair"
+    ],
+    [
+      9.8,
+      "mirror pair"
+    ],
+    [
+      9.9,
+      "mirror pair"
+    ],
+    [
+      10.0,
+      "mirror pair"
+    ],
+    [
+      10.1,
+      "mirror pair"
+    ],
+    [
+      10.2,
+      "mirror pair"
+    ],
+    [
+      10.3,
+      "mirror pair"
+    ],
+    [
+      10.4,
+      "mirror pair"
+    ],
+    [
+      10.5,
+      "mirror pair"
+    ],
+    [
+      10.6,
+      "mirror pair"
+    ],
+    [
+      10.7,
+      "mirror pair"
+    ],
+    [
+      10.8,
+      "mirror pair"
+    ],
+    [
+      10.9,
+      "mirror pair"
+    ],
+    [
+      11.0,
+      "mirror pair"
+    ],
+    [
+      11.1,
+      "mirror pair"
+    ],
+    [
+      11.2,
+      "mirror pair"
+    ],
+    [
+      11.3,
+      "mirror pair"
+    ],
+    [
+      11.4,
+      "mirror pair"
+    ],
+    [
+      11.5,
+      "mirror pair"
+    ],
+    [
+      11.6,
+      "mirror pair"
+    ],
+    [
+      11.7,
+      "mirror pair"
+    ],
+    [
+      11.8,
+      "mirror pair"
+    ],
+    [
+      11.9,
+      "mirror pair"
+    ],
+    [
+      12.0,
+      "mirror pair"
+    ],
+    [
+      12.1,
+      "mirror pair"
+    ],
+    [
+      12.2,
+      "mirror pair"
+    ],
+    [
+      12.3,
+      "mirror pair"
+    ],
+    [
+      12.4,
+      "mirror pair"
+    ],
+    [
+      12.5,
+      "mirror pair"
+    ],
+    [
+      12.6,
+      "mirror pair"
+    ],
+    [
+      12.7,
+      "mirror pair"
+    ],
+    [
+      12.8,
+      "mirror pair"
+    ],
+    [
+      12.9,
+      "mirror pair"
+    ],
+    [
+      13.0,
+      "mirror pair"
+    ],
+    [
+      13.1,
+      "mirror pair"
+    ],
+    [
+      13.2,
+      "mirror pair"
+    ],
+    [
+      13.3,
+      "mirror pair"
+    ],
+    [
+      13.4,
+      "mirror pair"
+    ],
+    [
+      13.5,
+      "mirror pair"
+    ],
+    [
+      13.6,
+      "mirror pair"
+    ],
+    [
+      13.7,
+      "mirror pair"
+    ],
+    [
+      13.8,
+      "mirror pair"
+    ],
+    [
+      13.9,
+      "mirror pair"
+    ],
+    [
+      14.0,
+      "mirror pair"
+    ],
+    [
+      14.1,
+      "mirror pair"
+    ],
+    [
+      14.2,
+      "mirror pair"
+    ],
+    [
+      14.3,
+      "mirror pair"
+    ],
+    [
+      14.4,
+      "mirror pair"
+    ],
+    [
+      14.5,
+      "mirror pair"
+    ],
+    [
+      14.6,
+      "mirror pair"
+    ],
+    [
+      14.7,
+      "mirror pair"
+    ],
+    [
+      14.8,
+      "mirror pair"
+    ],
+    [
+      14.9,
+      "mirror pair"
+    ],
+    [
+      15.0,
+      "mirror pair"
+    ],
+    [
+      15.1,
+      "mirror pair"
+    ],
+    [
+      15.2,
+      "mirror pair"
+    ],
+    [
+      15.3,
+      "mirror pair"
+    ],
+    [
+      15.4,
+      "mirror pair"
+    ],
+    [
+      15.5,
+      "mirror pair"
+    ],
+    [
+      15.6,
+      "mirror pair"
+    ],
+    [
+      15.7,
+      "mirror pair"
+    ],
+    [
+      15.8,
+      "mirror pair"
+    ],
+    [
+      15.9,
+      "mirror pair"
+    ],
+    [
+      16.0,
+      "mirror pair"
+    ],
+    [
+      16.1,
+      "mirror pair"
+    ],
+    [
+      16.2,
+      "mirror pair"
+    ],
+    [
+      16.3,
+      "mirror pair"
+    ],
+    [
+      16.4,
+      "mirror pair"
+    ],
+    [
+      16.5,
+      "mirror pair"
+    ],
+    [
+      16.6,
+      "mirror pair"
+    ],
+    [
+      16.7,
+      "mirror pair"
+    ],
+    [
+      16.8,
+      "mirror pair"
+    ],
+    [
+      16.9,
+      "mirror pair"
+    ],
+    [
+      17.0,
+      "mirror pair"
+    ],
+    [
+      17.1,
+      "mirror pair"
+    ],
+    [
+      17.2,
+      "mirror pair"
+    ],
+    [
+      17.3,
+      "mirror pair"
+    ],
+    [
+      17.4,
+      "mirror pair"
+    ],
+    [
+      17.5,
+      "mirror pair"
+    ],
+    [
+      17.6,
+      "mirror pair"
+    ],
+    [
+      17.7,
+      "mirror pair"
+    ],
+    [
+      17.8,
+      "mirror pair"
+    ],
+    [
+      17.9,
+      "mirror pair"
+    ],
+    [
+      18.0,
+      "mirror pair"
+    ],
+    [
+      18.1,
+      "mirror pair"
+    ],
+    [
+      18.2,
+      "mirror pair"
+    ],
+    [
+      18.3,
+      "mirror pair"
+    ],
+    [
+      18.4,
+      "mirror pair"
+    ],
+    [
+      18.5,
+      "mirror pair"
+    ],
+    [
+      18.6,
+      "mirror pair"
+    ],
+    [
+      18.7,
+      "mirror pair"
+    ],
+    [
+      18.8,
+      "mirror pair"
+    ],
+    [
+      18.9,
+      "mirror pair"
+    ],
+    [
+      19.0,
+      "mirror pair"
+    ],
+    [
+      19.1,
+      "mirror pair"
+    ],
+    [
+      19.2,
+      "mirror pair"
+    ],
+    [
+      19.3,
+      "mirror pair"
+    ],
+    [
+      19.4,
+      "mirror pair"
+    ],
+    [
+      19.5,
+      "mirror pair"
+    ],
+    [
+      19.6,
+      "mirror pair"
+    ],
+    [
+      19.7,
+      "mirror pair"
+    ],
+    [
+      19.8,
+      "mirror pair"
+    ],
+    [
+      19.9,
+      "mirror pair"
+    ],
+    [
+      20.0,
+      "mirror pair"
+    ],
+    [
+      20.1,
+      "mirror pair"
+    ],
+    [
+      20.2,
+      "mirror pair"
+    ],
+    [
+      20.3,
+      "mirror pair"
+    ],
+    [
+      20.4,
+      "mirror pair"
+    ],
+    [
+      20.5,
+      "mirror pair"
+    ],
+    [
+      20.6,
+      "mirror pair"
+    ],
+    [
+      20.7,
+      "mirror pair"
+    ],
+    [
+      20.8,
+      "mirror pair"
+    ],
+    [
+      20.9,
+      "mirror pair"
+    ],
+    [
+      21.0,
+      "mirror pair"
+    ],
+    [
+      21.1,
+      "mirror pair"
+    ],
+    [
+      21.2,
+      "mirror pair"
+    ],
+    [
+      21.3,
+      "mirror pair"
+    ],
+    [
+      21.4,
+      "mirror pair"
+    ],
+    [
+      21.5,
+      "mirror pair"
+    ],
+    [
+      21.6,
+      "mirror pair"
+    ],
+    [
+      21.7,
+      "mirror pair"
+    ],
+    [
+      21.8,
+      "mirror pair"
+    ],
+    [
+      21.9,
+      "mirror pair"
+    ],
+    [
+      22.0,
+      "mirror pair"
+    ],
+    [
+      22.1,
+      "mirror pair"
+    ],
+    [
+      22.2,
+      "mirror pair"
+    ],
+    [
+      22.3,
+      "mirror pair"
+    ],
+    [
+      22.4,
+      "mirror pair"
+    ],
+    [
+      22.5,
+      "mirror pair"
+    ],
+    [
+      22.6,
+      "mirror pair"
+    ],
+    [
+      22.7,
+      "mirror pair"
+    ],
+    [
+      22.8,
+      "mirror pair"
+    ],
+    [
+      22.9,
+      "mirror pair"
+    ],
+    [
+      23.0,
+      "mirror pair"
+    ],
+    [
+      23.1,
+      "mirror pair"
+    ],
+    [
+      23.2,
+      "mirror pair"
+    ],
+    [
+      23.3,
+      "mirror pair"
+    ],
+    [
+      23.4,
+      "mirror pair"
+    ],
+    [
+      23.5,
+      "mirror pair"
+    ],
+    [
+      23.6,
+      "mirror pair"
+    ],
+    [
+      23.7,
+      "mirror pair"
+    ],
+    [
+      23.8,
+      "mirror pair"
+    ],
+    [
+      23.9,
+      "mirror pair"
+    ],
+    [
+      24.0,
+      "mirror pair"
+    ],
+    [
+      24.1,
+      "mirror pair"
+    ],
+    [
+      24.3,
+      "mirror pair"
+    ],
+    [
+      24.4,
+      "mirror pair"
+    ],
+    [
+      24.5,
+      "mirror pair"
+    ],
+    [
+      24.6,
+      "mirror pair"
+    ]
+  ],
+  "seconds": 292.3,
   "moved_count": [
     7,
     10
