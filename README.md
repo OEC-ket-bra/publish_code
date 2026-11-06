@@ -87,6 +87,10 @@ Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X,
 | `rossler_full_observe/zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_partial_observe/models` | 5 min (6) |
 | `rossler_full_observe/zh_rc` | 55 min (28) | `rossler_full_observe/zh_rc_fixed_points` | 2.4 min (14) |
 | `lorenz_full_observe/line_random` / `gain_random` | 4.9 / 1.2 min (20 / 8) | `lorenz_partial_observe/pairs` | 2.9 h (30) |
+| `lorenz_full_observe_sr001/line` / `gain` | 7.8 / 2.0 min (14 / 6) | `lorenz_full_observe_sr001/line_random` / `gain_random` | 12.5 / 2.6 min (8 / 4) |
+| `lorenz_full_observe_sr001_seed/seeds` / `seeds_random` | 63 / 69 min (28) | `rossler_full_observe_sr001/plane_mixture` / `sections_plane_mixture` | 71 / 10 min (24 / 16) |
+| `rossler_full_observe_sr001/line_c4_mixture` / `sections_line_c4_mixture` | 3.4 / 2.5 min (16) | `rossler_full_observe_sr001/zh_rc` / `zh_rc_fixed_points` | 50 / 1.4 min (28 / 14) |
+| `rossler_full_observe_sr001_check/models` / `_grid` | 0.4 / 9.4 min (24 / 28) | | |
 
 ## The protocol
 

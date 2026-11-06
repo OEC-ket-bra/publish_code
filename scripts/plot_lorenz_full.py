@@ -143,7 +143,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     other = other_stable(d, axa.get_ylim())
     if other:                                         # stable fixed points that are neither C+- nor the origin (e.g. the members of an asymmetric pair)
         axa.plot([x for x, _ in other], [z for _, z in other], "D", color="0.25", mfc="none", ms=2.2, mew=0.6, label="RC: other stable fixed point")
-    axa.legend(**(dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)) if method == "line" else dict(ncol=1, loc="upper right", bbox_to_anchor=(0.995, 0.80))), **LEG)   # clear of the data
+    axa.legend(**(dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)) if method == "line" else dict(ncol=1, loc="upper left", bbox_to_anchor=(0.04, 1.0), labelspacing=0.2)), **LEG)   # clear of the data
     for v, lab in zip(samples, mark):
         axa.text(v, 1.0, lab, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=8)
     # (b) the three Lyapunov exponents
