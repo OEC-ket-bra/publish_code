@@ -1,13 +1,13 @@
 {
   "experiment": "lorenz_full_observe_sr001_seed/seeds",
   "kind": "lorenz_full_seeds",
-  "description": "A_0 at spectral radius 0.01 (as lorenz_full_observe_seed/seeds otherwise): Fig. 1 over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_observe/line / lorenz_full_observe/gain, run by the same code on grids that are subsets of theirs; the events of every seed",
+  "description": "A_0 at spectral radius 0.01 (as lorenz_full_observe_seed/seeds otherwise): Fig. 1 over reservoir seeds 1-20 (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_observe/line / lorenz_full_observe/gain, run by the same code on grids that are subsets of theirs; the events of every seed",
   "line": "lorenz_full_observe_sr001/line",
   "gain": "lorenz_full_observe_sr001/gain",
   "truth": "lorenz_full_observe/truth",
   "seeds": [
-    0,
-    19
+    1,
+    20
   ],
   "grids": {
     "line": {

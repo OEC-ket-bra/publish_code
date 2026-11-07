@@ -1,7 +1,7 @@
 {
   "experiment": "lorenz_partial_observe_seed/seeds",
   "kind": "seeds",
-  "description": "The pair (25, 30) over reservoir seeds 0-19 (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
+  "description": "The pair (25, 30) over reservoir seeds 1-20 (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
   "reservoir": {
     "seed": 0,
     "n": 300,
@@ -31,8 +31,8 @@
     30.0
   ],
   "seeds": [
-    0,
-    19
+    1,
+    20
   ],
   "grid": {
     "lo": 1.0,
