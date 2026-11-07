@@ -3,7 +3,7 @@
   "kind": "pair",
   "description": "Lorenz observed through x: the mixture of the single models trained at rho = 25 and 30 swept along rho(s), with everything the bifurcation figure draws",
   "reservoir": {
-    "seed": 1,
+    "seed": 0,
     "n": 300,
     "spectral_radius": 0.5,
     "theta_over_pi": 0.03125,
