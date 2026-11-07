@@ -4,7 +4,7 @@
   "method": "line",
   "description": "Lorenz fully observed: the models of the records at rho = 10 and 20 mixed along rho (method 1), read by measure_point",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "spectral_radius": 0.1,
     "selection": "low",

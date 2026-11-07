@@ -4,7 +4,7 @@
   "method": "gain",
   "description": "Lorenz fully observed, the control with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed): the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "spectral_radius": 0.1,
     "selection": "random",

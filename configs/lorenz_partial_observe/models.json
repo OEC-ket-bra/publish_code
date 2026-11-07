@@ -3,7 +3,7 @@
   "kind": "models",
   "description": "Lorenz observed through x: one single model at every rho of the line, with its reproduction checks",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "spectral_radius": 0.5,
     "theta_over_pi": 0.03125,
