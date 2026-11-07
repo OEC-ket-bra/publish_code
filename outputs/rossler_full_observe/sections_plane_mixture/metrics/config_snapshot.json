@@ -7,7 +7,7 @@
     "workers": 16
   },
   "config_file": "configs/rossler_full_observe/sections_plane_mixture.json",
-  "git_commit": "f1f1a598f1eb42782bfc2823d87c0880d0de9417",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -16,7 +16,9 @@
   },
   "of": "rossler_full_observe/plane_mixture",
   "model": "mixture",
-  "n_points": 814,
+  "n_points": 1185,
+  "points": "chaotic / unresolved",
+  "tail": 0,
   "eta": 0.01,
   "workers": 16,
   "smoke": false

@@ -4,7 +4,7 @@
     "kind": "rossler_models",
     "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model at every point of a coarse grid (a 0.05-0.39 by 0.02, c 1-10 by 0.5), for the candidate input strengths -- is each closed loop the target?",
     "reservoir": {
-      "seed": 0,
+      "seed": 1,
       "n": 300,
       "spectral_radius": 0.1,
       "selection": "low",
@@ -30,7 +30,7 @@
     "workers": 28
   },
   "config_file": "configs/rossler_full_observe_check/models_grid.json",
-  "git_commit": "93cb3dc275fd2d32570c81372b38bdf18c4cb604",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",

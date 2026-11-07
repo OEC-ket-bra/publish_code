@@ -5,7 +5,7 @@
     "model": "mixture",
     "description": "Rossler (a, c) plane, b = 0.2: the barycentric mixture of the single models at the triangle TA, read by measure_point at every point of the grid",
     "reservoir": {
-      "seed": 0,
+      "seed": 1,
       "n": 300,
       "spectral_radius": 0.1,
       "selection": "low",
@@ -41,7 +41,7 @@
     "workers": 16
   },
   "config_file": "configs/rossler_full_observe/plane_mixture.json",
-  "git_commit": "11b69ab32914b57bf078febb165d100db02fe2ae",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -73,19 +73,19 @@
     {
       "a": 0.12,
       "c": 2.0,
-      "fit": 4.854980371814541e-10,
+      "fit": 2.4651165741731477e-10,
       "reach": 6.029499900840335
     },
     {
       "a": 0.35,
       "c": 2.0,
-      "fit": 4.0404960848720524e-10,
+      "fit": 2.8727143820412734e-10,
       "reach": 10.990815493805881
     },
     {
       "a": 0.12,
       "c": 7.0,
-      "fit": 1.2609924249748418e-10,
+      "fit": 1.9719529842689586e-10,
       "reach": 21.16978968013416
     }
   ],

@@ -5,7 +5,7 @@
     "model": "mixture",
     "description": "the mixture's own fixed points on the RC's corner (the window of zh_rc), tracked downwards in c column by column: the RC's own Hopf curve, fold and Zero-Hopf point",
     "reservoir": {
-      "seed": 0,
+      "seed": 1,
       "n": 300,
       "spectral_radius": 0.1,
       "selection": "low",
@@ -41,7 +41,7 @@
     "workers": 14
   },
   "config_file": "configs/rossler_full_observe/zh_rc_fixed_points.json",
-  "git_commit": "f1f1a598f1eb42782bfc2823d87c0880d0de9417",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -52,19 +52,19 @@
     {
       "a": 0.12,
       "c": 2.0,
-      "fit": 4.854980371814541e-10,
+      "fit": 2.4651165741731477e-10,
       "reach": 6.029499900840335
     },
     {
       "a": 0.35,
       "c": 2.0,
-      "fit": 4.0404960848720524e-10,
+      "fit": 2.8727143820412734e-10,
       "reach": 10.990815493805881
     },
     {
       "a": 0.12,
       "c": 7.0,
-      "fit": 1.2609924249748418e-10,
+      "fit": 1.9719529842689586e-10,
       "reach": 21.16978968013416
     }
   ],

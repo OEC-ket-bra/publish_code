@@ -17,7 +17,7 @@
     "workers": 1
   },
   "config_file": "configs/rossler_full_observe/curves.json",
-  "git_commit": "93cb3dc275fd2d32570c81372b38bdf18c4cb604",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",

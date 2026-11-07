@@ -9,7 +9,7 @@
     "workers": 16
   },
   "config_file": "configs/rossler_full_observe/sections_line_c4_mixture.json",
-  "git_commit": "91de463d14f0c85e4fc305310fb045673d7df787",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",

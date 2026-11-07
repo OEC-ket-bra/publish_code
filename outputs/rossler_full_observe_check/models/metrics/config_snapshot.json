@@ -4,7 +4,7 @@
     "kind": "rossler_models",
     "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model per point (the triangle's vertices, the textbook point and points of every kind), for several input strengths -- is each closed loop the target?",
     "reservoir": {
-      "seed": 0,
+      "seed": 1,
       "n": 300,
       "spectral_radius": 0.1,
       "selection": "low",
@@ -65,7 +65,7 @@
     "workers": 24
   },
   "config_file": "configs/rossler_full_observe_check/models.json",
-  "git_commit": "bade2a5367d38fd164ef59db6012e678ec5c1cc3",
+  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -90,6 +90,6 @@
     0.0,
     0.0
   ],
-  "workers": 11,
+  "workers": 24,
   "smoke": false
 }
