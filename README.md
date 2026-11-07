@@ -82,9 +82,9 @@ Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X,
 | `lorenz_full_observe/truth` | 19 min (12) | `rossler_full_observe/sections_line_c4_truth` / `_mixture` | 1.2 / 2.5 min (16) |
 | `lorenz_full_observe/gain` | 1.5 min (6) | `rossler_full_observe/sections_plane_truth` / `_mixture` | 8 / 15 min (16) |
 | `lorenz_full_observe_seed/seeds` / `seeds_random` | 75 / 60 min (28) | `rossler_full_observe_check/models` / `_grid` | 0.5 min (24) / 10 min (28) |
-| `rossler_full_observe/plane_truth` | 2.2 h (8) | `lorenz_partial_observe/pair` | 4.2 min (16) |
+| `rossler_full_observe/plane_truth` | 2.2 h (8) | `lorenz_partial_observe/pair` | 4.0 min (16) |
 | `rossler_full_observe/plane_mixture` | 76 min (24) | `lorenz_partial_observe_seed/seeds` | 27 min (18) |
-| `rossler_full_observe/zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_partial_observe/models` | 3.0 min (6) |
+| `rossler_full_observe/zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_partial_observe/models` | 1.7 min (6) |
 | `rossler_full_observe/zh_rc` | 51 min (28) | `rossler_full_observe/zh_rc_fixed_points` | 1.4 min (14) |
 | `lorenz_full_observe/line_random` / `gain_random` | 5.4 / 1.0 min (20 / 8) | `lorenz_partial_observe/pairs` | 2.9 h (30) |
 | `lorenz_full_observe_sr001/line` / `gain` | 7.8 / 2.0 min (14 / 6) | `lorenz_full_observe_sr001/line_random` / `gain_random` | 12.5 / 2.6 min (8 / 4) |
