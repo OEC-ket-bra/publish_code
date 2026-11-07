@@ -46,8 +46,8 @@ Each run also follows the origin's unstable manifold (the separatrix) and report
 | `rossler_full_observe/plane_truth` | the target at every point of a 0.02 ... 0.40 (step 0.01) x c 0.1 ... 10 (step 0.1), 3900 points | `plot_rossler_plane.py` |
 | `rossler_full_observe/plane_mixture` | the barycentric mixture of the vertex models of TA on the same grid | `plot_rossler_plane.py`; `plot_rossler_clines.py` (the bifurcation diagrams of both planes along lines of the grid, from their maxima: in the c direction at a few values of a, or with `--along a` in the a direction at a few values of c) |
 | `rossler_full_observe/zh_truth` | the target's corner at its Zero-Hopf point (0.2, 0.4): a 0.10 ... 0.30 (step 0.005) x c 0.30 ... 1.20 (step 0.02), 1886 points | `plot_rossler_plane.py` (panel (b)) |
-| `rossler_full_observe/zh_rc` | the RC's corner: the same window shifted so that the point where the Hopf crossings of P2 in its census reach the target's fold (about (0.163, 0.36)) sits where the target's Zero-Hopf point sits in the target's window, and continued downwards in c: a 0.066 ... 0.266 (step 0.005) x c 0.01 ... 1.17 (step 0.02), 2419 points | `plot_rossler_plane.py` (panel (d)) |
-| `rossler_full_observe/zh_rc_fixed_points` | the mixture's own fixed points on the RC's corner (the grid of `zh_rc`), tracked downwards in c column by column (Newton with continuation; the fold refined by bisection): every fixed point with its multipliers, per column the Hopf point of the inner fixed point and the fold where its two fixed points annihilate, and the RC's own Zero-Hopf point, where the inner fixed point's complex pair reaches modulus 1 on the fold: (0.199, 0.099) against the target's (0.2, 0.4) | `plot_rossler_plane.py` (panel (d): the RC's Hopf curve, fold and Zero-Hopf point) |
+| `rossler_full_observe/zh_rc` | the RC's corner: the same window shifted so that the point where the Hopf crossings of P2 in its census reach the target's fold (about (0.163, 0.36); set at seed 0, and seed 1's point lies within 0.002 of it) sits where the target's Zero-Hopf point sits in the target's window, and continued downwards in c: a 0.066 ... 0.266 (step 0.005) x c 0.01 ... 1.17 (step 0.02), 2419 points | `plot_rossler_plane.py` (panel (d)) |
+| `rossler_full_observe/zh_rc_fixed_points` | the mixture's own fixed points on the RC's corner (the grid of `zh_rc`), tracked downwards in c column by column (Newton with continuation; the fold refined by bisection): every fixed point with its multipliers, per column the Hopf point of the inner fixed point and the fold where its two fixed points annihilate, and the RC's own Zero-Hopf point, where the inner fixed point's complex pair reaches modulus 1 on the fold: (0.199, 0.112) against the target's (0.2, 0.4) | `plot_rossler_plane.py` (panel (d): the RC's Hopf curve, fold and Zero-Hopf point) |
 | `rossler_full_observe/curves` | the analytic bifurcation curves: the Hopf curves of P2 and P1, the fold c = 2 sqrt(ab), the Zero-Hopf point | `plot_rossler_plane.py` |
 | `rossler_full_observe/line_c4_truth`, `rossler_full_observe/line_c4_mixture` | the line c = 4, a 0.02 ... 0.40 (step 0.002), 191 points (the mixture with the reservoir's spectrum) | `plot_rossler_line.py` (the bifurcation diagram, the exponents, the closed loop's eigenvalues along the line), `gif_rossler_line.py` (the animated walk: the two orbits overlaid in (x, y, z), the return map, the closed loop's eigenvalues, the cursor on the bifurcation diagram) |
 | `rossler_full_observe/sections_plane_truth`, `..._mixture` | the long first-return maps (Barrio's section) of every chaotic or unresolved point of the two planes, and the kind of each: spiral / screw / funnel (banded or monotone: other) | `plot_rossler_plane.py` (the chaotic points coloured by their kind) |
@@ -78,14 +78,14 @@ Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X,
 
 | experiment | time | experiment | time |
 | --- | --- | --- | --- |
-| `lorenz_full_observe/line` | 7.2 min (14) | `rossler_full_observe/line_c4_truth` / `_mixture` | 3.3 / 3.7 min (16) |
-| `lorenz_full_observe/truth` | 19 min (12) | `rossler_full_observe/sections_line_c4_truth` / `_mixture` | 1.2 / 3.3 min (16) |
-| `lorenz_full_observe/gain` | 1.5 min (6) | `rossler_full_observe/sections_plane_truth` / `_mixture` | 8 / 12 min (16) |
-| `lorenz_full_observe_seed/seeds` / `seeds_random` | 75 / 60 min (28) | `rossler_full_observe_check/models` / `_grid` | 3 min (4) / 10 min (28) |
+| `lorenz_full_observe/line` | 7.2 min (14) | `rossler_full_observe/line_c4_truth` / `_mixture` | 3.3 / 3.5 min (16) |
+| `lorenz_full_observe/truth` | 19 min (12) | `rossler_full_observe/sections_line_c4_truth` / `_mixture` | 1.2 / 2.5 min (16) |
+| `lorenz_full_observe/gain` | 1.5 min (6) | `rossler_full_observe/sections_plane_truth` / `_mixture` | 8 / 15 min (16) |
+| `lorenz_full_observe_seed/seeds` / `seeds_random` | 75 / 60 min (28) | `rossler_full_observe_check/models` / `_grid` | 0.5 min (24) / 10 min (28) |
 | `rossler_full_observe/plane_truth` | 2.2 h (8) | `lorenz_partial_observe/pair` | 4.2 min (16) |
-| `rossler_full_observe/plane_mixture` | 79 min (24) | `lorenz_partial_observe_seed/seeds` | 27 min (18) |
+| `rossler_full_observe/plane_mixture` | 76 min (24) | `lorenz_partial_observe_seed/seeds` | 27 min (18) |
 | `rossler_full_observe/zh_truth` / `_mixture` | 66 / 66 min (12) | `lorenz_partial_observe/models` | 3.0 min (6) |
-| `rossler_full_observe/zh_rc` | 55 min (28) | `rossler_full_observe/zh_rc_fixed_points` | 2.4 min (14) |
+| `rossler_full_observe/zh_rc` | 51 min (28) | `rossler_full_observe/zh_rc_fixed_points` | 1.4 min (14) |
 | `lorenz_full_observe/line_random` / `gain_random` | 5.4 / 1.0 min (20 / 8) | `lorenz_partial_observe/pairs` | 2.9 h (30) |
 | `lorenz_full_observe_sr001/line` / `gain` | 7.8 / 2.0 min (14 / 6) | `lorenz_full_observe_sr001/line_random` / `gain_random` | 12.5 / 2.6 min (8 / 4) |
 | `lorenz_full_observe_sr001_seed/seeds` / `seeds_random` | 63 / 69 min (28) | `rossler_full_observe_sr001/plane_mixture` / `sections_plane_mixture` | 71 / 10 min (24 / 16) |
