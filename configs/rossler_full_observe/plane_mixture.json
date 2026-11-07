@@ -4,7 +4,7 @@
   "model": "mixture",
   "description": "Rossler (a, c) plane, b = 0.2: the barycentric mixture of the single models at the triangle TA, read by measure_point at every point of the grid",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "spectral_radius": 0.1,
     "selection": "low",

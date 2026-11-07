@@ -3,7 +3,7 @@
   "kind": "rossler_models",
   "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model at every point of a coarse grid (a 0.05-0.39 by 0.02, c 1-10 by 0.5), for the candidate input strengths -- is each closed loop the target?",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "spectral_radius": 0.1,
     "selection": "low",

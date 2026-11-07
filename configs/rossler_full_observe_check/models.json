@@ -3,7 +3,7 @@
   "kind": "rossler_models",
   "description": "Rossler (a, c) plane, b = 0.2, fully observed: one single model per point (the triangle's vertices, the textbook point and points of every kind), for several input strengths -- is each closed loop the target?",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "spectral_radius": 0.1,
     "selection": "low",
