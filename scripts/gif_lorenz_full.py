@@ -10,7 +10,8 @@
     middle       the bifurcation diagram along the sweep (z maxima; the target grey, the RC by label, its C+-), the samples, the cursor
     bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
     python scripts/gif_lorenz_full.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
-        -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png)
+        -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png); a seed of the seed study,
+        --run lorenz_full_observe_seed/s01/line, -> figures/lorenz_full_observe_seed/s01_line.gif
 """
 
 from __future__ import annotations
@@ -183,7 +184,7 @@ def main() -> int:
            "zlim": (min(0.0, float(np.min(zvals)) - 2.0), 1.3 * float(np.max(zvals)) + 4.0), "dx": 0.3 * (grid[1] - grid[0]) if grid.size > 1 else 0.0,
            "fixed": np.array([complex(r["re"], r["im"]) for r in spec if not r["moved_by_training"]]) if spec else np.zeros(0, complex), "R": max(1.12, float(np.max(np.abs(me))) + 0.06) if me.size else 1.12,
            "rnd": rnd, "sr": float(rsv.get("sr", 0.0))}
-    group, name = args.run.split("/")[0], args.run.split("/")[-1]; out = figure_dir(group)    # named by the run (line, line_random, ...)
+    group, name = args.run.split("/")[0], "_".join(args.run.split("/")[1:]); out = figure_dir(group)    # named by the run (line, line_random, s01_line, ...)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
