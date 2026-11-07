@@ -4,7 +4,7 @@
     "kind": "pair",
     "description": "Lorenz observed through x: the mixture of the single models trained at rho = 25 and 30 swept along rho(s), with everything the bifurcation figure draws",
     "reservoir": {
-      "seed": 1,
+      "seed": 0,
       "n": 300,
       "spectral_radius": 0.5,
       "theta_over_pi": 0.03125,
@@ -46,7 +46,7 @@
     "workers": 16
   },
   "config_file": "configs/lorenz_partial_observe/pair.json",
-  "git_commit": "5ee3dd47a842265fccdc36096bf7c256fc503b04",
+  "git_commit": "850c66ed16dae88e5c1e84c8050ca03bde188f7f",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -55,7 +55,7 @@
   },
   "lambda1_gate": 0.903649,
   "reservoir": {
-    "seed": 1,
+    "seed": 0,
     "n": 300,
     "sr": 0.5,
     "theta": 0.09817477042468103,
@@ -64,14 +64,14 @@
     "bias": 0.01,
     "rule": "top2",
     "replaced": [
-      0.4978928921309763,
-      0.4871791175355713
+      0.5,
+      0.4900671953398645
     ],
-    "third": 0.4810568241496287,
+    "third": 0.4781806784980511,
     "input_coeff": [
-      2.485680210006816,
-      1.1059442860947983,
-      -1.25574547696624
+      0.8050894723742356,
+      -1.9120592174903859,
+      -3.496649248417975
     ]
   },
   "windows": {
