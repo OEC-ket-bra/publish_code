@@ -5,7 +5,7 @@
     "method": "line",
     "description": "Lorenz fully observed, the control with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed): the models of the records at rho = 10 and 20 mixed along rho (method 1), read by measure_point",
     "reservoir": {
-      "seed": 0,
+      "seed": 1,
       "n": 300,
       "spectral_radius": 0.1,
       "selection": "random",
@@ -30,7 +30,7 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/line_random.json",
-  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
+  "git_commit": "5ee3dd47a842265fccdc36096bf7c256fc503b04",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -73,16 +73,16 @@
   "dt": 0.02,
   "checks": {
     "10": {
-      "fit": 2.684309996493e-11,
+      "fit": 2.3361924423849753e-11,
       "reach": 15.22912632528619
     },
     "20": {
-      "fit": 7.242161184884955e-11,
+      "fit": 7.743071584573699e-11,
       "reach": 35.1395235920177
     }
   },
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "sr": 0.1,
     "d_in": 3,

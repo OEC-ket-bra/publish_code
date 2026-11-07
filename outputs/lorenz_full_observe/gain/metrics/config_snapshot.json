@@ -5,7 +5,7 @@
     "method": "gain",
     "description": "Lorenz fully observed: the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
     "reservoir": {
-      "seed": 0,
+      "seed": 1,
       "n": 300,
       "spectral_radius": 0.1,
       "selection": "low",
@@ -29,7 +29,7 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/gain.json",
-  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
+  "git_commit": "5ee3dd47a842265fccdc36096bf7c256fc503b04",
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
@@ -72,12 +72,12 @@
   "dt": 0.02,
   "checks": {
     "20": {
-      "fit": 8.996272342209102e-11,
+      "fit": 1.175142209939634e-10,
       "reach": 35.1395235920177
     }
   },
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "sr": 0.1,
     "d_in": 3,
@@ -86,9 +86,9 @@
     "selection": "low",
     "kind": "symmetric",
     "eigenvalues": [
-      -0.09952456760519802,
-      -0.09651231898818877,
-      -0.0949477284054234
+      -0.1,
+      -0.09636869072764093,
+      -0.09523578880862558
     ]
   },
   "transient_steps": 200000,

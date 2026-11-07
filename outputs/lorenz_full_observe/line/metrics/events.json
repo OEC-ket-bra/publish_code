@@ -12,50 +12,48 @@
         1.1,
         1.2
       ],
-      "x": 1.1106,
+      "x": 1.1074,
       "multiplier": "real positive",
       "kind": "pitchfork",
       "judged_at": 2.3,
-      "pair_size": 1.8089,
-      "pair_asymmetry": 0.0039,
+      "pair_size": 1.8097,
+      "pair_asymmetry": 0.0028,
       "new_fixed_points": [
         {
           "class": "mirror pair",
           "stable": true,
           "readout": [
-            0.505,
-            0.5047,
-            0.0941
+            -0.5061,
+            -0.5059,
+            0.0946
           ]
         },
         {
           "class": "mirror pair",
           "stable": true,
           "readout": [
-            -0.5046,
-            -0.5043,
-            0.0943
+            0.5041,
+            0.5038,
+            0.094
           ]
         }
       ]
     }
   ],
-  "pitchfork": 1.1106,
-  "pitchfork_asymmetry": 0.0039,
+  "pitchfork": 1.1074,
+  "pitchfork_asymmetry": 0.0028,
   "mirror_pair_from": 1.2,
   "hopf_C+": [
-    24.491
+    25.0945
   ],
   "hopf_C-": [
-    26.6141,
-    40.6108
+    24.6963
   ],
   "hopf": [
-    24.491,
-    26.6141,
-    40.6108
+    24.6963,
+    25.0945
   ],
-  "chaos_from": 25.8,
+  "chaos_from": 24.2,
   "leaves_from": null,
   "homoclinic": [
     [
@@ -63,178 +61,111 @@
       13.9
     ],
     [
-      23.7,
-      23.8
+      25.8,
+      28.3
     ],
     [
-      29.1,
-      29.2
+      28.3,
+      29.1
     ],
     [
-      29.2,
-      29.6
+      33.1,
+      33.4
+    ],
+    [
+      33.4,
+      34.4
+    ],
+    [
+      34.4,
+      35.4
+    ],
+    [
+      35.4,
+      35.5
+    ],
+    [
+      35.9,
+      36.6
+    ],
+    [
+      36.8,
+      38.2
+    ],
+    [
+      39.4,
+      41.5
+    ],
+    [
+      41.5,
+      41.8
     ]
   ],
   "transient_chaos": [
     [
-      22.2,
-      90.0,
-      90.0
-    ],
-    [
-      22.3,
-      90.0,
+      22.6,
+      225.0,
       270.0
     ],
     [
-      22.5,
-      90.0,
-      90.0
-    ],
-    [
-      22.9,
-      90.0,
-      90.0
+      22.7,
+      135.0,
+      180.0
     ],
     [
       23.0,
-      90.0,
-      810.0
+      540.0,
+      720.0
     ],
     [
       23.1,
-      135.0,
-      270.0
-    ],
-    [
-      23.2,
-      360.0,
-      450.0
-    ],
-    [
-      23.3,
-      90.0,
-      360.0
-    ],
-    [
-      23.5,
-      270.0,
-      1350.0
-    ],
-    [
-      23.6,
-      90.0,
-      90.0
-    ],
-    [
-      23.7,
-      270.0,
-      360.0
-    ],
-    [
-      23.8,
-      180.0,
-      900.0
-    ],
-    [
-      23.9,
-      270.0,
+      225.0,
       630.0
     ],
     [
-      24.0,
-      315.0,
-      540.0
+      23.3,
+      180.0,
+      630.0
     ],
     [
-      24.1,
-      270.0,
-      1710.0
+      23.4,
+      1035.0,
+      1890.0
     ],
     [
-      24.2,
-      90.0,
-      90.0
-    ],
-    [
-      24.3,
-      585.0,
-      1440.0
-    ],
-    [
-      24.4,
-      900.0,
+      23.5,
+      1080.0,
       3240.0
     ],
     [
-      24.5,
-      450.0,
-      900.0
+      23.6,
+      810.0,
+      2340.0
     ],
     [
-      24.6,
-      1035.0,
-      2880.0
+      23.7,
+      540.0,
+      1890.0
     ],
     [
-      24.7,
-      945.0,
-      1980.0
+      23.8,
+      540.0,
+      2430.0
     ],
     [
-      24.8,
-      1260.0,
-      2700.0
+      23.9,
+      1125.0,
+      1890.0
     ],
     [
-      24.9,
-      1080.0,
-      2970.0
+      24.0,
+      2520.0,
+      2520.0
     ],
     [
-      25.0,
-      2070.0,
-      3870.0
-    ],
-    [
-      25.1,
-      2205.0,
-      3330.0
-    ],
-    [
-      25.2,
-      1710.0,
-      2790.0
-    ],
-    [
-      25.3,
-      2790.0,
-      3510.0
-    ],
-    [
-      25.4,
-      2610.0,
-      3600.0
-    ],
-    [
-      25.5,
-      3060.0,
-      3420.0
-    ],
-    [
-      25.6,
-      3060.0,
-      3420.0
-    ],
-    [
-      25.7,
-      1260.0,
-      1260.0
-    ],
-    [
-      41.6,
-      180.0,
-      180.0
+      24.1,
+      540.0,
+      540.0
     ]
   ],
   "labels": [
@@ -1208,67 +1139,67 @@
     ],
     [
       24.2,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.3,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.4,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.5,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.6,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.7,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.8,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.0,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.1,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.2,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.3,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.4,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.5,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.6,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.7,
-      "fixed point"
+      "chaotic"
     ],
     [
       25.8,
@@ -1876,7 +1807,7 @@
     ],
     [
       40.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.0,
@@ -1884,7 +1815,7 @@
     ],
     [
       41.1,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.2,
@@ -1892,155 +1823,155 @@
     ],
     [
       41.3,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.4,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.5,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.6,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.7,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.8,
-      "fixed point"
+      "chaotic"
     ],
     [
       41.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.0,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.1,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.2,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.3,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.4,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.5,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.6,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.7,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.8,
-      "fixed point"
+      "chaotic"
     ],
     [
       42.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.0,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.1,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.2,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.3,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.4,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.5,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.6,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.7,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.8,
-      "fixed point"
+      "chaotic"
     ],
     [
       43.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.0,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.1,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.2,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.3,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.4,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.5,
-      "fixed point"
+      "unresolved"
     ],
     [
       44.6,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.7,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.8,
-      "fixed point"
+      "chaotic"
     ],
     [
       44.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       45.0,
-      "fixed point"
+      "chaotic"
     ]
   ],
   "fixed_point_class": [
@@ -3011,231 +2942,7 @@
     [
       24.1,
       "mirror pair"
-    ],
-    [
-      24.2,
-      "mirror pair"
-    ],
-    [
-      24.3,
-      "mirror pair"
-    ],
-    [
-      24.4,
-      "mirror pair"
-    ],
-    [
-      24.5,
-      "mirror pair"
-    ],
-    [
-      24.6,
-      "mirror pair"
-    ],
-    [
-      24.7,
-      "mirror pair"
-    ],
-    [
-      24.8,
-      "mirror pair"
-    ],
-    [
-      24.9,
-      "mirror pair"
-    ],
-    [
-      25.0,
-      "mirror pair"
-    ],
-    [
-      25.1,
-      "mirror pair"
-    ],
-    [
-      25.2,
-      "mirror pair"
-    ],
-    [
-      25.3,
-      "mirror pair"
-    ],
-    [
-      25.4,
-      "mirror pair"
-    ],
-    [
-      25.5,
-      "mirror pair"
-    ],
-    [
-      25.6,
-      "mirror pair"
-    ],
-    [
-      25.7,
-      "mirror pair"
-    ],
-    [
-      40.9,
-      "mirror pair"
-    ],
-    [
-      41.1,
-      "mirror pair"
-    ],
-    [
-      41.3,
-      "mirror pair"
-    ],
-    [
-      41.4,
-      "mirror pair"
-    ],
-    [
-      41.5,
-      "mirror pair"
-    ],
-    [
-      41.6,
-      "mirror pair"
-    ],
-    [
-      41.7,
-      "mirror pair"
-    ],
-    [
-      41.8,
-      "mirror pair"
-    ],
-    [
-      41.9,
-      "mirror pair"
-    ],
-    [
-      42.0,
-      "mirror pair"
-    ],
-    [
-      42.1,
-      "mirror pair"
-    ],
-    [
-      42.2,
-      "mirror pair"
-    ],
-    [
-      42.3,
-      "mirror pair"
-    ],
-    [
-      42.4,
-      "mirror pair"
-    ],
-    [
-      42.5,
-      "mirror pair"
-    ],
-    [
-      42.6,
-      "mirror pair"
-    ],
-    [
-      42.7,
-      "mirror pair"
-    ],
-    [
-      42.8,
-      "mirror pair"
-    ],
-    [
-      42.9,
-      "mirror pair"
-    ],
-    [
-      43.0,
-      "mirror pair"
-    ],
-    [
-      43.1,
-      "mirror pair"
-    ],
-    [
-      43.2,
-      "mirror pair"
-    ],
-    [
-      43.3,
-      "mirror pair"
-    ],
-    [
-      43.4,
-      "mirror pair"
-    ],
-    [
-      43.5,
-      "mirror pair"
-    ],
-    [
-      43.6,
-      "mirror pair"
-    ],
-    [
-      43.7,
-      "mirror pair"
-    ],
-    [
-      43.8,
-      "mirror pair"
-    ],
-    [
-      43.9,
-      "mirror pair"
-    ],
-    [
-      44.0,
-      "mirror pair"
-    ],
-    [
-      44.1,
-      "mirror pair"
-    ],
-    [
-      44.2,
-      "mirror pair"
-    ],
-    [
-      44.3,
-      "mirror pair"
-    ],
-    [
-      44.4,
-      "mirror pair"
-    ],
-    [
-      44.5,
-      "mirror pair"
-    ],
-    [
-      44.6,
-      "mirror pair"
-    ],
-    [
-      44.7,
-      "mirror pair"
-    ],
-    [
-      44.8,
-      "mirror pair"
-    ],
-    [
-      44.9,
-      "mirror pair"
-    ],
-    [
-      45.0,
-      "mirror pair"
     ]
   ],
-  "seconds": 489.7
+  "seconds": 431.0
 }

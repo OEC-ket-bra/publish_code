@@ -1,62 +1,74 @@
 {
-  "origin_unstable": 0.96,
+  "origin_unstable": 0.94,
   "origin_stable": [
     [
       0.8,
-      0.9575
+      0.9375
     ]
   ],
   "origin_losses": [
     {
       "between": [
-        0.9575,
-        0.96
+        0.9375,
+        0.94
       ],
-      "x": 0.9598,
+      "x": 0.9397,
       "multiplier": "real positive",
-      "kind": "asymmetric pitchfork",
-      "judged_at": 0.9625,
-      "pair_size": 2.5475,
-      "pair_asymmetry": 0.1766,
+      "kind": "pitchfork",
+      "judged_at": 0.9425,
+      "pair_size": 2.5967,
+      "pair_asymmetry": 0.0227,
       "new_fixed_points": [
         {
-          "class": "other",
+          "class": "mirror pair",
           "stable": true,
           "readout": [
-            -0.5693,
-            -0.6935,
-            0.1477
+            -0.6094,
+            -0.8125,
+            0.0752
           ]
         },
         {
-          "class": "other",
+          "class": "mirror pair",
           "stable": true,
           "readout": [
-            0.5934,
-            0.7228,
-            0.0207
+            0.6398,
+            0.853,
+            0.0906
           ]
         }
       ]
     }
   ],
-  "pitchfork": 0.9598,
-  "pitchfork_asymmetry": 0.1766,
-  "mirror_pair_from": 0.99,
-  "hopf_C+": [
-    0.9982
-  ],
-  "hopf_C-": [
-    0.9975
-  ],
-  "hopf": [
-    0.9975,
-    0.9982
-  ],
-  "chaos_from": 0.9875,
+  "pitchfork": 0.9397,
+  "pitchfork_asymmetry": 0.0227,
+  "mirror_pair_from": 0.94,
+  "hopf_C+": [],
+  "hopf_C-": [],
+  "hopf": [],
+  "chaos_from": null,
   "leaves_from": null,
-  "homoclinic": [],
-  "transient_chaos": [],
+  "homoclinic": [
+    [
+      0.985,
+      0.9875
+    ],
+    [
+      0.9875,
+      0.99
+    ],
+    [
+      0.9925,
+      0.995
+    ]
+  ],
+  "transient_chaos": [
+    [
+      0.995,
+      90.0,
+      90.0
+    ]
+  ],
   "labels": [
     [
       0.8,
@@ -332,7 +344,7 @@
     ],
     [
       0.97,
-      "period-1"
+      "fixed point"
     ],
     [
       0.9725,
@@ -340,43 +352,43 @@
     ],
     [
       0.975,
-      "period-1"
+      "fixed point"
     ],
     [
       0.9775,
-      "unresolved"
+      "fixed point"
     ],
     [
       0.98,
-      "period-5"
+      "fixed point"
     ],
     [
       0.9825,
-      "period-7"
+      "fixed point"
     ],
     [
       0.985,
-      "unresolved"
+      "fixed point"
     ],
     [
       0.9875,
-      "chaotic"
+      "fixed point"
     ],
     [
       0.99,
-      "chaotic"
+      "fixed point"
     ],
     [
       0.9925,
-      "chaotic"
+      "fixed point"
     ],
     [
       0.995,
-      "chaotic"
+      "fixed point"
     ],
     [
       0.9975,
-      "chaotic"
+      "fixed point"
     ],
     [
       1.0,
@@ -850,35 +862,35 @@
     ],
     [
       0.94,
-      "origin"
+      "mirror pair"
     ],
     [
       0.9425,
-      "origin"
+      "mirror pair"
     ],
     [
       0.945,
-      "origin"
+      "mirror pair"
     ],
     [
       0.9475,
-      "origin"
+      "mirror pair"
     ],
     [
       0.95,
-      "origin"
+      "mirror pair"
     ],
     [
       0.9525,
-      "origin"
+      "mirror pair"
     ],
     [
       0.955,
-      "origin"
+      "mirror pair"
     ],
     [
       0.9575,
-      "origin"
+      "mirror pair"
     ],
     [
       0.96,
@@ -897,8 +909,52 @@
       "other"
     ],
     [
-      0.9725,
+      0.97,
       "other"
+    ],
+    [
+      0.9725,
+      "mirror pair"
+    ],
+    [
+      0.975,
+      "mirror pair"
+    ],
+    [
+      0.9775,
+      "mirror pair"
+    ],
+    [
+      0.98,
+      "mirror pair"
+    ],
+    [
+      0.9825,
+      "mirror pair"
+    ],
+    [
+      0.985,
+      "mirror pair"
+    ],
+    [
+      0.9875,
+      "mirror pair"
+    ],
+    [
+      0.99,
+      "mirror pair"
+    ],
+    [
+      0.9925,
+      "mirror pair"
+    ],
+    [
+      0.995,
+      "mirror pair"
+    ],
+    [
+      0.9975,
+      "mirror pair"
     ],
     [
       1.0,
@@ -918,7 +974,7 @@
     ],
     [
       1.01,
-      "other"
+      "mirror pair"
     ],
     [
       1.0125,
@@ -942,11 +998,11 @@
     ],
     [
       1.025,
-      "other"
+      "z-axis"
     ],
     [
       1.0275,
-      "other"
+      "z-axis"
     ],
     [
       1.03,
@@ -1062,7 +1118,7 @@
     ],
     [
       1.1,
-      "z-axis"
+      "other"
     ],
     [
       1.1025,
@@ -1086,68 +1142,68 @@
     ],
     [
       1.115,
-      "z-axis"
+      "other"
     ],
     [
       1.1175,
-      "z-axis"
+      "other"
     ],
     [
       1.12,
-      "z-axis"
+      "other"
     ],
     [
       1.1225,
-      "z-axis"
+      "other"
     ],
     [
       1.125,
-      "z-axis"
+      "other"
     ],
     [
       1.1275,
-      "z-axis"
+      "other"
     ],
     [
       1.13,
-      "z-axis"
+      "other"
     ],
     [
       1.1325,
-      "z-axis"
+      "other"
     ],
     [
       1.135,
-      "z-axis"
+      "other"
     ],
     [
       1.1375,
-      "z-axis"
+      "other"
     ],
     [
       1.14,
-      "z-axis"
+      "other"
     ],
     [
       1.1425,
-      "z-axis"
+      "other"
     ],
     [
       1.145,
-      "z-axis"
+      "other"
     ],
     [
       1.1475,
-      "z-axis"
+      "other"
     ],
     [
       1.15,
-      "z-axis"
+      "other"
     ]
   ],
-  "seconds": 73.6,
+  "seconds": 60.2,
   "moved_count": [
-    8,
-    8
+    10,
+    10
   ]
 }
