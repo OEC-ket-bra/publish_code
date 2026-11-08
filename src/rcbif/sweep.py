@@ -120,11 +120,15 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
     """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
 
     The two orbits that leave the origin along its leading unstable direction, at ``+-delta``, are followed for
-    ``horizon_time_units`` and read: the side of the first maximum of the section channel (the first excursion -- the
-    gain where it flips is the homoclinic explosion), the number of times the side changes afterwards, and whether the
-    orbit is finally captured by one of the mirror pair and when (the gain where capture stops is where the chaotic set
-    becomes attracting). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch,
-    or none when the origin is absent or still stable.
+    ``horizon_time_units`` and read: the side of the first maximum of the section channel, the number of times the side
+    changes afterwards, and whether the orbit is finally captured by one of the mirror pair and on which side (the gain
+    where that side flips is the homoclinic explosion). The method applies only where the model's own mirror pair C+-
+    is there and both of it stable: elsewhere there is no side to be captured on (above the Hopf of C+- the branches
+    wander on the chaotic set), and the two rows say ``applies`` False and nothing more. A branch is captured when it
+    stays within ``SEPARATRIX_CAPTURE`` of the pair's distance from one of the pair for the whole last block
+    (``block_time_units``); one that merely ends near it is not (in the bistable window, an orbit on the coexisting
+    chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
+    when the origin is absent or still stable.
     """
     lo, hi = cfg.get("eps", (-np.inf, np.inf))
     if not (float(lo) <= eps <= float(hi)):
@@ -135,14 +139,16 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
     dirs = _unstable_directions(model, eps, origin["state"], w_cl, limit=1)
     if not dirs:
         return []
+    pair = [f for f in fps if f["class"] == "mirror pair"]
+    if len(pair) < 2 or not all(f["stable"] for f in pair):      # outside the method's domain: no stable side to land on
+        return [{"eps": eps, "branch": branch, "applies": False} for branch in "+-"]
     delta = float(cfg.get("delta", 1e-8))
     exit_radius = float(cfg.get("exit_radius", SEPARATRIX_EXIT))
     dt = float(model.dt)
     steps = int(round(float(cfg.get("horizon_time_units", 500.0)) / dt))
     block = max(1, int(round(float(cfg.get("block_time_units", 25.0)) / dt)))
-    mirror = np.array([f["readout"] for f in fps if f["class"] == "mirror pair"], float)
-    reach = float(model.reach)
-    radius0 = SEPARATRIX_CAPTURE * (float(np.linalg.norm(mirror[0] - mirror[1])) if mirror.shape[0] >= 2 else 0.5 * reach)
+    mirror = np.array([f["readout"] for f in pair], float)
+    radius0 = SEPARATRIX_CAPTURE * float(np.linalg.norm(mirror[0] - mirror[1]))
     starts = np.stack([origin["state"] + delta * dirs[0], origin["state"] - delta * dirs[0]])
     chunks, state, done = [], starts, 0
     while done < steps:
@@ -150,10 +156,8 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
         res = model.rollout(eps, state, k)
         chunk = np.asarray(res["observations"]); chunks.append(chunk); state = np.asarray(res["final_states"]); done += k
         dead = ~np.all(np.isfinite(chunk[-1]), axis=1)
-        near = np.zeros(chunk.shape[1], bool)
-        if mirror.size:
-            d = np.linalg.norm(chunk[:, :, None, :] - mirror[None, None, :, :], axis=3).min(axis=2)
-            near = np.all(d <= radius0, axis=0)
+        d = np.linalg.norm(chunk[:, :, None, :] - mirror[None, None, :, :], axis=3).min(axis=2)
+        near = np.all(d <= radius0, axis=0)
         if np.all(near | dead):
             break
     obs = np.concatenate(chunks)
@@ -166,12 +170,12 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
         n = int(np.argmin(finite)) if not finite.all() else orbit.shape[0]
         orbit = orbit[:n]
         side0 = float(np.sign(orbit[0, 0] - here[0])) if n else float("nan")
-        row = {"eps": eps, "branch": branch, "delta": delta, "steps": n, "start_side": side0,
+        row = {"eps": eps, "branch": branch, "applies": True, "delta": delta, "steps": n, "start_side": side0,
                "diverged": bool(n < obs.shape[0]), "horizon": float(obs.shape[0] * dt)}
         settled, tau, cut = False, float("nan"), n
-        if n and mirror.shape[0]:
+        if n:
             far = np.flatnonzero(np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius)
-            if far.size == 0 or far[-1] < n - 1:
+            if far.size == 0 or far[-1] < n - block:            # within the radius for the whole last block: captured
                 settled = True
                 tau = float((far[-1] + 1) * model.dt) if far.size else 0.0
                 cut = min(n, far[-1] + 2) if far.size else n

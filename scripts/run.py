@@ -683,10 +683,22 @@ def full_events(rows, method):
     ev["hopf"] = sorted(ev["hopf_C+"] + ev["hopf_C-"])
     ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
     ev["leaves_from"] = next((r["x"] for r in rows if r["label"] in ("diverged", "saturated") and r["x"] > (ev["chaos_from"] if ev["chaos_from"] is not None else -1e9)), None)
-    sep = [(r["x"], {b["branch"]: b for b in r.get("separatrix", [])}) for r in rows]
-    sep = [(x, d["+"]) for x, d in sep if "+" in d and d["+"].get("captured_same_side") in ("same", "opposite")]
-    flips = [[x0, x1] for (x0, b0), (x1, b1) in zip(sep[:-1], sep[1:]) if b0["captured_same_side"] != b1["captured_same_side"]]
-    ev["homoclinic"] = flips                                # between which grid points the origin's unstable branch starts to be captured on the other side
+    # between which grid points the origin's unstable branch starts to be captured on the other side: read within each stretch of the
+    # separatrix method's domain (the model's own C+- both stable), never across a grid point outside it, so that a pair that is stable
+    # again above the chaos is not compared with the pair below it
+    flips, last = [], None                                   # last: (x, side) of the latest captured branch in the current stretch
+    for r in rows:
+        b = {q["branch"]: q for q in r.get("separatrix", [])}.get("+")
+        if b is None or not b.get("applies"):
+            last = None
+            continue
+        side = b.get("captured_same_side")
+        if side not in ("same", "opposite"):                # in the domain but not captured (a long transient, or the bistable window)
+            continue
+        if last is not None and last[1] != side:
+            flips.append([last[0], r["x"]])
+        last = (r["x"], side)
+    ev["homoclinic"] = flips
     ev["transient_chaos"] = [[r["x"], r.get("transient_lifetime_median"), r.get("transient_lifetime_max")] for r in rows if r.get("transient_chaos")]
     ev["labels"] = [[r["x"], r["label"]] for r in rows]
     ev["fixed_point_class"] = [[r["x"], r["fixed_point_class"]] for r in rows if r["label"] == "fixed point"]
