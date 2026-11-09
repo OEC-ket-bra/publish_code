@@ -15,8 +15,8 @@ A reservoir computer is trained on a few time series of a parametrised dynamical
 ```sh
 pip install -e ".[plot]"
 python scripts/run.py configs/lorenz_full_observe/truth.json          # Fig. 1: the target       (about 20 min with 12 processes)
-python scripts/run.py configs/lorenz_full_observe/line.json           # Fig. 1: the line          (about 7 min)
-python scripts/run.py configs/lorenz_partial_observe/pair.json        # Fig. 3                    (about 4 min)
+python scripts/run.py configs/lorenz_full_observe/line.json           # Fig. 1: the line          (about 10 min)
+python scripts/run.py configs/lorenz_partial_observe/pair.json        # Fig. 3                    (about 8 min)
 python scripts/plot_lorenz_full.py && python scripts/plot_partial_line.py    # figures/lorenz_full_observe/fig1_line.png, figures/lorenz_partial_observe/pair/partial_line.png
 ```
 
@@ -75,17 +75,17 @@ A single model of Fig. 3 trained on the attractor *reproduces* it when its close
 
 Add `--smoke` to run a handful of grid points (or two seeds) into `outputs/smoke/<group>/<run>/` and check the pipeline in minutes; `--workers N` overrides the number of processes; `--seed S` and `--strength G` override the reservoir seed and the input strength (outputs `inspect/<group>/<run>_s<S>`, `.../<run>_g<G>`, not committed).
 
-Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X, 16 cores / 32 threads, Windows 11, Python 3.13, NumPy 2.4, SciPy 1.17), with other experiments often sharing it, so these are upper bounds; in brackets the number of processes:
+Run times on the machine that produced the committed numbers (AMD Ryzen 9 9950X, 16 cores / 32 threads, Windows 11, Python 3.13, NumPy 2.4, SciPy 1.17), two experiments at a time sharing it, so these are upper bounds; in brackets the number of processes:
 
 | experiment | time | experiment | time |
 | --- | --- | --- | --- |
-| `lorenz_full_observe/truth` | 19 min (12) | `rossler_full_observe/plane_truth` | 2.2 h (8) |
-| `lorenz_full_observe/line` | 7.2 min (14) | `rossler_full_observe/plane_mixture` | 76 min (24) |
-| `lorenz_full_observe/gain` | 1.5 min (6) | `rossler_full_observe/zh_truth` | 66 min (12) |
-| `lorenz_full_observe/line_random` / `gain_random` | 5.4 / 1.0 min (20 / 8) | `rossler_full_observe/zh_rc` / `zh_rc_fixed_points` | 51 / 1.4 min (28 / 14) |
-| `lorenz_full_observe_seed/seeds` / `seeds_random` | 75 / 60 min (28) | `rossler_full_observe/line_c4_truth` / `_mixture` | 3.3 / 3.5 min (16) |
-| `lorenz_partial_observe/pair` | 4.0 min (16) | `rossler_full_observe/sections_line_c4_truth` / `_mixture` | 1.2 / 2.5 min (16) |
-| `lorenz_partial_observe_seed/seeds` | 27 min for 20 seeds (18) | `rossler_full_observe/sections_plane_truth` / `_mixture` | 8 / 15 min (16) |
+| `lorenz_full_observe/truth` | 22 min (12) | `rossler_full_observe/plane_truth` | 1.8 h (16) |
+| `lorenz_full_observe/line` | 9.6 min (12) | `rossler_full_observe/plane_mixture` / `plane_mixture_random` | 87 / 61 min (16) |
+| `lorenz_full_observe/gain` | 0.7 min (12) | `rossler_full_observe/zh_truth` | 43 min (16) |
+| `lorenz_full_observe/line_random` / `gain_random` | 7.7 / 0.4 min (12) | `rossler_full_observe/zh_rc` / `zh_rc_fixed_points` | 49 / 1.7 min (28 / 14) |
+| `lorenz_full_observe_seed/seeds` / `seeds_random` | 76 / 60 min (28) | `rossler_full_observe/line_c4_truth` / `_mixture` / `_mixture_random` | 5.3 / 4.9 / 4.0 min (16) |
+| `lorenz_partial_observe/pair` | 7.5 min (16) | `rossler_full_observe/sections_line_c4_truth` / `_mixture` / `_mixture_random` | 2.0 / 3.8 / 1.8 min (16) |
+| `lorenz_partial_observe_seed/seeds` | 48 min for 50 seeds (20) | `rossler_full_observe/sections_plane_truth` / `_mixture` / `_mixture_random` | 7.6 / 19 / 1.7 min (16) |
 
 ## The protocol
 
