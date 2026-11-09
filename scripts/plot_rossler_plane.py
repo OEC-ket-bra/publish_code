@@ -294,9 +294,13 @@ def main() -> int:
             if l not in l2:
                 h2.append(h)
                 l2.append(l)
-    fig.legend(
-        hs + h2, labels + l2, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.01), frameon=False, fontsize=6.5
+    # above the panels' titles: hung from the top of the tall 2 x 2 figure; stacked on the titles of the short 1 x 2 one
+    where = (
+        dict(loc="upper center", bbox_to_anchor=(0.5, 1.01))
+        if corners
+        else dict(loc="lower center", bbox_to_anchor=(0.5, 0.93))
     )
+    fig.legend(hs + h2, labels + l2, ncol=6, frameon=False, fontsize=6.5, **where)
     out = figure_dir(args.out)
     for ext in ("png", "pdf"):
         fig.savefig(out / f"{args.name}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")

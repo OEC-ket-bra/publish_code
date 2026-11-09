@@ -30,7 +30,8 @@ def main() -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(13, 0.32 * (len(res) + 2) + 1.6))
+    height = 0.32 * (len(res) + 2) + 1.6
+    fig, ax = plt.subplots(figsize=(13, height))
     y = len(res)
     for g in grid:
         ax.barh(
@@ -62,8 +63,10 @@ def main() -> int:
         ax.plot([], [], "s", color=c, label=lab)
     ax.plot([], [], "s", color="#e67e22", label="period-k")
     ax.plot([], [], "kv", ms=4, label="RC's Hopf at C+ (v) / C- (^)")
-    ax.legend(fontsize=7, ncol=8, loc="upper center", bbox_to_anchor=(0.5, -0.12))
+    # below the axes at any number of seeds (tight_layout leaves it room)
+    fig.legend(fontsize=7, ncol=8, loc="lower center")
     ax.set_yticks([])
+    ax.set_ylim(-0.7, len(res) + 0.7)
     ax.set_xlim(grid.min() - 3.5, grid.max() + 20)
     ax.set_xlabel("rho(s)")
     ax.set_title(
@@ -71,7 +74,7 @@ def main() -> int:
         fontsize=9,
     )
     out = figure_dir(Path(args.experiment).parent) / "routes.png"
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.4 / height, 1, 1))
     fig.savefig(out, dpi=110)
     plt.close(fig)
     print("saved", out)
