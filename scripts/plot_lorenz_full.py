@@ -1,7 +1,7 @@
 """Fig. 1 from the committed metrics of the ``lorenz_full`` runs, one figure per method in the layout of the partial-observation figure:
 the line (the models of two record sets mixed along rho(s), the target laid under it) -> fig1_line, and the gain (the model of one record
 set at feedback gain eps) -> fig1_gain. Four panels each:
-    (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label; transient chaos lighter, beside it), the target's (grey:
+    (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label), the target's (grey:
         the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable;
         a stable fixed point that is neither of them nor the origin, hollow diamond),
         the samples (black lines), the target's homoclinic explosion, chaotic attractor and Hopf (dashed), the RC's (dotted; its
@@ -27,7 +27,6 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LE_STYLE, LEG, OUTPUTS, colour, figure_dir, read_csv, read_json  # noqa: E402
 
-TRANSIENT = "#f1948a"                                # transient chaos (as in the partial-observation figure)
 HOPF_BLUE = "#1f4e9c"
 RHO_HOM, RHO_ATTR, RHO_HOPF = 13.926, 24.06, 24.7368
 
@@ -80,7 +79,6 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     fig = plt.figure(figsize=(args.width, args.height)); outer = fig.add_gridspec(2, 1, height_ratios=[2.9, 2.0], hspace=0.2)
     top = outer[0].subgridspec(2, 1, height_ratios=[1.6, 1.25], hspace=0.08); bottom = outer[1].subgridspec(1, 2, wspace=0.34)
     axa = fig.add_subplot(top[0]); axb = fig.add_subplot(top[1], sharex=axa); axc = fig.add_subplot(bottom[0]); axd = fig.add_subplot(bottom[1])
-    dx = 0.25 * (grid[1] - grid[0]) if grid.size > 1 else 0.0
     # (a) the bifurcation diagram
     if truth is not None:
         for q in truth["maxima"]:
@@ -93,12 +91,9 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     labs = []
     for q in d["maxima"]:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
-        if not v.size or q["label"] == "fixed point":
-            continue                                  # the RC's fixed points are drawn as their C+- markers
-        if q["source"] == "transient":
-            axa.scatter(np.full(v.size, q["x"]) - dx, v, s=1.0, color=TRANSIENT, alpha=0.6, linewidths=0, rasterized=True); lab = "transient chaos"
-        else:
-            axa.scatter(np.full(v.size, q["x"]), v, s=1.4, color=colour(q["label"]), linewidths=0, rasterized=True); lab = q["label"]
+        if not v.size or q["label"] == "fixed point" or q["source"] == "transient":
+            continue                                  # the RC's fixed points are drawn as their C+- markers; a transient is not drawn
+        axa.scatter(np.full(v.size, q["x"]), v, s=1.4, color=colour(q["label"]), linewidths=0, rasterized=True); lab = q["label"]
         if lab not in labs:
             labs.append(lab)
     zs = []
@@ -117,12 +112,12 @@ def draw(d, truth, method, xlabel, samples, mark, args):
             ax.axvline(ev["chaos_from"], color=HOPF_BLUE, lw=0.6, ls=":")
         for x0, x1 in ev.get("homoclinic") or []:
             ax.axvspan(x0, x1, color=HOPF_BLUE, alpha=0.18, lw=0)
-    order = ("chaotic", "transient chaos", "fixed point", "unresolved", "diverged", "saturated")
+    order = ("chaotic", "fixed point", "unresolved", "diverged", "saturated")
     shown = []
-    for lab in sorted(labs, key=lambda v: order.index(v) if v in order else 2.5):
+    for lab in sorted(labs, key=lambda v: order.index(v) if v in order else 1.5):
         name = "period-k" if str(lab).startswith("period") else lab           # the periods share one colour, so one entry
         if lab not in ("diverged", "saturated") and name not in shown:
-            axa.plot([], [], "s", color=TRANSIENT if lab == "transient chaos" else colour(lab), ms=4, label=f"RC: {name}"); shown.append(name)
+            axa.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {name}"); shown.append(name)
     if truth is not None:
         axa.scatter([], [], s=8, color="0.72", label="target")
     axa.plot([], [], "ko", mfc="k", ms=2.6, label="RC's $C_\\pm$ (stable)"); axa.plot([], [], "ko", mfc="none", ms=2.6, mew=0.7, label="RC's $C_\\pm$ (unstable)")
@@ -157,7 +152,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
             axb.plot(ml[:, 0], ml[:, 1], mk, color=c, ms=1.8, mew=0.3, label=f"RC $\\lambda_{j + 1}$")
     axb.set_yscale("symlog", linthresh=1.0, linscale=1.2); axb.set_ylim(-40, 2.5); axb.set_yticks([-30, -10, -3, -1, 0, 1, 2]); axb.axhline(0.0, color="0.85", lw=0.5, zorder=0)
     axb.set_ylabel("Lyapunov exponents"); axb.legend(**(dict(ncol=3, loc="lower left", bbox_to_anchor=(0.0, 0.3)) if method == "line" else dict(ncol=3, loc="best")), **LEG); axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
-    axb.set_xlabel(xlabel); plt.setp(axa.get_xticklabels(), visible=False); axa.set_xlim(grid.min() - 2 * dx - 1e-9 - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
+    axb.set_xlabel(xlabel); plt.setp(axa.get_xticklabels(), visible=False); axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
     # (c) the closed loop's spectrum along the sweep; (d) the root locus
     cmap = plt.get_cmap("viridis"); norm = plt.Normalize(grid.min(), grid.max())
     rsv = d["snap"].get("reservoir", {}); rnd = rsv.get("selection") == "random"; sr = float(rsv.get("sr", 0.0))

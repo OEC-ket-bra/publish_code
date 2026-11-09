@@ -4,7 +4,7 @@ rank-1 label along the sweep, the target's strip on top of the line's; a fixed p
 pair C+-, other -- off the z axis with no mirror image, the C+- of a model that breaks x -> -x -- or on the z axis); marked on each
 strip the pitchfork of the origin (diamond; hollow when its pair is not a mirror pair), the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
-read as the homoclinic explosion) and the points of transient chaos (pink, above). A run without committed tables is skipped.
+read as the homoclinic explosion). A run without committed tables is skipped.
     python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe_seed/seeds lorenz_full_observe_seed/seeds_random"]
         ->  figures/<group>_seed/routes.png
 """
@@ -20,7 +20,6 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LABEL_COLOURS, LEG, OUTPUTS, colour, figure_dir, read_json  # noqa: E402
 
-TRANSIENT = "#f1948a"                                   # transient chaos, as in the Fig. 1 and Fig. 3 figures
 FIXED = {"origin": ("#9ecae1", None), "mirror pair": (LABEL_COLOURS["fixed point"], None), "other": (LABEL_COLOURS["fixed point"], "////"),
          "z-axis": ("#0b1d40", None)}                   # a fixed point by its name: colour, hatch
 FIXED_NAMES = {"origin": "fixed point: the origin", "mirror pair": "fixed point: C+- (mirror pair)",
@@ -36,8 +35,6 @@ def strip(ax, y, ev, step, hopf=True):
     for d in ev.get("origin_losses", []):                 # the pitchfork of the origin (hollow: its pair is not a mirror pair)
         if d["kind"] in ("pitchfork", "asymmetric pitchfork"):
             ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="k" if d["kind"] == "pitchfork" else "white")
-    for x, _, _ in ev.get("transient_chaos", []):
-        ax.barh(y + 0.32, step, left=x - step / 2, height=0.16, color=TRANSIENT, linewidth=0)
     if hopf:
         for v in ev.get("hopf_C+", []):
             ax.plot([v], [y + 0.25], "kv", ms=4)
@@ -75,7 +72,7 @@ def main() -> int:
     for lab, c in LABEL_COLOURS.items():
         if lab != "fixed point":
             axs[0, 0].plot([], [], "s", color=c, label=lab)
-    axs[0, 0].plot([], [], "s", color="#e67e22", label="period-k"); axs[0, 0].plot([], [], "s", color=TRANSIENT, label="transient chaos (4000 tu test)")
+    axs[0, 0].plot([], [], "s", color="#e67e22", label="period-k")
     axs[0, 0].plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin (hollow: not a mirror pair)")
     axs[0, 0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)"); axs[0, 0].plot([], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)")
     axs[0, 0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")

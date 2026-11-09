@@ -24,7 +24,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LE_STYLE, LEG, OUTPUTS, colour, figure_dir, read_csv, read_json  # noqa: E402
 
 ZOOM = ((0.6, 1.5), (-0.45, 0.45))   # the window of the root locus (d)
-TRANSIENT = "#f1948a"                 # the RC's transient chaos (a long transient that lands on another attractor; not an attractor)
 RHO_ATTR, RHO_HOPF = 24.06, 24.7368
 
 
@@ -55,14 +54,12 @@ def main() -> int:
     # (a) the bifurcation diagram
     for q in maxima:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0); rho = q["rho"]
-        if not v.size:
+        if not v.size or q["source"] == "transient":    # a transient is not drawn
             continue
         if q["source"] == "truth":
             axa.scatter(np.full(v.size, rho), v, s=1.0 if v.size > 1 else 14, color="0.72", linewidths=0, rasterized=True)
         elif q["source"] == "rank1":
             axa.scatter(np.full(v.size, rho), v, s=1.6, color=colour(q["label"]), linewidths=0, rasterized=True)
-        elif q["source"] == "transient":
-            axa.scatter(np.full(v.size, rho) - 0.08, v, s=1.0, color=TRANSIENT, alpha=0.6, linewidths=0, rasterized=True)
         else:
             axa.scatter(np.full(v.size, rho) + 0.08, v, s=1.2, color=colour(q["label"]), alpha=0.35, linewidths=0, rasterized=True)
     for rho in grid:
@@ -78,8 +75,6 @@ def main() -> int:
         axa.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {lab}")
     if any(int(a["rank"]) > 1 for a in atts):
         axa.plot([], [], "s", color="0.5", alpha=0.35, ms=4, label="RC: coexisting attractor")
-    if any(q["source"] == "transient" for q in maxima):
-        axa.plot([], [], "s", color=TRANSIENT, alpha=0.6, ms=4, label="RC: transient chaos")
     axa.scatter([], [], s=8, color="0.72", label="truth"); axa.plot([], [], "ko", mfc="k", ms=2.6, label="RC's $C_\\pm$ (stable)"); axa.plot([], [], "ko", mfc="none", ms=2.6, mew=0.7, label="RC's $C_\\pm$ (unstable)")
     axa.plot([], [], color="0.45", lw=0.6, ls="--", label=f"truth: end of chaos {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}")
     for v in ([rc_end] if rc_end is not None else []) + hopf:

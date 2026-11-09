@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_lorenz_full import HOPF_BLUE, RHO_ATTR, RHO_HOM, RHO_HOPF, TRANSIENT, c_pm, events_text, load  # noqa: E402
+from plot_lorenz_full import HOPF_BLUE, RHO_ATTR, RHO_HOM, RHO_HOPF, c_pm, events_text, load  # noqa: E402
 from plot_style import LE_STYLE, OUTPUTS, colour, figure_dir  # noqa: E402
 
 VIEW = (22.0, -58.0)
@@ -41,6 +41,8 @@ def tails_of(name):
 def maxima_of(d):
     out = {}
     for q in d["maxima"]:
+        if q["source"] == "transient":                   # a transient is not drawn
+            continue
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
         out.setdefault(round(float(q["x"]), 6), {})[q["source"]] = (q["label"], v)
     return out
@@ -57,7 +59,7 @@ def limits(tails):
 def draw(run, truth, x, ctx):
     import matplotlib.pyplot as plt
     d = run; grid = ctx["grid"]; key = round(float(x), 6); method = ctx["method"]; samples, marks = ctx["samples"], ctx["marks"]
-    p = next(q for q in d["points"] if round(float(q["x"]), 6) == key); lab = p["label"]; col = TRANSIENT if lab == "transient chaos" else colour(lab)
+    p = next(q for q in d["points"] if round(float(q["x"]), 6) == key); lab = p["label"]; col = colour(lab)
     fig = plt.figure(figsize=(13.5, 10.6)); gs = fig.add_gridspec(3, 3, height_ratios=[1.75, 1.0, 0.8], width_ratios=[1.6, 1.0, 1.0], hspace=0.3, wspace=0.42, left=0.05, right=0.98, top=0.93, bottom=0.06)
     ax3 = fig.add_subplot(gs[0, 0], projection="3d"); axr = fig.add_subplot(gs[0, 1]); axc = fig.add_subplot(gs[0, 2]); axa = fig.add_subplot(gs[1, :]); axb = fig.add_subplot(gs[2, :], sharex=axa)
     # the orbits in (x, y, z)
@@ -118,7 +120,7 @@ def draw(run, truth, x, ctx):
     for kx, mx in ctx["max"].items():
         for src, (lb, v) in mx.items():
             if v.size and lb != "fixed point":
-                axa.scatter(np.full(v.size, kx) - (ctx["dx"] if src == "transient" else 0.0), v, s=1.0, color=TRANSIENT if src == "transient" else colour(lb), alpha=0.6 if src == "transient" else 1.0, linewidths=0, rasterized=True)
+                axa.scatter(np.full(v.size, kx), v, s=1.0, color=colour(lb), linewidths=0, rasterized=True)
     for gx in grid:
         for r, st in c_pm(d["fps"], gx):
             axa.plot(gx, r[2], "o", color="k", mfc="k" if st else "none", ms=1.8, mew=0.4)
@@ -131,7 +133,7 @@ def draw(run, truth, x, ctx):
         axa.axvline(v, color=HOPF_BLUE, lw=0.6, ls=":")
     for lb in ("chaotic", "unresolved"):
         axa.plot([], [], "s", color=colour(lb), label=f"RC: {lb}")
-    axa.plot([], [], "s", color="#e67e22", label="RC: period-k"); axa.plot([], [], "s", color=TRANSIENT, label="RC: transient chaos")
+    axa.plot([], [], "s", color="#e67e22", label="RC: period-k")
     axa.plot([], [], "ko", mfc="k", ms=3, label="RC's $C_\\pm$ stable"); axa.plot([], [], "ko", mfc="none", ms=3, label="RC's $C_\\pm$ unstable")
     if truth is not None:
         axa.scatter([], [], s=6, color="0.75", label="target"); axa.plot([], [], color="0.5", lw=0.6, ls="--", label=f"target: homoclinic {RHO_HOM:.2f}, chaos from {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}")

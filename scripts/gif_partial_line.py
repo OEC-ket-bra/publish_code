@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_partial_line import RHO_ATTR, RHO_HOPF, TRANSIENT, c_pm_rows  # noqa: E402
+from plot_partial_line import RHO_ATTR, RHO_HOPF, c_pm_rows  # noqa: E402
 from plot_style import LE_STYLE, OUTPUTS, colour, figure_dir, read_csv, read_json  # noqa: E402
 
 TAU = 5
@@ -40,7 +40,6 @@ def load(experiment):
         tails = [z[f"tail_{i}_{k}"] for k in range(len(pp)) if f"tail_{i}_{k}" in z]
         rows.append({"rho": float(rho), "labels": [a["label"] for a in pp], "les": np.array([[a[f"le{j + 1}"] if a[f"le{j + 1}"] is not None else np.nan for j in range(3)] for a in pp]).reshape(-1, 3),
                      "outs": (np.column_stack(tails) if tails else np.zeros((0, 0))), "truth_x": z[f"truth_x_{i}"], "truth_kind": tr["kind"], "truth_les": [tr[f"le{j + 1}"] for j in range(3)],
-                     "transient": (z[f"transient_{i}"] if f"transient_{i}" in z else None),
                      "xmax": {q["source"]: (np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)) for q in maxima if q["rho"] == rho},
                      "fps": [f for f in fps if f["rho"] == rho], "me": np.array([complex(q["re"], q["im"]) for q in locus if q["rho"] == rho])})
     return ev, rows
@@ -58,8 +57,6 @@ def draw(ev, rows, i):
         if not np.all(np.isfinite(x)):
             continue
         X, Y, Z = delay(x, TAU); ax3.plot(X, Y, Z, lw=0.5, color=colour(lab), alpha=0.9 if k == 0 else 0.4, label=None if lab in seen else f"RC rank {k + 1}: {lab}"); seen.add(lab)
-    if r["transient"] is not None:
-        X, Y, Z = delay(r["transient"], TAU); ax3.plot(X, Y, Z, lw=0.4, color=TRANSIENT, alpha=0.7, label="RC: transient chaos")
     X, Y, Z = delay(r["truth_x"], TAU); ax3.plot(X, Y, Z, lw=0.45, color="0.3", alpha=0.65, label=f"truth ({r['truth_kind']})")
     for x, st in c_pm_rows(r["fps"], r["rho"]):
         ax3.plot([x], [x], [x], "o", color="k", mfc="k" if st else "none", mew=1.5, ms=8)
@@ -80,9 +77,6 @@ def draw(ev, rows, i):
             v = q["xmax"].get(f"rank{k + 1}", np.zeros(0))
             if v.size:
                 axa.scatter(np.full(v.size, rho) + 0.08 * k, v, s=2.5, color=colour(lab), alpha=1.0 if k == 0 else 0.35, linewidths=0, rasterized=True)
-        v = q["xmax"].get("transient", np.zeros(0))
-        if v.size:
-            axa.scatter(np.full(v.size, rho) - 0.08, v, s=1.5, color=TRANSIENT, alpha=0.6, linewidths=0, rasterized=True)
         for x, st in c_pm_rows(q["fps"], rho):
             axa.plot(rho, abs(x), "o", color="k", mfc="k" if st else "none", ms=3)
     for v in (rA, rB):
@@ -93,7 +87,7 @@ def draw(ev, rows, i):
         axa.axvline(v, color="#1f4e9c", lw=0.6, ls=":")
     for lab in ("chaotic", "fixed point", "diverged", "saturated", "unresolved", "torus"):
         axa.plot([], [], "s", color=colour(lab), label=lab)
-    axa.plot([], [], "s", color=TRANSIENT, label="transient chaos"); axa.plot([], [], "s", color="#e67e22", label="period-k"); axa.plot([], [], "ko", mfc="k", ms=3, label="RC's C+- stable (|x|)"); axa.plot([], [], "ko", mfc="none", ms=3, label="RC's C+- unstable")
+    axa.plot([], [], "s", color="#e67e22", label="period-k"); axa.plot([], [], "ko", mfc="k", ms=3, label="RC's C+- stable (|x|)"); axa.plot([], [], "ko", mfc="none", ms=3, label="RC's C+- unstable")
     axa.scatter([], [], s=6, color="0.75", label="truth: |x| maxima"); axa.plot([], [], color="#1f4e9c", lw=0.6, ls=":", label=f"RC: end of chaos {ev['end_of_chaos']}, Hopf {', '.join(f'{v:.2f}' for v in hopf) or 'none'}")
     axa.legend(fontsize=7, ncol=5, loc="upper left"); axa.set_ylabel("|x| maxima on the attractors\n(rank 1 solid, rank 2 light)"); axa.set_ylim(0, 40)
     axa.set_title("the RC along rho(s) = rho_A + s (rho_B - rho_A): black lines = the two samples, dashed = truth's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74, thick line = rho(s) now", fontsize=9)
