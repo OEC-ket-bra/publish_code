@@ -19,12 +19,33 @@
     "workers": 16
   },
   "config_file": "configs/rossler_full_observe/plane_truth.json",
-  "git_commit": "11b69ab32914b57bf078febb165d100db02fe2ae",
+  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "git_trees": {
+    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
+    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
+    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+  },
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
   },
   "lambda1_gate": 0.071589,
   "windows": {
@@ -45,6 +66,6 @@
     0.0
   ],
   "n_points": 3900,
-  "workers": 8,
+  "workers": 16,
   "smoke": false
 }

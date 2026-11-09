@@ -11,23 +11,6 @@
   "upper_limit": null,
   "end_of_chaos": 24.5,
   "chaos_free_below": 24.25,
-  "transient_chaos": [
-    [
-      23.5,
-      180.0,
-      450.0
-    ],
-    [
-      24.0,
-      540.0,
-      1530.0
-    ],
-    [
-      24.25,
-      1620.0,
-      3600.0
-    ]
-  ],
   "tent26": [
     0.025258941754854082,
     0.9333333333333333
@@ -419,11 +402,9 @@
       "chaotic"
     ]
   ],
-  "route_class": "A: chaos -> Hopf -> stable C+- (end of chaos 24.5, band 2.75)",
+  "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
   "flags": {
-    "hopf_ok": true,
     "chaos_down": true,
-    "shape_ok": true,
     "end_of_chaos": 24.5,
     "chaos_free_below": 24.25,
     "below": "fixed point",
@@ -466,5 +447,5 @@
     ]
   ],
   "invariant_residual": 1.6812966992284253e-15,
-  "seconds": 242.4
+  "seconds": 373.2
 }

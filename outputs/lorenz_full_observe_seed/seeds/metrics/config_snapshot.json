@@ -2,7 +2,7 @@
   "config": {
     "experiment": "lorenz_full_observe_seed/seeds",
     "kind": "lorenz_full_seeds",
-    "description": "Fig. 1 over reservoir seeds 0-19 (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_observe/line / lorenz_full_observe/gain, run by the same code on grids that are subsets of theirs; the events of every seed",
+    "description": "Fig. 1 over 20 reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain of lorenz_full_observe/line / lorenz_full_observe/gain, run by the same code on grids that are subsets of theirs; the events of every seed",
     "line": "lorenz_full_observe/line",
     "gain": "lorenz_full_observe/gain",
     "truth": "lorenz_full_observe/truth",
@@ -25,12 +25,33 @@
     "workers": 28
   },
   "config_file": "configs/lorenz_full_observe_seed/seeds.json",
-  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
+  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "git_trees": {
+    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
+    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
+    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+  },
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
   },
   "methods": {
     "line": {
@@ -39,7 +60,7 @@
       "method": "line",
       "description": "Lorenz fully observed: the models of the records at rho = 10 and 20 mixed along rho (method 1), read by measure_point",
       "reservoir": {
-        "seed": 0,
+        "seed": 1,
         "n": 300,
         "spectral_radius": 0.1,
         "selection": "low",
@@ -69,7 +90,7 @@
       "method": "gain",
       "description": "Lorenz fully observed: the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
       "reservoir": {
-        "seed": 0,
+        "seed": 1,
         "n": 300,
         "spectral_radius": 0.1,
         "selection": "low",

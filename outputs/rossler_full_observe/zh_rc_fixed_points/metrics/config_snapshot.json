@@ -41,31 +41,100 @@
     "workers": 14
   },
   "config_file": "configs/rossler_full_observe/zh_rc_fixed_points.json",
-  "git_commit": "38153136ede86f85d15f1d98f3ff75ac8f306ecc",
+  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "git_trees": {
+    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
+    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
+    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+  },
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
+  },
+  "reservoir": {
+    "seed": 1,
+    "n": 300,
+    "sr": 0.1,
+    "d_in": 3,
+    "gain": 0.1,
+    "bias": 0.01,
+    "selection": "low",
+    "kind": "symmetric",
+    "eigenvalues": [
+      -0.1,
+      -0.09636869072764093,
+      -0.09523578880862558
+    ]
   },
   "vertices": [
     {
       "a": 0.12,
       "c": 2.0,
       "fit": 2.4651165741731477e-10,
-      "reach": 6.029499900840335
+      "reach": 6.029499900840335,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 6000,
+        "stacked_rows": 6300,
+        "rcond": 1.3988810110276972e-12,
+        "rank": 43,
+        "sv_max": 15.605780327521117,
+        "kept_min": 1.6051115733255266e-12,
+        "dropped_max": 1.0058392114180783e-12,
+        "w_out_max_abs": 1913.8755791121816
+      }
     },
     {
       "a": 0.35,
       "c": 2.0,
       "fit": 2.8727143820412734e-10,
-      "reach": 10.990815493805881
+      "reach": 10.990815493805881,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 6000,
+        "stacked_rows": 6300,
+        "rcond": 1.3988810110276972e-12,
+        "rank": 69,
+        "sv_max": 23.088310093868685,
+        "kept_min": 1.533088237475972e-12,
+        "dropped_max": 1.3146909872154865e-12,
+        "w_out_max_abs": 3036.6691039620255
+      }
     },
     {
       "a": 0.12,
       "c": 7.0,
       "fit": 1.9719529842689586e-10,
-      "reach": 21.16978968013416
+      "reach": 21.16978968013416,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 6000,
+        "stacked_rows": 6300,
+        "rcond": 1.3988810110276972e-12,
+        "rank": 74,
+        "sv_max": 44.979175284752,
+        "kept_min": 1.4992335011996008e-12,
+        "dropped_max": 1.2098066092111324e-12,
+        "w_out_max_abs": 2456.524005323066
+      }
     }
   ],
   "reach": 21.16978968013416,

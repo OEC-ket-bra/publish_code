@@ -1,8 +1,8 @@
 {
   "config": {
-    "experiment": "lorenz_x_seeds",
+    "experiment": "lorenz_partial_observe_seed/seeds",
     "kind": "seeds",
-    "description": "The pair (25, 30) over reservoir seeds 0-19 (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
+    "description": "The pair (25, 30) over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
     "reservoir": {
       "seed": 0,
       "n": 300,
@@ -33,7 +33,7 @@
     ],
     "seeds": [
       0,
-      19
+      49
     ],
     "grid": {
       "lo": 1.0,
@@ -48,13 +48,34 @@
     "transient_check_tu": 4000.0,
     "workers": 20
   },
-  "config_file": "C:/GitClone/26_routes_to_chaos/publish_code/configs/lorenz_x_seeds.json",
-  "git_commit": "4d953cc96500067f20963203ea4538e7e500cf7d",
+  "config_file": "configs/lorenz_partial_observe_seed/seeds.json",
+  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "git_trees": {
+    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
+    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
+    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+  },
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
   },
   "lambda1_gate": 0.903649,
   "records": {
@@ -159,8 +180,38 @@
     16,
     17,
     18,
-    19
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
   ],
-  "workers": 18,
+  "workers": 20,
   "smoke": false
 }

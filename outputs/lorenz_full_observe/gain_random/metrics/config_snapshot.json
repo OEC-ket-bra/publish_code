@@ -29,12 +29,33 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/gain_random.json",
-  "git_commit": "5ee3dd47a842265fccdc36096bf7c256fc503b04",
+  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "git_trees": {
+    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
+    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
+    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+  },
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
   },
   "lambda1_gate": 0.903649,
   "windows": {
@@ -70,12 +91,10 @@
     ]
   ],
   "dt": 0.02,
-  "checks": {
-    "20": {
-      "fit": 7.743071584573699e-11,
-      "reach": 35.1395235920177
-    }
-  },
+  "transient_steps": 200000,
+  "n_points": 141,
+  "workers": 12,
+  "smoke": false,
   "reservoir": {
     "seed": 1,
     "n": 300,
@@ -87,8 +106,21 @@
     "kind": "symmetric",
     "eigenvalues": null
   },
-  "transient_steps": 200000,
-  "n_points": 141,
-  "workers": 8,
-  "smoke": false
+  "checks": {
+    "20": {
+      "fit": 7.743071584573699e-11,
+      "reach": 35.1395235920177,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 2000,
+        "stacked_rows": 2300,
+        "rcond": 5.10702591327572e-13,
+        "rank": 102,
+        "sv_max": 83.07832660245124,
+        "kept_min": 5.528923390956203e-13,
+        "dropped_max": 5.028967922405892e-13,
+        "w_out_max_abs": 591.4501766595298
+      }
+    }
+  }
 }

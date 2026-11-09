@@ -4,18 +4,6 @@
     "kind": "lorenz_full",
     "method": "truth",
     "description": "Lorenz fully observed: the target along rho, read by measure_point from 8 states of its records",
-    "reservoir": {
-      "seed": 0,
-      "n": 300,
-      "spectral_radius": 0.1,
-      "selection": "low",
-      "bias": 0.01
-    },
-    "input_strength": 0.1,
-    "samples": [
-      10.0,
-      20.0
-    ],
     "grid": {
       "lo": 0.0,
       "hi": 45.0,
@@ -30,12 +18,33 @@
     "workers": 12
   },
   "config_file": "configs/lorenz_full_observe/truth.json",
-  "git_commit": "2b7e532a612dceadddeb7319f55d2f98584758a4",
+  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "git_trees": {
+    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
+    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
+    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+  },
   "environment": {
     "python": "3.13.7",
     "numpy": "2.4.1",
     "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
   },
   "lambda1_gate": 0.903649,
   "windows": {
@@ -71,31 +80,6 @@
     ]
   ],
   "dt": 0.02,
-  "checks": {
-    "10": {
-      "fit": 5.4469741367971586e-11,
-      "reach": 15.22912632528619
-    },
-    "20": {
-      "fit": 8.996272342209102e-11,
-      "reach": 35.1395235920177
-    }
-  },
-  "reservoir": {
-    "seed": 0,
-    "n": 300,
-    "sr": 0.1,
-    "d_in": 3,
-    "gain": 0.1,
-    "bias": 0.01,
-    "selection": "low",
-    "kind": "symmetric",
-    "eigenvalues": [
-      -0.09952456760519802,
-      -0.09651231898818877,
-      -0.0949477284054234
-    ]
-  },
   "transient_steps": 200000,
   "n_points": 451,
   "workers": 12,
