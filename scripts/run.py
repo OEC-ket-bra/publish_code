@@ -572,7 +572,7 @@ def _job_full(spec):
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
     row, sec, tail, tsec = LF.point_row(out, x); row["moving_eigs"] = [complex(v) for v in me]; row["seconds"] = round(time.time() - t0, 1)
     row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
-    return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail[::2], np.float32)), np.asarray(tsec, np.float32)
+    return row, np.asarray(sec, np.float32), (None if tail is None else np.asarray(tail, np.float32)), np.asarray(tsec, np.float32)
 
 
 PAIR_JUDGED = 0.05        # the pair born where the origin loses stability is judged where it first reaches this fraction of the reach,
