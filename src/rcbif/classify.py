@@ -51,30 +51,33 @@ from scipy.interpolate import CubicSpline
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import cdist, pdist, squareform
 
-
-COINCIDE = 2e-3   # section points within this fraction of the amplitude coincide (period 1; the settledness floor)
+COINCIDE = 2e-3  # section points within this fraction of the amplitude coincide (period 1; the settledness floor)
 
 
 @dataclass(frozen=True)
 class Thresholds:
     """The constants the classifier uses; the three exponent gates scale with the teacher's lambda_1."""
 
-    chaos_high: float           # lambda_1 above this (per time unit): chaotic, no section test needed
-    chaos_low: float            # lambda_1 above this after the section test found no period: chaotic
-    neutral: float                   # |lambda_i| (per time unit) below this counts as a zero exponent; two zeros, no period and a curve-filling section: a torus
-    point_fraction: float = 1e-3     # tail amplitude below this fraction of the reach: a fixed point
-    coincide: float = COINCIDE       # section points within this fraction of the amplitude coincide: period 1, and nothing left to settle
+    chaos_high: float  # lambda_1 above this (per time unit): chaotic, no section test needed
+    chaos_low: float  # lambda_1 above this after the section test found no period: chaotic
+    neutral: float  # |lambda_i| (per time unit) below this counts as a zero exponent; two zeros, no period and a curve-filling section: a torus
+    point_fraction: float = 1e-3  # tail amplitude below this fraction of the reach: a fixed point
+    coincide: float = (
+        COINCIDE  # section points within this fraction of the amplitude coincide: period 1, and nothing left to settle
+    )
     settling_fraction: float = 0.02  # amplitude below this (or any amplitude if still shrinking): Newton from the end decides whether it is settling onto a stable fixed point
-    saturation: float = 0.5          # fraction of units at the rails above this: saturated (tested in the sweep)
-    runaway: float = 10.0            # farther than this multiple of the reach from the data's centre: left the target
-    separation: float = 6.0          # group gap / group diameter needed for a period
-    min_revisit: float = 3.0         # visits of every group needed for a period
-    max_period: int = 8              # periods are counted up to this; a longer one is not resolved ('unresolved')
-    min_section: int = 5             # fewer section points than this read no period at all
-    min_crossings: int = 24          # section points needed to call an orbit a torus (every period up to 8 had min_revisit visits and none was found)
-    settled_decay: float = 0.9       # second-half / first-half amplitude (or section spread) outside [this, 2 - this]: a transient; below this: Newton is tried
-    curve_ratio: float = 10.0        # largest / median edge of the section's minimum spanning tree below this: evenly spaced along a curve, not clusters
-    closed_ratio: float = 3.0        # the two ends of that tree within this many median edges of each other: the curve is closed
+    saturation: float = 0.5  # fraction of units at the rails above this: saturated (tested in the sweep)
+    runaway: float = 10.0  # farther than this multiple of the reach from the data's centre: left the target
+    separation: float = 6.0  # group gap / group diameter needed for a period
+    min_revisit: float = 3.0  # visits of every group needed for a period
+    max_period: int = 8  # periods are counted up to this; a longer one is not resolved ('unresolved')
+    min_section: int = 5  # fewer section points than this read no period at all
+    min_crossings: int = 24  # section points needed to call an orbit a torus (every period up to 8 had min_revisit visits and none was found)
+    settled_decay: float = 0.9  # second-half / first-half amplitude (or section spread) outside [this, 2 - this]: a transient; below this: Newton is tried
+    curve_ratio: float = 10.0  # largest / median edge of the section's minimum spanning tree below this: evenly spaced along a curve, not clusters
+    closed_ratio: float = (
+        3.0  # the two ends of that tree within this many median edges of each other: the curve is closed
+    )
 
     @staticmethod
     def for_lambda1(lambda1_true: float, **overrides) -> "Thresholds":
@@ -87,11 +90,12 @@ class Thresholds:
         scale with lambda_1 because the windows are matched in Lyapunov times,
         so the scatter of a measured exponent scales the same way.
         """
-        return Thresholds(chaos_high=0.10 * lambda1_true, chaos_low=0.02 * lambda1_true,
-                          neutral=0.10 * lambda1_true, **overrides)
+        return Thresholds(
+            chaos_high=0.10 * lambda1_true, chaos_low=0.02 * lambda1_true, neutral=0.10 * lambda1_true, **overrides
+        )
 
 
-EDGE = 4          # maxima closer than this to either end of the tail are dropped (the spline is less accurate there)
+EDGE = 4  # maxima closer than this to either end of the tail are dropped (the spline is less accurate there)
 
 
 def section(series: np.ndarray, channel: int) -> tuple[np.ndarray, np.ndarray]:
@@ -111,17 +115,17 @@ def section(series: np.ndarray, channel: int) -> tuple[np.ndarray, np.ndarray]:
     if n < 4:
         return np.empty(0), np.empty((0, d_))
     w = v[:, channel]
-    hit = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1        # sample-level maxima
-    hit = hit[(hit >= EDGE) & (hit <= n - 1 - EDGE)]                          # the spline's ends are less accurate
+    hit = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1  # sample-level maxima
+    hit = hit[(hit >= EDGE) & (hit <= n - 1 - EDGE)]  # the spline's ends are less accurate
     if hit.size == 0:
         return np.empty(0), np.empty((0, d_))
     if hit.size > 1 and np.median(np.diff(hit)) < 4:
-        return w[hit], v[hit]                        # a maximum every few samples: too fast to refine, the samples are used
+        return w[hit], v[hit]  # a maximum every few samples: too fast to refine, the samples are used
     t = np.arange(n, dtype=float)
     splines = [CubicSpline(t, v[:, k]) for k in range(d_)]
     roots = splines[channel].derivative().roots(extrapolate=False)
     roots = roots[np.isfinite(roots)]
-    roots = np.sort(roots[splines[channel](roots, 2) < 0])                    # maxima only
+    roots = np.sort(roots[splines[channel](roots, 2) < 0])  # maxima only
     where = hit.astype(float)
     if roots.size:
         j = np.clip(np.searchsorted(roots, where), 1, roots.size - 1)
@@ -146,11 +150,11 @@ def period_of_section(points: np.ndarray, amplitude: float, th: Thresholds) -> i
     if n < th.min_section:
         return 0
     if section_spread(pts) <= th.coincide * max(abs(amplitude), 1e-300):
-        return 1                                     # all section points coincide: period 1
+        return 1  # all section points coincide: period 1
     Z = linkage(pts, method="single")
-    heights = Z[:, 2]                                # merge heights, ascending; n - 1 of them
+    heights = Z[:, 2]  # merge heights, ascending; n - 1 of them
     k_max = int(min(th.max_period, n // th.min_revisit))
-    for k in range(k_max, 1, -1):                    # finest grouping first
+    for k in range(k_max, 1, -1):  # finest grouping first
         labels = fcluster(Z, t=k, criterion="maxclust")
         if int(labels.max()) != k or int(np.bincount(labels)[1:].min()) < th.min_revisit:
             continue
@@ -201,10 +205,15 @@ def orbit_stats(tail: np.ndarray, channel: int, coincide: float = COINCIDE) -> t
         section_decay = _half_ratio(points)
     else:
         section_decay = 1.0
-    rec = {"amplitude": amplitude, "decay": decay, "section_decay": section_decay,
-           "n_section": int(values.size),
-           "section_min": float(values.min()) if values.size else float("nan"),
-           "section_max": float(values.max()) if values.size else float("nan"), "period": 0}
+    rec = {
+        "amplitude": amplitude,
+        "decay": decay,
+        "section_decay": section_decay,
+        "n_section": int(values.size),
+        "section_min": float(values.min()) if values.size else float("nan"),
+        "section_max": float(values.max()) if values.size else float("nan"),
+        "period": 0,
+    }
     return rec, points
 
 
@@ -253,7 +262,7 @@ def section_is_closed_curve(points: np.ndarray, th: Thresholds) -> bool:
     if n < th.min_crossings:
         return False
     d = squareform(pdist(pts))
-    d[d == 0.0] = 1e-300                                # zero means 'no edge' to the graph routine
+    d[d == 0.0] = 1e-300  # zero means 'no edge' to the graph routine
     np.fill_diagonal(d, 0.0)
     tree = minimum_spanning_tree(d).tocoo()
     if tree.nnz != n - 1:
@@ -300,7 +309,7 @@ def classify_orbit(tail: np.ndarray, exponents, reach: float, th: Thresholds, ch
     n_neutral = int(np.sum(np.abs(lam[np.isfinite(lam)]) < th.neutral))
     if period:
         rec["label"] = f"period-{period}"
-    elif np.isfinite(lambda1) and lambda1 > th.chaos_low: # weak chaos
+    elif np.isfinite(lambda1) and lambda1 > th.chaos_low:  # weak chaos
         rec["label"] = "chaotic"
     elif n_neutral >= 2 and section_is_closed_curve(points, th):
         # two neutral directions (the flow's and a second incommensurate frequency) and a section
@@ -313,8 +322,9 @@ def classify_orbit(tail: np.ndarray, exponents, reach: float, th: Thresholds, ch
     return rec
 
 
-def fixed_point_class(readout: np.ndarray, reach: float, others: list[np.ndarray],
-                      origin_fraction: float = 0.02, mirror_tol: float = 0.05) -> str:
+def fixed_point_class(
+    readout: np.ndarray, reach: float, others: list[np.ndarray], origin_fraction: float = 0.02, mirror_tol: float = 0.05
+) -> str:
     """Name a fixed point by geometry: the origin, on the z axis, a mirror pair (Lorenz C+-: its mirror image
     (-x, -y, z) is another fixed point of ``others``), or other. The z axis is tested before the mirror pair:
     a point on it is its own mirror image."""
@@ -338,21 +348,22 @@ def chamfer_distance(a: np.ndarray, b: np.ndarray, n_sub: int = 1000) -> float:
     return float(max(np.median(d.min(axis=1)), np.median(d.min(axis=0))))
 
 
-def dedupe_orbits(tails: list[np.ndarray], reach: float, tol: float = 0.05,
-                  point_fraction: float = 1e-3) -> list[int]:
+def dedupe_orbits(tails: list[np.ndarray], reach: float, tol: float = 0.05, point_fraction: float = 1e-3) -> list[int]:
     """Group orbit tails that lie on the same attractor; returns a group index per tail."""
-    reps: list[tuple[np.ndarray, float]] = [] # 各群の代表 (軌道, その振幅)。群の最初の軌道が代表
+    reps: list[
+        tuple[np.ndarray, float]
+    ] = []  # one representative per group (its tail, its amplitude): the group's first tail
     groups = []
     for t in tails:
         amp = float(np.max(np.ptp(t, axis=0))) if t.shape[0] > 1 else 0.0
         hit = None
-        for k, (r, ramp) in enumerate(reps): # 既存の群の代表と順に比べて、まとめる
-            tiny = point_fraction * reach # 固定点とみなす振幅
+        for k, (r, ramp) in enumerate(reps):  # compared with each group's representative in turn
+            tiny = point_fraction * reach  # an amplitude below this is a point
             if amp < tiny and ramp < tiny:
-                if np.linalg.norm(t[-1] - r[-1]) < 0.05 * reach: # 同じ固定点か？
+                if np.linalg.norm(t[-1] - r[-1]) < 0.05 * reach:  # the same fixed point
                     hit = k
                     break
-            elif chamfer_distance(t, r) < tol * max(amp, ramp, tiny): # 同じ軌道か？
+            elif chamfer_distance(t, r) < tol * max(amp, ramp, tiny):  # the same orbit
                 hit = k
                 break
         if hit is None:

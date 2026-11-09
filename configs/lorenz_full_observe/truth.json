@@ -3,18 +3,6 @@
   "kind": "lorenz_full",
   "method": "truth",
   "description": "Lorenz fully observed: the target along rho, read by measure_point from 8 states of its records",
-  "reservoir": {
-    "seed": 0,
-    "n": 300,
-    "spectral_radius": 0.1,
-    "selection": "low",
-    "bias": 0.01
-  },
-  "input_strength": 0.1,
-  "samples": [
-    10.0,
-    20.0
-  ],
   "grid": {
     "lo": 0.0,
     "hi": 45.0,

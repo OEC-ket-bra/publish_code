@@ -1,7 +1,0 @@
-{
-  "experiment": "rossler_full_observe_sr001/sections_plane_mixture",
-  "kind": "rossler_sections",
-  "of": "rossler_full_observe_sr001/plane_mixture",
-  "description": "A_0 at spectral radius 0.01 (as rossler_full_observe/sections_plane_mixture otherwise): the long sections and extrema counts (spiral / screw / funnel) of the chaotic and unresolved points of rossler_full_observe/plane_mixture",
-  "workers": 16
-}

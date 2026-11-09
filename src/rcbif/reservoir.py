@@ -1,187 +1,143 @@
-"""The reservoir (an Erdos-Renyi random matrix, or a symmetric one), its eigenstructure, and the two input layers.
+"""The reservoir every experiment uses: the symmetric matrix A_0, the input layer, and the container :class:`Reservoir`.
 
-Every random object is drawn from an explicit seed, so a configuration
-reproduces the same reservoir and the same input layer on any machine.
+A_0 (N x N) has uniform weights in [-1, 1], symmetrised and scaled to the spectral radius of the configuration; it is
+decomposed by ``eigh``, so its eigenvalues are real and its eigenvectors orthonormal. Every random object is drawn from an
+explicit seed: A_0 from the first stream of the seed, the input layer's coefficients from the second.
 
-Two topologies: ``"erdos_renyi"`` (the paper's main reservoir: a sparse graph
-with uniform weights, a non-normal matrix with a complex spectrum) and
-``"symmetric"`` (dense uniform weights symmetrised, a normal matrix with an
-all-real spectrum and orthogonal eigenvectors) -- the robustness check of the
-main results against the reservoir's eigenvector geometry.
+* :func:`build_symmetric` -- the reservoir of the fully observed experiments (Fig. 1, Fig. 2): A = A_0 and W_in on the
+  eigenvectors of the three most negative eigenvalues, one per observed coordinate (``selection="random"``: the control, a
+  dense uniform W_in of the same column norm);
+* :func:`rcbif.preshape.build_preshaped` -- the reservoir of the partially observed experiment (Fig. 3), A_0 with its two
+  largest eigenvalues replaced by a slow rotation.
 
-Two input layers are provided:
-
-* :func:`analytic_input_matrix` -- the paper's construction. The columns of
-  W_in span an invariant subspace of the reservoir matrix spanned by a few of
-  its eigenvectors (one complex pair and one real eigenvector, D' = 3). With
-  this choice the closed-loop matrix W_res + eps W_in W_out has exactly D'
-  eigenvalues that move with the feedback gain eps, while the other N - D'
-  stay at eigenvalues of W_res ("anchored").
-* :func:`random_input_matrix` -- the conventional dense random W_in, used as
-  the control experiment.
+In both, W_in lies in a 3-D subspace Q with A Q = Q R, so the closed loop A + W_in W_out moves only the three eigenvalues of
+R + C M (C = Q^T W_in, M = W_out Q) and leaves the other N - 3 where A has them: the root locus of the paper.
 """
 
 from __future__ import annotations
 
-import random
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
 
 @dataclass
 class Reservoir:
-    """The recurrent matrix (spectral radius already applied) and its eigen-decomposition.
+    """The reservoir matrix A, the input layer W_in (N x d, column norm = the input strength), the bias b, and an orthonormal
+    basis Q (N x 3) of the subspace with A Q = Q R that holds W_in. ``cfg`` records how it was built, ``lam0`` the spectrum
+    of A_0 (ascending) and ``a0`` A_0 itself."""
 
-    ``eigenvalues`` are sorted by descending real part (ties broken by
-    descending imaginary part); ``groups`` lists the indices as ``[i]`` for a
-    real eigenvalue and ``[i, j]`` for a conjugate pair, in that order.
-    """
+    a: np.ndarray
+    w_in: np.ndarray
+    b: np.ndarray
+    q: np.ndarray
+    cfg: dict = field(default_factory=dict)
+    lam0: np.ndarray | None = None
+    a0: np.ndarray | None = None
 
-    matrix: np.ndarray
-    eigenvalues: np.ndarray
-    eigenvectors: np.ndarray
-    groups: list[list[int]]
-    seed: int
-    spectral_radius: float
-    er_prob: float
-    topology: str = "erdos_renyi"
-    selected_groups: list[list[int]] = field(default_factory=list)   # filled by the analytic W_in
+    def __post_init__(self):
+        self.n = self.a.shape[0]
+        self.d = self.w_in.shape[1]
+        self.r = self.q.T @ self.a @ self.q
+        self.c_in = self.q.T @ self.w_in
+        self.invariant_residual = float(np.linalg.norm(self.a @ self.q - self.q @ self.r))
+        self.w_in_residual = float(np.linalg.norm(self.w_in - self.q @ self.c_in))
 
     @property
-    def size(self) -> int:
-        return self.matrix.shape[0]
+    def gain(self):
+        """The input strength: the norm of a column of W_in."""
+        return float(np.linalg.norm(self.w_in[:, 0]))
 
-    @property
-    def anchored_eigenvalues(self) -> np.ndarray:
-        """The eigenvalues NOT used by the analytic input layer (empty for a random W_in)."""
-        used = {i for g in self.selected_groups for i in g}
-        return self.eigenvalues[[i for i in range(self.size) if i not in used]]
+    def M(self, w_out):
+        """The readout in the invariant subspace, M = W_out Q (d x 3)."""
+        return np.asarray(w_out, float) @ self.q
 
+    def moving_eigs(self, w_out):
+        """The eigenvalues of A + W_in W_out that training moves. For an input layer in an invariant subspace of A, the three
+        of eig(R + C M) (the other N - 3 stay where A has them). For the random input layer (``selection`` "random") no
+        eigenvalue of A stays put; the eigenvalues of the whole closed loop outside the disc of A_0 (|mu| > its spectral
+        radius), by decreasing modulus."""
+        if self.cfg.get("selection") == "random":
+            mu = np.linalg.eigvals(self.a + self.w_in @ np.asarray(w_out, float))
+            disc = float(np.max(np.abs(self.lam0))) * (1.0 + 1e-6)
+            mu = mu[np.abs(mu) > disc]
+            return mu[np.argsort(-np.abs(mu), kind="stable")]
+        return np.linalg.eigvals(self.r + self.c_in @ self.M(w_out))
 
-def erdos_renyi_adjacency(n: int, p: float, seed: int) -> np.ndarray:
-    """Symmetric 0/1 adjacency of G(n, p): every pair (i < j) is an edge with probability p.
+    def save(self, fn):
+        Path(fn).parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(fn, A=self.a, W_in=self.w_in, b=self.b, Q=self.q, cfg=json.dumps(self.cfg))
 
-    Pairs are visited in lexicographic order with Python's ``random.Random(seed)``,
-    the same procedure (and therefore the same graph) as ``networkx.gnp_random_graph``.
-    """
-    rng = random.Random(seed)
-    adjacency = np.zeros((n, n))
-    for i in range(n):
-        for j in range(i + 1, n):
-            if rng.random() < p:
-                adjacency[i, j] = adjacency[j, i] = 1.0
-    return adjacency
-
-
-def conjugate_groups(eigenvalues: np.ndarray, eigenvectors: np.ndarray, atol: float = 1e-10) -> list[list[int]]:
-    """Group eigenvalue indices into real singles and conjugate pairs, in sorted order."""
-    groups: list[list[int]] = []
-    used: set[int] = set()
-    for i, value in enumerate(eigenvalues):
-        if i in used:
-            continue
-        if abs(value.imag) <= atol:
-            groups.append([i])
-            used.add(i)
-            continue
-        for j, other in enumerate(eigenvalues):
-            if j == i or j in used:
-                continue
-            if abs(value.real - other.real) <= atol and abs(value.imag + other.imag) <= atol:
-                if not np.allclose((eigenvectors[:, i] + eigenvectors[:, j]).imag, 0.0, atol=atol):
-                    raise ValueError(f"eigenvectors {i}, {j} are not a conjugate pair")
-                groups.append([i, j])
-                used.update((i, j))
-                break
-    return groups
+    @staticmethod
+    def load(fn):
+        z = np.load(fn)
+        cfg = json.loads(str(z["cfg"])) if "cfg" in z else {}
+        return Reservoir(a=z["A"], w_in=z["W_in"], b=np.asarray(z["b"], float).ravel(), q=z["Q"], cfg=cfg)
 
 
-def build_reservoir(n: int, spectral_radius: float, seed: int, er_prob: float = 0.3,
-                    topology: str = "erdos_renyi") -> Reservoir:
-    """The reservoir matrix, scaled to the requested spectral radius.
-
-    ``"erdos_renyi"``: the ER graph G(n, er_prob) times uniform weights in [-1, 1].
-    ``"symmetric"``: dense uniform weights W in [-1, 1], symmetrised as (W + W^T) / 2
-    (``er_prob`` unused); its eigenvalues are real and its eigenvectors orthogonal
-    (``numpy.linalg.eigh``), so the anchored / moving split is exactly orthogonal.
-    The weights are drawn from ``numpy.random.default_rng(seed)`` in both cases.
-    """
-    rng = np.random.default_rng(seed)
-    if topology == "erdos_renyi":
-        adjacency = erdos_renyi_adjacency(n, er_prob, seed)
-        weights = rng.random((n, n)) * 2.0 - 1.0
-        base = adjacency * weights
-    elif topology == "symmetric":
-        weights = rng.random((n, n)) * 2.0 - 1.0
-        base = (weights + weights.T) / 2.0
-    else:
-        raise ValueError(f"unknown reservoir topology {topology!r}")
-    matrix = base * (spectral_radius / np.max(np.abs(np.linalg.eigvals(base))))
-    if topology == "symmetric":
-        real_values, real_vectors = np.linalg.eigh(matrix)
-        eigenvalues, eigenvectors = real_values.astype(complex), real_vectors.astype(complex)
-    else:
-        eigenvalues, eigenvectors = np.linalg.eig(matrix)
-    order = np.argsort(eigenvalues)[::-1]        # complex sort: by real part, then imaginary
-    eigenvalues, eigenvectors = eigenvalues[order], eigenvectors[:, order]
-    return Reservoir(matrix=matrix, eigenvalues=eigenvalues, eigenvectors=eigenvectors,
-                     groups=conjugate_groups(eigenvalues, eigenvectors), seed=int(seed),
-                     spectral_radius=float(spectral_radius), er_prob=float(er_prob), topology=topology)
+def fix_signs(v):
+    """Each column's entry of largest magnitude made positive (removes the sign ambiguity of eigenvectors)."""
+    v = np.array(v, float, copy=True)
+    k = np.argmax(np.abs(v), axis=0)
+    return v * np.sign(v[k, np.arange(v.shape[1])])[None, :]
 
 
-def normalize_columns(matrix: np.ndarray) -> np.ndarray:
-    out = np.array(matrix, float, copy=True)
-    for k in range(out.shape[1]):
-        norm = np.linalg.norm(out[:, k])
-        if norm > 1e-10:
-            out[:, k] /= norm
-    return out
+def symmetric_a0(seed, n=300, sr=0.5):
+    """The symmetric reservoir matrix A_0 every experiment starts from: uniform weights in [-1, 1] symmetrised, scaled to
+    spectral radius ``sr``; its eigenvalues ``lam`` (ascending), orthonormal eigenvectors ``v`` (sign-fixed), and the generator
+    of the input layer's coefficients (the second stream of the seed)."""
+    rng_a, rng_in = (np.random.default_rng(s) for s in np.random.SeedSequence(int(seed)).spawn(2))
+    raw = rng_a.uniform(-1.0, 1.0, (n, n))
+    a0 = (raw + raw.T) / 2.0
+    lam, v = np.linalg.eigh(a0)
+    scale = sr / float(np.max(np.abs(lam)))
+    a0 = a0 * scale
+    lam = lam * scale
+    v = fix_signs(v)
+    return a0, lam, v, rng_in
 
 
-def analytic_input_matrix(reservoir: Reservoir, gain: float, dim_inputs: int = 3,
-                          selection: str = "low") -> np.ndarray:
-    """W_in from eigenvectors of the reservoir spanning an invariant subspace of dimension D' = 3.
-
-    With a complex spectrum (the ER reservoir): one conjugate pair and one real
-    eigenvector; ``selection = "low"`` takes the pair and the real eigenvalue
-    with the most negative real parts, ``"high"`` the ones with the largest.
-    The pair is realified as (Re, Im) of its eigenvector. With an all-real
-    spectrum (the symmetric reservoir): the three eigenvectors of the most
-    negative (``"low"``) or largest (``"high"``) eigenvalues. Each column is
-    normalised to unit norm and the whole matrix is scaled by ``gain`` (the
-    input strength). The chosen groups are recorded on the reservoir so the
-    anchored / moving split of the closed-loop spectrum can be read off later.
-    """
-    if dim_inputs != 3:
-        raise ValueError("the analytic construction used here is D' = 3")
-    if selection not in ("low", "high"):
-        raise ValueError(f"unknown selection {selection!r}")
-    pairs = [g for g in reservoir.groups if len(g) == 2]
-    reals = [g for g in reservoir.groups if len(g) == 1]
-    if pairs:                                    # one pair + one real
-        if not reals:
-            raise ValueError("the reservoir spectrum has no real eigenvalue")
-        chosen = [pairs[-1], reals[-1]] if selection == "low" else [pairs[0], reals[0]]
-        i, j = chosen[0]
-        v_sum = reservoir.eigenvectors[:, i] + reservoir.eigenvectors[:, j]
-        v_diff = reservoir.eigenvectors[:, i] - reservoir.eigenvectors[:, j]
-        columns = [v_sum.real, v_diff.imag, reservoir.eigenvectors[:, chosen[1][0]].real]
-    else:                                        # all-real spectrum: three real eigenvectors
-        if len(reals) < 3:
-            raise ValueError("fewer than three real eigenvalues")
-        chosen = reals[-3:] if selection == "low" else reals[:3]
-        columns = [reservoir.eigenvectors[:, g[0]].real for g in chosen]
-    basis = normalize_columns(np.column_stack(columns))
-    reservoir.selected_groups = chosen
-    return gain * normalize_columns(basis)
-
-
-def random_input_matrix(n: int, dim_inputs: int, seed: int, gain: float) -> np.ndarray:
-    """The control: dense uniform W_in in [-1, 1] with unit-norm columns, scaled by ``gain``."""
-    rng = np.random.default_rng(seed)
-    return gain * normalize_columns(rng.random((n, dim_inputs)) * 2.0 - 1.0)
-
-
-def constant_bias(n: int, amplitude: float) -> np.ndarray:
-    return amplitude * np.ones(n)
+def build_symmetric(seed, gain=1.0, n=300, sr=0.5, d_in=3, bias=0.01, selection="low"):
+    """The reservoir of the full-observation experiments: A = A_0 itself; W_in = gain * [v_1, v_2, v_3], the eigenvectors of
+    the three most negative eigenvalues (``"low"``; ``"high"``: the three largest), one per observed coordinate (each column of
+    norm ``gain``, the input strength; the series is in physical units). A Q = Q R holds exactly with R = diag(lambda_1,
+    lambda_2, lambda_3), so the closed loop A + W_in W_out moves only the three eigenvalues of R + C M. ``"random"`` is the
+    control: the conventional dense input layer, uniform entries in [-1, 1] drawn from the second stream of the seed (so W_in's
+    seed is A_0's) with each column scaled to norm ``gain`` -- the same column norm, only the directions differ; Q is then an
+    orthonormal basis of the columns of W_in, not invariant under A, and the closed loop moves every eigenvalue."""
+    a0, lam, v, rng_in = symmetric_a0(seed, n, sr)
+    if d_in != 3:
+        raise ValueError("the full-observation input layer is one eigenvector per coordinate, d = 3")
+    if selection == "random":
+        w = rng_in.uniform(-1.0, 1.0, (n, d_in))
+        w_in = float(gain) * w / np.linalg.norm(w, axis=0, keepdims=True)
+        q = np.linalg.qr(w_in)[0]
+        cfg = dict(
+            seed=int(seed),
+            n=n,
+            sr=sr,
+            d_in=d_in,
+            gain=float(gain),
+            bias=bias,
+            selection=selection,
+            kind="symmetric",
+            eigenvalues=None,
+        )
+        return Reservoir(a=a0, w_in=w_in, b=bias * np.ones(n), q=q, cfg=cfg, lam0=lam, a0=a0)
+    idx = [0, 1, 2] if selection == "low" else [n - 1, n - 2, n - 3]
+    q = v[:, idx]
+    w_in = float(gain) * q
+    cfg = dict(
+        seed=int(seed),
+        n=n,
+        sr=sr,
+        d_in=d_in,
+        gain=float(gain),
+        bias=bias,
+        selection=selection,
+        kind="symmetric",
+        eigenvalues=[float(lam[i]) for i in idx],
+    )
+    return Reservoir(a=a0, w_in=w_in, b=bias * np.ones(n), q=q, cfg=cfg, lam0=lam, a0=a0)

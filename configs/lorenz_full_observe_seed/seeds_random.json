@@ -1,13 +1,13 @@
 {
   "experiment": "lorenz_full_observe_seed/seeds_random",
   "kind": "lorenz_full_seeds",
-  "description": "The control of the seed study: Fig. 1 over reservoir seeds 1-20 with the random input layer (A_0 as in seeds.json; W_in dense uniform of the same column norm, from the second stream of the same seed): the line and the gain of lorenz_full_observe/line_random / gain_random on the grids of seeds.json; the events of every seed",
+  "description": "The control of the seed study: Fig. 1 over 20 reservoir seeds with the random input layer (A_0 as in seeds.json; W_in dense uniform of the same column norm, from the second stream of the same seed): the line and the gain of lorenz_full_observe/line_random / gain_random on the grids of seeds.json; the events of every seed",
   "line": "lorenz_full_observe/line_random",
   "gain": "lorenz_full_observe/gain_random",
   "truth": "lorenz_full_observe/truth",
   "seeds": [
-    1,
-    20
+    0,
+    19
   ],
   "grids": {
     "line": {

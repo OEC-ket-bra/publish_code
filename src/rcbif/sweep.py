@@ -29,32 +29,44 @@ the first and is ignored by the other two (the mixture's weights and the target'
    those reached from the training starts first (the basin the data lives in), then by complexity (chaotic > torus >
    period-k > fixed point > unresolved > saturated). ``rank1`` is therefore the most complex attractor reached from
    the data; an attractor reached only from a fixed-point neighbourhood is a coexisting one and ranks below.
+4. **the long-transient test** (optional, ``transient_steps``) -- every chaotic attractor is followed for a long time from up to
+   eight of its orbits (:func:`_check_transients`); a chaos that some of them leave -- for a fixed point, a periodic orbit or
+   infinity -- is not an attractor: it is dropped, and the attractor its orbits land on is counted instead.
 """
 
 from __future__ import annotations
 
-import time
-
 import numpy as np
 
 from rcbif import analysis
-from rcbif.classify import (Thresholds, classify_orbit, complexity, dedupe_orbits, fixed_point_class, is_settled,
-                            orbit_stats, period_of_section, section, section_groups)
+from rcbif.classify import (
+    Thresholds,
+    classify_orbit,
+    complexity,
+    dedupe_orbits,
+    fixed_point_class,
+    is_settled,
+    orbit_stats,
+    period_of_section,
+    section,
+    section_groups,
+)
 from rcbif.mixing import Loop
 from rcbif.reference_map import ReferenceMap
 from rcbif.windows import Windows
 
-DELTA = 1e-3               # fixed-point neighbourhood perturbation (state space)
+DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
 SEPARATRIX_CAPTURE = 0.25  # of the distance between the mirror pair: nearer than this, and staying, is capture
-SEPARATRIX_EXIT = 1.0      # readout units: the clock of tau_exit starts when the branch is this far from the origin
-FP_MERGE_TOL = 1e-6        # two Newton solutions closer than this (state space) are one fixed point
-STORE_POINTS = 4000        # samples of the rank-1 orbit kept per grid point
-AXIS_SEEDS = 10            # readout points along each coordinate axis, +-k * reach / 2 for k = 1 .. AXIS_SEEDS
+SEPARATRIX_EXIT = 1.0  # readout units: the clock of tau_exit starts when the branch is this far from the origin
+FP_MERGE_TOL = 1e-6  # two Newton solutions closer than this (state space) are one fixed point
+STORE_POINTS = 4000  # samples of the rank-1 orbit kept per grid point
+AXIS_SEEDS = 10  # readout points along each coordinate axis, +-k * reach / 2 for k = 1 .. AXIS_SEEDS
 
 
 # ---------------------------------------------------------------------------
 # model adapters: the same calls for the closed loop, the mixture and the reference map
 # ---------------------------------------------------------------------------
+
 
 def _is_reference(model) -> bool:
     return isinstance(model, ReferenceMap)
@@ -140,7 +152,7 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
     if not dirs:
         return []
     pair = [f for f in fps if f["class"] == "mirror pair"]
-    if len(pair) < 2 or not all(f["stable"] for f in pair):      # outside the method's domain: no stable side to land on
+    if len(pair) < 2 or not all(f["stable"] for f in pair):  # outside the method's domain: no stable side to land on
         return [{"eps": eps, "branch": branch, "applies": False} for branch in "+-"]
     delta = float(cfg.get("delta", 1e-8))
     exit_radius = float(cfg.get("exit_radius", SEPARATRIX_EXIT))
@@ -154,7 +166,10 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
     while done < steps:
         k = min(block, steps - done)
         res = model.rollout(eps, state, k)
-        chunk = np.asarray(res["observations"]); chunks.append(chunk); state = np.asarray(res["final_states"]); done += k
+        chunk = np.asarray(res["observations"])
+        chunks.append(chunk)
+        state = np.asarray(res["final_states"])
+        done += k
         dead = ~np.all(np.isfinite(chunk[-1]), axis=1)
         d = np.linalg.norm(chunk[:, :, None, :] - mirror[None, None, :, :], axis=3).min(axis=2)
         near = np.all(d <= radius0, axis=0)
@@ -170,12 +185,22 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
         n = int(np.argmin(finite)) if not finite.all() else orbit.shape[0]
         orbit = orbit[:n]
         side0 = float(np.sign(orbit[0, 0] - here[0])) if n else float("nan")
-        row = {"eps": eps, "branch": branch, "applies": True, "delta": delta, "steps": n, "start_side": side0,
-               "diverged": bool(n < obs.shape[0]), "horizon": float(obs.shape[0] * dt)}
+        row = {
+            "eps": eps,
+            "branch": branch,
+            "applies": True,
+            "delta": delta,
+            "steps": n,
+            "start_side": side0,
+            "diverged": bool(n < obs.shape[0]),
+            "horizon": float(obs.shape[0] * dt),
+        }
         settled, tau, cut = False, float("nan"), n
         if n:
-            far = np.flatnonzero(np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius)
-            if far.size == 0 or far[-1] < n - block:            # within the radius for the whole last block: captured
+            far = np.flatnonzero(
+                np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius
+            )
+            if far.size == 0 or far[-1] < n - block:  # within the radius for the whole last block: captured
                 settled = True
                 tau = float((far[-1] + 1) * model.dt) if far.size else 0.0
                 cut = min(n, far[-1] + 2) if far.size else n
@@ -185,7 +210,9 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
             sides = np.sign(points[:, 0] - here[0]) if points.size else np.array([])
         row["n_maxima"] = int(sides.size)
         row["first_side"] = float(sides[0]) if sides.size else float("nan")
-        row["first_return"] = ("" if not sides.size or not np.isfinite(side0) else ("same" if sides[0] == side0 else "opposite"))
+        row["first_return"] = (
+            "" if not sides.size or not np.isfinite(side0) else ("same" if sides[0] == side0 else "opposite")
+        )
         row["lobe_switches"] = int(np.count_nonzero(np.diff(sides) != 0)) if sides.size > 1 else 0
         out = np.flatnonzero(np.linalg.norm(orbit - here, axis=1) > exit_radius) if n else np.array([], int)
         t_exit = float(out[0] * dt) if out.size else float("nan")
@@ -193,7 +220,11 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, 
         row["t_exit"] = t_exit
         row["tau_exit"] = float(tau - t_exit) if (settled and np.isfinite(t_exit)) else float("nan")
         row["captured_side"] = "" if not settled else ("+" if orbit[-1, 0] > here[0] else "-")
-        row["captured_same_side"] = ("" if not settled or not np.isfinite(side0) else ("same" if np.sign(orbit[-1, 0] - here[0]) == side0 else "opposite"))
+        row["captured_same_side"] = (
+            ""
+            if not settled or not np.isfinite(side0)
+            else ("same" if np.sign(orbit[-1, 0] - here[0]) == side0 else "opposite")
+        )
         rows.append(row)
     return rows
 
@@ -231,7 +262,7 @@ def _follow(model, eps, state, windows: Windows, th: Thresholds, reach: float, c
     res = model.rollout(eps, np.asarray([state]), windows.rollout_steps)
     obs = np.asarray(res["observations"])[:, 0, :]
     final = np.asarray(res["final_states"])[0]
-    tail = obs[windows.rollout_transient:]
+    tail = obs[windows.rollout_transient :]
     return tail, final, _left(model, tail, final, th, reach, centre)
 
 
@@ -254,7 +285,7 @@ def settle(model, eps, tail, state, windows: Windows, th: Thresholds, channel: i
             unstable_point = point and near
         if not unstable_point and is_settled(stats, th):
             return "stationary", tail, state, stats, None, n_ext
-        if n_ext >= windows.max_extensions:              # still not settled after the whole budget: not read as an attractor
+        if n_ext >= windows.max_extensions:  # still not settled after the whole budget: not read as an attractor
             return "unresolved", tail, state, stats, f if unstable_point else None, n_ext
         tail, state, left = _follow(model, eps, state, windows, th, reach, centre)
         if left is not None:
@@ -276,8 +307,12 @@ def fixed_point_seeds(model, eps, training_starts, previous, target_equilibria, 
     seeds += list(previous)
     pinv = np.linalg.pinv(model.w_out)
     seeds += [np.clip(pinv @ np.asarray(v, float), -0.999, 0.999) for v in target_equilibria]
-    if _is_mixture(model):                                  # the states reached by listening to each equilibrium's observation
-        seeds += [model.listen_seed(float(np.atleast_1d(v)[0])) for v in target_equilibria] if model.w_out.shape[0] == 1 else []
+    if _is_mixture(model):  # the states reached by listening to each equilibrium's observation
+        seeds += (
+            [model.listen_seed(float(np.atleast_1d(v)[0])) for v in target_equilibria]
+            if model.w_out.shape[0] == 1
+            else []
+        )
     for axis in range(model.w_out.shape[0]):
         for k in range(1, AXIS_SEEDS + 1):
             for sign in (1.0, -1.0):
@@ -291,17 +326,30 @@ def fixed_point_seeds(model, eps, training_starts, previous, target_equilibria, 
 # one grid point
 # ---------------------------------------------------------------------------
 
-def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: Thresholds, channel: int,
-                  previous_fixed_points=(), target_equilibria=(), keep_orbits: bool = False,
-                  separatrix: dict | None = None, namer=None, keep_tails: int = 2, transient_steps: int = 0,
-                  transient_orbits: int = 8) -> dict:
+
+def measure_point(
+    model,
+    eps: float,
+    starts: np.ndarray,
+    windows: Windows,
+    th: Thresholds,
+    channel: int,
+    previous_fixed_points=(),
+    target_equilibria=(),
+    keep_orbits: bool = False,
+    separatrix: dict | None = None,
+    namer=None,
+    keep_tails: int = 2,
+    transient_steps: int = 0,
+    transient_orbits: int = 8,
+) -> dict:
     """Fixed points, coexisting attractors and their classification at one grid point.
 
     ``namer`` names the fixed points (default by geometry); ``keep_tails`` representative tails (rank order) are
     returned under ``tails`` for the figures; ``separatrix``: the configuration of :func:`separatrix_branches` when the
     experiment asks for it, else None. ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
-    (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is a 'transient chaos', kept
-    after the attractors (``transients``, ``transient_tails``) and not counted among them.
+    (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
+    dropped; where its orbits land is counted instead.
     """
     reach = model.reach
     w_cl = _matrix(model, eps)
@@ -323,7 +371,7 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
     finals = np.asarray(res["final_states"])
     tails, members = [], []
     for j in range(obs.shape[1]):
-        tail = obs[windows.rollout_transient:, j, :] if obs.shape[0] > windows.rollout_transient else obs[:0, j, :]
+        tail = obs[windows.rollout_transient :, j, :] if obs.shape[0] > windows.rollout_transient else obs[:0, j, :]
         if tail.shape[0] > 0 and np.all(np.isfinite(tail)):
             tails.append(tail)
             members.append(j)
@@ -350,7 +398,9 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
             idx = [members[k] for k, gg in enumerate(groups) if gg == g]
             k_rep = groups.index(g)
             j = idx[0]
-            status, tail, state, stats, f, n_ext = settle(model, eps, tails[k_rep], finals[j], windows, th, channel, reach, centre, w_cl)
+            status, tail, state, stats, f, n_ext = settle(
+                model, eps, tails[k_rep], finals[j], windows, th, channel, reach, centre, w_cl
+            )
             if f is not None and not any(np.linalg.norm(f["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
                 fps.append(f)
                 _name_fixed_points(fps, reach, namer)
@@ -367,15 +417,24 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
                 else:
                     n_diverged += len(idx)
                 continue
-            tails[k_rep] = tail; end_state = state
+            tails[k_rep] = tail
+            end_state = state
             if status in ("fixed point", "unresolved"):
                 rec = stats | {"label": status, "lambda1": nan, "lambda2": nan, "lambda3": nan}
                 if status == "fixed point":
                     rec["_fixed_point"] = f["state"]
             else:
-                lam = le["per_time"]; end_state = end
+                lam = le["per_time"]
+                end_state = end
                 if np.isfinite(lam[0]) and lam[0] < -th.chaos_high:
-                    f2, near = _newton_near(model, eps, end, np.atleast_2d(model.readout(end))[0], max(stats["amplitude"], th.settling_fraction * reach), w_cl)
+                    f2, near = _newton_near(
+                        model,
+                        eps,
+                        end,
+                        np.atleast_2d(model.readout(end))[0],
+                        max(stats["amplitude"], th.settling_fraction * reach),
+                        w_cl,
+                    )
                     if near and f2["max_modulus"] < 1.0:
                         rec = stats | {"label": "fixed point", "_fixed_point": f2["state"]}
                         if not any(np.linalg.norm(f2["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
@@ -386,38 +445,84 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
                 else:
                     rec = classify_orbit(tail, lam, reach, th, channel)
                 rec.update(lambda1=lam[0], lambda2=lam[1], lambda3=lam[2])
-            rec.update(n_extensions=n_ext, n_orbits=len(idx), started_from=",".join(sorted({kinds[k] for k in idx})), representative=j, end_state=end_state, _members=list(idx))
+            rec.update(
+                n_extensions=n_ext,
+                n_orbits=len(idx),
+                started_from=",".join(sorted({kinds[k] for k in idx})),
+                representative=j,
+                end_state=end_state,
+                _members=list(idx),
+            )
             attractors.append(rec)
         if len(attractors) > 1 and any(a["n_extensions"] for a in attractors):
-            regroup = dedupe_orbits([tails[members.index(a["representative"])] for a in attractors], reach, point_fraction=th.point_fraction)
+            regroup = dedupe_orbits(
+                [tails[members.index(a["representative"])] for a in attractors], reach, point_fraction=th.point_fraction
+            )
             merged = []
             for g in sorted(set(regroup)):
                 same = [a for a, gg in zip(attractors, regroup) if gg == g]
                 keep = same[0]
                 for other in same[1:]:
                     keep["n_orbits"] += other["n_orbits"]
-                    keep["started_from"] = ",".join(sorted(set(keep["started_from"].split(",")) | set(other["started_from"].split(","))))
+                    keep["started_from"] = ",".join(
+                        sorted(set(keep["started_from"].split(",")) | set(other["started_from"].split(",")))
+                    )
                     keep["_members"] = keep["_members"] + other["_members"]
                 merged.append(keep)
             attractors = merged
-    if transient_steps > 0:                                  # is each chaotic attractor an attractor, or a long transient?
-        n_diverged += _check_transients(model, eps, attractors, finals, fps, windows, th, channel, reach, centre, w_cl, namer,
-                                        int(transient_steps), int(transient_orbits))
+    if transient_steps > 0:  # is each chaotic attractor an attractor, or a long transient?
+        n_diverged += _check_transients(
+            model,
+            eps,
+            attractors,
+            finals,
+            fps,
+            windows,
+            th,
+            channel,
+            reach,
+            centre,
+            w_cl,
+            namer,
+            int(transient_steps),
+            int(transient_orbits),
+        )
     for rec in attractors:
         if rec["label"] == "fixed point" and "_fixed_point" in rec:
             state = rec.pop("_fixed_point")
-            rec["fixed_point_class"] = next(q["class"] for q in fps if np.linalg.norm(q["state"] - state) < FP_MERGE_TOL)
+            rec["fixed_point_class"] = next(
+                q["class"] for q in fps if np.linalg.norm(q["state"] - state) < FP_MERGE_TOL
+            )
         rec.pop("_members", None)
-    transients = [a for a in attractors if a["label"] == "transient chaos"]
-    attractors = [a for a in attractors if a["label"] != "transient chaos"]
+    attractors = [
+        a for a in attractors if a["label"] != "transient chaos"
+    ]  # a chaos its orbits leave is not an attractor
     attractors.sort(key=lambda a: (0 if "train" in a["started_from"] else 1, -complexity(a["label"])))
-    attractors += transients                                 # a transient is not an attractor: it is kept, after every attractor
-    point = {"eps": eps, "n_starts": int(all_starts.shape[0]), "n_diverged": n_diverged, "n_saturated": n_saturated,
-             "n_attractors": len(attractors) - len(transients), "n_fixed_points": len(fps), "n_stable_fixed_points": sum(f["stable"] for f in fps),
-             "fixed_point_classes": "|".join(f["class"] for f in fps), "transient_chaos": bool(transients),
-             "transient_lifetimes": "|".join(f"{v:.1f}" for t in transients for v in t["lifetimes"] if v is not None)}
-    for rank, a in enumerate(attractors[:point["n_attractors"]][:2], start=1):
-        for k in ("label", "fixed_point_class", "period", "amplitude", "decay", "lambda1", "lambda2", "lambda3", "n_extensions", "n_section", "n_orbits", "started_from"):
+    point = {
+        "eps": eps,
+        "n_starts": int(all_starts.shape[0]),
+        "n_diverged": n_diverged,
+        "n_saturated": n_saturated,
+        "n_attractors": len(attractors),
+        "n_fixed_points": len(fps),
+        "n_stable_fixed_points": sum(f["stable"] for f in fps),
+        "fixed_point_classes": "|".join(f["class"] for f in fps),
+    }
+    for rank, a in enumerate(attractors[:2], start=1):
+        for k in (
+            "label",
+            "fixed_point_class",
+            "period",
+            "amplitude",
+            "decay",
+            "lambda1",
+            "lambda2",
+            "lambda3",
+            "n_extensions",
+            "n_section",
+            "n_orbits",
+            "started_from",
+        ):
             point[f"rank{rank}_{k}"] = a.get(k)
     if not point["n_attractors"]:
         point["rank1_label"] = "saturated" if n_saturated else "diverged" if n_diverged else "unresolved"
@@ -425,8 +530,6 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
     rep_tails = [a["_tail"] if "_tail" in a else tails[members.index(a["representative"])] for a in attractors]
     for a in attractors:
         a.pop("_tail", None)
-    attractors_all = attractors
-    attractors = attractors[:point["n_attractors"]]
     if attractors:
         rep = rep_tails[0]
         values, pts = section(rep, channel)
@@ -437,114 +540,150 @@ def measure_point(model, eps: float, starts: np.ndarray, windows: Windows, th: T
         stored["orbit"] = rep[::keep].astype(np.float32)
         if len(attractors) > 1 and attractors[1]["label"] != "fixed point":
             rep2 = rep_tails[1]
-            stored["orbit2"] = rep2[::max(1, rep2.shape[0] // STORE_POINTS)].astype(np.float32)
+            stored["orbit2"] = rep2[:: max(1, rep2.shape[0] // STORE_POINTS)].astype(np.float32)
     if keep_orbits:
         stored["all_orbits"] = obs.astype(np.float32)
         stored["kinds"] = np.array(kinds)
-    trans = attractors_all[point["n_attractors"]:]
-    return {"point": point, "attractors": attractors, "fixed_points": fps, "stored": stored, "separatrix": sep, "tails": rep_tails[:point["n_attractors"]][:keep_tails],
-            "transients": trans, "transient_tails": rep_tails[point["n_attractors"]:]}
+    return {
+        "point": point,
+        "attractors": attractors,
+        "fixed_points": fps,
+        "stored": stored,
+        "separatrix": sep,
+        "tails": rep_tails[:keep_tails],
+    }
 
 
-def _check_transients(model, eps, attractors, finals, fps, windows: Windows, th: Thresholds, channel, reach, centre, w_cl, namer, steps, n_orbits):
+def _check_transients(
+    model,
+    eps,
+    attractors,
+    finals,
+    fps,
+    windows: Windows,
+    th: Thresholds,
+    channel,
+    reach,
+    centre,
+    w_cl,
+    namer,
+    steps,
+    n_orbits,
+):
     """The long-transient test of every chaotic attractor (in place). Up to ``n_orbits`` of the orbits that make it up (the representative
     from where its reading left it, the others from the end of their first window) run ``steps`` more steps. If any of them lands on a
     fixed point (a window whose amplitude is below ``point_fraction`` of the reach), settles on a periodic orbit (the last window settled
-    with a period), or leaves the target, the chaos was a transient: its label becomes 'transient chaos' with the time each orbit took
-    to land, and the attractor it lands on is added to the list (or merged with the one already there). Returns how many orbits left."""
-    block = windows.rollout_steps - windows.rollout_transient; nan = float("nan"); n_left = 0
+    with a period), or leaves the target, the chaos was a transient: its label becomes 'transient chaos' (the caller drops it), and the
+    attractor it lands on is added to the list (or merged with the one already there). Returns how many orbits left."""
+    block = windows.rollout_steps - windows.rollout_transient
+    nan = float("nan")
+    n_left = 0
     for rec in [a for a in attractors if a["label"] == "chaotic"]:
         mem = rec.get("_members", [rec["representative"]])
-        S = np.vstack([np.asarray(rec["end_state"], float)[None, :]] + [np.asarray(finals[j], float)[None, :] for j in mem[1:n_orbits]])
+        S = np.vstack(
+            [np.asarray(rec["end_state"], float)[None, :]]
+            + [np.asarray(finals[j], float)[None, :] for j in mem[1:n_orbits]]
+        )
         res = model.rollout(eps, S, steps)
-        obs = np.asarray(res["observations"]); ends = np.asarray(res["final_states"]); landed = []
+        obs = np.asarray(res["observations"])
+        ends = np.asarray(res["final_states"])
+        landed = []
         for i in range(S.shape[0]):
             x = obs[:, i, :]
             bad = ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - centre), axis=1) > th.runaway * reach)
             if bad.any() or x.shape[0] < steps:
-                landed.append((int(np.argmax(bad)) if bad.any() else x.shape[0], "diverged", None)); continue
+                landed.append((int(np.argmax(bad)) if bad.any() else x.shape[0], "diverged", None))
+                continue
             hit = None
             for b0 in range(0, x.shape[0] - block + 1, block):
-                if float(np.max(np.ptp(x[b0: b0 + block], axis=0))) < th.point_fraction * reach:
-                    hit = (b0, "fixed point", ends[i]); break
+                if float(np.max(np.ptp(x[b0 : b0 + block], axis=0))) < th.point_fraction * reach:
+                    hit = (b0, "fixed point", ends[i])
+                    break
             if hit is None:
-                seg = x[-block:]; stats, pts = orbit_stats(seg, channel, th.coincide)
+                seg = x[-block:]
+                stats, pts = orbit_stats(seg, channel, th.coincide)
                 if is_settled(stats, th) and period_of_section(pts, stats["amplitude"], th) > 0:
                     hit = (x.shape[0] - block, "periodic", ends[i])
             landed.append(hit)
         rec["transient_checked_tu"] = steps * float(model.dt)
         if not any(h is not None for h in landed):
             continue
-        rec["label"] = "transient chaos"; rec["lifetimes"] = [None if h is None else h[0] * float(model.dt) for h in landed]
-        rec["lands_on"] = ",".join(sorted({h[1] for h in landed if h is not None}))
+        rec["label"] = "transient chaos"
         for i, h in enumerate(landed):
             if h is None:
                 continue
             if h[1] == "diverged":
-                n_left += 1; continue
+                n_left += 1
+                continue
             x_end = obs[:, i, :]
             if h[1] == "fixed point":
-                f, near = _newton_near(model, eps, h[2], np.atleast_2d(model.readout(h[2]))[0], th.settling_fraction * reach, w_cl)
+                f, near = _newton_near(
+                    model, eps, h[2], np.atleast_2d(model.readout(h[2]))[0], th.settling_fraction * reach, w_cl
+                )
                 if f is None or not near:
                     continue
                 if not any(np.linalg.norm(f["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
-                    fps.append(f); _name_fixed_points(fps, reach, namer)
-                same = [a for a in attractors if a["label"] == "fixed point" and "_fixed_point" in a and np.linalg.norm(a["_fixed_point"] - f["state"]) < FP_MERGE_TOL]
+                    fps.append(f)
+                    _name_fixed_points(fps, reach, namer)
+                same = [
+                    a
+                    for a in attractors
+                    if a["label"] == "fixed point"
+                    and "_fixed_point" in a
+                    and np.linalg.norm(a["_fixed_point"] - f["state"]) < FP_MERGE_TOL
+                ]
                 if same:
                     same[0]["n_orbits"] += 1
-                    same[0]["started_from"] = ",".join(sorted(set(same[0]["started_from"].split(",")) | set(rec["started_from"].split(","))))
+                    same[0]["started_from"] = ",".join(
+                        sorted(set(same[0]["started_from"].split(",")) | set(rec["started_from"].split(",")))
+                    )
                 else:
                     stats, _ = orbit_stats(x_end[-block:], channel, th.coincide)
-                    attractors.append(stats | {"label": "fixed point", "_fixed_point": f["state"], "lambda1": nan, "lambda2": nan, "lambda3": nan, "n_extensions": 0,
-                                               "n_orbits": 1, "started_from": rec["started_from"], "representative": rec["representative"], "end_state": h[2],
-                                               "_tail": x_end[-block:], "_members": [], "landed_from_transient": True})
+                    attractors.append(
+                        stats
+                        | {
+                            "label": "fixed point",
+                            "_fixed_point": f["state"],
+                            "lambda1": nan,
+                            "lambda2": nan,
+                            "lambda3": nan,
+                            "n_extensions": 0,
+                            "n_orbits": 1,
+                            "started_from": rec["started_from"],
+                            "representative": rec["representative"],
+                            "end_state": h[2],
+                            "_tail": x_end[-block:],
+                            "_members": [],
+                            "landed_from_transient": True,
+                        }
+                    )
             else:
-                le = _lyapunov(model, eps, h[2], windows, w_cl); seg = x_end[-block:]
+                le = _lyapunov(model, eps, h[2], windows, w_cl)
+                seg = x_end[-block:]
                 new = classify_orbit(seg, le["per_time"], reach, th, channel)
-                same = [a for a in attractors if a["label"] == new["label"] and a is not rec and abs(float(a.get("amplitude", 0)) - float(new["amplitude"])) < 0.05 * max(float(new["amplitude"]), 1e-12)]
+                same = [
+                    a
+                    for a in attractors
+                    if a["label"] == new["label"]
+                    and a is not rec
+                    and abs(float(a.get("amplitude", 0)) - float(new["amplitude"]))
+                    < 0.05 * max(float(new["amplitude"]), 1e-12)
+                ]
                 if same:
                     same[0]["n_orbits"] += 1
                 else:
-                    new.update(lambda1=le["per_time"][0], lambda2=le["per_time"][1], lambda3=le["per_time"][2], n_extensions=0, n_orbits=1, started_from=rec["started_from"],
-                               representative=rec["representative"], end_state=h[2], _tail=seg, _members=[], landed_from_transient=True)
+                    new.update(
+                        lambda1=le["per_time"][0],
+                        lambda2=le["per_time"][1],
+                        lambda3=le["per_time"][2],
+                        n_extensions=0,
+                        n_orbits=1,
+                        started_from=rec["started_from"],
+                        representative=rec["representative"],
+                        end_state=h[2],
+                        _tail=seg,
+                        _members=[],
+                        landed_from_transient=True,
+                    )
                     attractors.append(new)
     return n_left
-
-
-# ---------------------------------------------------------------------------
-# one column (a sweep of one model over a grid, continuing the fixed points)
-# ---------------------------------------------------------------------------
-
-def sweep_column(model, grid, starts, windows: Windows, th: Thresholds, channel: int, target_equilibria=(), keep_orbits_at=(),
-                 tag: str = "", progress=None, store_at=None, separatrix: dict | None = None, namer=None) -> dict:
-    """Sweep one model over ``grid`` (the sweep variable handed to the model as ``eps``), continuing the fixed points from
-    one grid point to the next. ``store_at``: the grid values whose orbit and section are kept (None: every one)."""
-    t0 = time.time()
-    points, attractors, fixed_points, stored, separatrices = [], [], [], {}, []
-    previous: list[np.ndarray] = []
-    keep = {round(float(e), 9) for e in keep_orbits_at}
-    store = None if store_at is None else {round(float(e), 9) for e in store_at}
-    for k, eps in enumerate(grid):
-        eps = float(eps)
-        out = measure_point(model, eps, starts, windows, th, channel, previous_fixed_points=previous, target_equilibria=target_equilibria,
-                            keep_orbits=round(eps, 9) in keep, separatrix=separatrix, namer=namer)
-        previous = [f["state"] for f in out["fixed_points"]][:8]
-        points.append(out["point"])
-        for a in out["attractors"]:
-            attractors.append({"eps": eps, **{kk: v for kk, v in a.items() if kk not in ("representative", "end_state")}})
-        for f in out["fixed_points"]:
-            mu = np.asarray(f["multipliers"]); lead = mu[np.argsort(-np.abs(mu))[:3]]
-            row = {"eps": eps, "class": f["class"], "stable": f["stable"], "max_modulus": f["max_modulus"], "saturation": f["saturation"]}
-            for d, v in enumerate(np.atleast_1d(f["readout"])):
-                row[f"readout_{d}"] = float(v)
-            for m in range(3):
-                row[f"mu{m + 1}_re"] = lead[m].real if lead.size > m else np.nan; row[f"mu{m + 1}_im"] = lead[m].imag if lead.size > m else np.nan
-            fixed_points.append(row)
-        if store is None or round(eps, 9) in store:
-            for name, arr in out["stored"].items():
-                stored[f"{name}_{k:05d}"] = arr
-        stored[f"eps_{k:05d}"] = np.float64(eps)
-        if progress and (k + 1) % progress == 0:
-            print(f"  {tag}{k + 1}/{len(grid)}  eps = {eps:.5f}  {out['point']['rank1_label']}  ({time.time() - t0:.0f} s)", flush=True)
-        separatrices += out["separatrix"]
-    return {"points": points, "attractors": attractors, "fixed_points": fixed_points, "stored": stored, "separatrix": separatrices}

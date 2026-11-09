@@ -5,6 +5,7 @@
   "of": [
     "rossler_full_observe/plane_truth",
     "rossler_full_observe/plane_mixture",
+    "rossler_full_observe/plane_mixture_random",
     "rossler_full_observe/zh_truth",
     "rossler_full_observe/zh_rc"
   ],

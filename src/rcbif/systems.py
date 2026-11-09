@@ -28,10 +28,10 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.integrate import DOP853, solve_ivp
 
-INTEGRATOR = "DOP853"          # the adaptive reference (tests only)
+INTEGRATOR = "DOP853"  # the adaptive reference (tests only)
 RTOL = ATOL = 1e-12
-SUBSTEPS = 2                   # fixed DOP853 steps per dt in the map (see the module docstring)
-_NO_CONTROL = 1e10             # tolerances so loose that no step is ever rejected: the step stays as set
+SUBSTEPS = 2  # fixed DOP853 steps per dt in the map (see the module docstring)
+_NO_CONTROL = 1e10  # tolerances so loose that no step is ever rejected: the step stays as set
 
 
 @dataclass(frozen=True)
@@ -74,7 +74,10 @@ class Lorenz(System):
     def rhs(self, u):
         s, r, b = self.params["sigma"], self.params["rho"], self.params["beta"]
         x, y, z = u[..., 0], u[..., 1], u[..., 2]
-        out = np.empty(np.shape(u)); out[..., 0] = s * (y - x); out[..., 1] = x * (r - z) - y; out[..., 2] = x * y - b * z
+        out = np.empty(np.shape(u))
+        out[..., 0] = s * (y - x)
+        out[..., 1] = x * (r - z) - y
+        out[..., 2] = x * y - b * z
         return out
 
     def jacobian(self, u):
@@ -107,7 +110,10 @@ class Rossler(System):
     def rhs(self, u):
         a, b, c = self.params["a"], self.params["b"], self.params["c"]
         x, y, z = u[..., 0], u[..., 1], u[..., 2]
-        out = np.empty(np.shape(u)); out[..., 0] = -y - z; out[..., 1] = x + a * y; out[..., 2] = b + z * (x - c)
+        out = np.empty(np.shape(u))
+        out[..., 0] = -y - z
+        out[..., 1] = x + a * y
+        out[..., 2] = b + z * (x - c)
         return out
 
     def jacobian(self, u):
@@ -134,18 +140,7 @@ class Rossler(System):
         return out
 
 
-def make_system(name: str, params: dict[str, float] | None = None) -> System:
-    """Build a system from its name and (optionally) parameter overrides."""
-    params = dict(params or {})
-    if name.lower() == "lorenz":
-        return Lorenz(**params)
-    if name.lower() == "rossler":
-        return Rossler(**params)
-    raise ValueError(f"unknown system {name!r}")
-
-
-def integrate(system: System, ic, n: int, dt: float, transient: float = 0.0,
-              substeps: int = SUBSTEPS) -> np.ndarray:
+def integrate(system: System, ic, n: int, dt: float, transient: float = 0.0, substeps: int = SUBSTEPS) -> np.ndarray:
     """``n`` samples of one orbit, ``dt`` apart, after discarding ``transient`` time units.
 
     The orbit of the time-dt map :func:`flow_map` from ``ic``: the transient is
@@ -165,12 +160,20 @@ def integrate(system: System, ic, n: int, dt: float, transient: float = 0.0,
     return out
 
 
-def integrate_adaptive(system: System, ic, n: int, dt: float, transient: float = 0.0,
-                       rtol: float = RTOL, atol: float = ATOL) -> np.ndarray:
+def integrate_adaptive(
+    system: System, ic, n: int, dt: float, transient: float = 0.0, rtol: float = RTOL, atol: float = ATOL
+) -> np.ndarray:
     """The adaptive reference: DOP853 at tight tolerances, dense output ``dt`` apart (tests only)."""
     t_eval = transient + np.arange(n) * dt
-    sol = solve_ivp(lambda t, u: system.rhs(np.asarray(u)), (0.0, float(t_eval[-1])),
-                    np.asarray(ic, float), method=INTEGRATOR, rtol=rtol, atol=atol, t_eval=t_eval)
+    sol = solve_ivp(
+        lambda t, u: system.rhs(np.asarray(u)),
+        (0.0, float(t_eval[-1])),
+        np.asarray(ic, float),
+        method=INTEGRATOR,
+        rtol=rtol,
+        atol=atol,
+        t_eval=t_eval,
+    )
     if not sol.success:
         raise RuntimeError(f"{system.name}: integration failed ({sol.message})")
     return sol.y.T
@@ -189,30 +192,33 @@ class _FixedStepDOP853(DOP853):
         return 0.0
 
 
-_A, _B = DOP853.A, DOP853.B        # the tableau of SciPy's DOP853 (12 stages)
+_A, _B = DOP853.A, DOP853.B  # the tableau of SciPy's DOP853 (12 stages)
 
 
 def _fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
     """``n`` steps of size ``h`` of DOP853 for ``dy/dt = f(y)``, on the flat vector ``y``: SciPy's ``rk_step`` written out (the
     stages, the update with the weights B, the last stage reused as the first of the next step), the same operations in the same
     order as :func:`_scipy_fixed_steps`, whose result it reproduces bit for bit (``tests/test_basic.py``)."""
-    K = np.empty((_A.shape[0] + 1, y.size)); f0 = f(y)
+    K = np.empty((_A.shape[0] + 1, y.size))
+    f0 = f(y)
     for _ in range(n):
         K[0] = f0
         for s in range(1, _A.shape[0]):
             K[s] = f(y + np.dot(K[:s].T, _A[s, :s]) * h)
         y = y + h * np.dot(K[:-1].T, _B)
-        f0 = f(y); K[-1] = f0
+        f0 = f(y)
+        K[-1] = f0
     return y
 
 
 def _scipy_fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
     """The same ``n`` steps by SciPy's solver object (the step fixed, the error estimate zero): the reference of :func:`_fixed_steps`."""
-    solver = _FixedStepDOP853(lambda t, v: f(v), 0.0, y, n * h, first_step=h, max_step=h,
-                              rtol=_NO_CONTROL, atol=_NO_CONTROL)
+    solver = _FixedStepDOP853(
+        lambda t, v: f(v), 0.0, y, n * h, first_step=h, max_step=h, rtol=_NO_CONTROL, atol=_NO_CONTROL
+    )
     for _ in range(n):
         message = solver.step()
-        if message is not None or solver.step_size != h:       # cannot happen; make sure it is noticed if it does
+        if message is not None or solver.step_size != h:  # cannot happen; make sure it is noticed if it does
             raise RuntimeError(f"the step is no longer fixed: {message!r}, {solver.step_size!r} instead of {h!r}")
     return solver.y
 
@@ -230,6 +236,7 @@ def flow_map(system: System, u: np.ndarray, dt: float, substeps: int = SUBSTEPS)
     ok = np.all(np.isfinite(rows), axis=1)
     if ok.any():
         sub = rows[ok]
-        out[ok] = _fixed_steps(lambda v: system.rhs(v.reshape(sub.shape)).ravel(), sub.ravel(),
-                               dt / substeps, substeps).reshape(sub.shape)
+        out[ok] = _fixed_steps(
+            lambda v: system.rhs(v.reshape(sub.shape)).ravel(), sub.ravel(), dt / substeps, substeps
+        ).reshape(sub.shape)
     return out.reshape(u.shape)

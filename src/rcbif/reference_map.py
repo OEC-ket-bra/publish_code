@@ -32,7 +32,7 @@ from scipy.optimize import fsolve
 from rcbif.systems import SUBSTEPS, System, flow_map
 
 BLOWUP = 1e3
-FD_DELTA = 1e-5        # the step of the central differences of the Jacobian, as a fraction of the reach
+FD_DELTA = 1e-5  # the step of the central differences of the Jacobian, as a fraction of the reach
 
 
 @dataclass
@@ -41,9 +41,9 @@ class ReferenceMap:
     weights: list[float]
     dt: float
     substeps: int = SUBSTEPS
-    reach: float = 1.0                    # the scale of the training data, for the classifier
+    reach: float = 1.0  # the scale of the training data, for the classifier
     training_series: np.ndarray | None = None
-    blowup: float = BLOWUP                # a state beyond this is treated as escaped
+    blowup: float = BLOWUP  # a state beyond this is treated as escaped
 
     @property
     def size(self) -> int:
@@ -86,13 +86,16 @@ class ReferenceMap:
             states = states[None, :]
         observations = np.full((steps, states.shape[0], 3), np.nan)
         alive = np.ones(states.shape[0], bool)
-        diverged_at = -1                     # the first step at which any start ran away
+        diverged_at = -1  # the first step at which any start ran away
         with np.errstate(over="ignore", invalid="ignore"):
             for t in range(steps):
                 observations[t, alive] = states[alive]
                 states[alive] = self.apply(states[alive], eps)
-                blown = ~np.all(np.isfinite(states), axis=1) | (np.abs(states[:, 0]) > BLOWUP) \
+                blown = (
+                    ~np.all(np.isfinite(states), axis=1)
+                    | (np.abs(states[:, 0]) > BLOWUP)
                     | (np.abs(states[:, 2]) > BLOWUP)
+                )
                 if diverged_at < 0 and np.any(blown & alive):
                     diverged_at = t
                 alive &= ~blown
@@ -115,20 +118,33 @@ class ReferenceMap:
         """Solve U_eps(u) = u from every seed (fsolve), keep the distinct finite solutions."""
         found: list[dict] = []
         for seed in seeds:
-            sol, info, ier, _ = fsolve(lambda u: self.apply(u, eps) - u, np.asarray(seed, float),
-                                       full_output=True, xtol=1e-13)
+            sol, info, ier, _ = fsolve(
+                lambda u: self.apply(u, eps) - u, np.asarray(seed, float), full_output=True, xtol=1e-13
+            )
             if not np.all(np.isfinite(sol)) or np.max(np.abs(sol)) > BLOWUP:
                 continue
-            if float(np.max(np.abs(info["fvec"]))) > 1e-8:     # judged by the residual, not by fsolve's flag
+            if float(np.max(np.abs(info["fvec"]))) > 1e-8:  # judged by the residual, not by fsolve's flag
                 continue
             if any(np.linalg.norm(sol - f["state"]) < merge_tol for f in found):
                 continue
             _, J = self.tangent(sol, np.eye(3), eps)
             mu = np.linalg.eigvals(J)
-            found.append({"state": sol, "readout": sol, "multipliers": mu,
-                          "max_modulus": float(np.abs(mu).max()), "saturation": 0.0})
+            found.append(
+                {
+                    "state": sol,
+                    "readout": sol,
+                    "multipliers": mu,
+                    "max_modulus": float(np.abs(mu).max()),
+                    "saturation": 0.0,
+                }
+            )
         return found
 
     def describe(self) -> dict:
-        return {"systems": [s.describe() for s in self.systems], "weights": list(self.weights),
-                "dt": self.dt, "substeps": self.substeps, "reach": self.reach}
+        return {
+            "systems": [s.describe() for s in self.systems],
+            "weights": list(self.weights),
+            "dt": self.dt,
+            "substeps": self.substeps,
+            "reach": self.reach,
+        }

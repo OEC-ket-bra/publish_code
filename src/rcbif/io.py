@@ -20,24 +20,66 @@ def load_config(path: str | Path) -> dict:
 
 
 def environment() -> dict:
-    """The versions the numbers were produced with (the integrator is SciPy's, the arithmetic NumPy's)."""
+    """The versions and the machine the numbers were produced with (the integrator is SciPy's, the arithmetic NumPy's): Python,
+    NumPy, SciPy, the platform, the CPU, the BLAS NumPy was built against and, when ``threadpoolctl`` is installed, the BLAS
+    kernel and the number of threads actually in use. Bit-for-bit agreement needs the same BLAS kernel and one thread."""
     import platform
+
     import scipy
-    return {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
-            "platform": platform.platform()}
+
+    env = {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "platform": platform.platform(),
+        "cpu": platform.processor(),
+    }
+    try:
+        blas = np.show_config(mode="dicts")["Build Dependencies"]["blas"]
+        env["blas"] = f"{blas.get('name')} {blas.get('version')}"
+    except Exception:  # noqa: BLE001
+        env["blas"] = "unknown"
+    try:
+        from threadpoolctl import threadpool_info
+
+        env["blas_runtime"] = [
+            {k: d.get(k) for k in ("internal_api", "version", "architecture", "num_threads")}
+            for d in threadpool_info()
+            if d.get("user_api") == "blas"
+        ]
+    except Exception:  # noqa: BLE001
+        pass
+    return env
 
 
 def git_commit_hash() -> str:
     """HEAD, with ``-dirty`` if the code or the configs differ from it. ``outputs/`` is left out of the check:
     it holds what the runs produce, not what produces them (a queue of experiments rewrites it as it goes)."""
     try:
-        h = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True,
-                           check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":(exclude)outputs"], cwd=REPO,
-                               capture_output=True, text=True).stdout.strip()
+        h = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", ".", ":(exclude)outputs"], cwd=REPO, capture_output=True, text=True
+        ).stdout.strip()
         return h + ("-dirty" if dirty else "")
-    except Exception:                                                  # noqa: BLE001
+    except Exception:  # noqa: BLE001
         return "unknown"
+
+
+def git_trees() -> dict:
+    """The git hashes, at HEAD, of what produces the tables: the trees of ``src`` and ``configs`` and the blob of ``scripts/run.py``
+    (the figure scripts are left out). They name the code by its content, so a copy of the repository with another history (the
+    same files, other commits) can still be checked against the tables."""
+    out = {}
+    for d in ("src", "configs", "scripts/run.py"):
+        try:
+            out[d] = subprocess.run(
+                ["git", "rev-parse", f"HEAD:{d}"], cwd=REPO, capture_output=True, text=True, check=True
+            ).stdout.strip()
+        except Exception:  # noqa: BLE001
+            out[d] = "unknown"
+    return out
 
 
 class OutputDir:
@@ -47,6 +89,7 @@ class OutputDir:
 
     def __init__(self, experiment: str):
         self.commit = git_commit_hash()
+        self.trees = git_trees()
         self.name = str(experiment).strip("/")
         self.root = OUTPUTS / self.name
         self.metrics = self.root / "metrics"
@@ -77,15 +120,22 @@ class OutputDir:
         path.write_text(json.dumps(payload, indent=None if raw else 2, default=_jsonable), encoding="utf-8")
         return path
 
-    def write_npz(self, name: str, **arrays) -> Path:
-        path = self.raw / name
-        np.savez_compressed(path, **arrays)
-        return path
-
     def snapshot(self, config: dict, extra: dict | None = None) -> Path:
-        payload = {"config": {k: v for k, v in config.items() if not k.startswith("_")},
-                   "config_file": config.get("_path"), "git_commit": self.commit,
-                   "environment": environment()}
+        """``config_snapshot.json``: the configuration, its file (relative to the repository), the git commit and trees the run
+        started at, the environment, and what the run adds (``extra``)."""
+        path = config.get("_path")
+        if path is not None:
+            try:
+                path = Path(path).resolve().relative_to(REPO).as_posix()
+            except ValueError:
+                path = Path(path).name
+        payload = {
+            "config": {k: v for k, v in config.items() if not k.startswith("_")},
+            "config_file": path,
+            "git_commit": self.commit,
+            "git_trees": self.trees,
+            "environment": environment(),
+        }
         payload.update(extra or {})
         return self.write_json("config_snapshot.json", payload)
 

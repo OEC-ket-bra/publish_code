@@ -6,8 +6,10 @@ path runs of the target and of the mixture and of their ``rossler_sections`` run
     (c) the eigenvalues of the closed loop A + W_in W_out(a, c) along the line: the N - 3 that training leaves where A_0 has them (grey,
         spectrum.csv) and the three it moves, at every point of the line (colour = a), with the unit circle
     (d) the moved complex pair (upper branch) enlarged, colour = a
+For the control with a random input layer (``--model mixture_random``), which moves every eigenvalue: in (c) grey = the closed loop's
+eigenvalues inside the disc of A_0 at the vertex models, colour = those outside that disc at every point, the disc dashed.
     python scripts/plot_rossler_line.py [--line line_c4] [--group rossler_full_observe] [--truth-group <group of the target's runs>]
-        ->  figures/<group>/<line>.png and .pdf
+        [--model mixture | mixture_random]  ->  figures/<group>/<line>.png (mixture_random: <line>_random.png) and .pdf
 """
 
 from __future__ import annotations
@@ -36,32 +38,60 @@ def parse_complex(v):
         return np.zeros(0, complex)
     if isinstance(v, (float, int, complex)):
         return np.array([complex(v)])
-    return np.asarray(v, complex).ravel()          # read_csv has parsed the '|'-joined list
+    return np.asarray(v, complex).ravel()  # read_csv has parsed the '|'-joined list
 
 
 def load(group, line, model):
-    base = OUTPUTS / group / f"{line}_{model}" / "metrics"; sec = OUTPUTS / group / f"sections_{line}_{model}" / "metrics" / "sections.csv"
-    rows = sorted(read_csv(base / "plane.csv"), key=lambda r: int(r["index"])); n = len(rows)
-    maxima = {int(round(float(q["t"]) * (n - 1))): (np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)) for q in read_csv(base / "maxima.csv")}
+    base = OUTPUTS / group / f"{line}_{model}" / "metrics"
+    sec = OUTPUTS / group / f"sections_{line}_{model}" / "metrics" / "sections.csv"
+    rows = sorted(read_csv(base / "plane.csv"), key=lambda r: int(r["index"]))
+    n = len(rows)
+    maxima = {
+        int(round(float(q["t"]) * (n - 1))): (np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0))
+        for q in read_csv(base / "maxima.csv")
+    }
     kinds = {int(r["index"]): r.get("kind_y") for r in read_csv(sec)} if sec.exists() else {}
     for k, r in enumerate(rows):
-        r["xmax"] = maxima.get(k, np.zeros(0)); r["kind"] = kinds.get(int(r["index"])) if r["label"] == "chaotic" else None
+        r["xmax"] = maxima.get(k, np.zeros(0))
+        r["kind"] = kinds.get(int(r["index"])) if r["label"] == "chaotic" else None
     return rows
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--line", default="line_c4"); ap.add_argument("--group", default="rossler_full_observe")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--line", default="line_c4")
+    ap.add_argument("--group", default="rossler_full_observe")
     ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
-    ap.add_argument("--width", type=float, default=7.0); ap.add_argument("--height", type=float, default=7.0); args = ap.parse_args()
-    T = load(args.truth_group or args.group, args.line, "truth"); M = load(args.group, args.line, "mixture"); snap = read_json(OUTPUTS / args.group / f"{args.line}_mixture" / "metrics" / "config_snapshot.json")
-    a = np.array([r["a"] for r in M]); c0 = float(M[0]["c"]); h = 0.5 * (a[1] - a[0])
+    ap.add_argument("--width", type=float, default=7.0)
+    ap.add_argument("--height", type=float, default=7.0)
+    ap.add_argument(
+        "--model", default="mixture", help="the RC's runs: <line>_<model> (mixture, or mixture_random for the control)"
+    )
+    args = ap.parse_args()
+    T = load(args.truth_group or args.group, args.line, "truth")
+    M = load(args.group, args.line, args.model)
+    snap = read_json(OUTPUTS / args.group / f"{args.line}_{args.model}" / "metrics" / "config_snapshot.json")
+    rsv = snap.get("reservoir", {})
+    rnd = rsv.get("selection") == "random"
+    a = np.array([r["a"] for r in M])
+    c0 = float(M[0]["c"])
+    h = 0.5 * (a[1] - a[0])
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5})
-    fig = plt.figure(figsize=(args.width, args.height)); outer = fig.add_gridspec(2, 1, height_ratios=[2.9, 2.0], hspace=0.2)
-    top = outer[0].subgridspec(2, 1, height_ratios=[1.6, 1.25], hspace=0.08); bottom = outer[1].subgridspec(1, 2, wspace=0.34)
-    axa = fig.add_subplot(top[0]); axb = fig.add_subplot(top[1], sharex=axa); axc = fig.add_subplot(bottom[0]); axd = fig.add_subplot(bottom[1])
+
+    plt.rcParams.update(
+        {"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5}
+    )
+    fig = plt.figure(figsize=(args.width, args.height))
+    outer = fig.add_gridspec(2, 1, height_ratios=[2.9, 2.0], hspace=0.2)
+    top = outer[0].subgridspec(2, 1, height_ratios=[1.6, 1.25], hspace=0.08)
+    bottom = outer[1].subgridspec(1, 2, wspace=0.34)
+    axa = fig.add_subplot(top[0])
+    axb = fig.add_subplot(top[1], sharex=axa)
+    axc = fig.add_subplot(bottom[0])
+    axd = fig.add_subplot(bottom[1])
     # (a) the bifurcation diagram
     for r in T:
         if r["xmax"].size:
@@ -69,11 +99,19 @@ def main() -> int:
     present = []
     for r in M:
         if r["xmax"].size:
-            axa.scatter(np.full(r["xmax"].size, r["a"]) + 0.0007, r["xmax"], s=1.4, color=colour(r["label"], r["kind"]), linewidths=0, rasterized=True)
+            axa.scatter(
+                np.full(r["xmax"].size, r["a"]) + 0.0007,
+                r["xmax"],
+                s=1.4,
+                color=colour(r["label"], r["kind"]),
+                linewidths=0,
+                rasterized=True,
+            )
             key = (r["label"], r["kind"] if r["kind"] in KINDS else None)
             if key not in present:
                 present.append(key)
-    ins = np.array([r.get("inside") is True for r in M]); k = 0
+    ins = np.array([r.get("inside") is True for r in M])
+    k = 0
     while k < len(a):
         if not ins[k]:
             j = k
@@ -85,45 +123,120 @@ def main() -> int:
         else:
             k += 1
     order = list(COLOURS)
-    for lab, kind in sorted((q for q in present if q[0] != "diverged"), key=lambda q: (order.index(q[0]) if q[0] in order else 99, KINDS.index(q[1]) if q[1] in KINDS else 9)):
+    for lab, kind in sorted(
+        (q for q in present if q[0] != "diverged"),
+        key=lambda q: (order.index(q[0]) if q[0] in order else 99, KINDS.index(q[1]) if q[1] in KINDS else 9),
+    ):
         axa.plot([], [], "s", color=colour(lab, kind), ms=4, label=f"RC: {lab}" + (f" ({kind})" if kind else ""))
-    axa.scatter([], [], s=8, color="0.7", label="target"); axa.fill_between([], [], color="0.93", label="outside the triangle")
-    axa.legend(ncol=3, loc="upper left", bbox_to_anchor=(0.03, 1.0), **LEG); axa.set_ylabel("$x$ maxima"); axa.text(0.005, 0.97, "(a)", transform=axa.transAxes, va="top", fontsize=9)
-    ymax = max(float(np.max(r["xmax"])) for r in T + M if r["xmax"].size); axa.set_ylim(0.0, 1.32 * ymax)
+    axa.scatter([], [], s=8, color="0.7", label="target")
+    axa.fill_between([], [], color="0.93", label="outside the triangle")
+    axa.legend(ncol=3, loc="upper left", bbox_to_anchor=(0.03, 1.0), **LEG)
+    axa.set_ylabel("$x$ maxima")
+    axa.text(0.005, 0.97, "(a)", transform=axa.transAxes, va="top", fontsize=9)
+    ymax = max(float(np.max(r["xmax"])) for r in T + M if r["xmax"].size)
+    axa.set_ylim(0.0, 1.32 * ymax)
     # (b) the three Lyapunov exponents
     for j, (col, mk, ls) in enumerate(LE_STYLE):
-        tl = np.array([(r["a"], r[f"lambda{j + 1}"]) for r in T if r[f"lambda{j + 1}"] is not None and np.isfinite(r[f"lambda{j + 1}"])])
+        tl = np.array(
+            [
+                (r["a"], r[f"lambda{j + 1}"])
+                for r in T
+                if r[f"lambda{j + 1}"] is not None and np.isfinite(r[f"lambda{j + 1}"])
+            ]
+        )
         axb.plot(tl[:, 0], tl[:, 1], ls, color="0.55", lw=1.0, label=f"target $\\lambda_{j + 1}$")
-        ml = np.array([(r["a"], r[f"lambda{j + 1}"]) for r in M if r[f"lambda{j + 1}"] is not None and np.isfinite(r[f"lambda{j + 1}"])])
+        ml = np.array(
+            [
+                (r["a"], r[f"lambda{j + 1}"])
+                for r in M
+                if r[f"lambda{j + 1}"] is not None and np.isfinite(r[f"lambda{j + 1}"])
+            ]
+        )
         axb.plot(ml[:, 0], ml[:, 1], mk, color=col, ms=2.0, mew=0.3, label=f"RC $\\lambda_{j + 1}$")
-    axb.set_yscale("symlog", linthresh=0.1, linscale=1.5); axb.set_ylim(-6.0, 0.4); axb.set_yticks([-5, -1, -0.1, 0, 0.1])
-    axb.set_yticklabels(["$-5$", "$-1$", "$-0.1$", "0", "0.1"]); axb.axhline(0.0, color="0.85", lw=0.5, zorder=0)
-    axb.set_ylabel("Lyapunov exponents"); axb.legend(ncol=3, loc="upper left", bbox_to_anchor=(0.035, 1.0), **LEG); axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
-    axb.set_xlabel(f"$a$ (the line $c$ = {c0:g})"); plt.setp(axa.get_xticklabels(), visible=False); axa.set_xlim(a.min() - 0.004, a.max() + 0.004)
+    axb.set_yscale("symlog", linthresh=0.1, linscale=1.5)
+    axb.set_ylim(-6.0, 0.4)
+    axb.set_yticks([-5, -1, -0.1, 0, 0.1])
+    axb.set_yticklabels(["$-5$", "$-1$", "$-0.1$", "0", "0.1"])
+    axb.axhline(0.0, color="0.85", lw=0.5, zorder=0)
+    axb.set_ylabel("Lyapunov exponents")
+    axb.legend(ncol=3, loc="upper left", bbox_to_anchor=(0.035, 1.0), **LEG)
+    axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
+    axb.set_xlabel(f"$a$ (the line $c$ = {c0:g})")
+    plt.setp(axa.get_xticklabels(), visible=False)
+    axa.set_xlim(a.min() - 0.004, a.max() + 0.004)
     # (c) the closed loop's spectrum along the line; (d) the moved complex pair enlarged
-    cmap = plt.get_cmap("viridis"); norm = plt.Normalize(a.min(), a.max())
-    spec = OUTPUTS / args.group / f"{args.line}_mixture" / "metrics" / "spectrum.csv"
-    fixed = np.array([complex(r["re"], r["im"]) for r in read_csv(spec) if not r["moved_by_training"]]) if spec.exists() else np.zeros(0, complex)
+    cmap = plt.get_cmap("viridis")
+    norm = plt.Normalize(a.min(), a.max())
+    spec = OUTPUTS / args.group / f"{args.line}_{args.model}" / "metrics" / "spectrum.csv"
+    fixed = (
+        np.array([complex(r["re"], r["im"]) for r in read_csv(spec) if not r["moved_by_training"]])
+        if spec.exists()
+        else np.zeros(0, complex)
+    )
     mov = [(r["a"], parse_complex(r.get("moving_eigs"))) for r in M]
-    alla = np.concatenate([np.full(e.size, x) for x, e in mov]); alle = np.concatenate([e for _, e in mov])
+    alla = np.concatenate([np.full(e.size, x) for x, e in mov])
+    alle = np.concatenate([e for _, e in mov])
     th = np.linspace(0.0, 2.0 * np.pi, 720)
     for ax in (axc, axd):
         ax.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
-    axc.scatter(fixed.real, fixed.imag, s=2.5, color="0.4", linewidths=0, label=f"{fixed.size} not moved by training")
-    axc.scatter(alle.real, alle.imag, c=cmap(norm(alla)), s=5, linewidths=0, label="the 3 moved by training")
-    axc.set_aspect("equal"); axc.set_xlim(-1.12, 1.12); axc.set_ylim(-1.12, 1.12); axc.set_xlabel("Re", labelpad=1); axc.set_ylabel("Im")
-    axc.legend(loc="lower left", **LEG); axc.text(0.02, 0.97, "(c)", transform=axc.transAxes, va="top", fontsize=9)
-    up = alle[alle.imag > 1e-9]; upa = alla[alle.imag > 1e-9]
+    if rnd:
+        sr = float(rsv.get("sr", 0.0))
+        axc.plot(
+            sr * np.cos(th), sr * np.sin(th), color="0.3", lw=0.6, ls="--", label=f"disc of $A_0$ ($|\\mu|$ = {sr:g})"
+        )
+    axc.scatter(
+        fixed.real,
+        fixed.imag,
+        s=2.5,
+        color="0.4",
+        linewidths=0,
+        label="inside the disc ($W_{\\rm cl}$ at the vertices)" if rnd else f"{fixed.size} not moved by training",
+    )
+    axc.scatter(
+        alle.real,
+        alle.imag,
+        c=cmap(norm(alla)),
+        s=5,
+        linewidths=0,
+        label="outside the disc" if rnd else "the 3 moved by training",
+    )
+    axc.set_aspect("equal")
+    axc.set_xlim(-1.12, 1.12)
+    axc.set_ylim(-1.12, 1.12)
+    axc.set_xlabel("Re", labelpad=1)
+    axc.set_ylabel("Im")
+    axc.legend(loc="lower left", **LEG)
+    axc.text(0.02, 0.97, "(c)", transform=axc.transAxes, va="top", fontsize=9)
+    up = alle[alle.imag > 1e-9] if np.any(alle.imag > 1e-9) else alle  # the upper branch of the moved complex pair
+    upa = alla[alle.imag > 1e-9] if np.any(alle.imag > 1e-9) else alla
     axd.scatter(up.real, up.imag, c=cmap(norm(upa)), s=4, linewidths=0)
-    pr = 0.08 * (np.ptp(up.real) + 1e-6); pi = 0.12 * (np.ptp(up.imag) + 1e-6)
-    axd.set_xlim(min(float(up.real.min()), float(np.sqrt(max(0.0, 1.0 - up.imag.max() ** 2)))) - pr, float(up.real.max()) + pr); axd.set_ylim(float(up.imag.min()) - pi, float(up.imag.max()) + pi)
-    axd.ticklabel_format(useOffset=False); axd.tick_params(labelsize=6.5); axd.set_xlabel("Re", labelpad=1); axd.set_ylabel("Im"); axd.legend(loc="lower left", **LEG)
+    pr = 0.08 * (np.ptp(up.real) + 1e-6)
+    pi = 0.12 * (np.ptp(up.imag) + 1e-6)
+    axd.set_xlim(
+        min(float(up.real.min()), float(np.sqrt(max(0.0, 1.0 - up.imag.max() ** 2)))) - pr, float(up.real.max()) + pr
+    )
+    axd.set_ylim(float(up.imag.min()) - pi, float(up.imag.max()) + pi)
+    axd.ticklabel_format(useOffset=False)
+    axd.tick_params(labelsize=6.5)
+    axd.set_xlabel("Re", labelpad=1)
+    axd.set_ylabel("Im")
+    axd.legend(loc="lower left", **LEG)
     axd.text(0.02, 0.97, "(d)", transform=axd.transAxes, va="top", fontsize=9)
-    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm); sm.set_array([]); cb = fig.colorbar(sm, ax=axd, fraction=0.05, pad=0.03); cb.set_label("$a$", fontsize=7.5); cb.ax.tick_params(labelsize=7)
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+    sm.set_array([])
+    cb = fig.colorbar(sm, ax=axd, fraction=0.05, pad=0.03)
+    cb.set_label("$a$", fontsize=7.5)
+    cb.ax.tick_params(labelsize=7)
+    if rnd:
+        axa.set_title(
+            f"control: random input layer (W_in dense uniform, column norm {rsv.get('gain'):g})", fontsize=8.5
+        )
     out = figure_dir(args.group)
+    name = args.line + ("_random" if args.model.endswith("_random") else "")
     for ext in ("png", "pdf"):
-        fig.savefig(out / f"{args.line}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
-    plt.close(fig); print("saved", out / f"{args.line}.png", "| triangle", snap["config"]["triangle"])
+        fig.savefig(out / f"{name}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+    plt.close(fig)
+    print("saved", out / f"{name}.png", "| triangle", snap["config"]["triangle"])
     return 0
 
 

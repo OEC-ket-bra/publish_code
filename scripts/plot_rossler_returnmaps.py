@@ -26,36 +26,58 @@ POINTS = "spiral:sections_line_c4:0.23,4 screw:sections_line_c4:0.33,4 funnel:se
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--points", default=POINTS, help="kind:sections run (without _truth / _mixture):a,c, space-separated")
-    ap.add_argument("--group", default="rossler_full_observe"); ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--points", default=POINTS, help="kind:sections run (without _truth / _mixture):a,c, space-separated"
+    )
+    ap.add_argument("--group", default="rossler_full_observe")
+    ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
     args = ap.parse_args()
     pts = []
     for item in args.points.split():
-        kind, run, ac = item.split(":"); a, c = (float(v) for v in ac.split(",")); pts.append((kind, run, a, c))
+        kind, run, ac = item.split(":")
+        a, c = (float(v) for v in ac.split(","))
+        pts.append((kind, run, a, c))
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7})
     fig, axes = plt.subplots(2, len(pts), figsize=(2.4 * len(pts), 4.8))
     for j, (kind, run, a, c) in enumerate(pts):
         for row, (model, who, col) in enumerate((("truth", "target", "0.35"), ("mixture", "RC", "#c0392b"))):
-            ax = axes[row, j]; base = OUTPUTS / ((args.truth_group or args.group) if model == "truth" else args.group) / f"{run}_{model}"
-            rows = read_csv(base / "metrics" / "sections.csv"); z = np.load(base / "raw" / "sections.npz")
-            r = min(rows, key=lambda q: abs(q["a"] - a) + abs(q["c"] - c)); i = int(r["index"])
+            ax = axes[row, j]
+            base = OUTPUTS / ((args.truth_group or args.group) if model == "truth" else args.group) / f"{run}_{model}"
+            rows = read_csv(base / "metrics" / "sections.csv")
+            z = np.load(base / "raw" / "sections.npz")
+            r = min(rows, key=lambda q: abs(q["a"] - a) + abs(q["c"] - c))
+            i = int(r["index"])
             if abs(r["a"] - a) > 1e-6 or abs(r["c"] - c) > 1e-6 or f"y_{i:05d}" not in z.files:
-                ax.text(0.5, 0.5, "none", ha="center", va="center", transform=ax.transAxes); ax.set_axis_off(); continue
-            s = np.asarray(z[f"y_{i:05d}"], float); res = return_map_extrema(s)
+                ax.text(0.5, 0.5, "none", ha="center", va="center", transform=ax.transAxes)
+                ax.set_axis_off()
+                continue
+            s = np.asarray(z[f"y_{i:05d}"], float)
+            res = return_map_extrema(s)
             ax.scatter(s[:-1], s[1:], s=1.2, color=col, linewidths=0, alpha=0.6, rasterized=True)
-            m = res["mask"]; ax.plot(res["centres"][m], res["medians"][m], "-", color="k", lw=0.6)
-            lo, hi = s.min(), s.max(); ax.plot([lo, hi], [lo, hi], color="0.7", lw=0.5)
-            ax.set_title(f"{who}: {r.get('kind_y')} ({res['count']} extrema)\n(a, c) = ({r['a']:.3f}, {r['c']:.2f})", fontsize=7.5)
-            ax.set_xlabel("$s_n$"); ax.set_ylabel("$s_{n+1}$")
+            m = res["mask"]
+            ax.plot(res["centres"][m], res["medians"][m], "-", color="k", lw=0.6)
+            lo, hi = s.min(), s.max()
+            ax.plot([lo, hi], [lo, hi], color="0.7", lw=0.5)
+            ax.set_title(
+                f"{who}: {r.get('kind_y')} ({res['count']} extrema)\n(a, c) = ({r['a']:.3f}, {r['c']:.2f})",
+                fontsize=7.5,
+            )
+            ax.set_xlabel("$s_n$")
+            ax.set_ylabel("$s_{n+1}$")
             if r.get("kind_y") != kind:
                 print(f"note: {who} at ({a:g}, {c:g}) is {r.get('kind_y')}, not {kind}")
-    fig.tight_layout(); out = figure_dir(args.group)
+    fig.tight_layout()
+    out = figure_dir(args.group)
     for ext in ("png", "pdf"):
         fig.savefig(out / f"return_maps.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
-    plt.close(fig); print("saved", out / "return_maps.png")
+    plt.close(fig)
+    print("saved", out / "return_maps.png")
     return 0
 
 

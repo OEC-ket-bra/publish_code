@@ -12,9 +12,13 @@ class Windows:
     rollout_steps: int
     rollout_transient: int
     le_steps: int
-    max_extensions: int = 3    # further rollout windows an orbit is followed for while its tail cannot be read
+    max_extensions: int = 3  # further rollout windows an orbit is followed for while its tail cannot be read
 
     @staticmethod
     def from_config(cfg: dict) -> "Windows":
-        return Windows(rollout_steps=int(cfg["rollout_steps"]), rollout_transient=int(cfg["rollout_transient"]),
-                       le_steps=int(cfg["le_steps"]), max_extensions=int(cfg.get("max_extensions", 3)))
+        return Windows(
+            rollout_steps=int(cfg["rollout_steps"]),
+            rollout_transient=int(cfg["rollout_transient"]),
+            le_steps=int(cfg["le_steps"]),
+            max_extensions=int(cfg.get("max_extensions", 3)),
+        )

@@ -19,3 +19,11 @@ plot = ["matplotlib>=3.8", "Pillow>=10"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "E731", "E741"]  # the formatter keeps the code within 120 columns; prose and messages may run longer
