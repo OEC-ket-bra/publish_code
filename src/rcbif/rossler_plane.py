@@ -19,7 +19,9 @@ import numpy as np
 from rcbif import rossler_ac as R
 from rcbif import sweep
 from rcbif.classify import section
+from rcbif.closed_loop import Loop
 from rcbif.reference_map import ReferenceMap
+from rcbif.run_reservoir import even_rows, reach_of
 from rcbif.systems import Rossler, System, flow_map
 
 ETA = 0.01  # the persistence of an extremum, as a fraction of the sequence's range
@@ -98,7 +100,7 @@ def measure_truth_point(setup: R.Setup, a, c):
         return row, None, np.zeros(0)
     w, n = setup.warm, setup.rows
     train = u[w : w + n]
-    reach = R.reach_of(train)
+    reach = reach_of(train)
     ref = ReferenceMap(
         systems=[setup.system(a, c)],
         weights=[1.0],
@@ -110,7 +112,7 @@ def measure_truth_point(setup: R.Setup, a, c):
     out = sweep.measure_point(
         ref,
         1.0,
-        train[R.even_rows(n, setup.n_starts)],
+        even_rows(train, setup.n_starts),
         setup.windows,
         setup.th,
         setup.channel,
@@ -138,22 +140,20 @@ class Triangle:
             W.append(w_out)
             S.append(Sv[:n])
             T.append(Tv[:n])
-            reach.append(R.reach_of(Tv[:n]))
+            reach.append(reach_of(Tv[:n]))
             rows.append({"a": float(a), "c": float(c), "fit": fit, "reach": reach[-1], "readout": info})
         self.W = W
         self.S = np.vstack(S)
         self.T = np.vstack(T)
         self.reach = float(max(reach))
         self.vertex_rows = rows
-        self.starts = self.S[R.even_rows(self.S.shape[0], setup.n_starts)]
+        self.starts = even_rows(self.S, setup.n_starts)
         self._M = np.array([self.vertices[:, 0], self.vertices[:, 1], np.ones(3)])
 
     def weights(self, a, c):
         return np.linalg.solve(self._M, np.array([float(a), float(c), 1.0]))
 
     def loop(self, a, c):
-        from rcbif.mixing import Loop
-
         return Loop(
             self.res,
             self.W,
@@ -184,7 +184,7 @@ def measure_mixture_point(tri, a, c):
         setup.windows,
         setup.th,
         setup.channel,
-        target_equilibria=[q for q in R.equilibria(setup, a, c) if q is not None],
+        target_equilibria=list(setup.system(a, c).equilibria().values()),
         namer=R.namer(setup, a, c, tri.reach),
         keep_tails=1,
     )
@@ -213,9 +213,9 @@ class BatchRossler(System):
 
 
 def x_p2(a, c, b):
-    a = np.asarray(a, float)
-    c = np.asarray(c, float)
-    return (c - np.sqrt(c * c - 4.0 * a * b)) / 2.0
+    """The x of the target's inner equilibrium P2 at (a, c), where Barrio's section is taken (nan before the fold c^2 = 4ab)."""
+    eq = Rossler(a=a, b=b, c=c).equilibria()
+    return float(eq["inner"][0]) if "inner" in eq else np.nan
 
 
 def crossings_minus_y(series, xp):
@@ -337,7 +337,7 @@ def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_d
     sysm = BatchRossler(a, c, setup.b)
     states = np.array(starts, float).reshape(-1, 3)
     k = states.shape[0]
-    xp = x_p2(a, c, setup.b)
+    xp = [x_p2(ai, ci, setup.b) for ai, ci in zip(a, c)]
     xs = [[] for _ in range(k)]
     ys = [[] for _ in range(k)]
     dead = np.zeros(k, bool)
@@ -401,21 +401,13 @@ def section_row(xs, ys):
 
 
 # ------------------------------------------------------------------------------------------------- the bifurcation curves
-def equilibrium(a, c, which, b):
-    """P2 (inner, x = (c - sqrt(c^2 - 4ab)) / 2) or P1 (outer, + sign) of the target; None below the fold c^2 = 4ab."""
-    d = c * c - 4.0 * a * b
-    if d < 0:
-        return None
-    x = (c - np.sqrt(d)) / 2.0 if which == "P2" else (c + np.sqrt(d)) / 2.0
-    return np.array([x, -x / a, x / a])
-
-
 def pair_real_part(a, c, which, b):
     """The real part of the complex pair of the target's Jacobian at P1 / P2 (nan when the equilibrium or the pair does not exist)."""
-    p = equilibrium(a, c, which, b)
-    if p is None:
+    system = Rossler(a=float(a), b=float(b), c=float(c))
+    eq = system.equilibria().get({"P2": "inner", "P1": "outer"}[which])
+    if eq is None:
         return np.nan
-    ev = np.linalg.eigvals(Rossler(a=float(a), b=float(b), c=float(c)).jacobian(p))
+    ev = np.linalg.eigvals(system.jacobian(eq))
     cp = ev[np.abs(ev.imag) > 1e-12]
     return float(cp.real.max()) if cp.size else np.nan
 
@@ -470,7 +462,7 @@ def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
     left out of the events). When the fixed points within the box (two or more) are lost between one grid point and the next below, the
     fold is refined by ``bisections`` halvings of that interval (the last fixed points seeding Newton each time), and returned with the
     rows as the midpoint of the final interval, with the inner fixed point's complex-pair modulus at its last position; None otherwise."""
-    starts = tri.starts[np.linspace(0, tri.starts.shape[0] - 1, n_starts).astype(int)]
+    starts = even_rows(tri.starts, n_starts)
     lo, hi = tri.T.min(axis=0) - 0.1 * tri.reach, tri.T.max(axis=0) + 0.1 * tri.reach
 
     def at(c, prev):
@@ -479,7 +471,7 @@ def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
         nm = R.namer(tri.setup, a, c, tri.reach)
         seeds = [np.zeros(loop.size)] + list(starts) + [f["state"] for f in prev]
         seeds += [
-            np.clip(pinv @ np.asarray(q, float), -0.999, 0.999) for q in R.equilibria(tri.setup, a, c) if q is not None
+            np.clip(pinv @ np.asarray(q, float), -0.999, 0.999) for q in tri.setup.system(a, c).equilibria().values()
         ]
         fps = loop.fixed_points(seeds)
         out = []

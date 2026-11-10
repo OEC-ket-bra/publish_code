@@ -3,11 +3,12 @@ readers of the committed tables."""
 
 from __future__ import annotations
 
-import csv
 import json
 from pathlib import Path
 
 import numpy as np
+
+from rcbif.io import read_csv  # noqa: F401  (the tables' reader; the figure scripts take it from here)
 
 REPO = Path(__file__).resolve().parents[1]
 OUTPUTS = REPO / "outputs"
@@ -104,36 +105,6 @@ def band_legend(ax, keys, **kw):
         handles.append(Patch(facecolor=c, hatch=h, edgecolor="white" if h else c))
         names.append(FIXED_NAMES.get(k, k))
     return ax.legend(handles, names, **kw)
-
-
-def read_csv(path):
-    """The rows of a metrics table as dicts: numbers as floats, '|'-joined lists as arrays, 'True'/'False' as bools, '' as None."""
-    rows = []
-    with open(path, newline="", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            rows.append({k: _parse(v) for k, v in r.items()})
-    return rows
-
-
-def _parse(v):
-    if v is None or v == "":
-        return None
-    if v in ("True", "False"):
-        return v == "True"
-    if "|" in v:
-        parts = v.split("|")
-        return (
-            np.array([complex(x) for x in parts])
-            if any(x.endswith("j") for x in parts)
-            else np.array([float(x) for x in parts])
-        )
-    try:
-        return float(v)
-    except ValueError:
-        try:
-            return complex(v) if v.endswith("j") else v
-        except ValueError:
-            return v
 
 
 def read_json(path):

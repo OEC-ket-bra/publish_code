@@ -1,6 +1,6 @@
 """Nonlinear analysis of the closed loop: fixed points and Lyapunov exponents.
 
-All functions take a :class:`~rcbif.readout.ClosedLoop` and a gain ``eps``,
+All functions take a :class:`~rcbif.closed_loop.ClosedLoop` and a gain ``eps``,
 except :func:`lyapunov_spectrum`, which takes any map with the Map interface
 (the closed loop or the reference map) and is the one Lyapunov routine of the
 repository.
@@ -8,9 +8,12 @@ repository.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 
-from rcbif.readout import ClosedLoop
+if TYPE_CHECKING:  # for the annotations only: rcbif.closed_loop imports this module
+    from rcbif.closed_loop import ClosedLoop
 
 # ---------------------------------------------------------------------------
 # fixed points of the closed-loop map
@@ -129,7 +132,7 @@ def lyapunov_spectrum(
     """Benettin QR along the orbit of a map from ``state``: the leading ``count`` exponents.
 
     ``model`` is anything with the Map interface (``apply``, ``tangent``, ``dt``,
-    ``size``): the closed loop :class:`~rcbif.readout.ClosedLoop` or the reference
+    ``size``): the closed loop :class:`~rcbif.closed_loop.ClosedLoop` or the reference
     map :class:`~rcbif.reference_map.ReferenceMap`; the routine is the same for both,
     so the predictor's exponents and the target's are one measurement.
 

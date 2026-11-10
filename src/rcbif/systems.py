@@ -65,16 +65,16 @@ class Rossler(System):
         return np.array([[0.0, -1.0, -1.0], [1.0, self.a, 0.0], [z, 0.0, x - self.c]])
 
     def equilibria(self):
-        """(x, y, z) = (-a y, y, -y) with a y^2 + c y + b = 0: 'outer' (the minus root, |y| ~ c/a) and 'inner' (the plus root,
-        |y| ~ b/c, the one the attractor winds around); none before the saddle-node c^2 = 4ab. The sweeps seed Newton in this order."""
+        """(x, y, z) = (x, -x/a, x/a) with x^2 - c x + a b = 0: 'outer' (P1, the plus root, x ~ c) and 'inner' (P2, the minus root,
+        x ~ ab/c, the one the attractor winds around); none before the saddle-node c^2 = 4ab. The sweeps seed Newton in this order."""
         a, b, c = self.a, self.b, self.c
         disc = c * c - 4.0 * a * b
         if disc < 0:
             return {}
         out = {}
-        for name, sign in (("outer", -1.0), ("inner", 1.0)):
-            y = (-c + sign * np.sqrt(disc)) / (2.0 * a)
-            out[name] = np.array([-a * y, y, -y])
+        for name, sign in (("outer", 1.0), ("inner", -1.0)):
+            x = (c + sign * np.sqrt(disc)) / 2.0
+            out[name] = np.array([x, -x / a, x / a])
         return out
 
 

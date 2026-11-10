@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from rcbif.classify import Thresholds
-from rcbif.readout import drive_series, fit_readout
+from rcbif.run_reservoir import drive, fit
 from rcbif.systems import Rossler, integrate
 from rcbif.windows import Windows
 
@@ -62,21 +62,15 @@ class Setup:
         return Rossler(a=float(a), b=self.b, c=float(c))
 
 
-def equilibria(setup: Setup, a, c):
-    """(P1, P2): the outer and the inner equilibrium (None when the saddle-node c^2 = 4ab has not happened)."""
-    eq = setup.system(a, c).equilibria()
-    return (eq.get("outer"), eq.get("inner"))
-
-
 def namer(setup: Setup, a, c, reach):
     """Names a fixed point of a model of the point (a, c) by the target's equilibrium it stands for: 'P2' (inner), 'P1' (outer),
     or 'other' (farther than 5 % of the reach from both)."""
-    p1, p2 = equilibria(setup, a, c)
+    eq = setup.system(a, c).equilibria()  # none before the saddle-node c^2 = 4ab
 
     def name(readout, others):
         r = np.asarray(readout, float)
-        for nm, p in (("P2", p2), ("P1", p1)):
-            if p is not None and float(np.linalg.norm(r - p)) < 0.05 * reach:
+        for nm, key in (("P2", "inner"), ("P1", "outer")):
+            if key in eq and float(np.linalg.norm(r - eq[key])) < 0.05 * reach:
                 return nm
         return "other"
 
@@ -92,26 +86,16 @@ def record(setup: Setup, a, c):
     return u if np.all(np.isfinite(u)) and float(np.max(np.abs(u))) < 1e3 else None
 
 
-def reach_of(series):
-    """The largest per-coordinate extent of the training rows: the scale of the fitted attractor (the divergence rule's unit)."""
-    return float(np.max(np.ptp(series, axis=0)))
-
-
-def even_rows(n_rows, n):
-    return np.linspace(0, n_rows - 1, n).astype(int)
-
-
 def train_single(setup: Setup, res, u):
     """One readout from a record: teacher forcing from the zero state, the first ``warm`` rows wash it out, the next ``rows``
     (state, next sample) pairs are fitted by least squares. Returns W_out, the fit's NRMSE, the reservoir states of every row after
     the warm-up (training and check), the record's rows they predict, and what the least-squares solve kept
-    (:func:`rcbif.readout.fit_readout`)."""
+    (:func:`rcbif.run_reservoir.fit`)."""
     w, n = setup.warm, setup.rows
-    S = drive_series(res, u)[w:-1]
+    S = drive(res, u)[w:-1]
     T = u[w:]  # S[k] has seen u_0 .. u_{w+k-1} and predicts u_{w+k}
-    w_out, info = fit_readout(S[:n], T[:n], setup.ridge, setup.rcond)
-    fit = float(np.sqrt(np.mean((S[:n] @ w_out.T - T[:n]) ** 2) / np.mean(np.var(T[:n], axis=0))))
-    return w_out, fit, S, T, info
+    w_out, nrmse, _, _, info = fit([(S[:n], T[:n])], setup.ridge, setup.rcond)
+    return w_out, nrmse, S, T, info
 
 
 def measure_lambda1_gate(setup: Setup, a, c, total_tu=10000.0):

@@ -16,19 +16,15 @@ import numpy as np
 
 from rcbif import line, routes, single
 from rcbif import lorenz_x as L
-from rcbif.io import OutputDir
-from rcbif.reservoir import build_reservoir
+from rcbif.configuration_reservoir import build_reservoir
+from rcbif.io import OutputDir, make_grid
+from rcbif.run_reservoir import even_rows
 
 
 # ------------------------------------------------------------------------------------------------------------ the pieces
 def reservoir_from(cfg, seed=None):
     hp = cfg["rc"]["reservoir"] if seed is None else dict(cfg["rc"]["reservoir"], seed=int(seed))
     return build_reservoir(hp, n_inputs=1)
-
-
-def grid_from(cfg):
-    g = cfg["grid"]
-    return np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
 
 
 def _job_model(spec):
@@ -72,7 +68,7 @@ def _job_point(rho):
 
 def sweep_one(setup, res, W, rA, rB, truth, grid, detail, truth_step, truth_tu, workers, stop, detail_truth=True):
     """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
-    starts = line.training_starts(W["states"][rA], W["states"][rB], setup.n_starts)
+    starts = even_rows(np.vstack([W["states"][rA], W["states"][rB]]), setup.n_starts)  # over both models' training states
     reach = max(W["reach"][rA], W["reach"][rB])
     G = dict(
         setup=setup,
@@ -103,7 +99,7 @@ def _job_truth(spec):
 
 
 def readout_summary(info):
-    """The columns of a table that say what the least-squares solve kept (:func:`rcbif.readout.fit_readout`)."""
+    """The columns of a table that say what the least-squares solve kept (:func:`rcbif.run_reservoir.fit_readout`)."""
     info = info or {}
     return {f"readout_{k}": info.get(k) for k in ("rows", "rcond", "rank", "kept_min", "dropped_max", "w_out_max_abs")}
 
@@ -270,10 +266,10 @@ def save_orbits(path, rows):
 def run_pair(cfg, out: OutputDir, workers, smoke):
     rA, rB = (float(v) for v in cfg["pair"])
     setup = L.Setup.from_config(cfg)
-    grid = grid_from(cfg)
+    grid = make_grid(**cfg["grid"])
     truth_tu = float(setup.records["truth_tu"])
     if smoke:  # a short horizon for the target's exponents along the sweep (the single models keep theirs)
-        grid = np.round(np.arange(rA - 2.0, rB + 1.0 + 1e-9, 1.0), 6)
+        grid = make_grid(rA - 2.0, rB + 1.0, 1.0)
         truth_tu = 100.0
     gate = setup.lambda1_gate
     res = reservoir_from(cfg)
@@ -357,7 +353,8 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         ]
         print(
             f"  rho {r['rho']:6.2f}: {r['label']:12s} attractors {[(a['rank'], a['label'], a['started_from']) for a in r['attractors']]}  LE1 {les}"
-            f"  C+- {line.c_pm_of(setup, r['fixed_points'], r['rho'])}  diverged {r['n_diverged']}/{r['n_starts']}",
+            f"  C+- {[(f['eq'], round(f['x'], 3), f['stable']) for f in r['fixed_points'] if f['eq'] in ('C+', 'C-')]}"
+            f"  diverged {r['n_diverged']}/{r['n_starts']}",
             flush=True,
         )
     print(
@@ -487,11 +484,11 @@ def distribution(values):
 
 def run_seeds(cfg, out: OutputDir, workers, smoke):
     rA, rB = (float(v) for v in cfg["pair"])
-    grid = grid_from(cfg)
+    grid = make_grid(**cfg["grid"])
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:  # a short horizon for the target's exponents, everywhere
         seeds = seeds[:2]
-        grid = np.round(np.arange(rA - 2.0, rB + 1.0 + 1e-9, 1.0), 6)
+        grid = make_grid(rA - 2.0, rB + 1.0, 1.0)
         cfg = dict(cfg, rc=dict(cfg["rc"], records=dict(cfg["rc"]["records"], truth_tu=100.0)))
     setup = L.Setup.from_config(cfg)
     truth_tu = float(setup.records["truth_tu"])

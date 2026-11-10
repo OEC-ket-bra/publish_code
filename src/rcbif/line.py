@@ -23,16 +23,10 @@ import numpy as np
 
 from rcbif import lorenz_x as L
 from rcbif import sweep
-from rcbif.mixing import Loop
+from rcbif.closed_loop import Loop
 
 
-# ---------------------------------------------------------------------------------------------------- starts and the target
-def training_starts(states_a, states_b, n):
-    """``n`` reservoir states evenly spaced over the two models' training states (stacked): the rollout's training starts."""
-    S = np.vstack([np.asarray(states_a, float), np.asarray(states_b, float)])
-    return S[np.linspace(0, S.shape[0] - 1, n).astype(int)]
-
-
+# ------------------------------------------------------------------------------------------------------------- the target
 def truth_shape(setup: L.Setup, rho, total_tu=1000.0):
     """The target's |x| maxima over ``long_tail`` steps of the attractor at rho (after the transient) and its lambda_1
     (``total_tu``)."""
@@ -57,8 +51,7 @@ def truth_at(setup: L.Setup, rho, n=6000, lyap=True, total_tu=1000.0):
             "les": setup.true_lyapunov(rho, rec[-1], total_tu=total_tu) if lyap else None,
         }
     x = setup.trajectory(rho, setup.attractor_start, n)[:, 0]
-    J = setup.system(rho).jacobian
-    ev = np.linalg.eigvals(J(setup.c_pm(rho)[0])) if rho > 1.0 else np.linalg.eigvals(J(np.zeros(3)))
+    ev = np.linalg.eigvals(setup.system(rho).jacobian(setup.equilibria(rho)["C+"]))  # the origin at and below the pitchfork
     return {
         "x": x,
         "kind": "transient",
@@ -93,16 +86,6 @@ def fp_entry(f):
         "pair": [float(abs(mp[0])), float(abs(np.angle(mp[0])))] if mp.size else None,
         "mods": [float(v) for v in np.abs(mu)],
     }
-
-
-def c_pm_of(setup: L.Setup, fps, rho):
-    """The loop's fixed points that stand for C+ and C- (within 15 % of the target's x; the nearest when several): [(x, stable)]."""
-    out = []
-    for eq, e in zip(("C+", "C-"), setup.c_pm(rho)):
-        cand = [(f["x"], f["stable"]) for f in fps if f["eq"] == eq]
-        if cand:
-            out.append(min(cand, key=lambda v: abs(v[0] - e[0])))
-    return out
 
 
 def measure_point(
@@ -213,23 +196,15 @@ def measure_point(
 
 
 # ------------------------------------------------------------------------------------------------------------ the sweep
-def sweep_order(grid, rA):
-    """The grid split into the downward walk from rho_A (descending) and the upward walk above it (ascending)."""
-    g = np.asarray(grid, float)
-    return sorted(g[g <= rA + 1e-9], reverse=True), sorted(g[g > rA + 1e-9])
-
-
-def _nothing_bounded(row):
-    return row["n_attractors"] == 0 and row["n_diverged"] > 0 and row["n_saturated"] == 0
-
-
 def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
     """Measure ``point(rho)`` on the grid, walking away from the samples (down from rho_A, then up), ``batch`` points at a time
     through ``mapper`` (``map`` when None); a walk stops at the first grid point outside [rho_A, rho_B] where every orbit
     diverged (no bounded attractor left), and the points beyond it are dropped. Returns the rows sorted by rho."""
     mapper = map if mapper is None else mapper
     rows = {}
-    down, up = sweep_order(grid, rA)
+    g = np.asarray(grid, float)
+    down = sorted(g[g <= rA + 1e-9], reverse=True)  # from rho_A downwards
+    up = sorted(g[g > rA + 1e-9])  # above rho_A upwards
     for walk, outside in ((down, lambda r: r < rA - 1e-9), (up, lambda r: r > rB + 1e-9)):
         i = 0
         while i < len(walk):
@@ -238,7 +213,8 @@ def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
             halt = None
             for rho, row in zip(chunk, got):
                 rows[rho] = row
-                if stop and halt is None and outside(rho) and _nothing_bounded(row):
+                nothing_bounded = row["n_attractors"] == 0 and row["n_diverged"] > 0 and row["n_saturated"] == 0
+                if stop and halt is None and outside(rho) and nothing_bounded:
                     halt = rho
             if halt is not None:
                 for rho in chunk:
@@ -254,8 +230,7 @@ def track(setup: L.Setup, rows, eq):
     """(rho, |complex pair|, stable) of the loop's fixed point at C+ (or C-): the one nearest to the target's equilibrium at each rho."""
     out = []
     for r in rows:
-        cp, cm = setup.c_pm(r["rho"])
-        e = cp if eq == "C+" else cm
+        e = setup.equilibria(r["rho"])[eq]
         cand = [f for f in r["fixed_points"] if f["eq"] == eq and f["pair"]]
         if cand:
             f = min(cand, key=lambda f: abs(f["x"] - e[0]))

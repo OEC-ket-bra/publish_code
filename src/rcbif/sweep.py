@@ -1,7 +1,7 @@
 """The measurement at one point of a sweep: fixed points, coexisting attractors and their classification.
 
 The same procedure is applied to whichever model is being swept -- the closed loop of one readout at a feedback gain
-(:class:`~rcbif.readout.ClosedLoop`), the affine mixture of several closed-loop models (:class:`~rcbif.mixing.Loop`) or the
+(:class:`~rcbif.closed_loop.ClosedLoop`), the affine mixture of several closed-loop models (:class:`~rcbif.closed_loop.Loop`) or the
 target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the sweep variable handed in as ``eps`` is the gain for
 the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
 
@@ -51,8 +51,9 @@ from rcbif.classify import (
     section,
     section_groups,
 )
-from rcbif.mixing import Loop
+from rcbif.closed_loop import Loop
 from rcbif.reference_map import ReferenceMap
+from rcbif.run_reservoir import even_rows
 from rcbif.windows import Windows
 
 DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
@@ -302,8 +303,7 @@ def fixed_point_seeds(model, eps, training_starts, previous, target_equilibria, 
     seeds = [np.zeros(n)]
     if not _is_mixture(model) or model.single:
         seeds.append(analysis.linear_fixed_point_guess(model.cl if _is_mixture(model) else model, eps, w_cl=w_cl))
-    idx = np.linspace(0, training_starts.shape[0] - 1, min(4, training_starts.shape[0])).astype(int)
-    seeds += [training_starts[i] for i in idx]
+    seeds += list(even_rows(training_starts, min(4, training_starts.shape[0])))
     seeds += list(previous)
     pinv = np.linalg.pinv(model.w_out)
     seeds += [np.clip(pinv @ np.asarray(v, float), -0.999, 0.999) for v in target_equilibria]

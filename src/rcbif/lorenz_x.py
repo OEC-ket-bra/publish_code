@@ -94,20 +94,21 @@ class Setup:
     def system(self, rho):
         return Lorenz(sigma=self.sigma, rho=float(rho), beta=self.beta)
 
-    def c_pm(self, rho):
-        """(C+, C-) of the Lorenz system (both the origin when rho <= 1)."""
-        c = np.sqrt(self.beta * (rho - 1.0)) if rho > 1.0 else 0.0
-        return np.array([c, c, rho - 1.0]), np.array([-c, -c, rho - 1.0])
+    def equilibria(self, rho):
+        """C+, C- and the origin of the target at rho, in this order (:meth:`rcbif.systems.Lorenz.equilibria`); at and below the
+        pitchfork (rho <= 1), where C+- are born, they are taken at the origin."""
+        eq = self.system(rho).equilibria()
+        if "C+" not in eq:
+            eq["C+"] = eq["C-"] = eq["origin"]
+        return {"C+": eq["C+"], "C-": eq["C-"], "origin": eq["origin"]}
 
     def equilibrium_xs(self, rho):
         """The x coordinates of C+, C- and the origin: what a loop observing x alone can be seeded with."""
-        cp, cm = self.c_pm(rho)
-        return [float(cp[0]), float(cm[0]), 0.0]
+        return [float(e[0]) for e in self.equilibria(rho).values()]
 
     def eq_multipliers(self, rho, which="C+"):
         """e^{dt J} at an equilibrium: the multipliers of the time-dt map there."""
-        u = np.zeros(3) if which == "origin" else (self.c_pm(rho)[0] if which == "C+" else self.c_pm(rho)[1])
-        return np.exp(self.dt * np.linalg.eigvals(self.system(rho).jacobian(u)))
+        return np.exp(self.dt * np.linalg.eigvals(self.system(rho).jacobian(self.equilibria(rho)[which])))
 
     def trajectory(self, rho, ic, n, transient=0.0):
         """n samples dt apart of the orbit from ic after discarding ``transient`` time units."""
@@ -141,10 +142,10 @@ class Setup:
 
     def which_equilibrium(self, x, rho, tol_rel=0.05):
         """The equilibrium a physical x sits at: 'C+', 'C-', 'origin' or 'other' (x alone: C+- by x = +-sqrt(beta (rho - 1)))."""
-        cp, cm = self.c_pm(rho)
+        eq = self.equilibria(rho)
         x = float(np.atleast_1d(x)[0])
-        scale = max(1.0, abs(cp[0]), abs(cp[2]))
-        for name, e in (("C+", cp), ("C-", cm), ("origin", np.zeros(3))):
+        scale = max(1.0, abs(eq["C+"][0]), abs(eq["C+"][2]))
+        for name, e in eq.items():
             if abs(x - e[0]) < tol_rel * scale:
                 return name
         return "other"

@@ -11,7 +11,6 @@
 
 from __future__ import annotations
 
-import csv
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -20,8 +19,8 @@ import numpy as np
 
 from rcbif import rossler_ac as R
 from rcbif import rossler_plane as RP
-from rcbif.io import OUTPUTS, OutputDir
-from rcbif.reservoir import build_reservoir
+from rcbif.configuration_reservoir import build_reservoir
+from rcbif.io import OUTPUTS, OutputDir, make_grid, read_csv
 
 _T = {}  # the setup and, for the mixture, the triangle (reservoir and vertex models) of the current configuration, in each process
 
@@ -34,27 +33,6 @@ def _init(cfg):
     _T["setup"] = setup = R.Setup.from_config(cfg)
     if cfg["model"] == "mixture":
         _T["tri"] = RP.Triangle(setup, build_reservoir(cfg["rc"]["reservoir"], n_inputs=3), cfg["triangle"])
-
-
-def grid_points(g):
-    ga, gc = g["a"], g["c"]
-    return [
-        (round(float(a), 6), round(float(c), 6))
-        for a in np.arange(ga[0], ga[1] + 1e-9, ga[2])
-        for c in np.arange(gc[0], gc[1] + 1e-9, gc[2])
-    ]
-
-
-def path_points(p):
-    """Points along a segment from ``start`` to ``end`` (in (a, c)), ``n`` of them, and their parameter t in [0, 1]."""
-    A, B = np.asarray(p["start"], float), np.asarray(p["end"], float)
-    t = np.linspace(0.0, 1.0, int(p["n"]))
-    return [(round(float(A[0] + s * (B[0] - A[0])), 9), round(float(A[1] + s * (B[1] - A[1])), 9)) for s in t], t
-
-
-def csv_rows(path):
-    with open(path, newline="", encoding="utf-8") as fh:
-        yield from csv.DictReader(fh)
 
 
 def spectrum_rows(tri):
@@ -96,10 +74,12 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     (labels, exponents, the P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv
     (:func:`spectrum_rows`), and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point;
     the maxima also as metrics/maxima.csv on a path)."""
-    if "path" in cfg:
-        pts, ts = path_points(cfg["path"])
+    if "path" in cfg:  # n points from start to end in (a, c), and their parameter t in [0, 1]
+        A, B = np.asarray(cfg["path"]["start"], float), np.asarray(cfg["path"]["end"], float)
+        ts = np.linspace(0.0, 1.0, int(cfg["path"]["n"]))
+        pts = [(round(float(A[0] + s * (B[0] - A[0])), 9), round(float(A[1] + s * (B[1] - A[1])), 9)) for s in ts]
     else:
-        pts = grid_points(cfg["grid"])
+        pts = [(a, c) for a in make_grid(*cfg["grid"]["a"]).tolist() for c in make_grid(*cfg["grid"]["c"]).tolist()]
         ts = None
     if smoke:
         pts = pts[:: max(1, len(pts) // 12)][:12]
@@ -170,7 +150,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     maxima per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000
     dropped). With ``tail`` (steps) the orbit's last states go to raw/sections.npz too (tail_<index>; the animated line)."""
     src = OUTPUTS / cfg["of"]
-    rows = list(csv_rows(src / "metrics" / "plane.csv"))
+    rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
     model = cfg["model"]
     _init(cfg)
@@ -249,7 +229,7 @@ def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
     for every plane experiment in ``of``, the Hopf crossings of P2 and P1 read off its census."""
     res = RP.analytic_curves(float(cfg["data"]["b"]), c_range=tuple(cfg["c_range"]), dc=float(cfg["dc"]))
     for of in cfg["of"]:
-        rows = list(csv_rows(OUTPUTS / of / "metrics" / "plane.csv"))
+        rows = read_csv(OUTPUTS / of / "metrics" / "plane.csv")
         res[of] = {"hopf_P2": RP.census_crossings(rows, "P2"), "hopf_P1": RP.census_crossings(rows, "P1")}
         print(f"  {of}: census Hopf crossings P2 {len(res[of]['hopf_P2'])}, P1 {len(res[of]['hopf_P1'])}", flush=True)
     out.snapshot(cfg, {"of": cfg["of"]})
@@ -275,9 +255,8 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
     records nothing below the target's fold. Writes fixed_points.csv (one row per fixed point and grid point), events.csv /
     events.json (per column: the Hopf points of the inner fixed point, the fold refined by bisection, the lowest c with a fixed
     point; and where Hopf and fold meet)."""
-    ga, gc = cfg["grid"]["a"], cfg["grid"]["c"]
-    a_vals = [round(float(a), 6) for a in np.arange(ga[0], ga[1] + 1e-9, ga[2])]
-    c_vals = [round(float(c), 6) for c in np.arange(gc[0], gc[1] + 1e-9, gc[2])]
+    a_vals = make_grid(*cfg["grid"]["a"]).tolist()
+    c_vals = make_grid(*cfg["grid"]["c"]).tolist()
     if smoke:
         a_vals = a_vals[:: max(1, len(a_vals) // 4)][:4]
         c_vals = c_vals[:: max(1, len(c_vals) // 12)]

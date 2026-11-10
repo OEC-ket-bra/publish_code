@@ -5,13 +5,12 @@ attractor regime (rho above the target's end of chaos and the orbit from the att
   one-step fit; the in-sample valid prediction time (from the first training state, NRMSE > 0.5, in Lyapunov times of the
   target's lambda_1 at rho) and the out-of-sample one (50 starts in the check rows); the loop from the end of training with the
   windows: the reading (diverged / saturated / fixed point / the classifier on the x maxima) with the loop's Lyapunov spectrum;
-  the return map of the |x| maxima against the target's; sign changes and the range of |x|; the linear decoding of the hidden
-  (x, y, z); M = W_out Q; the moving eigenvalues; the loop's fixed points (Newton from the equilibrium seeds) and their
+  the return map of the |x| maxima against the target's; sign changes and the range of |x|; M = W_out Q; the moving eigenvalues; the loop's fixed points (Newton from the equilibrium seeds) and their
   multipliers.
 transient regime (otherwise): the transient starts (the mirror pair), warm-up + ``rows`` rows each, nothing discarded
   (training); the test starts (test). Checks: one-step fit; prediction of each test transient (warm-up by teacher forcing, then the loop):
   valid time and the equilibrium the loop ends on against the target's; the loop's fixed points at C+- and their multipliers
-  against e^{dt J(C+-)}; the reading of long loops from the training starts; the decoding; M; the moving eigenvalues.
+  against e^{dt J(C+-)}; the reading of long loops from the training starts; M; the moving eigenvalues.
 Whether the model reproduces its point: :func:`attractor_success` / :func:`transient_success` (the other checks are recorded).
 """
 
@@ -20,8 +19,8 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import lorenz_x as L
-from rcbif.mixing import Loop
-from rcbif.readout import drive_states, fit
+from rcbif.closed_loop import Loop
+from rcbif.run_reservoir import drive, fit, reach_of
 
 _TRUTH_LS = {}
 
@@ -31,16 +30,6 @@ def truth_ls_cached(setup: L.Setup, rho, u0, total_tu=1000.0):
     if key not in _TRUTH_LS:
         _TRUTH_LS[key] = setup.true_lyapunov(rho, u0, total_tu=total_tu)
     return _TRUTH_LS[key]
-
-
-def decode(states_train, hidden_train, states_test, hidden_test):
-    """Linear decoding of the hidden state (x, y, z) from the reservoir state: NRMSE per coordinate on the test rows."""
-    W, *_ = np.linalg.lstsq(states_train, hidden_train, rcond=None)
-    pred = states_test @ W
-    return [
-        float(np.sqrt(np.mean((pred[:, i] - hidden_test[:, i]) ** 2) / np.var(hidden_test[:, i])))
-        for i in range(hidden_test.shape[1])
-    ]
 
 
 def fixed_point_census(setup: L.Setup, loop, rho, extra_seeds=()):
@@ -94,7 +83,7 @@ def eval_attractor(setup: L.Setup, res, rho):
     warm, rows, check, tail_len = rec["warm_attractor"], rec["rows"], rec["check"], rec["long_tail"]
     traj = setup.attractor_record(rho, warm + rows + check + tail_len)
     x = traj[:, 0]
-    states = drive_states(res, x[: warm + rows + check])
+    states = drive(res, x[: warm + rows + check])
     w_out, fit_err, S, T, info = fit(
         [(states[warm : warm + rows], x[warm : warm + rows, None])], setup.ridge, setup.rcond
     )
@@ -102,7 +91,7 @@ def eval_attractor(setup: L.Setup, res, rho):
     lam = tls[0]
     lt = 1.0 / (max(lam, 1e-3) * setup.dt)
     th = setup.thresholds(lam)
-    reach = float(np.ptp(T))
+    reach = reach_of(T)
     centre = float(np.mean(T))
     loop = Loop(
         res, [w_out], dt=setup.dt, th=th, reach=reach, centre=centre, le_steps=windows.le_steps, listen_steps=warm
@@ -162,11 +151,6 @@ def eval_attractor(setup: L.Setup, res, rho):
         row.update(
             loop_sign_changes=None, loop_absx_range=None, tent_distance=float("nan"), tent_coverage=0.0, loop_xmax=[]
         )
-    tr = slice(warm, warm + rows)
-    te = slice(warm + rows, warm + rows + check)
-    row["decode_xyz"] = decode(
-        states[tr], traj[warm - 1 : warm + rows - 1], states[te], traj[warm + rows - 1 : warm + rows + check - 1]
-    )
     Mq = res.M(w_out)
     row["M"] = Mq.tolist()
     row["M_norm"] = float(np.linalg.norm(Mq))
@@ -205,17 +189,15 @@ def eval_transients(setup: L.Setup, res, rho):
     warm, rows, rows_test = rec["warm_transient"], rec["rows"], rec["rows_test"]
     ics_train = np.array(setup.transient_starts, float)
     ics_test = L.box_ics(int(setup.test_starts["n"]), seed=int(setup.test_starts["seed"]))
-    pairs, hid_tr, st_tr, starts = [], [], [], []
+    pairs, starts = [], []
     for ic in ics_train:
         traj = setup.trajectory(rho, ic, warm + rows)
         x = traj[:, 0]
-        st = drive_states(res, x)
+        st = drive(res, x)
         pairs.append((st[warm : warm + rows], x[warm : warm + rows, None]))
-        st_tr.append(st[warm : warm + rows])
-        hid_tr.append(traj[warm - 1 : warm + rows - 1])
         starts.append(st[warm])
     w_out, fit_err, S, T, info = fit(pairs, setup.ridge, setup.rcond)
-    reach = float(np.ptp(T))
+    reach = reach_of(T)
     centre = float(np.mean(T))
     loop = Loop(
         res,
@@ -229,14 +211,11 @@ def eval_transients(setup: L.Setup, res, rho):
     )
     var = float(np.var(T))
     var = var if var > 1e-12 else 1.0
-    tests, st_te, hid_te = [], [], []
+    tests = []
     for ic in ics_test:
         traj = setup.trajectory(rho, ic, warm + rows_test)
         x = traj[:, 0]
-        st = drive_states(res, x[:warm])  # teacher forcing for the warm-up only
-        st_full = drive_states(res, x)
-        st_te.append(st_full[warm : warm + rows_test])
-        hid_te.append(traj[warm - 1 : warm + rows_test - 1])
+        st = drive(res, x[:warm])  # teacher forcing for the warm-up only
         outs, Sf, esc = loop.rollout_escaping(st[warm][None, :], rows_test)
         o = outs[:, 0]
         e = np.sqrt((x[warm : warm + rows_test] - o) ** 2 / var)
@@ -289,7 +268,6 @@ def eval_transients(setup: L.Setup, res, rho):
         if cfp
         else [float("nan")] * 3
     )
-    row["decode_xyz"] = decode(np.vstack(st_tr), np.vstack(hid_tr), np.vstack(st_te), np.vstack(hid_te))
     Mq = res.M(w_out)
     row["M"] = Mq.tolist()
     row["M_norm"] = float(np.linalg.norm(Mq))

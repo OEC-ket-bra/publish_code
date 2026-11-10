@@ -41,9 +41,9 @@ scripts/plot_*.py, gif_*.py   the figures, from the committed metrics (and raw/ 
 scripts/check_gates.py        recomputes the two lambda_1 gates
 src/rcbif/
   systems.py        Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
-  reservoir.py      the reservoir from the hyperparameters of a config: A_0, slow-spectrum preshaping, the anchored or random input layer
-  readout.py        driving, the least-squares readout, the closed loop of one readout at a gain eps (ClosedLoop)
-  mixing.py         the affine combination of closed-loop models (Loop): rollouts, exponents, Newton, seeds
+  configuration_reservoir.py  the reservoir from the hyperparameters of a config: A_0, slow-spectrum preshaping, the anchored or random input layer
+  run_reservoir.py  driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
+  closed_loop.py    the trained reservoir on its own output: one readout at a gain eps (ClosedLoop), the affine combination of readouts (Loop)
   sweep.py          measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, the long-transient test)
   analysis.py       Newton fixed points, Jacobians, the one Benettin routine
   classify.py       the Poincare section at the maxima of one coordinate, the period counter, the orbit label
@@ -55,7 +55,7 @@ src/rcbif/
   lorenz_x.py       Fig. 3: the x-only conventions, the target's events and exponents
   single.py, line.py, routes.py   Fig. 3: single models, the line and its events, the route classes
   experiments/      what scripts/run.py runs: lorenz_full_observe.py (Fig. 1), rossler_full_observe.py (Fig. 2), lorenz_partial_observe.py (Fig. 3)
-  io.py             the configuration of a run (load_run), output directories, provenance (config snapshot, git commit and trees, environment)
+  io.py             the configuration of a run (load_run) and its grids, output directories and their tables, provenance (config snapshot, git commit and trees, environment)
 outputs/<group>/<run>/metrics/   committed: config_snapshot.json and the tables
 outputs/<group>/<run>/raw/       not tracked: reservoirs, readouts, orbits
 ```

@@ -4,10 +4,10 @@ events read off a sweep.
 * the target: the Lorenz system of data.json, rho the parameter, and its time-dt map (:mod:`rcbif.systems`);
 * the records: one orbit of the target from each start of rc.json, warm-up + rows samples each, nothing discarded;
 * the readout: one least-squares fit over the rows of all records, each driven from the zero state (rc.json: ridge, rcond);
-* method 1, the line: the models of two samples rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.mixing.Loop`), read at
+* method 1, the line: the models of two samples rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.closed_loop.Loop`), read at
   rho(s) = rho_A + s (rho_B - rho_A);
 * method 2, the gain: the model of one sample with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
-  (:class:`rcbif.readout.ClosedLoop` at gain eps);
+  (:class:`rcbif.closed_loop.ClosedLoop` at gain eps);
 * every point is read by :func:`rcbif.sweep.measure_point` with the settings of classifier.json, the target by the same procedure on
   its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from states of its records;
 * the fixed points are named by :func:`namer` (the geometric names, with one origin), for the model and the target alike;
@@ -24,9 +24,9 @@ import numpy as np
 
 from rcbif import sweep
 from rcbif.classify import Thresholds, fixed_point_class
-from rcbif.mixing import Loop
-from rcbif.readout import ClosedLoop, drive, fit_readout
+from rcbif.closed_loop import Loop
 from rcbif.reference_map import ReferenceMap
+from rcbif.run_reservoir import drive, even_rows, fit, reach_of
 from rcbif.systems import Lorenz, integrate
 from rcbif.windows import Windows
 
@@ -93,45 +93,13 @@ def records(setup: Setup, rho):
     ]
 
 
-def even_rows(n, k):
-    return np.linspace(0, n - 1, k).astype(int)
-
-
 def train(setup: Setup, res, rho):
     """The readout at rho: every record driven from the zero state, the first ``warm`` rows washing it out, one least-squares fit over
     the (state, next sample) pairs of all records. Returns W_out, the fit's NRMSE, the training states, the samples they predict and
-    what the least-squares solve kept (:func:`rcbif.readout.fit_readout`)."""
-    S, T = [], []
-    for u in records(setup, rho):
-        s, t = drive(res.W_in, res.A, res.b, u, setup.warm, setup.rows)
-        S.append(s)
-        T.append(t)
-    S, T = np.vstack(S), np.vstack(T)
-    w_out, info = fit_readout(S, T, setup.ridge, setup.rcond)
-    fit = float(np.sqrt(np.mean((S @ w_out.T - T) ** 2) / np.mean(np.var(T, axis=0))))
-    return w_out, fit, S, T, info
-
-
-def reach_of(T):
-    return float(np.max(np.ptp(T, axis=0)))
-
-
-def single_loop(setup: Setup, res, w_out, S, T):
-    """The closed loop of one readout at any gain eps (W_cl(eps) = A + eps W_in W_out)."""
-    return ClosedLoop(
-        w_res=res.A,
-        w_in=res.W_in,
-        bias=res.b,
-        w_out=np.asarray(w_out, float),
-        dt=setup.dt,
-        training_states=np.asarray(S, float),
-        training_series=np.asarray(T, float),
-    )
-
-
-def equilibria(setup: Setup, rho):
-    eq = setup.system(rho).equilibria()
-    return [v for v in eq.values()]
+    what the least-squares solve kept (:func:`rcbif.run_reservoir.fit`)."""
+    train_rows = slice(setup.warm, setup.warm + setup.rows)
+    pairs = [(drive(res, u)[train_rows], u[train_rows]) for u in records(setup, rho)]
+    return fit(pairs, setup.ridge, setup.rcond)
 
 
 def namer(reach, origin_fraction=0.02, same=1e-3):
@@ -153,11 +121,10 @@ def namer(reach, origin_fraction=0.02, same=1e-3):
 
 def measure_gain(setup: Setup, loop, eps, previous=()):
     """The model of one sample at feedback gain eps, read by the one procedure from ``n_starts`` of its training states."""
-    S = loop.training_states
     out = sweep.measure_point(
         loop,
         float(eps),
-        S[even_rows(S.shape[0], setup.n_starts)],
+        even_rows(loop.training_states, setup.n_starts),
         setup.windows,
         setup.th,
         setup.channel,
@@ -171,8 +138,10 @@ def measure_gain(setup: Setup, loop, eps, previous=()):
     return out
 
 
-def mixture(setup: Setup, res, WA, WB, s, reach, T):
-    return Loop(
+def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previous=()):
+    """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two)."""
+    s = (rho - rA) / (rB - rA)
+    loop = Loop(
         res,
         [WA, WB],
         [1.0 - s, s],
@@ -182,12 +151,6 @@ def mixture(setup: Setup, res, WA, WB, s, reach, T):
         le_steps=setup.windows.le_steps,
         training_series=T,
     )
-
-
-def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previous=()):
-    """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two)."""
-    s = (rho - rA) / (rB - rA)
-    loop = mixture(setup, res, WA, WB, s, reach, T)
     out = sweep.measure_point(
         loop,
         1.0,
@@ -196,7 +159,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previ
         setup.th,
         setup.channel,
         previous_fixed_points=previous,
-        target_equilibria=equilibria(setup, rho),
+        target_equilibria=list(setup.system(rho).equilibria().values()),
         keep_tails=1,
         separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,
@@ -221,7 +184,7 @@ def measure_truth(setup: Setup, rho):
     out = sweep.measure_point(
         ref,
         1.0,
-        U[even_rows(U.shape[0], setup.n_starts)],
+        even_rows(U, setup.n_starts),
         setup.windows,
         setup.th,
         setup.channel,

@@ -16,8 +16,10 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from rcbif import lorenz_full as LF
-from rcbif.io import OUTPUTS, OutputDir
-from rcbif.reservoir import build_reservoir
+from rcbif.closed_loop import ClosedLoop
+from rcbif.configuration_reservoir import build_reservoir
+from rcbif.io import OUTPUTS, OutputDir, make_grid
+from rcbif.run_reservoir import even_rows, reach_of
 
 _F = {}  # the reservoir and the samples' models of the current configuration, in each process
 
@@ -50,7 +52,7 @@ def _job_full(spec):
     elif cfg["method"] == "gain":
         res = _F["res"]
         W, _, S, T, _ = _F["models"][float(cfg["samples"][0])]
-        loop = LF.single_loop(setup, res, W, S, T)
+        loop = ClosedLoop(w_res=res.A, w_in=res.W_in, bias=res.b, w_out=W, dt=setup.dt, training_states=S, training_series=T)
         out = LF.measure_gain(setup, loop, x)
         me = res.moving_eigs(x * W)
     else:
@@ -68,8 +70,8 @@ def _job_full(spec):
             rA,
             rB,
             x,
-            S[LF.even_rows(S.shape[0], setup.n_starts)],
-            max(LF.reach_of(TA), LF.reach_of(TB)),
+            even_rows(S, setup.n_starts),
+            max(reach_of(TA), reach_of(TB)),
             T,
         )
         s_ = (x - rA) / (rB - rA)
@@ -89,8 +91,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     moves them all, the closed loop's eigenvalues at each sample's model, flagged outside the disc of A_0 -- root_locus.csv then
     holds, at every point, the eigenvalues outside that disc, and events.json their fewest and most) and records.csv (the records
     of the samples, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
-    g = cfg["grid"]
-    xs = np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
+    xs = make_grid(**cfg["grid"])
     if smoke:
         xs = xs[:: max(1, len(xs) // 10)][:10]
     _init_full(cfg)
@@ -106,7 +107,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     if not truth:
         res = _F["res"]
         checks = {
-            f"{rho:g}": {"fit": m[1], "reach": LF.reach_of(m[3]), "readout": m[4]} for rho, m in _F["models"].items()
+            f"{rho:g}": {"fit": m[1], "reach": reach_of(m[3]), "readout": m[4]} for rho, m in _F["models"].items()
         }
         extra.update(reservoir=res.hp, checks=checks)
     out.snapshot(cfg, extra)

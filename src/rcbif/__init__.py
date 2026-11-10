@@ -1,10 +1,11 @@
 """rcbif -- bifurcation prediction by reservoir computing: the experiments behind the paper.
 
 systems          Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853) behind every series
-reservoir        the reservoir from its hyperparameters: A_0 (random matrix or Erdos-Renyi), slow-spectrum preshaping, the
-                 anchored or random input layer (build_reservoir, Reservoir)
-readout          driving, the least-squares readout, the closed loop of one readout at a feedback gain (ClosedLoop)
-mixing           the affine combination of closed-loop models (Loop): the line and the plane between samples
+configuration_reservoir  the reservoir from its hyperparameters: A_0 (random matrix or Erdos-Renyi), slow-spectrum preshaping,
+                 the anchored or random input layer (build_reservoir, Reservoir)
+run_reservoir    driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
+closed_loop      the trained reservoir on its own output: one readout at a feedback gain (ClosedLoop), the affine combination of
+                 readouts (Loop): the line and the plane between samples
 sweep            measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, long transients)
 analysis         Newton fixed points, Jacobians, the one Benettin routine for Lyapunov exponents
 classify         the Poincare section at the maxima of one coordinate, the period counter, the orbit label
@@ -18,7 +19,7 @@ single           Fig. 3: one single model at one rho (training, prediction check
 line             Fig. 3: the mixture of two models along rho(s): the measurement per grid point, the sweep, the events
 routes           Fig. 3: the route of a mixture along decreasing rho(s) and its class
 experiments      what scripts/run.py runs, one module per group of configurations
-io               configurations, output directories, provenance
+io               configurations and their grids, output directories and their tables, provenance
 """
 
 __version__ = "0.1.0"

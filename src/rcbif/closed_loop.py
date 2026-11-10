@@ -1,20 +1,96 @@
-"""The closed loop of several readouts combined as MODELS (Method 1 of the paper, after Bagarinao's predictor functions):
+"""The closed loop: the trained reservoir run on its own output.
 
-    s' = sum_k w_k tanh((A + W_in W_k) s + b),    sum_k w_k = 1,    observation  sum_k w_k W_k s.
+The loop is linear in the output, so one readout at feedback gain eps is the map
 
-One readout is the ordinary closed loop; two readouts with weights (1 - s, s) are the line between two samples, three with
-barycentric weights a plane. :class:`Loop` has the Map interface (``apply``, ``tangent``, ``dt``, ``size``) of
-:func:`rcbif.analysis.lyapunov_spectrum`, so the same Lyapunov routine serves the single model and the mixture, and it carries
-the divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target),
+    s -> tanh( W_cl(eps) s + b ),        W_cl(eps) = A + eps W_in W_out,
+
+on the reservoir state (:class:`ClosedLoop`; eps = 1 is the ordinary closed loop, the gain experiment of Fig. 1 varies eps). Several
+readouts combined as MODELS (Method 1 of the paper, after Bagarinao's predictor functions) are
+
+    s' = sum_k w_k tanh((A + W_in W_k) s + b),    sum_k w_k = 1,    observation  sum_k w_k W_k s
+
+(:class:`Loop`): one readout is the ordinary closed loop; two readouts with weights (1 - s, s) are the line between two samples, three
+with barycentric weights a plane. Both have the Map interface (``apply``, ``tangent``, ``dt``, ``size``) of
+:func:`rcbif.analysis.lyapunov_spectrum`, so the same Lyapunov routine serves the single model and the mixture. :class:`Loop` also
+carries the divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target),
 batched rollouts, Newton for the fixed points of the mixed map, and the seeds Newton starts from.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from rcbif import analysis
-from rcbif.readout import ClosedLoop
+from rcbif.run_reservoir import reach_of
+
+
+@dataclass
+class ClosedLoop:
+    """The closed loop of one readout at feedback gain eps: s -> tanh((A + eps W_in W_out) s + b). ``training_states`` are the
+    design rows the readout was fitted on, ``training_series`` the samples they predict (the classifier's scale)."""
+
+    w_res: np.ndarray
+    w_in: np.ndarray
+    bias: np.ndarray
+    w_out: np.ndarray
+    dt: float  # sampling interval of the training data (time units per step)
+    training_states: np.ndarray
+    training_series: np.ndarray
+
+    @property
+    def size(self) -> int:
+        return self.w_res.shape[0]
+
+    @property
+    def reach(self) -> float:
+        """The largest per-coordinate extent of the training data: the scale of the fitted attractor."""
+        return reach_of(self.training_series)
+
+    def matrix(self, eps: float) -> np.ndarray:
+        """W_cl(eps) = A + eps W_in W_out."""
+        return self.w_res + float(eps) * (self.w_in @ self.w_out)
+
+    def readout(self, states: np.ndarray) -> np.ndarray:
+        return np.asarray(states) @ self.w_out.T
+
+    # -- the Map interface shared with rcbif.reference_map.ReferenceMap and Loop
+    def apply(self, states: np.ndarray, eps: float, w_cl: np.ndarray | None = None) -> np.ndarray:
+        """One step of the closed loop, s -> tanh(W_cl(eps) s + b), for a state or a stack of states."""
+        w_cl = self.matrix(eps) if w_cl is None else w_cl
+        return np.tanh(np.asarray(states, float) @ w_cl.T + self.bias)
+
+    def tangent(
+        self, state: np.ndarray, frame: np.ndarray, eps: float, w_cl: np.ndarray | None = None
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """(next state, Jacobian at ``state`` applied to ``frame``): the tangent step of the closed loop."""
+        w_cl = self.matrix(eps) if w_cl is None else w_cl
+        applied = np.tanh(w_cl @ np.asarray(state, float) + self.bias)
+        return applied, (1.0 - applied**2)[:, None] * (w_cl @ np.asarray(frame, float))
+
+    def rollout(self, eps: float, starts: np.ndarray, steps: int) -> dict:
+        """Iterate the closed loop from a stack of reservoir states.
+
+        Returns ``observations`` (steps x n_starts x d): the readout of the state *before* each update, so ``observations[0]``
+        reads out ``starts``; ``final_states``; and ``diverged_at`` (-1 when every state stayed finite).
+        """
+        w_cl_t = np.ascontiguousarray(self.matrix(eps).T)
+        w_out_t = np.ascontiguousarray(self.w_out.T)
+        states = np.array(starts, float, copy=True)
+        if states.ndim == 1:
+            states = states[None, :]
+        observations = np.empty((steps, states.shape[0], self.w_out.shape[0]))
+        diverged_at = -1
+        with np.errstate(over="ignore", invalid="ignore"):
+            for t in range(steps):
+                observations[t] = states @ w_out_t
+                states = np.tanh(states @ w_cl_t + self.bias)
+                if not np.all(np.isfinite(states)):
+                    diverged_at = t
+                    observations = observations[: t + 1]
+                    break
+        return {"observations": observations, "final_states": states, "diverged_at": diverged_at}
 
 
 class Loop:
@@ -108,7 +184,7 @@ class Loop:
         return ~np.isfinite(x) | (np.abs(x - self.centre) > self.th.runaway * self.reach)
 
     def rollout(self, eps, starts, steps):
-        """The contract of :meth:`rcbif.readout.ClosedLoop.rollout` (``eps`` ignored): ``observations`` (steps x n_starts x d) =
+        """The contract of :meth:`ClosedLoop.rollout` (``eps`` ignored): ``observations`` (steps x n_starts x d) =
         the readout of the state before each update, ``final_states``, ``diverged_at`` (-1 when every state stayed finite)."""
         S = np.array(starts, float, copy=True)
         if S.ndim == 1:

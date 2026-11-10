@@ -1,4 +1,4 @@
-"""Configuration files, output directories, and provenance (config snapshot + git commit)."""
+"""Configuration files and their grids, output directories and their tables, and provenance (config snapshot + git commit)."""
 
 from __future__ import annotations
 
@@ -43,6 +43,11 @@ def load_group(directory: str | Path, rc_file: str | None = "rc.json") -> dict:
         cfg["rc"] = json.loads((d / rc_file).read_text(encoding="utf-8"))
     cfg["classifier"] = json.loads((d / "classifier.json").read_text(encoding="utf-8"))
     return cfg
+
+
+def make_grid(lo, hi, step):
+    """The grid of a configuration: lo, lo + step, ... up to hi (included), rounded to 6 decimals."""
+    return np.round(np.arange(lo, hi + 1e-9, step), 6)
 
 
 def environment() -> dict:
@@ -166,6 +171,13 @@ class OutputDir:
         return self.write_json("config_snapshot.json", payload)
 
 
+def read_csv(path) -> list[dict]:
+    """The rows of a table written by :meth:`OutputDir.write_csv`, as dicts: numbers as floats, '|'-joined lists as arrays,
+    'True' / 'False' as bools, '' as None."""
+    with open(path, newline="", encoding="utf-8") as fh:
+        return [{k: _parse(v) for k, v in r.items()} for r in csv.DictReader(fh)]
+
+
 def _cell(v):
     if v is None:
         return ""
@@ -178,6 +190,28 @@ def _cell(v):
     if isinstance(v, complex):
         return f"{v.real:.10g}{v.imag:+.10g}j"
     return v
+
+
+def _parse(v):
+    """A cell of :func:`_cell` read back."""
+    if v is None or v == "":
+        return None
+    if v in ("True", "False"):
+        return v == "True"
+    if "|" in v:
+        parts = v.split("|")
+        return (
+            np.array([complex(x) for x in parts])
+            if any(x.endswith("j") for x in parts)
+            else np.array([float(x) for x in parts])
+        )
+    try:
+        return float(v)
+    except ValueError:
+        try:
+            return complex(v) if v.endswith("j") else v
+        except ValueError:
+            return v
 
 
 def _jsonable(v):
