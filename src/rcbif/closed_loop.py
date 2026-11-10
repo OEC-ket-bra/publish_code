@@ -17,9 +17,11 @@ divergence rule of the sweeps (an output farther than ``runaway`` reaches from t
 batched rollouts, Newton for the fixed points of the mixed map, and the seeds Newton starts from.
 
 Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` shares: ``apply`` (one step), ``tangent``
-(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``matrix``, ``size``, ``dt`` and ``reach``; a
-mixture ignores the ``eps`` and ``w_cl`` these take. So :func:`rcbif.analysis.lyapunov_spectrum` is one routine for the
-single model, the mixture and the target; :func:`rcbif.sweep.measure_point` branches on the class where they differ.
+(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``matrix`` (the closed-loop matrix W_cl, handed
+back to ``apply`` / ``tangent``; None where no one matrix gives the map: a mixture of two or more readouts, the target),
+``size``, ``dt`` and ``reach``; a mixture ignores the ``eps`` and ``w_cl`` these take. So
+:func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target;
+:func:`rcbif.sweep.measure_point` branches on the class where they differ.
 """
 
 from __future__ import annotations
@@ -124,11 +126,11 @@ class CloopMix:
         if len(w) != len(w_outs) or abs(float(np.sum(w)) - 1.0) > 1e-12:
             raise ValueError("one weight per readout, summing to 1")
         self.res = res
-        self.w_out = sum(wk * Wk for wk, Wk in zip(w, w_outs))
-        self.ws = w
-        self.Ws = [res.A + res.W_in @ Wk for Wk in w_outs] if len(w_outs) > 1 else [res.A + res.W_in @ self.w_out]
-        self.WsT = [np.ascontiguousarray(W.T) for W in self.Ws]
-        self.w_outT = np.ascontiguousarray(self.w_out.T)
+        self.weights = w
+        self.w_out = sum(wk * Wk for wk, Wk in zip(w, w_outs))  # the observation: the mixed readout
+        self.w_cls = [res.A + res.W_in @ Wk for Wk in w_outs]  # each model's closed-loop matrix A + W_in W_k
+        self.w_cls_t = [np.ascontiguousarray(W.T) for W in self.w_cls]  # transposed, for a stack of states in rows
+        self.w_out_t = np.ascontiguousarray(self.w_out.T)
         self.b = res.b
         self.dt = float(dt)
         self.size = res.n
@@ -154,14 +156,14 @@ class CloopMix:
 
     @property
     def single(self):
-        return len(self.Ws) == 1
+        return len(self.w_cls) == 1
 
     # -- the Map interface (the module docstring) and batched helpers
     def apply(self, states, eps=1.0, w_cl=None):
         S = np.asarray(states, float)
-        out = self.ws[0] * np.tanh(S @ self.WsT[0] + self.b)
-        for k in range(1, len(self.Ws)):
-            out = out + self.ws[k] * np.tanh(S @ self.WsT[k] + self.b)
+        out = self.weights[0] * np.tanh(S @ self.w_cls_t[0] + self.b)
+        for k in range(1, len(self.w_cls)):
+            out = out + self.weights[k] * np.tanh(S @ self.w_cls_t[k] + self.b)
         return out
 
     def tangent(self, state, frame, eps=1.0, w_cl=None):
@@ -169,19 +171,18 @@ class CloopMix:
         F = np.asarray(frame, float)
         new = np.zeros_like(s)
         JF = np.zeros_like(F)
-        for wk, W in zip(self.ws, self.Ws):
+        for wk, W in zip(self.weights, self.w_cls):
             th = np.tanh(W @ s + self.b)
             new += wk * th
             JF += wk * ((1.0 - th**2)[:, None] * (W @ F))
         return new, JF
 
     def matrix(self, eps=1.0):
-        if not self.single:
-            raise ValueError("a mixture has no single closed-loop matrix")
-        return self.Ws[0]
+        """The closed-loop matrix of one readout; None for a mixture of two or more (no one matrix gives the map)."""
+        return self.w_cls[0] if self.single else None
 
     def readout(self, S):
-        return np.asarray(S, float) @ self.w_outT
+        return np.asarray(S, float) @ self.w_out_t
 
     def jacobian(self, s):
         return self.tangent(s, np.eye(self.res.n))[1]
@@ -201,7 +202,7 @@ class CloopMix:
         diverged_at = -1
         with np.errstate(over="ignore", invalid="ignore"):
             for t in range(steps):
-                obs[t] = S @ self.w_outT
+                obs[t] = S @ self.w_out_t
                 S = self.apply(S)
                 if not np.all(np.isfinite(S)):
                     diverged_at = t
@@ -235,7 +236,7 @@ class CloopMix:
         keep = []
         with np.errstate(all="ignore"):
             for k in range(steps):
-                o = (S @ self.w_outT)[:, 0]
+                o = (S @ self.w_out_t)[:, 0]
                 bad = self.escaped(o)
                 if bad.any():
                     esc |= bad
@@ -246,12 +247,10 @@ class CloopMix:
         return (np.array(keep) if keep else np.zeros((0, m))), S, esc
 
     def lyapunov(self, s0, steps=None, count=3):
-        """The Benettin routine along the loop's own orbit from s0 (per time unit; nan if the orbit escapes). The routine asks the
-        model for its matrix only to hand it back to apply / tangent, which ignore it here, so a mixture passes Ws[0] to keep the
-        same code path (the mixed map's own tangent is used either way)."""
+        """The Benettin routine along the loop's own orbit from s0 (per time unit; nan if the orbit escapes)."""
         steps = self.le_steps if steps is None else int(steps)
-        le = analysis.lyapunov_spectrum(self, 1.0, np.asarray(s0, float), count=count, steps=steps, w_cl=self.Ws[0])
-        if not le["valid"] or self.escaped(float((np.asarray(le["end_state"]) @ self.w_outT)[0])):
+        le = analysis.lyapunov_spectrum(self, 1.0, np.asarray(s0, float), count=count, steps=steps)
+        if not le["valid"] or self.escaped(float((np.asarray(le["end_state"]) @ self.w_out_t)[0])):
             return [float("nan")] * count
         return [float(v) for v in le["per_time"]]
 
@@ -259,7 +258,7 @@ class CloopMix:
     def newton(self, s0, tol=1e-12):
         """A fixed point from s0: the damped Newton of :mod:`rcbif.analysis` for one matrix, the same iteration on the mixed map otherwise."""
         if self.single:
-            fp = analysis.fixed_point(self.cl, 1.0, s0, w_cl=self.Ws[0], tol=tol)
+            fp = analysis.fixed_point(self.cl, 1.0, s0, w_cl=self.w_cls[0], tol=tol)
             return fp["state"], bool(fp["converged"]), float(fp["residual"])
         s = np.asarray(s0, float).copy()
         I = np.eye(self.res.n)
@@ -304,7 +303,7 @@ class CloopMix:
             found.append(
                 {
                     "state": s,
-                    "x": float((s @ self.w_outT)[0]),
+                    "x": float((s @ self.w_out_t)[0]),
                     "multipliers": mu,
                     "stable": bool(np.max(np.abs(mu)) < 1.0),
                     "saturation": analysis.state_saturation(s),
@@ -329,7 +328,7 @@ class CloopMix:
         observed equilibrium value in ``xs``."""
         out = [np.zeros(self.res.n)]
         if self.single:
-            out.append(analysis.linear_fixed_point_guess(self.cl, 1.0, w_cl=self.Ws[0]))
+            out.append(analysis.linear_fixed_point_guess(self.cl, 1.0, w_cl=self.w_cls[0]))
         for x in xs:
             out += [self.listen_seed(x), self.pinv_seed(x)]
         return out

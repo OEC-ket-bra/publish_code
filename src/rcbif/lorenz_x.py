@@ -215,7 +215,7 @@ def label_tail(loop, tail, final_state, channel, exponents=None):
         s, ok, _ = loop.newton(final_state)
         if ok:
             mu = loop.multipliers(s)
-            x_fp = float((s @ loop.w_outT)[0])
+            x_fp = float((s @ loop.w_out_t)[0])
             if np.max(np.abs(mu)) < 1.0 and abs(x_fp - tail[-1]) <= amplitude:
                 return {"label": "fixed point", "settling": True, "decay": decay}
     lam = loop.lyapunov(final_state) if exponents is None else list(exponents)
@@ -253,7 +253,7 @@ def vpt_starts(loop, states, truth, starts, max_steps, lt_steps):
     n = int(min(max_steps, truth.size - np.max(starts)))
     with np.errstate(all="ignore"):
         for k in range(n):
-            o = (S @ loop.w_outT)[:, 0]
+            o = (S @ loop.w_out_t)[:, 0]
             e = np.sqrt((truth[starts + k] - o) ** 2 / var)
             bad = act & ~(e <= 0.5)
             h[bad] = (k + 1) / lt_steps

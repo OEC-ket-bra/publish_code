@@ -77,13 +77,6 @@ def _is_mixture(model) -> bool:
     return isinstance(model, CloopMix)
 
 
-def _matrix(model, eps):
-    """The matrix handed to the analysis routines (a mixture has none: its apply / tangent ignore it)."""
-    if _is_mixture(model):
-        return model.Ws[0]
-    return model.matrix(eps)
-
-
 def _fixed_points(model, eps, seeds, w_cl):
     if _is_reference(model):
         return model.fixed_points(eps, seeds)
@@ -352,7 +345,7 @@ def measure_point(
     dropped; where its orbits land is counted instead.
     """
     reach = model.reach
-    w_cl = _matrix(model, eps)
+    w_cl = model.matrix(eps)  # handed to the analysis routines; None for a mixture of two or more and the target
     seeds = fixed_point_seeds(model, eps, starts, previous_fixed_points, target_equilibria, w_cl)
     fps = _fixed_points(model, eps, seeds, w_cl)
     _name_fixed_points(fps, reach, namer)
