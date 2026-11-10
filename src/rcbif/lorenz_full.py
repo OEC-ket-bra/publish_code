@@ -11,6 +11,8 @@ events read off a sweep.
 * every point is read by :func:`rcbif.sweep.measure_point` with the settings of classifier.json, the target by the same procedure on
   its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from states of its records;
 * the fixed points are named by :func:`namer` (the geometric names, with one origin), for the model and the target alike;
+* Sparrow's separatrix method (:func:`separatrix_branches`): the two branches of the origin's unstable manifold followed at every
+  point, a rollout apart from the classification;
 * the events of a sweep (:func:`full_events`): where the origin is stable and how it loses stability (:func:`origin_losses`, the
   pitchfork), the Hopf points of C+ and C-, where the rank-1 label first becomes chaotic and first leaves the target, and the flips
   of the side the origin's unstable branch is captured on (the homoclinic explosion).
@@ -23,7 +25,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from rcbif import analysis, sweep
-from rcbif.classify import Thresholds, fixed_point_class
+from rcbif.classify import Thresholds, fixed_point_class, section
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import drive, even_rows, fit, reach_of
@@ -119,6 +121,113 @@ def namer(reach, origin_fraction=0.02, same=1e-3):
     return name
 
 
+# ------------------------------------------------------------------------------------------------------ the separatrix
+SEPARATRIX_CAPTURE = 0.25  # of the distance between the mirror pair: nearer than this, and staying, is capture
+SEPARATRIX_EXIT = 1.0  # readout units: the clock of tau_exit starts when the branch is this far from the origin
+
+
+def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: dict) -> list[dict]:
+    """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
+
+    The two orbits that leave the origin along its leading unstable direction, at ``+-delta``, are followed for
+    ``horizon_time_units`` and read: the side of the first maximum of the section channel, the number of times the side
+    changes afterwards, and whether the orbit is finally captured by one of the mirror pair and on which side (the gain
+    where that side flips is the homoclinic explosion). The method applies only where the model's own mirror pair C+-
+    is there and both of it stable: elsewhere there is no side to be captured on (above the Hopf of C+- the branches
+    wander on the chaotic set), and the two rows say ``applies`` False and nothing more. ``fps`` is the census of the point
+    (:func:`rcbif.sweep.measure_point`), ``cfg`` the classifier's ``separatrix`` entry. A branch is captured when it
+    stays within ``SEPARATRIX_CAPTURE`` of the pair's distance from one of the pair for the whole last block
+    (``block_time_units``); one that merely ends near it is not (in the bistable window, an orbit on the coexisting
+    chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
+    when the origin is absent or still stable.
+    """
+    lo, hi = cfg.get("eps", (-np.inf, np.inf))
+    if not (float(lo) <= eps <= float(hi)):
+        return []
+    origin = next((f for f in fps if f["class"] == "origin"), None)
+    if origin is None:
+        return []
+    dirs = sweep.unstable_directions(model, eps, origin["state"], model.matrix(eps), limit=1)
+    if not dirs:
+        return []
+    pair = [f for f in fps if f["class"] == "mirror pair"]
+    if len(pair) < 2 or not all(f["stable"] for f in pair):  # outside the method's domain: no stable side to land on
+        return [{"eps": eps, "branch": branch, "applies": False} for branch in "+-"]
+    delta = float(cfg.get("delta", 1e-8))
+    exit_radius = float(cfg.get("exit_radius", SEPARATRIX_EXIT))
+    dt = float(model.dt)
+    steps = int(round(float(cfg.get("horizon_time_units", 500.0)) / dt))
+    block = max(1, int(round(float(cfg.get("block_time_units", 25.0)) / dt)))
+    mirror = np.array([f["readout"] for f in pair], float)
+    radius0 = SEPARATRIX_CAPTURE * float(np.linalg.norm(mirror[0] - mirror[1]))
+    starts = np.stack([origin["state"] + delta * dirs[0], origin["state"] - delta * dirs[0]])
+    chunks, state, done = [], starts, 0
+    while done < steps:
+        k = min(block, steps - done)
+        res = model.rollout(eps, state, k)
+        chunk = np.asarray(res["observations"])
+        chunks.append(chunk)
+        state = np.asarray(res["final_states"])
+        done += k
+        dead = ~np.all(np.isfinite(chunk[-1]), axis=1)
+        d = np.linalg.norm(chunk[:, :, None, :] - mirror[None, None, :, :], axis=3).min(axis=2)
+        near = np.all(d <= radius0, axis=0)
+        if np.all(near | dead):
+            break
+    obs = np.concatenate(chunks)
+    radius = radius0
+    here = np.asarray(origin["readout"], float)
+    rows = []
+    for j, branch in enumerate("+-"):
+        orbit = obs[:, j, :]
+        finite = np.all(np.isfinite(orbit), axis=1)
+        n = int(np.argmin(finite)) if not finite.all() else orbit.shape[0]
+        orbit = orbit[:n]
+        side0 = float(np.sign(orbit[0, 0] - here[0])) if n else float("nan")
+        row = {
+            "eps": eps,
+            "branch": branch,
+            "applies": True,
+            "delta": delta,
+            "steps": n,
+            "start_side": side0,
+            "diverged": bool(n < obs.shape[0]),
+            "horizon": float(obs.shape[0] * dt),
+        }
+        settled, tau, cut = False, float("nan"), n
+        if n:
+            far = np.flatnonzero(
+                np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius
+            )
+            if far.size == 0 or far[-1] < n - block:  # within the radius for the whole last block: captured
+                settled = True
+                tau = float((far[-1] + 1) * model.dt) if far.size else 0.0
+                cut = min(n, far[-1] + 2) if far.size else n
+        sides = np.array([])
+        if cut > 8:
+            _, points = section(orbit[:cut], channel)
+            sides = np.sign(points[:, 0] - here[0]) if points.size else np.array([])
+        row["n_maxima"] = int(sides.size)
+        row["first_side"] = float(sides[0]) if sides.size else float("nan")
+        row["first_return"] = (
+            "" if not sides.size or not np.isfinite(side0) else ("same" if sides[0] == side0 else "opposite")
+        )
+        row["lobe_switches"] = int(np.count_nonzero(np.diff(sides) != 0)) if sides.size > 1 else 0
+        out = np.flatnonzero(np.linalg.norm(orbit - here, axis=1) > exit_radius) if n else np.array([], int)
+        t_exit = float(out[0] * dt) if out.size else float("nan")
+        row["settled"], row["tau"] = settled, tau
+        row["t_exit"] = t_exit
+        row["tau_exit"] = float(tau - t_exit) if (settled and np.isfinite(t_exit)) else float("nan")
+        row["captured_side"] = "" if not settled else ("+" if orbit[-1, 0] > here[0] else "-")
+        row["captured_same_side"] = (
+            ""
+            if not settled or not np.isfinite(side0)
+            else ("same" if np.sign(orbit[-1, 0] - here[0]) == side0 else "opposite")
+        )
+        rows.append(row)
+    return rows
+
+
 def measure_gain(setup: Setup, loop, eps):
     """The model of one sample at feedback gain eps, read by the one procedure from ``n_starts`` of its training states. Newton starts
     from the origin of state space, the linearised guess and four of the starts."""
@@ -135,9 +244,11 @@ def measure_gain(setup: Setup, loop, eps):
         setup.channel,
         seeds,
         keep_tails=1,
-        separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,
         namer=namer(loop.reach),
+    )
+    out["separatrix"] = (
+        separatrix_branches(loop, eps, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
     out["reach"] = float(loop.reach)
     return out
@@ -170,9 +281,11 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
         setup.channel,
         seeds,
         keep_tails=1,
-        separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,
         namer=namer(loop.reach),
+    )
+    out["separatrix"] = (
+        separatrix_branches(loop, 1.0, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
     out["reach"] = float(loop.reach)
     return out
@@ -200,9 +313,11 @@ def measure_truth(setup: Setup, rho):
         setup.channel,
         ref.equilibrium_seeds(1.0),
         keep_tails=1,
-        separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,
         namer=namer(reach),
+    )
+    out["separatrix"] = (
+        separatrix_branches(ref, 1.0, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
     out["reach"] = float(reach)
     return out
@@ -244,7 +359,7 @@ def point_row(out, x):
         "reach": float(out["reach"]),
         "fixed_points": fps,
     }
-    return row, out["stored"].get("section", np.zeros(0)), (out["tails"][0] if out["tails"] else None)
+    return row, out["section"], (out["tails"][0] if out["tails"] else None)
 
 
 # ------------------------------------------------------------------------------------------------------------- events

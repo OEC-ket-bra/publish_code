@@ -219,7 +219,7 @@ def label_tail(loop, tail, final_state, channel, exponents=None):
             if np.max(np.abs(mu)) < 1.0 and abs(x_fp - tail[-1]) <= amplitude:
                 return {"label": "fixed point", "settling": True, "decay": decay}
     lam = loop.lyapunov(final_state) if exponents is None else list(exponents)
-    rec = classify_orbit(tail[:, None], lam, loop.reach, th, channel)
+    rec = classify_orbit(tail[:, None], lam, th, channel)
     rec["exponents"] = lam
     return rec
 

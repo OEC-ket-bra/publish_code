@@ -146,7 +146,7 @@ def model_summary(r):
     return out
 
 
-def write_sweep_tables(out: OutputDir, rows, rA, rB):
+def write_sweep_tables(out: OutputDir, rows):
     """The tables of a swept line: points.csv, attractors.csv, fixed_points.csv, root_locus.csv and, when the rows carry the detail
     of the figures, maxima.csv (the |x| maxima of the rank-1 and rank-2 attractors and the target's) and truth.csv."""
     pts, atts, fps, locus, maxima, truth = [], [], [], [], [], []
@@ -343,7 +343,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         seconds=round(time.time() - t0, 1),
     )
     out.write_json("events.json", ev)
-    write_sweep_tables(out, sw, rA, rB)
+    write_sweep_tables(out, sw)
     out.write_csv("spectrum.csv", spectrum_rows(res, [W[rA], W[rB]]))
     save_orbits(out.raw / "sweep.npz", sw)
     for r in sw:
@@ -465,7 +465,7 @@ def write_seed_run(base, cfg, r, truths, rA, rB, extra):
             seconds=r["seconds"],
         ),
     )
-    write_sweep_tables(o, sw, rA, rB)
+    write_sweep_tables(o, sw)
     o.write_csv("spectrum.csv", r["spectrum"])
     o.write_json("single_models.json", {"rows": r["single"]})
     save_orbits(o.raw / "sweep.npz", sw)

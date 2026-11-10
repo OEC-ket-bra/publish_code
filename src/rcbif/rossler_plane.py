@@ -79,7 +79,7 @@ def point_row(out, a, c):
         **fixed_point_summary(out["fixed_points"], "P1"),
     }
     end = out["attractors"][0].get("end_state") if out["attractors"] else None
-    sec = out["stored"].get("section", np.zeros(0))
+    sec = out["section"]
     return row, end, sec
 
 

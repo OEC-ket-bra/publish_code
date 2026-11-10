@@ -92,21 +92,6 @@ class Thresholds:
             **t,
         )
 
-    @staticmethod
-    def for_lambda1(lambda1_true: float, **overrides) -> "Thresholds":
-        """The exponent gates used in the paper: 0.10, 0.02 and 0.10 of the teacher's leading exponent.
-
-        Empirical: the exponents measured on periodic orbits (72 Lyapunov-time
-        windows) stay below 0.02 of the teacher's value, those of chaotic orbits
-        above 0.10 except right at the onset, where the section decides; an
-        exponent within 0.10 of the teacher's value of zero is neutral. All three
-        scale with lambda_1 because the windows are matched in Lyapunov times,
-        so the scatter of a measured exponent scales the same way.
-        """
-        return Thresholds(
-            chaos_high=0.10 * lambda1_true, chaos_low=0.02 * lambda1_true, neutral=0.10 * lambda1_true, **overrides
-        )
-
 
 EDGE = 4  # maxima closer than this to either end of the tail are dropped (the spline is less accurate there)
 
@@ -184,18 +169,6 @@ def period_of_section(points: np.ndarray, amplitude: float, th: Thresholds) -> i
             continue
         return k
     return 0
-
-
-def section_groups(points: np.ndarray, period: int, th: Thresholds) -> np.ndarray:
-    """The group (1..period) of every section point of a period-``period`` orbit, the grouping
-    :func:`period_of_section` accepted; zeros when there is no period."""
-    pts = np.asarray(points, float)
-    n = pts.shape[0]
-    if period <= 0 or n < th.min_section:
-        return np.zeros(n, int)
-    if period == 1:
-        return np.ones(n, int)
-    return fcluster(linkage(pts, method="single"), t=period, criterion="maxclust").astype(int)
 
 
 def orbit_stats(tail: np.ndarray, channel: int, coincide: float = COINCIDE) -> tuple[dict, np.ndarray]:
@@ -291,7 +264,7 @@ def section_is_closed_curve(points: np.ndarray, th: Thresholds) -> bool:
     return bool(d[ends[0], ends[1]] <= th.closed_ratio * median)
 
 
-def classify_orbit(tail: np.ndarray, exponents, reach: float, th: Thresholds, channel: int) -> dict:
+def classify_orbit(tail: np.ndarray, exponents, th: Thresholds, channel: int) -> dict:
     """Label one settled, bounded orbit that is not a fixed point (the tail of a rollout after its transient).
 
     ``exponents`` are the orbit's leading Lyapunov exponents per time unit

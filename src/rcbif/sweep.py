@@ -47,16 +47,12 @@ from rcbif.classify import (
     orbit_stats,
     period_of_section,
     section,
-    section_groups,
 )
 from rcbif.reference_map import ReferenceMap
 from rcbif.windows import Windows
 
 DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
-SEPARATRIX_CAPTURE = 0.25  # of the distance between the mirror pair: nearer than this, and staying, is capture
-SEPARATRIX_EXIT = 1.0  # readout units: the clock of tau_exit starts when the branch is this far from the origin
 FP_MERGE_TOL = 1e-6  # two Newton solutions closer than this (state space) are one fixed point
-STORE_POINTS = 4000  # samples of the rank-1 orbit kept per grid point
 
 
 # ---------------------------------------------------------------------------
@@ -75,15 +71,7 @@ def _fixed_points(model, eps, seeds, w_cl):
     return analysis.find_fixed_points(model, eps, seeds, w_cl=w_cl, merge_tol=FP_MERGE_TOL)
 
 
-def _lyapunov(model, eps, state, windows: Windows, w_cl):
-    return analysis.lyapunov_spectrum(model, eps, state, count=3, steps=windows.le_steps, w_cl=w_cl)
-
-
-def _saturation(model, state) -> float:
-    return 0.0 if _is_reference(model) else analysis.state_saturation(state)
-
-
-def _unstable_directions(model, eps, state, w_cl, limit: int = 3) -> list[np.ndarray]:
+def unstable_directions(model, eps, state, w_cl, limit: int = 3) -> list[np.ndarray]:
     """Unit directions along which the fixed point at ``state`` is unstable, largest multipliers first.
 
     A complex pair contributes the real and imaginary parts of its eigenvector (orthonormalised); at most ``limit``
@@ -104,107 +92,6 @@ def _unstable_directions(model, eps, state, w_cl, limit: int = 3) -> list[np.nda
     return dirs
 
 
-def separatrix_branches(model, eps: float, fps: list[dict], channel: int, w_cl, cfg: dict) -> list[dict]:
-    """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
-
-    The two orbits that leave the origin along its leading unstable direction, at ``+-delta``, are followed for
-    ``horizon_time_units`` and read: the side of the first maximum of the section channel, the number of times the side
-    changes afterwards, and whether the orbit is finally captured by one of the mirror pair and on which side (the gain
-    where that side flips is the homoclinic explosion). The method applies only where the model's own mirror pair C+-
-    is there and both of it stable: elsewhere there is no side to be captured on (above the Hopf of C+- the branches
-    wander on the chaotic set), and the two rows say ``applies`` False and nothing more. A branch is captured when it
-    stays within ``SEPARATRIX_CAPTURE`` of the pair's distance from one of the pair for the whole last block
-    (``block_time_units``); one that merely ends near it is not (in the bistable window, an orbit on the coexisting
-    chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
-    when the origin is absent or still stable.
-    """
-    lo, hi = cfg.get("eps", (-np.inf, np.inf))
-    if not (float(lo) <= eps <= float(hi)):
-        return []
-    origin = next((f for f in fps if f["class"] == "origin"), None)
-    if origin is None:
-        return []
-    dirs = _unstable_directions(model, eps, origin["state"], w_cl, limit=1)
-    if not dirs:
-        return []
-    pair = [f for f in fps if f["class"] == "mirror pair"]
-    if len(pair) < 2 or not all(f["stable"] for f in pair):  # outside the method's domain: no stable side to land on
-        return [{"eps": eps, "branch": branch, "applies": False} for branch in "+-"]
-    delta = float(cfg.get("delta", 1e-8))
-    exit_radius = float(cfg.get("exit_radius", SEPARATRIX_EXIT))
-    dt = float(model.dt)
-    steps = int(round(float(cfg.get("horizon_time_units", 500.0)) / dt))
-    block = max(1, int(round(float(cfg.get("block_time_units", 25.0)) / dt)))
-    mirror = np.array([f["readout"] for f in pair], float)
-    radius0 = SEPARATRIX_CAPTURE * float(np.linalg.norm(mirror[0] - mirror[1]))
-    starts = np.stack([origin["state"] + delta * dirs[0], origin["state"] - delta * dirs[0]])
-    chunks, state, done = [], starts, 0
-    while done < steps:
-        k = min(block, steps - done)
-        res = model.rollout(eps, state, k)
-        chunk = np.asarray(res["observations"])
-        chunks.append(chunk)
-        state = np.asarray(res["final_states"])
-        done += k
-        dead = ~np.all(np.isfinite(chunk[-1]), axis=1)
-        d = np.linalg.norm(chunk[:, :, None, :] - mirror[None, None, :, :], axis=3).min(axis=2)
-        near = np.all(d <= radius0, axis=0)
-        if np.all(near | dead):
-            break
-    obs = np.concatenate(chunks)
-    radius = radius0
-    here = np.asarray(origin["readout"], float)
-    rows = []
-    for j, branch in enumerate("+-"):
-        orbit = obs[:, j, :]
-        finite = np.all(np.isfinite(orbit), axis=1)
-        n = int(np.argmin(finite)) if not finite.all() else orbit.shape[0]
-        orbit = orbit[:n]
-        side0 = float(np.sign(orbit[0, 0] - here[0])) if n else float("nan")
-        row = {
-            "eps": eps,
-            "branch": branch,
-            "applies": True,
-            "delta": delta,
-            "steps": n,
-            "start_side": side0,
-            "diverged": bool(n < obs.shape[0]),
-            "horizon": float(obs.shape[0] * dt),
-        }
-        settled, tau, cut = False, float("nan"), n
-        if n:
-            far = np.flatnonzero(
-                np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius
-            )
-            if far.size == 0 or far[-1] < n - block:  # within the radius for the whole last block: captured
-                settled = True
-                tau = float((far[-1] + 1) * model.dt) if far.size else 0.0
-                cut = min(n, far[-1] + 2) if far.size else n
-        sides = np.array([])
-        if cut > 8:
-            _, points = section(orbit[:cut], channel)
-            sides = np.sign(points[:, 0] - here[0]) if points.size else np.array([])
-        row["n_maxima"] = int(sides.size)
-        row["first_side"] = float(sides[0]) if sides.size else float("nan")
-        row["first_return"] = (
-            "" if not sides.size or not np.isfinite(side0) else ("same" if sides[0] == side0 else "opposite")
-        )
-        row["lobe_switches"] = int(np.count_nonzero(np.diff(sides) != 0)) if sides.size > 1 else 0
-        out = np.flatnonzero(np.linalg.norm(orbit - here, axis=1) > exit_radius) if n else np.array([], int)
-        t_exit = float(out[0] * dt) if out.size else float("nan")
-        row["settled"], row["tau"] = settled, tau
-        row["t_exit"] = t_exit
-        row["tau_exit"] = float(tau - t_exit) if (settled and np.isfinite(t_exit)) else float("nan")
-        row["captured_side"] = "" if not settled else ("+" if orbit[-1, 0] > here[0] else "-")
-        row["captured_same_side"] = (
-            ""
-            if not settled or not np.isfinite(side0)
-            else ("same" if np.sign(orbit[-1, 0] - here[0]) == side0 else "opposite")
-        )
-        rows.append(row)
-    return rows
-
-
 def _name_fixed_points(fps: list[dict], reach: float, namer=None) -> None:
     """Attach the name and the stability flag to every fixed point of the census. ``namer(readout, others) -> str``
     names a point (default: by geometry, :func:`rcbif.classify.fixed_point_class`)."""
@@ -215,12 +102,20 @@ def _name_fixed_points(fps: list[dict], reach: float, namer=None) -> None:
         f["stable"] = bool(f["max_modulus"] < 1.0)
 
 
+def _add_to_census(fps: list[dict], found: dict, reach: float, namer=None) -> None:
+    """Add a fixed point found on the way (from an orbit's end) to the census unless it is there, and name the census again
+    (a name can depend on the other fixed points)."""
+    if not any(np.linalg.norm(found["state"] - f["state"]) < FP_MERGE_TOL for f in fps):
+        fps.append(found)
+        _name_fixed_points(fps, reach, namer)
+
+
 def _left(model, tail, final, th: Thresholds, reach: float, centre) -> str | None:
     """How an orbit left the target -- ``diverged`` (not finite, or farther than ``runaway`` times the reach from the
     data's centre) or ``saturated`` (the reservoir at the rails) -- or None."""
     if not np.all(np.isfinite(tail)) or float(np.max(np.abs(tail - centre))) > th.runaway * reach:
         return "diverged"
-    if _saturation(model, final) > th.saturation:
+    if not _is_reference(model) and analysis.state_saturation(final) > th.saturation:
         return "saturated"
     return None
 
@@ -282,8 +177,6 @@ def measure_point(
     th: Thresholds,
     channel: int,
     seeds,
-    keep_orbits: bool = False,
-    separatrix: dict | None = None,
     namer=None,
     keep_tails: int = 2,
     transient_steps: int = 0,
@@ -291,23 +184,25 @@ def measure_point(
 ) -> dict:
     """Fixed points, coexisting attractors and their classification at one grid point.
 
-    ``seeds``: where the search for fixed points starts from (states of the model), the experiment's list. ``namer`` names the fixed points (default by geometry); ``keep_tails`` representative tails (rank order) are
-    returned under ``tails`` for the figures; ``separatrix``: the configuration of :func:`separatrix_branches` when the
-    experiment asks for it, else None. ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
+    ``seeds``: where the search for fixed points starts from (states of the model), the experiment's list. ``namer`` names the
+    fixed points (default by geometry). ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
     (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
     dropped; where its orbits land is counted instead.
+
+    Returns ``point`` (the counts and the reading of the first two attractors in rank order), ``attractors`` (every
+    attractor's record), ``fixed_points`` (the census), ``section`` (the section values of the rank-1 attractor's tail) and
+    ``tails`` (the tails of the first ``keep_tails`` attractors, for the figures).
     """
     reach = model.reach
     w_cl = model.matrix(eps)  # handed to the analysis routines; None for a mixture of two or more and the target
     fps = _fixed_points(model, eps, seeds, w_cl)
     _name_fixed_points(fps, reach, namer)
-    sep = separatrix_branches(model, eps, fps, channel, w_cl, separatrix) if separatrix else []
     all_starts = [np.asarray(starts, float)]
     kinds = ["train"] * len(starts)
     for i, f in enumerate(fps):
         if f["saturation"] > th.saturation:
             continue
-        for d in _unstable_directions(model, eps, f["state"], w_cl):
+        for d in unstable_directions(model, eps, f["state"], w_cl):
             all_starts.append(np.stack([f["state"] + DELTA * d, f["state"] - DELTA * d]))
             kinds += [f"fp{i}"] * 2
     all_starts = np.vstack(all_starts)
@@ -346,11 +241,10 @@ def measure_point(
             status, tail, state, stats, f, n_ext = settle(
                 model, eps, tails[k_rep], finals[j], windows, th, channel, reach, centre, w_cl
             )
-            if f is not None and not any(np.linalg.norm(f["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
-                fps.append(f)
-                _name_fixed_points(fps, reach, namer)
+            if f is not None:
+                _add_to_census(fps, f, reach, namer)
             if status == "stationary":
-                le = _lyapunov(model, eps, state, windows, w_cl)
+                le = analysis.lyapunov_spectrum(model, eps, state, count=3, steps=windows.le_steps, w_cl=w_cl)
                 end = le.get("end_state")
                 if end is None or not np.all(np.isfinite(end)):
                     status = "diverged"
@@ -382,13 +276,11 @@ def measure_point(
                     )
                     if near and f2["max_modulus"] < 1.0:
                         rec = stats | {"label": "fixed point", "_fixed_point": f2["state"]}
-                        if not any(np.linalg.norm(f2["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
-                            fps.append(f2)
-                            _name_fixed_points(fps, reach, namer)
+                        _add_to_census(fps, f2, reach, namer)
                     else:
                         rec = stats | {"label": "unresolved"}
                 else:
-                    rec = classify_orbit(tail, lam, reach, th, channel)
+                    rec = classify_orbit(tail, lam, th, channel)
                 rec.update(lambda1=lam[0], lambda2=lam[1], lambda3=lam[2])
             rec.update(
                 n_extensions=n_ext,
@@ -471,30 +363,14 @@ def measure_point(
             point[f"rank{rank}_{k}"] = a.get(k)
     if not point["n_attractors"]:
         point["rank1_label"] = "saturated" if n_saturated else "diverged" if n_diverged else "unresolved"
-    stored = {}
     rep_tails = [a["_tail"] if "_tail" in a else tails[members.index(a["representative"])] for a in attractors]
     for a in attractors:
         a.pop("_tail", None)
-    if attractors:
-        rep = rep_tails[0]
-        values, pts = section(rep, channel)
-        stored["section"] = values.astype(np.float32)
-        stored["section_points"] = pts.astype(np.float32)
-        stored["section_group"] = section_groups(pts, int(attractors[0].get("period") or 0), th).astype(np.int16)
-        keep = max(1, rep.shape[0] // STORE_POINTS)
-        stored["orbit"] = rep[::keep].astype(np.float32)
-        if len(attractors) > 1 and attractors[1]["label"] != "fixed point":
-            rep2 = rep_tails[1]
-            stored["orbit2"] = rep2[:: max(1, rep2.shape[0] // STORE_POINTS)].astype(np.float32)
-    if keep_orbits:
-        stored["all_orbits"] = obs.astype(np.float32)
-        stored["kinds"] = np.array(kinds)
     return {
         "point": point,
         "attractors": attractors,
         "fixed_points": fps,
-        "stored": stored,
-        "separatrix": sep,
+        "section": section(rep_tails[0], channel)[0].astype(np.float32) if attractors else np.zeros(0, np.float32),
         "tails": rep_tails[:keep_tails],
     }
 
@@ -567,9 +443,7 @@ def _check_transients(
                 )
                 if f is None or not near:
                     continue
-                if not any(np.linalg.norm(f["state"] - q["state"]) < FP_MERGE_TOL for q in fps):
-                    fps.append(f)
-                    _name_fixed_points(fps, reach, namer)
+                _add_to_census(fps, f, reach, namer)
                 same = [
                     a
                     for a in attractors
@@ -603,9 +477,9 @@ def _check_transients(
                         }
                     )
             else:
-                le = _lyapunov(model, eps, h[2], windows, w_cl)
+                le = analysis.lyapunov_spectrum(model, eps, h[2], count=3, steps=windows.le_steps, w_cl=w_cl)
                 seg = x_end[-block:]
-                new = classify_orbit(seg, le["per_time"], reach, th, channel)
+                new = classify_orbit(seg, le["per_time"], th, channel)
                 same = [
                     a
                     for a in attractors
