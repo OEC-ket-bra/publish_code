@@ -19,7 +19,7 @@ import numpy as np
 from rcbif import rossler_ac as R
 from rcbif import sweep
 from rcbif.classify import section
-from rcbif.closed_loop import Loop
+from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import even_rows, reach_of
 from rcbif.systems import Rossler, System, flow_map
@@ -154,7 +154,7 @@ class Triangle:
         return np.linalg.solve(self._M, np.array([float(a), float(c), 1.0]))
 
     def loop(self, a, c):
-        return Loop(
+        return CloopMix(
             self.res,
             self.W,
             self.weights(a, c),

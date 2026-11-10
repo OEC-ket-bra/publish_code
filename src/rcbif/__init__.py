@@ -4,8 +4,8 @@ systems          Lorenz and Rossler: vector fields, Jacobians, equilibria; the t
 configuration_reservoir  the reservoir from its hyperparameters: A_0 (random matrix or Erdos-Renyi), slow-spectrum preshaping,
                  the anchored or random input layer (build_reservoir, Reservoir)
 run_reservoir    driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
-closed_loop      the trained reservoir on its own output: one readout at a feedback gain (ClosedLoop), the affine combination of
-                 readouts (Loop): the line and the plane between samples
+closed_loop      the trained reservoir on its own output: one readout at a feedback gain (CloopEps), the affine combination of
+                 readouts (CloopMix): the single model, the line and the plane between samples
 sweep            measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, long transients)
 analysis         Newton fixed points, Jacobians, the one Benettin routine for Lyapunov exponents
 classify         the Poincare section at the maxima of one coordinate, the period counter, the orbit label

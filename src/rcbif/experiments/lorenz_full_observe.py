@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from rcbif import lorenz_full as LF
-from rcbif.closed_loop import ClosedLoop
+from rcbif.closed_loop import CloopEps
 from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid
 from rcbif.run_reservoir import even_rows, reach_of
@@ -52,7 +52,7 @@ def _job_full(spec):
     elif cfg["method"] == "gain":
         res = _F["res"]
         W, _, S, T, _ = _F["models"][float(cfg["samples"][0])]
-        loop = ClosedLoop(w_res=res.A, w_in=res.W_in, bias=res.b, w_out=W, dt=setup.dt, training_states=S, training_series=T)
+        loop = CloopEps(w_res=res.A, w_in=res.W_in, bias=res.b, w_out=W, dt=setup.dt, training_states=S, training_series=T)
         out = LF.measure_gain(setup, loop, x)
         me = res.moving_eigs(x * W)
     else:

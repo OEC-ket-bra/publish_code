@@ -19,7 +19,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import lorenz_x as L
-from rcbif.closed_loop import Loop
+from rcbif.closed_loop import CloopMix
 from rcbif.run_reservoir import drive, fit, reach_of
 
 _TRUTH_LS = {}
@@ -93,7 +93,7 @@ def eval_attractor(setup: L.Setup, res, rho):
     th = setup.thresholds(lam)
     reach = reach_of(T)
     centre = float(np.mean(T))
-    loop = Loop(
+    loop = CloopMix(
         res, [w_out], dt=setup.dt, th=th, reach=reach, centre=centre, le_steps=windows.le_steps, listen_steps=warm
     )
     vin = L.vpt_in_sample(loop, states[warm], x[warm : warm + rows + check], lam, setup.dt)
@@ -199,7 +199,7 @@ def eval_transients(setup: L.Setup, res, rho):
     w_out, fit_err, S, T, info = fit(pairs, setup.ridge, setup.rcond)
     reach = reach_of(T)
     centre = float(np.mean(T))
-    loop = Loop(
+    loop = CloopMix(
         res,
         [w_out],
         dt=setup.dt,

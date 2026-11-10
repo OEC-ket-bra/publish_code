@@ -1,19 +1,25 @@
-"""The closed loop: the trained reservoir run on its own output.
+"""The closed loop: the trained reservoir run on its own output. One class per method, without a common base.
 
-The loop is linear in the output, so one readout at feedback gain eps is the map
+:class:`CloopEps` -- one readout at feedback gain eps (the gain experiment of Fig. 1; eps = 1 is the ordinary closed loop).
+The loop is linear in the output, so it is the map
 
     s -> tanh( W_cl(eps) s + b ),        W_cl(eps) = A + eps W_in W_out,
 
-on the reservoir state (:class:`ClosedLoop`; eps = 1 is the ordinary closed loop, the gain experiment of Fig. 1 varies eps). Several
-readouts combined as MODELS (Method 1 of the paper, after Bagarinao's predictor functions) are
+on the reservoir state.
 
-    s' = sum_k w_k tanh((A + W_in W_k) s + b),    sum_k w_k = 1,    observation  sum_k w_k W_k s
+:class:`CloopMix` -- several readouts combined as MODELS (Method 1 of the paper, after Bagarinao's predictor functions):
 
-(:class:`Loop`): one readout is the ordinary closed loop; two readouts with weights (1 - s, s) are the line between two samples, three
-with barycentric weights a plane. Both have the Map interface (``apply``, ``tangent``, ``dt``, ``size``) of
-:func:`rcbif.analysis.lyapunov_spectrum`, so the same Lyapunov routine serves the single model and the mixture. :class:`Loop` also
-carries the divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target),
+    s' = sum_k w_k tanh((A + W_in W_k) s + b),    sum_k w_k = 1,    observation  sum_k w_k W_k s,
+
+with no gain. One readout is the ordinary closed loop (the single models of Fig. 3); two readouts with weights (1 - s, s)
+are the line between two samples (Figs. 1 and 3), three with barycentric weights a plane (Fig. 2). It also carries the
+divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target),
 batched rollouts, Newton for the fixed points of the mixed map, and the seeds Newton starts from.
+
+Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` shares: ``apply`` (one step), ``tangent``
+(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``matrix``, ``size``, ``dt`` and ``reach``; a
+mixture ignores the ``eps`` and ``w_cl`` these take. So :func:`rcbif.analysis.lyapunov_spectrum` is one routine for the
+single model, the mixture and the target; :func:`rcbif.sweep.measure_point` branches on the class where they differ.
 """
 
 from __future__ import annotations
@@ -27,9 +33,9 @@ from rcbif.run_reservoir import reach_of
 
 
 @dataclass
-class ClosedLoop:
-    """The closed loop of one readout at feedback gain eps: s -> tanh((A + eps W_in W_out) s + b). ``training_states`` are the
-    design rows the readout was fitted on, ``training_series`` the samples they predict (the classifier's scale)."""
+class CloopEps:
+    """The closed loop of one readout at feedback gain eps: s -> tanh((A + eps W_in W_out) s + b). ``training_states``
+    are the design rows the readout was fitted on, ``training_series`` the samples they predict (the classifier's scale)."""
 
     w_res: np.ndarray
     w_in: np.ndarray
@@ -55,7 +61,7 @@ class ClosedLoop:
     def readout(self, states: np.ndarray) -> np.ndarray:
         return np.asarray(states) @ self.w_out.T
 
-    # -- the Map interface shared with rcbif.reference_map.ReferenceMap and Loop
+    # -- the Map interface (the module docstring)
     def apply(self, states: np.ndarray, eps: float, w_cl: np.ndarray | None = None) -> np.ndarray:
         """One step of the closed loop, s -> tanh(W_cl(eps) s + b), for a state or a stack of states."""
         w_cl = self.matrix(eps) if w_cl is None else w_cl
@@ -93,10 +99,11 @@ class ClosedLoop:
         return {"observations": observations, "final_states": states, "diverged_at": diverged_at}
 
 
-class Loop:
-    """The closed loop of K readouts ``w_outs`` with weights ``weights`` (model mixing). ``dt`` is the sampling interval, ``th``
-    the classifier's constants, ``reach`` and ``centre`` (physical units) the divergence rule's scale, ``le_steps`` the default
-    Lyapunov window, ``listen_steps`` the length of the constant-input listening that seeds Newton at an equilibrium."""
+class CloopMix:
+    """The closed loop of K readouts ``w_outs`` with weights ``weights`` (model mixing). ``dt`` is the sampling interval,
+    ``th`` the classifier's constants, ``reach`` and ``centre`` (physical units) the divergence rule's scale, ``le_steps``
+    the default Lyapunov window, ``listen_steps`` the length of the constant-input listening that seeds Newton at an
+    equilibrium."""
 
     def __init__(
         self,
@@ -134,7 +141,8 @@ class Loop:
         self.training_series = (
             None if training_series is None else np.asarray(training_series, float)
         )  # the data's centre for the divergence rule of the sweep
-        self.cl = ClosedLoop(
+        # one readout as the CloopEps at eps = 1, for the Newton and the linear guess of rcbif.analysis
+        self.cl = CloopEps(
             w_res=res.A,
             w_in=res.W_in,
             bias=res.b,
@@ -148,7 +156,7 @@ class Loop:
     def single(self):
         return len(self.Ws) == 1
 
-    # -- the Map interface (rcbif.analysis.lyapunov_spectrum) and batched helpers
+    # -- the Map interface (the module docstring) and batched helpers
     def apply(self, states, eps=1.0, w_cl=None):
         S = np.asarray(states, float)
         out = self.ws[0] * np.tanh(S @ self.WsT[0] + self.b)
@@ -184,7 +192,7 @@ class Loop:
         return ~np.isfinite(x) | (np.abs(x - self.centre) > self.th.runaway * self.reach)
 
     def rollout(self, eps, starts, steps):
-        """The contract of :meth:`ClosedLoop.rollout` (``eps`` ignored): ``observations`` (steps x n_starts x d) =
+        """The contract of :meth:`CloopEps.rollout` (``eps`` ignored): ``observations`` (steps x n_starts x d) =
         the readout of the state before each update, ``final_states``, ``diverged_at`` (-1 when every state stayed finite)."""
         S = np.array(starts, float, copy=True)
         if S.ndim == 1:

@@ -4,10 +4,10 @@ events read off a sweep.
 * the target: the Lorenz system of data.json, rho the parameter, and its time-dt map (:mod:`rcbif.systems`);
 * the records: one orbit of the target from each start of rc.json, warm-up + rows samples each, nothing discarded;
 * the readout: one least-squares fit over the rows of all records, each driven from the zero state (rc.json: ridge, rcond);
-* method 1, the line: the models of two samples rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.closed_loop.Loop`), read at
+* method 1, the line: the models of two samples rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.closed_loop.CloopMix`), read at
   rho(s) = rho_A + s (rho_B - rho_A);
 * method 2, the gain: the model of one sample with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
-  (:class:`rcbif.closed_loop.ClosedLoop` at gain eps);
+  (:class:`rcbif.closed_loop.CloopEps`);
 * every point is read by :func:`rcbif.sweep.measure_point` with the settings of classifier.json, the target by the same procedure on
   its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from states of its records;
 * the fixed points are named by :func:`namer` (the geometric names, with one origin), for the model and the target alike;
@@ -24,7 +24,7 @@ import numpy as np
 
 from rcbif import sweep
 from rcbif.classify import Thresholds, fixed_point_class
-from rcbif.closed_loop import Loop
+from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import drive, even_rows, fit, reach_of
 from rcbif.systems import Lorenz, integrate
@@ -141,7 +141,7 @@ def measure_gain(setup: Setup, loop, eps, previous=()):
 def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previous=()):
     """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two)."""
     s = (rho - rA) / (rB - rA)
-    loop = Loop(
+    loop = CloopMix(
         res,
         [WA, WB],
         [1.0 - s, s],

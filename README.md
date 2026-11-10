@@ -43,7 +43,7 @@ src/rcbif/
   systems.py        Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
   configuration_reservoir.py  the reservoir from the hyperparameters of a config: A_0, slow-spectrum preshaping, the anchored or random input layer
   run_reservoir.py  driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
-  closed_loop.py    the trained reservoir on its own output: one readout at a gain eps (ClosedLoop), the affine combination of readouts (Loop)
+  closed_loop.py    the trained reservoir on its own output: one readout at a gain eps (CloopEps), the affine combination of readouts (CloopMix)
   sweep.py          measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, the long-transient test)
   analysis.py       Newton fixed points, Jacobians, the one Benettin routine
   classify.py       the Poincare section at the maxima of one coordinate, the period counter, the orbit label

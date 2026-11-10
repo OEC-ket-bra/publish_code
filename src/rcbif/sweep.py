@@ -1,7 +1,7 @@
 """The measurement at one point of a sweep: fixed points, coexisting attractors and their classification.
 
 The same procedure is applied to whichever model is being swept -- the closed loop of one readout at a feedback gain
-(:class:`~rcbif.closed_loop.ClosedLoop`), the affine mixture of several closed-loop models (:class:`~rcbif.closed_loop.Loop`) or the
+(:class:`~rcbif.closed_loop.CloopEps`), the affine mixture of several closed-loop models (:class:`~rcbif.closed_loop.CloopMix`) or the
 target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the sweep variable handed in as ``eps`` is the gain for
 the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
 
@@ -51,7 +51,7 @@ from rcbif.classify import (
     section,
     section_groups,
 )
-from rcbif.closed_loop import Loop
+from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import even_rows
 from rcbif.windows import Windows
@@ -74,7 +74,7 @@ def _is_reference(model) -> bool:
 
 
 def _is_mixture(model) -> bool:
-    return isinstance(model, Loop)
+    return isinstance(model, CloopMix)
 
 
 def _matrix(model, eps):

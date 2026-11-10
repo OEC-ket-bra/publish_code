@@ -1,9 +1,9 @@
 """Nonlinear analysis of the closed loop: fixed points and Lyapunov exponents.
 
-All functions take a :class:`~rcbif.closed_loop.ClosedLoop` and a gain ``eps``,
+All functions take a :class:`~rcbif.closed_loop.CloopEps` and a gain ``eps``,
 except :func:`lyapunov_spectrum`, which takes any map with the Map interface
-(the closed loop or the reference map) and is the one Lyapunov routine of the
-repository.
+(the closed loops of :mod:`rcbif.closed_loop` or the reference map) and is the
+one Lyapunov routine of the repository.
 """
 
 from __future__ import annotations
@@ -13,21 +13,21 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:  # for the annotations only: rcbif.closed_loop imports this module
-    from rcbif.closed_loop import ClosedLoop
+    from rcbif.closed_loop import CloopEps
 
 # ---------------------------------------------------------------------------
 # fixed points of the closed-loop map
 # ---------------------------------------------------------------------------
 
 
-def jacobian(loop: ClosedLoop, eps: float, state: np.ndarray, w_cl: np.ndarray | None = None) -> np.ndarray:
+def jacobian(loop: CloopEps, eps: float, state: np.ndarray, w_cl: np.ndarray | None = None) -> np.ndarray:
     """Jacobian of ``s -> tanh(W_cl s + b)`` at ``state``: diag(1 - tanh^2) W_cl."""
     w_cl = loop.matrix(eps) if w_cl is None else w_cl
     applied = np.tanh(w_cl @ np.asarray(state, float) + loop.bias)
     return (1.0 - applied**2)[:, None] * w_cl
 
 
-def linear_fixed_point_guess(loop: ClosedLoop, eps: float, w_cl: np.ndarray | None = None) -> np.ndarray:
+def linear_fixed_point_guess(loop: CloopEps, eps: float, w_cl: np.ndarray | None = None) -> np.ndarray:
     """Newton seed from the linearised equation ``(I - W_cl) s = b``, rescaled into tanh's box."""
     w_cl = loop.matrix(eps) if w_cl is None else w_cl
     n = w_cl.shape[0]
@@ -42,7 +42,7 @@ def linear_fixed_point_guess(loop: ClosedLoop, eps: float, w_cl: np.ndarray | No
 
 
 def fixed_point(
-    loop: ClosedLoop,
+    loop: CloopEps,
     eps: float,
     guess: np.ndarray,
     w_cl: np.ndarray | None = None,
@@ -90,7 +90,7 @@ def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
 
 
 def find_fixed_points(
-    loop: ClosedLoop, eps: float, seeds: list[np.ndarray], w_cl: np.ndarray | None = None, merge_tol: float = 1e-6
+    loop: CloopEps, eps: float, seeds: list[np.ndarray], w_cl: np.ndarray | None = None, merge_tol: float = 1e-6
 ) -> list[dict]:
     """Every distinct fixed point Newton reaches from ``seeds``, with its multipliers.
 
@@ -132,8 +132,9 @@ def lyapunov_spectrum(
     """Benettin QR along the orbit of a map from ``state``: the leading ``count`` exponents.
 
     ``model`` is anything with the Map interface (``apply``, ``tangent``, ``dt``,
-    ``size``): the closed loop :class:`~rcbif.closed_loop.ClosedLoop` or the reference
-    map :class:`~rcbif.reference_map.ReferenceMap`; the routine is the same for both,
+    ``size``): the closed loops :class:`~rcbif.closed_loop.CloopEps` and
+    :class:`~rcbif.closed_loop.CloopMix` or the reference map
+    :class:`~rcbif.reference_map.ReferenceMap`; the routine is the same for all,
     so the predictor's exponents and the target's are one measurement.
 
     Two passes. First the orbit: ``steps`` applications of the map from

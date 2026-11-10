@@ -57,7 +57,7 @@ class ReferenceMap:
         return None
 
     def rollout(self, eps: float, starts: np.ndarray, steps: int) -> dict:
-        """Same contract as ClosedLoop.rollout; a state beyond ``blowup`` in |x| or |z| is set to NaN."""
+        """Same contract as :meth:`rcbif.closed_loop.CloopEps.rollout`; a state beyond ``blowup`` in |x| or |z| is set to NaN."""
         states = np.array(starts, float, copy=True)
         if states.ndim == 1:
             states = states[None, :]

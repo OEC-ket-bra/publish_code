@@ -23,7 +23,7 @@ import numpy as np
 
 from rcbif import lorenz_x as L
 from rcbif import sweep
-from rcbif.closed_loop import Loop
+from rcbif.closed_loop import CloopMix
 
 
 # ------------------------------------------------------------------------------------------------------------- the target
@@ -111,7 +111,7 @@ def measure_point(
     many loops)."""
     s = (rho - rA) / (rB - rA)
     th = setup.thresholds()
-    loop = Loop(
+    loop = CloopMix(
         res,
         [WA, WB],
         [1.0 - s, s],
