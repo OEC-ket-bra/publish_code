@@ -19,6 +19,32 @@ def load_config(path: str | Path) -> dict:
     return cfg
 
 
+def load_run(path: str | Path, run: str | None = None) -> dict:
+    """The configuration of one run: the experiment's JSON ``path`` with the entry ``run`` of its ``runs`` merged in (``run`` may
+    be left out when there is one), and, from the same directory, data.json, classifier.json and the RC file the run names
+    (``"rc"``, rc.json unless it says otherwise). The run's output is ``<directory>/<run>`` under outputs/."""
+    path = Path(path)
+    exp = json.loads(path.read_text(encoding="utf-8"))
+    runs = exp.pop("runs")
+    if run is None:
+        if len(runs) != 1:
+            raise SystemExit(f"{path}: name the run, one of {', '.join(runs)}")
+        run = next(iter(runs))
+    if run not in runs:
+        raise SystemExit(f"{path}: no run {run!r}; the runs are {', '.join(runs)}")
+    spec = dict(runs[run])
+    rc_file = spec.pop("rc", "rc.json")
+    d = path.parent
+    cfg = {"experiment": f"{d.name}/{run}", "run": run, **exp, **spec}
+    cfg["data"] = json.loads((d / "data.json").read_text(encoding="utf-8"))
+    if rc_file is not None:
+        cfg["rc_file"] = rc_file
+        cfg["rc"] = json.loads((d / rc_file).read_text(encoding="utf-8"))
+    cfg["classifier"] = json.loads((d / "classifier.json").read_text(encoding="utf-8"))
+    cfg["_path"] = str(path)
+    return cfg
+
+
 def environment() -> dict:
     """The versions and the machine the numbers were produced with (the integrator is SciPy's, the arithmetic NumPy's): Python,
     NumPy, SciPy, the platform, the CPU, the BLAS NumPy was built against and, when ``threadpoolctl`` is installed, the BLAS
@@ -84,7 +110,7 @@ def git_trees() -> dict:
 
 class OutputDir:
     """``outputs/<group>/<run>/`` with ``metrics/`` (committed) and ``raw/`` (not tracked); ``experiment`` is the relative
-    path ``<group>/<run>`` (``smoke/...``, ``inspect/...`` and ``<group>_seed/s<kk>/...`` are not committed). The commit is read
+    path ``<group>/<run>`` (``smoke/...``, ``inspect/...`` and the seeds of a seed study, ``<group>/<run>/s<kk>/...``, are not committed). The commit is read
     when the directory is opened -- at the start of the run, before anything is written or edited meanwhile."""
 
     def __init__(self, experiment: str):

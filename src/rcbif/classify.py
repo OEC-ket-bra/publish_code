@@ -80,6 +80,19 @@ class Thresholds:
     )
 
     @staticmethod
+    def from_config(classifier: dict) -> "Thresholds":
+        """The thresholds of a classifier.json: ``thresholds`` with the three exponent gates given as fractions of ``lambda1_gate``
+        (the target's lambda_1 at its reference point)."""
+        gate = float(classifier["lambda1_gate"])
+        t = dict(classifier["thresholds"])
+        return Thresholds(
+            chaos_high=t.pop("chaos_high") * gate,
+            chaos_low=t.pop("chaos_low") * gate,
+            neutral=t.pop("neutral") * gate,
+            **t,
+        )
+
+    @staticmethod
     def for_lambda1(lambda1_true: float, **overrides) -> "Thresholds":
         """The exponent gates used in the paper: 0.10, 0.02 and 0.10 of the teacher's leading exponent.
 

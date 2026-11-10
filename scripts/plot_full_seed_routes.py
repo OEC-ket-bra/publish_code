@@ -5,8 +5,8 @@ pair C+-, other -- off the z axis with no mirror image, the C+- of a model that 
 strip the pitchfork of the origin (diamond; hollow when its pair is not a mirror pair), the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
 read as the homoclinic explosion). A run without committed tables is skipped.
-    python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe_seed/seeds lorenz_full_observe_seed/seeds_random"]
-        ->  figures/<group>_seed/routes.png
+    python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
+        ->  figures/<group>/seed_routes.png
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def one_point_blips(flips):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--experiments", default="lorenz_full_observe_seed/seeds lorenz_full_observe_seed/seeds_random")
+    ap.add_argument("--experiments", default="lorenz_full_observe/seeds lorenz_full_observe/seeds_random")
     ap.add_argument("--truth", default="lorenz_full_observe/truth")
     args = ap.parse_args()
     runs = [
@@ -106,7 +106,7 @@ def main() -> int:
         fontsize=9.5,
     )
     fig.tight_layout(rect=(0, 0.6 / (sum(hs) + 0.8), 1, 0.985))
-    out = figure_dir(Path(runs[0][0]).parent) / "routes.png"
+    out = figure_dir(Path(runs[0][0]).parent) / "seed_routes.png"
     fig.savefig(out, dpi=110)
     plt.close(fig)
     print("saved", out)
@@ -116,7 +116,7 @@ def main() -> int:
 def draw_run(axes, exp, d, truth):
     seeds = d["seeds"]
     snap = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")
-    rnd = snap.get("methods", {}).get("line", {}).get("reservoir", {}).get("input_layer") == "random"
+    rnd = snap["config"]["rc"]["reservoir"]["input_layer"] == "random"
     who = "random input layer (control)" if rnd else "analytic input layer"
     what = (
         "A_0 of the seed, W_in dense random from the same seed (column norm 0.1)"

@@ -1,9 +1,9 @@
-"""Fig. 1 -- the Lorenz system fully observed (configs/lorenz_full_observe*): the kinds
+"""Fig. 1 -- the Lorenz system fully observed (configs/lorenz_full_observe/): the kinds
 
 * ``lorenz_full``       -- one sweep, ``method`` line (the models of two samples mixed along rho), gain (the first sample's model at
   feedback gain eps) or truth (the target along rho), every grid point read by the one procedure;
 * ``lorenz_full_seeds`` -- the line and the gain over reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in;
-  nothing else), each seed laid out as a Fig. 1 run in outputs/<group>/s<kk>/<run>/ (not committed), and their events.
+  nothing else), each seed laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed), and their events.
 """
 
 from __future__ import annotations
@@ -12,12 +12,11 @@ import json
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import numpy as np
 
 from rcbif import lorenz_full as LF
-from rcbif.io import OUTPUTS, REPO, OutputDir, load_config
+from rcbif.io import OUTPUTS, OutputDir
 from rcbif.reservoir import build_reservoir
 
 _F = {}  # the reservoir and the samples' models of the current configuration, in each process
@@ -30,11 +29,12 @@ def _init_full(cfg):
         return
     _F.clear()
     _F["key"] = cfg["experiment"]
+    _F["setup"] = setup = LF.Setup.from_config(cfg)
     if cfg["method"] == "truth":
         return
-    res = build_reservoir(cfg["reservoir"], n_inputs=3)
+    res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=3)
     _F["res"] = res
-    _F["models"] = {float(rho): LF.train(res, float(rho)) for rho in cfg["samples"]}
+    _F["models"] = {float(rho): LF.train(setup, res, float(rho)) for rho in cfg["samples"]}
 
 
 def _job_full(spec):
@@ -42,17 +42,16 @@ def _job_full(spec):
     of the rank-1 attractor and its tail."""
     cfg, x = spec
     _init_full(cfg)
+    setup = _F["setup"]
     t0 = time.time()
-    sep = cfg.get("separatrix")
-    ts = int(round(float(cfg.get("transient_check_tu", 0.0)) / LF.DT))
     if cfg["method"] == "truth":
-        out = LF.measure_truth(x, separatrix=sep, transient_steps=ts)
+        out = LF.measure_truth(setup, x)
         me = []
     elif cfg["method"] == "gain":
         res = _F["res"]
         W, _, S, T, _ = _F["models"][float(cfg["samples"][0])]
-        loop = LF.single_loop(res, W, S, T)
-        out = LF.measure_gain(loop, x, separatrix=sep, transient_steps=ts)
+        loop = LF.single_loop(setup, res, W, S, T)
+        out = LF.measure_gain(setup, loop, x)
         me = res.moving_eigs(x * W)
     else:
         res = _F["res"]
@@ -62,17 +61,16 @@ def _job_full(spec):
         T = np.vstack([TA, TB])
         S = np.vstack([SA, SB])
         out = LF.measure_line(
+            setup,
             res,
             WA,
             WB,
             rA,
             rB,
             x,
-            S[LF.even_rows(S.shape[0])],
+            S[LF.even_rows(S.shape[0], setup.n_starts)],
             max(LF.reach_of(TA), LF.reach_of(TB)),
             T,
-            separatrix=sep,
-            transient_steps=ts,
         )
         s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
@@ -96,14 +94,10 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     if smoke:
         xs = xs[:: max(1, len(xs) // 10)][:10]
     _init_full(cfg)
+    setup = _F["setup"]
     truth = cfg["method"] == "truth"
     extra = {
-        "lambda1_gate": LF.LAMBDA1_GATE,
-        "windows": LF.WINDOWS.__dict__,
-        "record": LF.RECORD,
-        "starts": LF.STARTS,
-        "dt": LF.DT,
-        "transient_steps": int(round(float(cfg.get("transient_check_tu", 0.0)) / LF.DT)),
+        "transient_steps": setup.transient_steps,
         "n_points": len(xs),
         "workers": workers,
         "smoke": smoke,
@@ -119,7 +113,9 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     print(
         f"Lorenz, full observation, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g})"
         + (
-            "" if truth else f", samples {cfg['samples']}, input scale {cfg['reservoir']['input_scale']}, fits {checks}"
+            ""
+            if truth
+            else f", samples {cfg['samples']}, input scale {cfg['rc']['reservoir']['input_scale']}, fits {checks}"
         ),
         flush=True,
     )
@@ -131,7 +127,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
             secs[f"sec_{k:05d}"] = sec
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
-    ev = LF.full_events(rows)
+    ev = LF.full_events(rows, setup.pair_judged, setup.mirror_tol)
     ev["seconds"] = round(time.time() - t0, 1)
     random_layer = not truth and res.hp["input_layer"] == "random"
     if random_layer:  # how many eigenvalues training puts outside the disc of A_0
@@ -208,13 +204,13 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
                     "rho": float(rho),
                     "start": k,
                     "step": i,
-                    "warm": i < LF.RECORD["warm"],
+                    "warm": i < setup.warm,
                     "x": float(u[i, 0]),
                     "y": float(u[i, 1]),
                     "z": float(u[i, 2]),
                 }
                 for rho in cfg["samples"]
-                for k, u in enumerate(LF.records(float(rho)))
+                for k, u in enumerate(LF.records(setup, float(rho)))
                 for i in range(u.shape[0])
             ],
         )
@@ -239,43 +235,33 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
 
 
 def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
-    """Fig. 1 over reservoir seeds: A_0 changes, and with it the eigenvectors that make W_in; nothing else. For every seed, the line
-    and the gain of Fig. 1 -- the configs named by ``line`` and ``gain``, run by the same code (run_lorenz_full) on this config's
-    grids, which are subsets of Fig. 1's -- each laid out as a Fig. 1 run in outputs/<group>/s<kk>/<run>/ (<run> = the name of the
-    config: line, gain; line_random, gain_random for the control; not committed; the seed's figure: scripts/plot_lorenz_full.py
-    --line <group>/s<kk>/line --gain <group>/s<kk>/gain). Writes seeds.csv (the events of every seed and method), seeds.json (the
-    same with the label of every grid point and the readouts' solves) and summary.json (each event over the seeds)."""
+    """Fig. 1 over reservoir seeds: A_0 changes, and with it the eigenvectors that make W_in; nothing else. For every seed, each of
+    the ``methods`` (the line and the gain, on grids coarser than Fig. 1's) run by the same code as Fig. 1 (run_lorenz_full) with the
+    run's configs, each laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed; the seed's figure:
+    scripts/plot_lorenz_full.py --line <group>/<run>/s<kk>/line --gain <group>/<run>/s<kk>/gain). Writes seeds.csv (the events of
+    every seed and method), seeds.json (the same with the label of every grid point and the readouts' solves) and summary.json
+    (each event over the seeds)."""
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:
         seeds = seeds[:2]
-    cdir = REPO / "configs"
-    subs = {m: dict(load_config(cdir / f"{cfg[m]}.json"), grid=cfg["grids"][m]) for m in ("line", "gain")}
     truth = json.load(open(OUTPUTS / cfg["truth"] / "metrics" / "events.json", encoding="utf-8"))
-    out.snapshot(
-        cfg,
-        {
-            "methods": {m: {k: v for k, v in s.items() if not k.startswith("_")} for m, s in subs.items()},
-            "seeds": seeds,
-            "workers": workers,
-            "smoke": smoke,
-        },
-    )
+    out.snapshot(cfg, {"seeds": seeds, "workers": workers, "smoke": smoke})
     print(
-        f"Fig. 1 over {len(seeds)} seeds: line {subs['line']['grid']}, gain {subs['gain']['grid']}, {workers} workers",
+        f"Fig. 1 over {len(seeds)} seeds: "
+        + ", ".join(f"{m} {spec['grid']}" for m, spec in cfg["methods"].items())
+        + f", {workers} workers",
         flush=True,
     )
     t0 = time.time()
     res_rows = []
     for s in seeds:
-        for m, sub in subs.items():
-            c = dict(
-                sub,
-                reservoir=dict(sub["reservoir"], seed=int(s)),
-                experiment=f"{Path(out.name).parent}/s{s:02d}/{Path(cfg[m]).name}",
-            )
+        for m, spec in cfg["methods"].items():
+            c = {k: v for k, v in cfg.items() if k not in ("methods", "seeds", "truth")}
+            c.update(spec, kind="lorenz_full", experiment=f"{out.name}/s{s:02d}/{m}")
+            c["rc"] = dict(cfg["rc"], reservoir=dict(cfg["rc"]["reservoir"], seed=int(s)))
             ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
             top = (
-                1.0 if m == "gain" else max(float(v) for v in c["samples"])
+                1.0 if spec["method"] == "gain" else max(float(v) for v in spec["samples"])
             )  # where the samples sit: eps = 1 on the gain axis
             res_rows.append(
                 {
@@ -351,7 +337,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
         ("chaos_from", lambda r: r["events"]["chaos_from"]),
         ("leaves_from", lambda r: r["events"]["leaves_from"]),
     )
-    for m in subs:
+    for m in cfg["methods"]:
         rr = [r for r in res_rows if r["method"] == m]
         summ[m] = {"origin_never_stable": sum(1 for r in rr if not r["events"]["origin_stable"])}
         summ[m]["first_origin_loss_kind"] = {

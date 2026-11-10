@@ -1,0 +1,40 @@
+{
+  "description": "the measurement of a point (rollout windows in map steps, the section, the classifier's thresholds, the long-transient test) and the events of a sweep (the separatrix, the pitchfork's pair)",
+  "windows": {
+    "rollout_steps": 6000,
+    "rollout_transient": 1500,
+    "le_steps": 4000,
+    "max_extensions": 16
+  },
+  "n_starts": 8,
+  "section": "z",
+  "lambda1_gate": 0.903649,
+  "thresholds": {
+    "chaos_high": 0.1,
+    "chaos_low": 0.02,
+    "neutral": 0.1,
+    "point_fraction": 0.001,
+    "coincide": 0.002,
+    "settling_fraction": 0.02,
+    "saturation": 0.5,
+    "runaway": 10.0,
+    "separation": 6.0,
+    "min_revisit": 3.0,
+    "max_period": 8,
+    "min_section": 5,
+    "min_crossings": 24,
+    "settled_decay": 0.9,
+    "curve_ratio": 10.0,
+    "closed_ratio": 3.0
+  },
+  "transient_check_tu": 4000.0,
+  "separatrix": {
+    "delta": 1e-08,
+    "horizon_time_units": 500.0,
+    "block_time_units": 25.0
+  },
+  "events": {
+    "pair_judged": 0.05,
+    "mirror_tol": 0.05
+  }
+}

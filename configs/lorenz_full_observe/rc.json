@@ -1,0 +1,26 @@
+{
+  "description": "the reservoir (anchored input layer) and its training: the records of each sample from four starts, warm-up + rows each; the least-squares readout",
+  "reservoir": {
+    "seed": 1,
+    "n": 300,
+    "matrix": "random_matrix",
+    "symmetric": true,
+    "spectral_radius": 0.1,
+    "bias": 0.01,
+    "preshaping": null,
+    "input_layer": "anchoring",
+    "eigvals_selection": "real_low",
+    "subspace_dim": 3,
+    "input_coefficients": "identity",
+    "input_scale": 0.1
+  },
+  "records": {
+    "starts": [[1.0, 1.0, 0.0], [-1.0, -1.0, 0.0], [1.0, 1.0, 10.0], [-1.0, -1.0, 10.0]],
+    "warm": 50,
+    "rows": 500
+  },
+  "readout": {
+    "ridge": 0.0,
+    "rcond": null
+  }
+}

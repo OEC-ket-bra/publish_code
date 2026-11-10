@@ -20,7 +20,9 @@ outputs/smoke/
 outputs/inspect/
 outputs/explore/
 
-# the per-seed layouts of the seed studies (outputs/<group>_seed/s<kk>/) are not committed; the studies' tables are
+# the per-seed layouts of the seed studies (outputs/<group>/<run>/s<kk>/; formerly outputs/<group>_seed/s<kk>/) are not committed;
+# the studies' tables are
+outputs/*/*/s[0-9][0-9]/
 outputs/*_seed/s[0-9][0-9]/
 
 # run logs

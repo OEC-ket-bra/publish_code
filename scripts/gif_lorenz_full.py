@@ -11,7 +11,7 @@
     bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
     python scripts/gif_lorenz_full.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
         -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png); a seed of the seed study,
-        --run lorenz_full_observe_seed/s01/line, -> figures/lorenz_full_observe_seed/s01_line.gif
+        --run lorenz_full_observe/seeds/s01/line, -> figures/lorenz_full_observe/seeds_s01_line.gif
 """
 
 from __future__ import annotations
@@ -374,7 +374,7 @@ def main() -> int:
         "sr": float(rsv.get("spectral_radius", 0.0)),
     }
     group, name = args.run.split("/")[0], "_".join(args.run.split("/")[1:])
-    out = figure_dir(group)  # named by the run (line, line_random, s01_line, ...)
+    out = figure_dir(group)  # named by the run (line, line_random, seeds_s01_line, ...)
     import matplotlib
 
     matplotlib.use("Agg")
