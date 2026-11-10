@@ -1,142 +1,142 @@
 x,label,fixed_point_class,period,lambda1,lambda2,lambda3,rank2_label,n_attractors,n_starts,n_diverged,n_saturated,reach,seconds
-0.8,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.9
-0.8025,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.805,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.9
-0.8075,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.8
-0.81,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.9
-0.8125,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.815,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.8175,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.82,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.8225,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.825,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.8275,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.83,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.8325,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.0
-0.835,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.9
-0.8375,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.9
-0.84,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,1.1
-0.8425,fixed point,mirror pair,0,nan,nan,nan,fixed point,3,10,0,0,35.1395235920177,2.6
-0.845,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.8475,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.85,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.8525,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.855,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.8575,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.86,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.1
-0.8625,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.1
-0.865,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8675,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.87,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8725,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.875,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8775,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.88,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8825,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.885,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8875,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.89,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8925,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.895,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.8975,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.9,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.1
-0.9025,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.905,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.9075,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.91,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.9125,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.915,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9175,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.92,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.9225,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.925,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9275,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.93,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.9325,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.935,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9375,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.2
-0.94,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9425,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.5
-0.945,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9475,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.95,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9525,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.5
-0.955,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9575,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.96,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.9625,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.965,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.9675,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.3
-0.97,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.9725,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.975,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.5
-0.9775,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.98,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.9825,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.5
-0.985,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.4
-0.9875,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.7
-0.99,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.8
-0.9925,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.7
-0.995,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,2.4
-0.9975,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,2.6
-1.0,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,2.3
-1.0025,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,7.0
-1.005,chaotic,,0,0.7326137269101768,-0.005065773958551497,-13.500622025954478,unresolved,2,18,0,0,35.1395235920177,17.9
-1.0075,chaotic,,0,0.7031354883902418,0.013045019468569554,-13.040525729991712,,1,18,0,0,35.1395235920177,14.1
-1.01,chaotic,,0,0.7400499564356725,0.00017245345819431998,-12.61635056207166,,1,18,0,0,35.1395235920177,13.3
-1.0125,chaotic,,0,0.746409426174933,-0.01866696645557281,-12.153075383631414,,1,18,0,0,35.1395235920177,13.2
-1.015,chaotic,,0,0.7756690509962255,-0.011574110628554327,-11.7419311474306,,1,18,0,0,35.1395235920177,13.4
-1.0175,chaotic,,0,0.6756136184756903,0.0023682782197083745,-11.202196770022582,,1,20,0,0,35.1395235920177,13.5
-1.02,chaotic,,0,0.6050163420304439,0.007786018240019698,-10.686010009367012,,1,20,0,0,35.1395235920177,13.0
-1.0225,chaotic,,0,0.6356875379354114,-0.00334584275162056,-10.254520215178578,fixed point,2,24,0,0,35.1395235920177,13.1
-1.025,chaotic,,0,0.7264327960292574,-0.0028933324852699247,-9.899468424019684,fixed point,2,28,0,0,35.1395235920177,13.0
-1.0275,chaotic,,0,0.8182843821678119,-0.002951841462754656,-9.536012020412224,fixed point,2,26,0,0,35.1395235920177,13.1
-1.03,chaotic,,0,0.578964094399932,0.011090526949581144,-8.856010555137184,fixed point,2,26,0,0,35.1395235920177,12.8
-1.0325,chaotic,,0,0.5963400614235,0.004623084193372606,-8.410530916560752,fixed point,2,26,0,0,35.1395235920177,13.0
-1.035,period-3,,3,0.021226160961070103,-0.21112573385753908,-7.169231455160811,fixed point,2,26,0,0,35.1395235920177,14.4
-1.0375,period-2,,2,0.0005538537902002515,-0.03858275535052649,-6.8619433798602465,fixed point,2,26,0,0,35.1395235920177,2.2
-1.04,chaotic,,0,0.03299739121228757,-0.010577668884742389,-6.44445923965275,fixed point,2,26,0,0,35.1395235920177,11.9
-1.0425,period-1,,1,0.014054011032631408,-0.26950676126883766,-5.737520291263334,fixed point,2,26,0,0,35.1395235920177,2.2
-1.045,fixed point,other,0,nan,nan,nan,,1,20,0,0,35.1395235920177,1.8
-1.0475,fixed point,other,0,nan,nan,nan,,1,22,0,0,35.1395235920177,2.3
-1.05,fixed point,other,0,nan,nan,nan,,1,16,0,0,35.1395235920177,2.3
-1.0525,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,2.0
-1.055,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,2.0
-1.0575,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,1.7
-1.06,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,1.8
-1.0625,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,1.5
-1.065,fixed point,other,0,nan,nan,nan,,1,16,0,0,35.1395235920177,1.8
-1.0675,fixed point,other,0,nan,nan,nan,,1,18,0,0,35.1395235920177,1.9
-1.07,fixed point,other,0,nan,nan,nan,,1,14,1,0,35.1395235920177,1.5
-1.0725,fixed point,other,0,nan,nan,nan,,1,18,1,0,35.1395235920177,1.8
-1.075,fixed point,other,0,nan,nan,nan,,1,18,0,0,35.1395235920177,1.9
-1.0775,fixed point,other,0,nan,nan,nan,,1,18,4,0,35.1395235920177,1.7
-1.08,fixed point,other,0,nan,nan,nan,,1,18,1,0,35.1395235920177,1.6
-1.0825,fixed point,other,0,nan,nan,nan,,1,20,9,0,35.1395235920177,1.8
-1.085,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.0875,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.09,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.0925,diverged,,,,,,,0,14,14,0,35.1395235920177,1.6
-1.095,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.0975,diverged,,,,,,,0,16,16,0,35.1395235920177,1.5
-1.1,diverged,,,,,,,0,14,14,0,35.1395235920177,1.5
-1.1025,diverged,,,,,,,0,14,14,0,35.1395235920177,1.4
-1.105,diverged,,,,,,,0,16,16,0,35.1395235920177,2.1
-1.1075,diverged,,,,,,,0,16,16,0,35.1395235920177,1.7
-1.11,diverged,,,,,,,0,16,16,0,35.1395235920177,1.5
-1.1125,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.115,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.1175,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.12,diverged,,,,,,,0,16,16,0,35.1395235920177,1.9
-1.1225,diverged,,,,,,,0,16,16,0,35.1395235920177,1.7
-1.125,diverged,,,,,,,0,16,16,0,35.1395235920177,1.8
-1.1275,diverged,,,,,,,0,14,14,0,35.1395235920177,1.6
-1.13,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.1325,diverged,,,,,,,0,16,16,0,35.1395235920177,1.9
-1.135,diverged,,,,,,,0,16,16,0,35.1395235920177,1.7
-1.1375,diverged,,,,,,,0,16,16,0,35.1395235920177,1.8
-1.14,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.1425,diverged,,,,,,,0,16,16,0,35.1395235920177,1.5
-1.145,diverged,,,,,,,0,16,16,0,35.1395235920177,1.5
-1.1475,diverged,,,,,,,0,16,16,0,35.1395235920177,1.6
-1.15,diverged,,,,,,,0,16,16,0,35.1395235920177,1.4
+0.8,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.4
+0.8025,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.5
+0.805,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.8075,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.81,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.5
+0.8125,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.5
+0.815,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.4
+0.8175,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.82,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.5
+0.8225,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.825,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.8275,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.83,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.5
+0.8325,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.835,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.8375,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.6
+0.84,fixed point,origin,0,nan,nan,nan,,1,8,0,0,35.1395235920177,0.5
+0.8425,fixed point,mirror pair,0,nan,nan,nan,fixed point,3,10,0,0,35.1395235920177,2.1
+0.845,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.1
+0.8475,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.0
+0.85,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.8525,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.0
+0.855,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.8575,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.86,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.8625,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.865,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.8675,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.87,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.8725,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.875,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.8775,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.88,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.8825,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.885,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.8875,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.89,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.7
+0.8925,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.895,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.7
+0.8975,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9025,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.905,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9075,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.91,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.7
+0.9125,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.915,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9175,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.92,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9225,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.925,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9275,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.93,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9325,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.935,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9375,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.94,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9425,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.945,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9475,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.0
+0.95,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9525,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.955,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9575,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.96,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9625,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.965,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.0
+0.9675,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.97,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.0
+0.9725,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.975,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9775,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.98,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.9825,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.985,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9875,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.8
+0.99,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9925,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.995,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+0.9975,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,0.9
+1.0,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,1.0
+1.0025,fixed point,mirror pair,0,nan,nan,nan,fixed point,2,10,0,0,35.1395235920177,5.6
+1.005,chaotic,,0,0.7326137269101768,-0.005065773958551497,-13.500622025954478,unresolved,2,18,0,0,35.1395235920177,17.3
+1.0075,chaotic,,0,0.7031354883902418,0.013045019468569554,-13.040525729991712,,1,18,0,0,35.1395235920177,13.5
+1.01,chaotic,,0,0.7400499564356725,0.00017245345819431998,-12.61635056207166,,1,18,0,0,35.1395235920177,11.8
+1.0125,chaotic,,0,0.746409426174933,-0.01866696645557281,-12.153075383631414,,1,18,0,0,35.1395235920177,14.5
+1.015,chaotic,,0,0.7756690509962255,-0.011574110628554327,-11.7419311474306,,1,18,0,0,35.1395235920177,14.7
+1.0175,chaotic,,0,0.6756136184756903,0.0023682782197083745,-11.202196770022582,,1,18,0,0,35.1395235920177,13.7
+1.02,chaotic,,0,0.6050163420304439,0.007786018240019698,-10.686010009367012,,1,18,0,0,35.1395235920177,12.1
+1.0225,chaotic,,0,0.6356875379354114,-0.00334584275162056,-10.254520215178578,,1,18,0,0,35.1395235920177,14.9
+1.025,chaotic,,0,0.7264327960292574,-0.0028933324852699247,-9.899468424019684,,1,18,0,0,35.1395235920177,14.8
+1.0275,chaotic,,0,0.8182843821678119,-0.002951841462754656,-9.536012020412224,,1,18,0,0,35.1395235920177,12.9
+1.03,chaotic,,0,0.578964094399932,0.011090526949581144,-8.856010555137184,,1,18,0,0,35.1395235920177,11.6
+1.0325,chaotic,,0,0.5963400614235,0.004623084193372606,-8.410530916560752,,1,18,0,0,35.1395235920177,14.9
+1.035,period-3,,3,0.021226160961070103,-0.21112573385753908,-7.169231455160811,fixed point,2,18,0,0,35.1395235920177,16.4
+1.0375,period-2,,2,0.0005538537902002515,-0.03858275535052649,-6.8619433798602465,fixed point,2,18,0,0,35.1395235920177,1.8
+1.04,chaotic,,0,0.03299739121228757,-0.010577668884742389,-6.44445923965275,fixed point,2,18,0,0,35.1395235920177,13.5
+1.0425,period-1,,1,0.014054011032631408,-0.26950676126883766,-5.737520291263334,fixed point,2,18,0,0,35.1395235920177,1.7
+1.045,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,1.1
+1.0475,fixed point,other,0,nan,nan,nan,,1,14,0,0,35.1395235920177,1.0
+1.05,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,1.1
+1.0525,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,1.1
+1.055,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,2.0
+1.0575,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,1.1
+1.06,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,0.9
+1.0625,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,0.9
+1.065,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,0.8
+1.0675,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,0.8
+1.07,fixed point,other,0,nan,nan,nan,,1,12,1,0,35.1395235920177,0.9
+1.0725,fixed point,other,0,nan,nan,nan,,1,12,1,0,35.1395235920177,0.9
+1.075,fixed point,other,0,nan,nan,nan,,1,12,0,0,35.1395235920177,0.8
+1.0775,fixed point,other,0,nan,nan,nan,,1,12,4,0,35.1395235920177,0.9
+1.08,fixed point,other,0,nan,nan,nan,,1,12,1,0,35.1395235920177,0.9
+1.0825,fixed point,other,0,nan,nan,nan,,1,12,6,0,35.1395235920177,1.3
+1.085,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.0875,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.09,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.0925,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.095,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.0975,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.1,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.1025,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.105,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.1075,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.11,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.1125,diverged,,,,,,,0,12,12,0,35.1395235920177,1.2
+1.115,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.1175,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.12,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.1225,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.125,diverged,,,,,,,0,12,12,0,35.1395235920177,0.8
+1.1275,diverged,,,,,,,0,12,12,0,35.1395235920177,0.6
+1.13,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.1325,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.135,diverged,,,,,,,0,12,12,0,35.1395235920177,0.6
+1.1375,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.14,diverged,,,,,,,0,12,12,0,35.1395235920177,0.6
+1.1425,diverged,,,,,,,0,12,12,0,35.1395235920177,0.6
+1.145,diverged,,,,,,,0,12,12,0,35.1395235920177,0.6
+1.1475,diverged,,,,,,,0,12,12,0,35.1395235920177,0.7
+1.15,diverged,,,,,,,0,12,12,0,35.1395235920177,0.6

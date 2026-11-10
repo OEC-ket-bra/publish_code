@@ -1,17 +1,10 @@
 {
   "config": {
     "experiment": "lorenz_full_observe/gain_random",
+    "run": "gain_random",
     "kind": "lorenz_full",
+    "description": "the control with a random input layer: the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
     "method": "gain",
-    "description": "Lorenz fully observed, the control with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed): the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
-    "reservoir": {
-      "seed": 1,
-      "n": 300,
-      "spectral_radius": 0.1,
-      "selection": "random",
-      "bias": 0.01
-    },
-    "input_strength": 0.1,
     "samples": [
       20.0
     ],
@@ -20,20 +13,109 @@
       "hi": 1.15,
       "step": 0.0025
     },
-    "separatrix": {
-      "delta": 1e-08,
-      "horizon_time_units": 500.0,
-      "block_time_units": 25.0
+    "data": {
+      "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853",
+      "system": "lorenz",
+      "sigma": 10.0,
+      "beta": 2.6666666666666665,
+      "dt": 0.02,
+      "substeps": 2
     },
-    "transient_check_tu": 4000.0,
-    "workers": 12
+    "rc_file": "rc_random.json",
+    "rc": {
+      "description": "the control: the reservoir of rc.json with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed), trained the same way",
+      "reservoir": {
+        "seed": 1,
+        "n": 300,
+        "matrix": "random_matrix",
+        "symmetric": true,
+        "spectral_radius": 0.1,
+        "bias": 0.01,
+        "preshaping": null,
+        "input_layer": "random",
+        "input_scale": 0.1
+      },
+      "records": {
+        "starts": [
+          [
+            1.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            10.0
+          ],
+          [
+            -1.0,
+            -1.0,
+            10.0
+          ]
+        ],
+        "warm": 50,
+        "rows": 500
+      },
+      "readout": {
+        "ridge": 0.0,
+        "rcond": null
+      }
+    },
+    "classifier": {
+      "description": "the measurement of a point (rollout windows in map steps, the section, the classifier's thresholds, the long-transient test) and the events of a sweep (the separatrix, the pitchfork's pair)",
+      "windows": {
+        "rollout_steps": 6000,
+        "rollout_transient": 1500,
+        "le_steps": 4000,
+        "max_extensions": 16
+      },
+      "n_starts": 8,
+      "section": "z",
+      "lambda1_gate": 0.903649,
+      "lambda1_gate_at": {
+        "rho": 28.0
+      },
+      "thresholds": {
+        "chaos_high": 0.1,
+        "chaos_low": 0.02,
+        "neutral": 0.1,
+        "point_fraction": 0.001,
+        "coincide": 0.002,
+        "settling_fraction": 0.02,
+        "saturation": 0.5,
+        "runaway": 10.0,
+        "separation": 6.0,
+        "min_revisit": 3.0,
+        "max_period": 8,
+        "min_section": 5,
+        "min_crossings": 24,
+        "settled_decay": 0.9,
+        "curve_ratio": 10.0,
+        "closed_ratio": 3.0
+      },
+      "transient_check_tu": 4000.0,
+      "separatrix": {
+        "delta": 1e-08,
+        "horizon_time_units": 500.0,
+        "block_time_units": 25.0
+      },
+      "events": {
+        "pair_judged": 0.05,
+        "mirror_tol": 0.05
+      }
+    }
   },
-  "config_file": "configs/lorenz_full_observe/gain_random.json",
-  "git_commit": "b8777e4b4227a7b3e9d53817286c21abffb33f2a",
+  "config_file": "configs/lorenz_full_observe/gain.json",
+  "git_commit": "b407617160f6ecaae3e8e3c20e79b62d8422763c",
   "git_trees": {
-    "src": "bdbe74327b2bcd3fca0a07e7432135a95c80f9c1",
-    "configs": "5680f8dfa1c784b680895842ec13c84738594489",
-    "scripts/run.py": "6f5b935f7226b5358fc131f11fc3a49eae9b34b7"
+    "src": "dfd70b9dc2550ad0a0d125b89738d8a24bef91b3",
+    "configs": "363c53bab7bbd9bca287a0f1b19d1413d906d3a9",
+    "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
   },
   "environment": {
     "python": "3.13.7",
@@ -57,54 +139,20 @@
       }
     ]
   },
-  "lambda1_gate": 0.903649,
-  "windows": {
-    "rollout_steps": 6000,
-    "rollout_transient": 1500,
-    "le_steps": 4000,
-    "max_extensions": 16
-  },
-  "record": {
-    "warm": 50,
-    "rows": 500
-  },
-  "starts": [
-    [
-      1.0,
-      1.0,
-      0.0
-    ],
-    [
-      -1.0,
-      -1.0,
-      0.0
-    ],
-    [
-      1.0,
-      1.0,
-      10.0
-    ],
-    [
-      -1.0,
-      -1.0,
-      10.0
-    ]
-  ],
-  "dt": 0.02,
   "transient_steps": 200000,
   "n_points": 141,
-  "workers": 12,
+  "workers": 16,
   "smoke": false,
   "reservoir": {
     "seed": 1,
     "n": 300,
-    "sr": 0.1,
-    "d_in": 3,
-    "gain": 0.1,
+    "matrix": "random_matrix",
+    "symmetric": true,
+    "spectral_radius": 0.1,
     "bias": 0.01,
-    "selection": "random",
-    "kind": "symmetric",
-    "eigenvalues": null
+    "preshaping": null,
+    "input_layer": "random",
+    "input_scale": 0.1
   },
   "checks": {
     "20": {

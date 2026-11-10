@@ -1,0 +1,187 @@
+{
+  "config": {
+    "experiment": "lorenz_full_observe/seeds_random",
+    "run": "seeds_random",
+    "kind": "lorenz_full_seeds",
+    "description": "the control of the seed study: the random input layer from the same seeds (A_0 as in seeds)",
+    "seeds": [
+      0,
+      19
+    ],
+    "truth": "lorenz_full_observe/truth",
+    "methods": {
+      "line": {
+        "method": "line",
+        "samples": [
+          10.0,
+          20.0
+        ],
+        "grid": {
+          "lo": 0.0,
+          "hi": 45.0,
+          "step": 0.2
+        }
+      },
+      "gain": {
+        "method": "gain",
+        "samples": [
+          20.0
+        ],
+        "grid": {
+          "lo": 0.8,
+          "hi": 1.15,
+          "step": 0.005
+        }
+      }
+    },
+    "data": {
+      "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853",
+      "system": "lorenz",
+      "sigma": 10.0,
+      "beta": 2.6666666666666665,
+      "dt": 0.02,
+      "substeps": 2
+    },
+    "rc_file": "rc_random.json",
+    "rc": {
+      "description": "the control: the reservoir of rc.json with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed), trained the same way",
+      "reservoir": {
+        "seed": 1,
+        "n": 300,
+        "matrix": "random_matrix",
+        "symmetric": true,
+        "spectral_radius": 0.1,
+        "bias": 0.01,
+        "preshaping": null,
+        "input_layer": "random",
+        "input_scale": 0.1
+      },
+      "records": {
+        "starts": [
+          [
+            1.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            10.0
+          ],
+          [
+            -1.0,
+            -1.0,
+            10.0
+          ]
+        ],
+        "warm": 50,
+        "rows": 500
+      },
+      "readout": {
+        "ridge": 0.0,
+        "rcond": null
+      }
+    },
+    "classifier": {
+      "description": "the measurement of a point (rollout windows in map steps, the section, the classifier's thresholds, the long-transient test) and the events of a sweep (the separatrix, the pitchfork's pair)",
+      "windows": {
+        "rollout_steps": 6000,
+        "rollout_transient": 1500,
+        "le_steps": 4000,
+        "max_extensions": 16
+      },
+      "n_starts": 8,
+      "section": "z",
+      "lambda1_gate": 0.903649,
+      "lambda1_gate_at": {
+        "rho": 28.0
+      },
+      "thresholds": {
+        "chaos_high": 0.1,
+        "chaos_low": 0.02,
+        "neutral": 0.1,
+        "point_fraction": 0.001,
+        "coincide": 0.002,
+        "settling_fraction": 0.02,
+        "saturation": 0.5,
+        "runaway": 10.0,
+        "separation": 6.0,
+        "min_revisit": 3.0,
+        "max_period": 8,
+        "min_section": 5,
+        "min_crossings": 24,
+        "settled_decay": 0.9,
+        "curve_ratio": 10.0,
+        "closed_ratio": 3.0
+      },
+      "transient_check_tu": 4000.0,
+      "separatrix": {
+        "delta": 1e-08,
+        "horizon_time_units": 500.0,
+        "block_time_units": 25.0
+      },
+      "events": {
+        "pair_judged": 0.05,
+        "mirror_tol": 0.05
+      }
+    }
+  },
+  "config_file": "configs/lorenz_full_observe/seeds.json",
+  "git_commit": "b407617160f6ecaae3e8e3c20e79b62d8422763c",
+  "git_trees": {
+    "src": "dfd70b9dc2550ad0a0d125b89738d8a24bef91b3",
+    "configs": "363c53bab7bbd9bca287a0f1b19d1413d906d3a9",
+    "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
+  },
+  "environment": {
+    "python": "3.13.7",
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "blas": "scipy-openblas 0.3.30",
+    "blas_runtime": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "architecture": "SkylakeX",
+        "num_threads": 1
+      }
+    ]
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "workers": 16,
+  "smoke": false
+}
