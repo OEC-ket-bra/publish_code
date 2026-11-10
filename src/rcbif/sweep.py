@@ -13,20 +13,23 @@ the first and is ignored by the other two (the mixture's weights and the target'
    attractors are found rather than assumed away. Orbits that left the target are counted and set aside: blown up, or
    farther than ``runaway`` times the reach from the data's centre (diverged), then bounded but pinned at the rails of
    tanh (saturated, reservoir models only); only the remaining tails go on.
-3. **attractors** -- the remaining tails are grouped by a Chamfer distance and one representative per group is brought
-   to a readable state (:func:`settle`): a tail that is a point, or small or still shrinking with a stable fixed point
-   found by Newton from its end state, is a fixed point (no exponents); a tail that has settled (the amplitude and the
-   section spread of its two halves agree within ``settled_decay``) is read -- a Lyapunov run, then the classifier,
-   unless its leading exponent is below ``-chaos_high``: contracting in every direction, such an orbit is still
-   converging, and Newton from where the Lyapunov run left it decides between ``fixed point`` and ``unresolved``; a
-   tail that has not settled, or a point sitting at an unstable fixed point, is followed for another rollout window
-   and looked at again, up to ``max_extensions`` times; a tail that has still not settled after the last one (an orbit
-   leaving a weakly unstable fixed point slowly, say) is recorded as ``unresolved`` and not classified. An orbit that leaves the
-   target while it is followed, or during its Lyapunov window, was a transient and is counted as diverged or
-   saturated. Groups that landed on the same attractor after being followed are merged. The groups are then ranked:
-   those reached from the training starts first (the basin the data lives in), then by complexity (chaotic > torus >
-   period-k > fixed point > unresolved > saturated). ``rank1`` is therefore the most complex attractor reached from
-   the data; an attractor reached only from a fixed-point neighbourhood is a coexisting one and ranks below.
+3. **attractors** -- every remaining orbit is first brought to a readable state on its own (:func:`settle_orbits`): a tail
+   that is a point, or small or still shrinking with a stable fixed point found by Newton from its end state, is at that
+   fixed point; a tail that has settled (the amplitude and the section spread of its two halves agree within
+   ``settled_decay``) is ready to be read; a tail that has not settled, or a point sitting at an unstable fixed point, is
+   followed for another rollout window and looked at again, up to ``max_extensions`` times, and is ``unresolved`` if it
+   has still not settled after the last one (an orbit leaving a weakly unstable fixed point slowly, say). An orbit that
+   leaves the target while it is followed was a transient and is counted as diverged or saturated. Only then are the orbits
+   grouped into attractors (:func:`group_orbits`): those at the same stable fixed point, and, among the others, those whose
+   tails coincide (a Chamfer distance). Grouping the first window's tails and following one orbit per group would let one
+   orbit of a transient decide for all that were with it at first. One orbit of each group of settled tails is read -- a
+   Lyapunov run, then the classifier, unless its leading exponent is below ``-chaos_high``: contracting in every direction,
+   such an orbit is still converging, and Newton from where the Lyapunov run left it decides between ``fixed point`` and
+   ``unresolved``. A group whose orbit leaves the target during its Lyapunov window was a transient and is counted as
+   diverged or saturated. The groups are then ranked: those reached from the training starts first (the basin the data
+   lives in), then by complexity (chaotic > torus > period-k > fixed point > unresolved > saturated). ``rank1`` is
+   therefore the most complex attractor reached from the data; an attractor reached only from a fixed-point neighbourhood
+   is a coexisting one and ranks below.
 4. **the long-transient test** (optional, ``transient_steps``) -- every chaotic attractor is followed for a long time from up to
    eight of its orbits (:func:`_check_transients`); a chaos that some of them leave -- for a fixed point, a periodic orbit or
    infinity -- is not an attractor: it is dropped, and the attractor its orbits land on is counted instead.
@@ -128,40 +131,103 @@ def _newton_near(model, eps, state, end_readout, tolerance, w_cl):
     return f, near
 
 
-def _follow(model, eps, state, windows: Windows, th: Thresholds, reach: float, centre):
-    """One more rollout window from ``state``: the new tail, the end state, and how the orbit left (or None)."""
-    res = model.rollout(eps, np.asarray([state]), windows.rollout_steps)
-    obs = np.asarray(res["observations"])[:, 0, :]
-    final = np.asarray(res["final_states"])[0]
-    tail = obs[windows.rollout_transient :]
-    return tail, final, _left(model, tail, final, th, reach, centre)
+def _window(model, eps, states, windows: Windows, th: Thresholds, reach: float, centre) -> list[tuple]:
+    """One rollout window from a stack of states: for each orbit its tail (the window after its transient), its end state,
+    and how it left the target (``diverged`` / ``saturated``) or None."""
+    res = model.rollout(eps, np.asarray(states), windows.rollout_steps)
+    obs = np.asarray(res["observations"])
+    ends = np.asarray(res["final_states"])
+    out = []
+    for i in range(obs.shape[1]):
+        tail = obs[windows.rollout_transient :, i, :]
+        left = _left(model, tail, ends[i], th, reach, centre) if tail.shape[0] else "diverged"
+        out.append((tail, ends[i], left))
+    return out
 
 
-def settle(model, eps, tail, state, windows: Windows, th: Thresholds, channel: int, reach: float, centre, w_cl):
-    """Bring one grouped orbit to a state that can be read, following it for further windows if needed (see the module
-    docstring). Returns ``(status, tail, state, stats, fixed_point, n_extensions)`` with ``status`` one of
-    ``"fixed point"``, ``"stationary"`` (read it as it is), ``"unresolved"`` (a point still at an unstable fixed point
-    after every extension), ``"diverged"`` / ``"saturated"`` (left the target while followed)."""
-    n_ext = 0
-    while True:
-        stats, _ = orbit_stats(tail, channel, th.coincide)
-        amp, decay = stats["amplitude"], stats["decay"]
-        point = amp < th.point_fraction * reach
-        f = None
-        unstable_point = False
-        if amp < th.settling_fraction * reach or decay < th.settled_decay:
-            f, near = _newton_near(model, eps, state, tail[-1], max(amp, th.settling_fraction * reach), w_cl)
-            if near and f["max_modulus"] < 1.0:
-                return "fixed point", tail, state, stats, f, n_ext
-            unstable_point = point and near
-        if not unstable_point and is_settled(stats, th):
-            return "stationary", tail, state, stats, None, n_ext
-        if n_ext >= windows.max_extensions:  # still not settled after the whole budget: not read as an attractor
-            return "unresolved", tail, state, stats, f if unstable_point else None, n_ext
-        tail, state, left = _follow(model, eps, state, windows, th, reach, centre)
-        if left is not None:
-            return left, tail, state, stats, None, n_ext
-        n_ext += 1
+def _read(model, eps, tail, state, th: Thresholds, channel: int, reach: float, w_cl):
+    """What an orbit's tail is, if it can be read yet. Returns ``(status, stats, fixed_point)``: ``"fixed point"`` (a point, or
+    small or still shrinking, with a stable fixed point found by Newton from its end state: the third entry), ``"stationary"``
+    (the amplitude and the section spread of its two halves agree: ready for its exponents), or None -- not yet: a tail still
+    changing, or a point sitting at an unstable fixed point (then the third entry)."""
+    stats, _ = orbit_stats(tail, channel, th.coincide)
+    amplitude = stats["amplitude"]
+    at_unstable = None
+    if amplitude < th.settling_fraction * reach or stats["decay"] < th.settled_decay:
+        f, near = _newton_near(model, eps, state, tail[-1], max(amplitude, th.settling_fraction * reach), w_cl)
+        if near and f["max_modulus"] < 1.0:
+            return "fixed point", stats, f
+        if near and amplitude < th.point_fraction * reach:
+            at_unstable = f
+    if at_unstable is None and is_settled(stats, th):
+        return "stationary", stats, None
+    return None, stats, at_unstable
+
+
+def settle_orbits(model, eps, orbits: dict, windows: Windows, th: Thresholds, channel: int, reach: float, centre, w_cl):
+    """Bring every orbit to a state that can be read, each on its own, in place (see the module docstring).
+
+    ``orbits``: ``{number: {"tail", "state"}}`` after the first window. Each one gets ``status`` -- ``"fixed point"``,
+    ``"stationary"`` (read it as it is), ``"unresolved"`` (still not readable after ``max_extensions`` further windows),
+    ``"diverged"`` / ``"saturated"`` (left the target while followed) --, ``stats``, ``fixed_point`` (the stable one it reached,
+    the unstable one it still sits at, or None) and ``n_extensions``. The orbits that cannot be read yet are followed together,
+    one batched rollout per window.
+    """
+    waiting = list(orbits)
+    for n_ext in range(windows.max_extensions + 1):
+        unread = []
+        for j in waiting:
+            o = orbits[j]
+            o["status"], o["stats"], o["fixed_point"] = _read(
+                model, eps, o["tail"], o["state"], th, channel, reach, w_cl
+            )
+            o["n_extensions"] = n_ext
+            if o["status"] is None:
+                unread.append(j)
+        if not unread:
+            return
+        if n_ext == windows.max_extensions:  # still not settled after the whole budget: not read as an attractor
+            for j in unread:
+                orbits[j]["status"] = "unresolved"
+            return
+        followed = _window(model, eps, np.stack([orbits[j]["state"] for j in unread]), windows, th, reach, centre)
+        waiting = []
+        for j, (tail, state, left) in zip(unread, followed):
+            if left is None:
+                orbits[j].update(tail=tail, state=state)
+                waiting.append(j)
+            else:
+                orbits[j].update(status=left, fixed_point=None)
+
+
+def group_orbits(orbits: dict, th: Thresholds, reach: float) -> list[list[int]]:
+    """The settled orbits that are on the same attractor, as lists of orbit numbers: those at the same stable fixed point, and,
+    among the others, those whose tails coincide (:func:`rcbif.classify.dedupe_orbits`). A group's first orbit is the one that is
+    read; it is a settled one wherever the group has one (an unresolved orbit comes after them)."""
+    at_fixed_point: list[tuple[np.ndarray, list[int]]] = []
+    others = []
+    for j, o in orbits.items():
+        if o["status"] == "fixed point":
+            state = o["fixed_point"]["state"]
+            for known, members in at_fixed_point:
+                if np.linalg.norm(state - known) < FP_MERGE_TOL:
+                    members.append(j)
+                    break
+            else:
+                at_fixed_point.append((state, [j]))
+        elif o["status"] in ("stationary", "unresolved"):
+            others.append(j)
+    others.sort(
+        key=lambda j: orbits[j]["status"] != "stationary"
+    )  # stable sort: within each kind, in the order of the starts
+    index = dedupe_orbits([orbits[j]["tail"] for j in others], reach, point_fraction=th.point_fraction)
+    by_tail = [[j for j, g in zip(others, index) if g == k] for k in sorted(set(index))]
+    return [members for _, members in at_fixed_point] + by_tail
+
+
+def _merge_started_from(a: str, b: str) -> str:
+    """The union of two ``started_from`` lists (comma-separated kinds of starts)."""
+    return ",".join(sorted(set(a.split(",")) | set(b.split(","))))
 
 
 # ---------------------------------------------------------------------------
@@ -206,113 +272,86 @@ def measure_point(
             all_starts.append(np.stack([f["state"] + DELTA * d, f["state"] - DELTA * d]))
             kinds += [f"fp{i}"] * 2
     all_starts = np.vstack(all_starts)
-    res = model.rollout(eps, all_starts, windows.rollout_steps)
-    obs = np.asarray(res["observations"])
-    finals = np.asarray(res["final_states"])
-    tails, members = [], []
-    for j in range(obs.shape[1]):
-        tail = obs[windows.rollout_transient :, j, :] if obs.shape[0] > windows.rollout_transient else obs[:0, j, :]
-        if tail.shape[0] > 0 and np.all(np.isfinite(tail)):
-            tails.append(tail)
-            members.append(j)
-    n_diverged = obs.shape[1] - len(tails)
     series = getattr(model, "training_series", None)
-    centre = np.mean(series, axis=0) if series is not None and np.size(series) else np.zeros(obs.shape[2])
-    kept_tails, kept_members = [], []
-    n_saturated = 0
-    for tail, j in zip(tails, members):
-        left = _left(model, tail, finals[j], th, reach, centre)
-        if left == "diverged":
-            n_diverged += 1
-        elif left == "saturated":
-            n_saturated += 1
-        else:
-            kept_tails.append(tail)
-            kept_members.append(j)
-    tails, members = kept_tails, kept_members
+    centre = np.mean(series, axis=0) if series is not None and np.size(series) else 0.0
+    first_window = _window(model, eps, all_starts, windows, th, reach, centre)
+    gone = [left for _, _, left in first_window if left is not None]  # how each orbit that left the target left
+    orbits = {j: {"tail": tail, "state": state} for j, (tail, state, left) in enumerate(first_window) if left is None}
+    settle_orbits(model, eps, orbits, windows, th, channel, reach, centre, w_cl)
+    gone += [o["status"] for o in orbits.values() if o["status"] in ("diverged", "saturated")]
+    for o in orbits.values():
+        if o["fixed_point"] is not None:
+            _add_to_census(fps, o["fixed_point"], reach, namer)
     attractors = []
     nan = float("nan")
-    if tails:
-        groups = dedupe_orbits(tails, reach, point_fraction=th.point_fraction)
-        for g in sorted(set(groups)):
-            idx = [members[k] for k, gg in enumerate(groups) if gg == g]
-            k_rep = groups.index(g)
-            j = idx[0]
-            status, tail, state, stats, f, n_ext = settle(
-                model, eps, tails[k_rep], finals[j], windows, th, channel, reach, centre, w_cl
-            )
-            if f is not None:
-                _add_to_census(fps, f, reach, namer)
-            if status == "stationary":
-                le = analysis.lyapunov_spectrum(model, eps, state, count=3, steps=windows.le_steps, w_cl=w_cl)
-                end = le.get("end_state")
-                if end is None or not np.all(np.isfinite(end)):
-                    status = "diverged"
-                else:
-                    status = _left(model, np.atleast_2d(model.readout(end)), end, th, reach, centre) or status
-            if status in ("diverged", "saturated"):
-                if status == "saturated":
-                    n_saturated += len(idx)
-                else:
-                    n_diverged += len(idx)
-                continue
-            tails[k_rep] = tail
-            end_state = state
-            if status in ("fixed point", "unresolved"):
-                rec = stats | {"label": status, "lambda1": nan, "lambda2": nan, "lambda3": nan}
-                if status == "fixed point":
-                    rec["_fixed_point"] = f["state"]
+    for members in group_orbits(orbits, th, reach):
+        first = orbits[members[0]]
+        end_state = first["state"]
+        if first["status"] == "fixed point":
+            rec = first["stats"] | {"label": "fixed point", "_fixed_point": first["fixed_point"]["state"]}
+            rec.update(lambda1=nan, lambda2=nan, lambda3=nan)
+        elif first["status"] == "unresolved":
+            rec = first["stats"] | {"label": "unresolved", "lambda1": nan, "lambda2": nan, "lambda3": nan}
+        else:  # a settled tail: read by its exponents
+            le = analysis.lyapunov_spectrum(model, eps, first["state"], count=3, steps=windows.le_steps, w_cl=w_cl)
+            end_state = le.get("end_state")
+            if end_state is None or not np.all(np.isfinite(end_state)):
+                left = "diverged"
             else:
-                lam = le["per_time"]
-                end_state = end
-                if np.isfinite(lam[0]) and lam[0] < -th.chaos_high:
-                    f2, near = _newton_near(
-                        model,
-                        eps,
-                        end,
-                        np.atleast_2d(model.readout(end))[0],
-                        max(stats["amplitude"], th.settling_fraction * reach),
-                        w_cl,
-                    )
-                    if near and f2["max_modulus"] < 1.0:
-                        rec = stats | {"label": "fixed point", "_fixed_point": f2["state"]}
-                        _add_to_census(fps, f2, reach, namer)
-                    else:
-                        rec = stats | {"label": "unresolved"}
+                left = _left(model, np.atleast_2d(model.readout(end_state)), end_state, th, reach, centre)
+            if left is not None:  # it left during its Lyapunov window: a transient, and so were the orbits with it
+                gone += [left] * len(members)
+                continue
+            exponents = le["per_time"]
+            if (
+                np.isfinite(exponents[0]) and exponents[0] < -th.chaos_high
+            ):  # contracting in every direction: still converging
+                f, near = _newton_near(
+                    model,
+                    eps,
+                    end_state,
+                    np.atleast_2d(model.readout(end_state))[0],
+                    max(first["stats"]["amplitude"], th.settling_fraction * reach),
+                    w_cl,
+                )
+                if near and f["max_modulus"] < 1.0:
+                    rec = first["stats"] | {"label": "fixed point", "_fixed_point": f["state"]}
+                    _add_to_census(fps, f, reach, namer)
                 else:
-                    rec = classify_orbit(tail, lam, th, channel)
-                rec.update(lambda1=lam[0], lambda2=lam[1], lambda3=lam[2])
-            rec.update(
-                n_extensions=n_ext,
-                n_orbits=len(idx),
-                started_from=",".join(sorted({kinds[k] for k in idx})),
-                representative=j,
-                end_state=end_state,
-                _members=list(idx),
-            )
-            attractors.append(rec)
-        if len(attractors) > 1 and any(a["n_extensions"] for a in attractors):
-            regroup = dedupe_orbits(
-                [tails[members.index(a["representative"])] for a in attractors], reach, point_fraction=th.point_fraction
-            )
-            merged = []
-            for g in sorted(set(regroup)):
-                same = [a for a, gg in zip(attractors, regroup) if gg == g]
-                keep = same[0]
-                for other in same[1:]:
-                    keep["n_orbits"] += other["n_orbits"]
-                    keep["started_from"] = ",".join(
-                        sorted(set(keep["started_from"].split(",")) | set(other["started_from"].split(",")))
-                    )
-                    keep["_members"] = keep["_members"] + other["_members"]
-                merged.append(keep)
-            attractors = merged
+                    rec = first["stats"] | {"label": "unresolved"}
+            else:
+                rec = classify_orbit(first["tail"], exponents, th, channel)
+            rec.update(lambda1=exponents[0], lambda2=exponents[1], lambda3=exponents[2])
+        started_from = ",".join(sorted({kinds[j] for j in members}))
+        same = [
+            a
+            for a in attractors
+            if "_fixed_point" in rec
+            and "_fixed_point" in a
+            and np.linalg.norm(a["_fixed_point"] - rec["_fixed_point"]) < FP_MERGE_TOL
+        ]
+        if same:  # the fixed point other orbits reached already
+            same[0]["n_orbits"] += len(members)
+            same[0]["started_from"] = _merge_started_from(same[0]["started_from"], started_from)
+            same[0]["_members"] += members
+            continue
+        rec.update(
+            n_extensions=first["n_extensions"],
+            n_orbits=len(members),
+            started_from=started_from,
+            representative=members[0],
+            end_state=end_state,
+            _members=list(members),
+            _tail=first["tail"],
+        )
+        attractors.append(rec)
+    n_diverged, n_saturated = gone.count("diverged"), gone.count("saturated")
     if transient_steps > 0:  # is each chaotic attractor an attractor, or a long transient?
         n_diverged += _check_transients(
             model,
             eps,
             attractors,
-            finals,
+            {j: o["state"] for j, o in orbits.items()},
             fps,
             windows,
             th,
@@ -363,9 +402,7 @@ def measure_point(
             point[f"rank{rank}_{k}"] = a.get(k)
     if not point["n_attractors"]:
         point["rank1_label"] = "saturated" if n_saturated else "diverged" if n_diverged else "unresolved"
-    rep_tails = [a["_tail"] if "_tail" in a else tails[members.index(a["representative"])] for a in attractors]
-    for a in attractors:
-        a.pop("_tail", None)
+    rep_tails = [a.pop("_tail") for a in attractors]
     return {
         "point": point,
         "attractors": attractors,
@@ -379,7 +416,7 @@ def _check_transients(
     model,
     eps,
     attractors,
-    finals,
+    states,
     fps,
     windows: Windows,
     th: Thresholds,
@@ -392,7 +429,7 @@ def _check_transients(
     n_orbits,
 ):
     """The long-transient test of every chaotic attractor (in place). Up to ``n_orbits`` of the orbits that make it up (the representative
-    from where its reading left it, the others from the end of their first window) run ``steps`` more steps. If any of them lands on a
+    from where its reading left it, the others from ``states``: where each was when it was read) run ``steps`` more steps. If any of them lands on a
     fixed point (a window whose amplitude is below ``point_fraction`` of the reach), settles on a periodic orbit (the last window settled
     with a period), or leaves the target, the chaos was a transient: its label becomes 'transient chaos' (the caller drops it), and the
     attractor it lands on is added to the list (or merged with the one already there). Returns how many orbits left."""
@@ -403,7 +440,7 @@ def _check_transients(
         mem = rec.get("_members", [rec["representative"]])
         S = np.vstack(
             [np.asarray(rec["end_state"], float)[None, :]]
-            + [np.asarray(finals[j], float)[None, :] for j in mem[1:n_orbits]]
+            + [np.asarray(states[j], float)[None, :] for j in mem[1:n_orbits]]
         )
         res = model.rollout(eps, S, steps)
         obs = np.asarray(res["observations"])
@@ -453,9 +490,7 @@ def _check_transients(
                 ]
                 if same:
                     same[0]["n_orbits"] += 1
-                    same[0]["started_from"] = ",".join(
-                        sorted(set(same[0]["started_from"].split(",")) | set(rec["started_from"].split(",")))
-                    )
+                    same[0]["started_from"] = _merge_started_from(same[0]["started_from"], rec["started_from"])
                 else:
                     stats, _ = orbit_stats(x_end[-block:], channel, th.coincide)
                     attractors.append(
