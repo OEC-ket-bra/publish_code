@@ -18,7 +18,7 @@ import numpy as np
 
 from rcbif import lorenz_full as LF
 from rcbif.io import OUTPUTS, REPO, OutputDir, load_config
-from rcbif.reservoir import build_symmetric
+from rcbif.reservoir import build_reservoir
 
 _F = {}  # the reservoir and the samples' models of the current configuration, in each process
 
@@ -32,16 +32,7 @@ def _init_full(cfg):
     _F["key"] = cfg["experiment"]
     if cfg["method"] == "truth":
         return
-    r = cfg["reservoir"]
-    res = build_symmetric(
-        r["seed"],
-        gain=float(cfg["input_strength"]),
-        n=r["n"],
-        sr=r["spectral_radius"],
-        d_in=3,
-        bias=r["bias"],
-        selection=r["selection"],
-    )
+    res = build_reservoir(cfg["reservoir"], n_inputs=3)
     _F["res"] = res
     _F["models"] = {float(rho): LF.train(res, float(rho)) for rho in cfg["samples"]}
 
@@ -123,11 +114,13 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         checks = {
             f"{rho:g}": {"fit": m[1], "reach": LF.reach_of(m[3]), "readout": m[4]} for rho, m in _F["models"].items()
         }
-        extra.update(reservoir=res.cfg, checks=checks)
+        extra.update(reservoir=res.hp, checks=checks)
     out.snapshot(cfg, extra)
     print(
         f"Lorenz, full observation, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g})"
-        + ("" if truth else f", samples {cfg['samples']}, input strength {cfg['input_strength']}, fits {checks}"),
+        + (
+            "" if truth else f", samples {cfg['samples']}, input scale {cfg['reservoir']['input_scale']}, fits {checks}"
+        ),
         flush=True,
     )
     t0 = time.time()
@@ -140,7 +133,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
                 tails[f"tail_{k:05d}"] = tail
     ev = LF.full_events(rows)
     ev["seconds"] = round(time.time() - t0, 1)
-    random_layer = not truth and res.cfg.get("selection") == "random"
+    random_layer = not truth and res.hp["input_layer"] == "random"
     if random_layer:  # how many eigenvalues training puts outside the disc of A_0
         n_moved = [len(r["moving_eigs"]) for r in rows]
         ev["moved_count"] = [min(n_moved), max(n_moved)]
@@ -194,12 +187,12 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
                     "model": f"{rho:g}",
                 }
                 for rho in cfg["samples"]
-                for v in np.linalg.eigvals(res.a + res.w_in @ _F["models"][float(rho)][0])
+                for v in np.linalg.eigvals(res.A + res.W_in @ _F["models"][float(rho)][0])
             ],
         )
     elif not truth:  # the reservoir's spectrum (flagged where the closed loop moves it)
-        a_eigs = np.linalg.eigvals(res.a)
-        r_eigs = np.linalg.eigvals(res.r)
+        a_eigs = np.linalg.eigvals(res.A)
+        r_eigs = np.linalg.eigvals(res.R)
         out.write_csv(
             "spectrum.csv",
             [

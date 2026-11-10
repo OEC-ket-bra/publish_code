@@ -1,8 +1,8 @@
 """rcbif -- bifurcation prediction by reservoir computing: the experiments behind the paper.
 
 systems          Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853) behind every series
-reservoir        the common symmetric reservoir A_0, the full-observation input layer (and its random control), Reservoir
-preshape         the slow-spectrum-preshaped reservoir and its invariant input subspace (partial observation, Fig. 3)
+reservoir        the reservoir from its hyperparameters: A_0 (random matrix or Erdos-Renyi), slow-spectrum preshaping, the
+                 anchored or random input layer (build_reservoir, Reservoir)
 readout          driving, the least-squares readout, the closed loop of one readout at a feedback gain (ClosedLoop)
 mixing           the affine combination of closed-loop models (Loop): the line and the plane between samples
 sweep            measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, long transients)

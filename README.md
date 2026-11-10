@@ -43,8 +43,7 @@ scripts/plot_*.py, gif_*.py   the figures, from the committed metrics (and raw/ 
 scripts/check_gates.py        recomputes the two lambda_1 gates
 src/rcbif/
   systems.py        Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
-  reservoir.py      the common reservoir A_0, the full-observation input layer (and its random control), the Reservoir container
-  preshape.py       the preshaped reservoir of Fig. 3
+  reservoir.py      the reservoir from the hyperparameters of a config: A_0, slow-spectrum preshaping, the anchored or random input layer
   readout.py        driving, the least-squares readout, the closed loop of one readout at a gain eps (ClosedLoop)
   mixing.py         the affine combination of closed-loop models (Loop): rollouts, exponents, Newton, seeds
   sweep.py          measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, the long-transient test)

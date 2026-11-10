@@ -116,7 +116,7 @@ def main() -> int:
 def draw_run(axes, exp, d, truth):
     seeds = d["seeds"]
     snap = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")
-    rnd = snap.get("methods", {}).get("line", {}).get("reservoir", {}).get("selection") == "random"
+    rnd = snap.get("methods", {}).get("line", {}).get("reservoir", {}).get("input_layer") == "random"
     who = "random input layer (control)" if rnd else "analytic input layer"
     what = (
         "A_0 of the seed, W_in dense random from the same seed (column norm 0.1)"

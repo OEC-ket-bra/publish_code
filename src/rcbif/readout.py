@@ -51,7 +51,7 @@ def drive_series(res, u):
     """states[t] has seen u_0 .. u_{t-1} (states[0] = 0) and predicts u_t, for a series u of shape (T, d); one extra row after the
     last input."""
     u = np.asarray(u, float)
-    s, _ = drive(res.w_in, res.a, res.b, np.vstack([u, u[-1:]]), 0, u.shape[0] + 1)
+    s, _ = drive(res.W_in, res.A, res.b, np.vstack([u, u[-1:]]), 0, u.shape[0] + 1)
     return s
 
 
@@ -59,7 +59,7 @@ def drive_states(res, x):
     """states[t] has seen x_0 .. x_{t-1} (states[0] = 0) and predicts x_t, for a scalar series x; one extra row after the last
     input."""
     x = np.asarray(x, float).reshape(-1, 1)
-    s, _ = drive(res.w_in, res.a, res.b, np.vstack([x, x[-1:]]), 0, x.shape[0] + 1)
+    s, _ = drive(res.W_in, res.A, res.b, np.vstack([x, x[-1:]]), 0, x.shape[0] + 1)
     return s
 
 

@@ -22,21 +22,18 @@ import numpy as np
 from rcbif import rossler_ac as R
 from rcbif import rossler_plane as RP
 from rcbif.io import OUTPUTS, OutputDir
-from rcbif.reservoir import build_symmetric
+from rcbif.reservoir import build_reservoir
 
 _T = {}  # the triangle (reservoir and vertex models) of the current configuration, in each process
 
 
-def _rossler_reservoir(cfg, gain):
-    r = cfg["reservoir"]
-    return build_symmetric(
-        r["seed"], gain=gain, n=r["n"], sr=r["spectral_radius"], d_in=3, bias=r["bias"], selection=r["selection"]
-    )
+def _rossler_reservoir(cfg):
+    return build_reservoir(cfg["reservoir"], n_inputs=3)
 
 
 def _init_triangle(cfg):
     if cfg.get("model", "truth") != "truth" and "tri" not in _T:
-        _T["tri"] = RP.Triangle(_rossler_reservoir(cfg, float(cfg["input_strength"])), cfg["triangle"])
+        _T["tri"] = RP.Triangle(_rossler_reservoir(cfg), cfg["triangle"])
 
 
 def grid_points(g):
@@ -64,15 +61,15 @@ def spectrum_rows(tri):
     """The reservoir's eigenvalues, flagged where the closed loop moves them (the root locus figure). For the random input layer,
     which moves every eigenvalue, the closed loop's eigenvalues at each vertex model, flagged outside the disc of A_0."""
     res = tri.res
-    if res.cfg.get("selection") == "random":
+    if res.hp["input_layer"] == "random":
         disc = float(np.max(np.abs(res.lam0))) * (1.0 + 1e-6)
         return [
             {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": k}
             for k, W in enumerate(tri.W)
-            for v in np.linalg.eigvals(res.a + res.w_in @ W)
+            for v in np.linalg.eigvals(res.A + res.W_in @ W)
         ]
-    a_eigs = np.linalg.eigvals(res.a)
-    r_eigs = np.linalg.eigvals(res.r)
+    a_eigs = np.linalg.eigvals(res.A)
+    r_eigs = np.linalg.eigvals(res.R)
     return [
         {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
         for v in a_eigs
@@ -120,7 +117,7 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     mixture = cfg.get("model", "truth") != "truth"
     if mixture:
         _init_triangle(cfg)
-        extra.update(reservoir=_T["tri"].res.cfg, vertices=_T["tri"].vertex_rows, reach=_T["tri"].reach)
+        extra.update(reservoir=_T["tri"].res.hp, vertices=_T["tri"].vertex_rows, reach=_T["tri"].reach)
     out.snapshot(cfg, extra)
     if mixture:
         out.write_csv("spectrum.csv", spectrum_rows(_T["tri"]))
@@ -295,7 +292,7 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
     out.snapshot(
         cfg,
         {
-            "reservoir": _T["tri"].res.cfg,
+            "reservoir": _T["tri"].res.hp,
             "vertices": _T["tri"].vertex_rows,
             "reach": _T["tri"].reach,
             "n_columns": len(a_vals),

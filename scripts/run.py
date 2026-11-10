@@ -50,7 +50,7 @@ def main() -> int:
         cfg["reservoir"] = dict(cfg["reservoir"], seed=int(args.seed))
         name += f"_s{args.seed:02d}"
     if args.strength is not None:
-        cfg["input_strength"] = float(args.strength)
+        cfg["reservoir"] = dict(cfg["reservoir"], input_scale=float(args.strength))
         name += f"_g{args.strength:g}"
     name = (
         "smoke/" if args.smoke else "inspect/" if (args.seed is not None or args.strength is not None) else ""

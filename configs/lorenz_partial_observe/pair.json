@@ -5,11 +5,16 @@
   "reservoir": {
     "seed": 0,
     "n": 300,
+    "matrix": "random_matrix",
+    "symmetric": true,
     "spectral_radius": 0.5,
-    "theta_over_pi": 0.03125,
-    "rule": "top2",
-    "gain": 1.0,
-    "bias": 0.01
+    "bias": 0.01,
+    "preshaping": {"eigvals_selection": "real_high", "eigenvalues": [{"modulus": 1.0, "angle_over_pi": 0.03125}]},
+    "input_layer": "anchoring",
+    "eigvals_selection": "real_high",
+    "subspace_dim": 3,
+    "input_coefficients": "gaussian",
+    "input_scale": 1.0
   },
   "records": {
     "warm_attractor": 1000,

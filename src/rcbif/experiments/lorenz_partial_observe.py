@@ -18,23 +18,14 @@ import numpy as np
 from rcbif import line, routes, single
 from rcbif import lorenz_x as L
 from rcbif.io import OutputDir
-from rcbif.preshape import build_preshaped
+from rcbif.reservoir import build_reservoir
 from rcbif.windows import Windows
 
 
 # ------------------------------------------------------------------------------------------------------------ the pieces
 def reservoir_from(cfg, seed=None):
-    r = cfg["reservoir"]
-    return build_preshaped(
-        r["seed"] if seed is None else seed,
-        gain=r["gain"],
-        n=r["n"],
-        sr=r["spectral_radius"],
-        theta=np.pi * r["theta_over_pi"],
-        d_in=1,
-        bias=r["bias"],
-        rule=r["rule"],
-    )
+    hp = cfg["reservoir"] if seed is None else dict(cfg["reservoir"], seed=int(seed))
+    return build_reservoir(hp, n_inputs=1)
 
 
 def records_from(cfg):
@@ -279,8 +270,8 @@ def write_sweep_tables(out: OutputDir, rows, rA, rB):
 
 def spectrum_rows(res):
     """The reservoir's eigenvalues, flagged where the closed loop moves them (the three of the root locus)."""
-    a_eigs = np.linalg.eigvals(res.a)
-    r_eigs = np.linalg.eigvals(res.r)
+    a_eigs = np.linalg.eigvals(res.A)
+    r_eigs = np.linalg.eigvals(res.R)
     return [
         {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
         for v in a_eigs
@@ -318,7 +309,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     t0 = time.time()
     rows, W = [], {"reach": {}, "states": {}}
     with ProcessPoolExecutor(max_workers=2) as ex:
-        for row, w_out, S in ex.map(_job_model, [(cfg, res.cfg["seed"], rho, gate) for rho in (rA, rB)]):
+        for row, w_out, S in ex.map(_job_model, [(cfg, res.hp["seed"], rho, gate) for rho in (rA, rB)]):
             rows.append(row)
             W[row["rho"]] = w_out
             W["reach"][row["rho"]] = float(row["reach"])
@@ -327,7 +318,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         cfg,
         {
             "lambda1_gate": gate,
-            "reservoir": res.cfg,
+            "reservoir": res.hp,
             "windows": windows.__dict__,
             "records": rec,
             "grid": grid.tolist(),
@@ -348,9 +339,9 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)},
         **{f"states_{rho:g}": W["states"][rho] for rho in (rA, rB)},
         rhos=np.array([rA, rB]),
-        Q=res.q,
-        R=res.r,
-        Cin=res.c_in,
+        Q=res.Q,
+        R=res.R,
+        C=res.C,
     )
     sw = sweep_one(
         res,
@@ -378,7 +369,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         pair=[rA, rB],
         M_A=res.M(W[rA])[0].tolist(),
         M_B=res.M(W[rB])[0].tolist(),
-        R_eigenvalues=[[float(v.real), float(v.imag)] for v in np.linalg.eigvals(res.r)],
+        R_eigenvalues=[[float(v.real), float(v.imag)] for v in np.linalg.eigvals(res.R)],
         invariant_residual=res.invariant_residual,
         seconds=round(time.time() - t0, 1),
     )
@@ -477,7 +468,7 @@ def _job_seed(spec):
         "route": routes.route_string(segs),
         "rows": sw,
         "seconds": round(time.time() - t0, 1),
-        "net": {"A": res.a, "W_in": res.w_in, "b": res.b, "Q": res.q, "cfg": json.dumps(res.cfg)},
+        "net": {"A": res.A, "W_in": res.W_in, "b": res.b, "Q": res.Q, "hp": json.dumps(res.hp)},
         "W_out": {f"{rho:g}": W[rho] for rho in (rA, rB)},
         "M_A": res.M(W[rA])[0].tolist(),
         "M_B": res.M(W[rB])[0].tolist(),

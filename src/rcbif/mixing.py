@@ -43,7 +43,7 @@ class Loop:
         self.res = res
         self.w_out = sum(wk * Wk for wk, Wk in zip(w, w_outs))
         self.ws = w
-        self.Ws = [res.a + res.w_in @ Wk for Wk in w_outs] if len(w_outs) > 1 else [res.a + res.w_in @ self.w_out]
+        self.Ws = [res.A + res.W_in @ Wk for Wk in w_outs] if len(w_outs) > 1 else [res.A + res.W_in @ self.w_out]
         self.WsT = [np.ascontiguousarray(W.T) for W in self.Ws]
         self.w_outT = np.ascontiguousarray(self.w_out.T)
         self.b = res.b
@@ -59,8 +59,8 @@ class Loop:
             None if training_series is None else np.asarray(training_series, float)
         )  # the data's centre for the divergence rule of the sweep
         self.cl = ClosedLoop(
-            w_res=res.a,
-            w_in=res.w_in,
+            w_res=res.A,
+            w_in=res.W_in,
             bias=res.b,
             w_out=self.w_out,
             dt=self.dt,
@@ -232,9 +232,9 @@ class Loop:
         """The reservoir state after listening to the constant input x (an equilibrium's observation): the loop's fixed point there, if the model is good."""
         steps = self.listen_steps if steps is None else int(steps)
         s = np.zeros(self.res.n)
-        wu = self.res.w_in[:, 0] * float(x)
+        wu = self.res.W_in[:, 0] * float(x)
         for _ in range(steps):
-            s = np.tanh(self.res.a @ s + wu + self.b)
+            s = np.tanh(self.res.A @ s + wu + self.b)
         return s
 
     def pinv_seed(self, x):

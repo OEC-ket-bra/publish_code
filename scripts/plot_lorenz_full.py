@@ -286,8 +286,8 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     cmap = plt.get_cmap("viridis")
     norm = plt.Normalize(grid.min(), grid.max())
     rsv = d["snap"].get("reservoir", {})
-    rnd = rsv.get("selection") == "random"
-    sr = float(rsv.get("sr", 0.0))
+    rnd = rsv.get("input_layer") == "random"
+    sr = float(rsv.get("spectral_radius", 0.0))
     fixed = (
         np.array([complex(r["re"], r["im"]) for r in d["spectrum"] if not r["moved_by_training"]])
         if d["spectrum"]
@@ -348,7 +348,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     cb.ax.tick_params(labelsize=7)
     if rnd:
         axa.set_title(
-            f"control: random input layer (W_in dense uniform, column norm {rsv.get('gain'):g})",
+            f"control: random input layer (W_in dense uniform, column norm {rsv.get('input_scale'):g})",
             fontsize=8.5,
             pad=13,
         )

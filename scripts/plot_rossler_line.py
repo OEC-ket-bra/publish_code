@@ -73,7 +73,7 @@ def main() -> int:
     M = load(args.group, args.line, args.model)
     snap = read_json(OUTPUTS / args.group / f"{args.line}_{args.model}" / "metrics" / "config_snapshot.json")
     rsv = snap.get("reservoir", {})
-    rnd = rsv.get("selection") == "random"
+    rnd = rsv.get("input_layer") == "random"
     a = np.array([r["a"] for r in M])
     c0 = float(M[0]["c"])
     h = 0.5 * (a[1] - a[0])
@@ -181,7 +181,7 @@ def main() -> int:
     for ax in (axc, axd):
         ax.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
     if rnd:
-        sr = float(rsv.get("sr", 0.0))
+        sr = float(rsv.get("spectral_radius", 0.0))
         axc.plot(
             sr * np.cos(th), sr * np.sin(th), color="0.3", lw=0.6, ls="--", label=f"disc of $A_0$ ($|\\mu|$ = {sr:g})"
         )
@@ -229,7 +229,7 @@ def main() -> int:
     cb.ax.tick_params(labelsize=7)
     if rnd:
         axa.set_title(
-            f"control: random input layer (W_in dense uniform, column norm {rsv.get('gain'):g})", fontsize=8.5
+            f"control: random input layer (W_in dense uniform, column norm {rsv.get('input_scale'):g})", fontsize=8.5
         )
     out = figure_dir(args.group)
     name = args.line + ("_random" if args.model.endswith("_random") else "")

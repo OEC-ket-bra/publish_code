@@ -253,7 +253,7 @@ def main() -> int:
     else:  # the two planes side by side
         fig, row = plt.subplots(1, 2, figsize=(7.2, 4.0), gridspec_kw={"wspace": 0.28})
         axes = np.array([[row[0], None], [row[1], None]], dtype=object)
-    rnd = snap.get("reservoir", {}).get("selection") == "random"
+    rnd = snap.get("reservoir", {}).get("input_layer") == "random"
     present = set()
     if "truth" in planes:
         present |= draw_plane(axes[0, 0], planes["truth"], "(a) target", curves=curves, kinds=kinds["truth"])

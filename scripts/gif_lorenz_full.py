@@ -332,10 +332,10 @@ def main() -> int:
         samples, marks, xlabel, var = [1.0], (r"$\varepsilon = 1$",), r"feedback gain $\varepsilon$", "eps"
         title = f"the gain: the model of rho = {smp[0]:g} at feedback gain eps"
     rsv = d["snap"].get("reservoir", {})
-    rnd = rsv.get("selection") == "random"
+    rnd = rsv.get("input_layer") == "random"
     if rnd:
         title = (
-            f"control, random input layer (seed {rsv.get('seed')}, W_in dense uniform, column norm {rsv.get('gain'):g}); "
+            f"control, random input layer (seed {rsv.get('seed')}, W_in dense uniform, column norm {rsv.get('input_scale'):g}); "
             + title
         )
     tails = tails_of(args.run)
@@ -371,7 +371,7 @@ def main() -> int:
         else np.zeros(0, complex),
         "R": max(1.12, float(np.max(np.abs(me))) + 0.06) if me.size else 1.12,
         "rnd": rnd,
-        "sr": float(rsv.get("sr", 0.0)),
+        "sr": float(rsv.get("spectral_radius", 0.0)),
     }
     group, name = args.run.split("/")[0], "_".join(args.run.split("/")[1:])
     out = figure_dir(group)  # named by the run (line, line_random, s01_line, ...)
