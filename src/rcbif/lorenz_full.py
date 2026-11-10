@@ -121,13 +121,11 @@ def namer(reach, origin_fraction=0.02, same=1e-3):
 
 def measure_gain(setup: Setup, loop, eps):
     """The model of one sample at feedback gain eps, read by the one procedure from ``n_starts`` of its training states. Newton starts
-    from the origin of state space, the linearised guess, four of the starts, and the points along the observation's axes pulled back
-    through the readout."""
+    from the origin of state space, the linearised guess and four of the starts."""
     eps = float(eps)
     starts = even_rows(loop.training_states, setup.n_starts)
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(eps), loop.bias)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
     out = sweep.measure_point(
         loop,
         eps,
@@ -147,8 +145,8 @@ def measure_gain(setup: Setup, loop, eps):
 
 def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two).
-    Newton starts from the origin of state space, four of the starts, the target's equilibria at rho pulled back through the readout,
-    and the points along the observation's axes pulled back the same way."""
+    Newton starts from the origin of state space, four of the starts, and the states the reservoir reaches by listening to each of
+    the target's equilibria at rho (a constant input, for the records' warm-up length)."""
     s = (rho - rA) / (rB - rA)
     loop = CloopMix(
         res,
@@ -162,8 +160,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     )
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    seeds += analysis.pinv_seeds(loop.w_out, list(setup.system(rho).equilibria().values()))
-    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
+    seeds += [analysis.listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
     out = sweep.measure_point(
         loop,
         1.0,

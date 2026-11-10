@@ -12,8 +12,6 @@ from __future__ import annotations
 
 import numpy as np
 
-AXIS_SEEDS = 10  # points along each coordinate axis of the observation, +-k * reach / 2 for k = 1 .. AXIS_SEEDS
-
 # ---------------------------------------------------------------------------
 # fixed points
 # ---------------------------------------------------------------------------
@@ -127,25 +125,6 @@ def listen_seed(res, v, steps: int) -> np.ndarray:
     for _ in range(int(steps)):
         s = np.tanh(res.A @ s + wu + res.b)
     return s
-
-
-def pinv_seeds(w_out: np.ndarray, points) -> list[np.ndarray]:
-    """For each observation in ``points``, the state of least norm whose readout it is, pinv(W_out) v, clipped into tanh's
-    box. Of all the states with that readout it is the one nearest the origin of state space, not a state near the data."""
-    pinv = np.linalg.pinv(w_out)
-    return [np.clip(pinv @ np.atleast_1d(np.asarray(v, float)), -0.999, 0.999) for v in points]
-
-
-def axis_points(n_outputs: int, reach: float, count: int = AXIS_SEEDS) -> list[np.ndarray]:
-    """Observations along each coordinate axis, +-k * reach / 2 for k = 1 .. ``count`` (out to five times the reach)."""
-    points = []
-    for axis in range(n_outputs):
-        for k in range(1, count + 1):
-            for sign in (1.0, -1.0):
-                v = np.zeros(n_outputs)
-                v[axis] = sign * k * reach / 2.0
-                points.append(v)
-    return points
 
 
 # ---------------------------------------------------------------------------

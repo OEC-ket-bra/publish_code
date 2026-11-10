@@ -35,11 +35,10 @@ def truth_ls_cached(setup: L.Setup, rho, u0, total_tu=1000.0):
 
 def fixed_point_census(setup: L.Setup, loop, rho, listen_steps, extra_seeds=()):
     """Fixed points of the single model ``loop``, named by their x. Newton starts from the origin of state space, the linearised
-    guess, at each equilibrium of the target the state reached by listening to its x for ``listen_steps`` steps and its x pulled back
-    through the readout, and the ``extra_seeds``."""
+    guess, at each equilibrium of the target the state the reservoir reaches by listening to its x for ``listen_steps`` steps, and the
+    ``extra_seeds``."""
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.b)]
-    for x in setup.equilibrium_xs(rho):
-        seeds += [analysis.listen_seed(loop.res, x, listen_steps)] + analysis.pinv_seeds(loop.w_out, [x])
+    seeds += [analysis.listen_seed(loop.res, x, listen_steps) for x in setup.equilibrium_xs(rho)]
     seeds += [np.asarray(s, float) for s in extra_seeds]
     out = []
     for f in analysis.find_fixed_points(loop, 1.0, seeds):

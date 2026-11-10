@@ -177,14 +177,13 @@ class Triangle:
 
 def measure_mixture_point(tri, a, c):
     """The triangle's mixture at (a, c), read by the one procedure from the training starts. Newton starts from the origin of state
-    space, four of the starts, the target's equilibria at (a, c) pulled back through the readout, and the points along the
-    observation's axes pulled back the same way."""
+    space, four of the starts, and the states the reservoir reaches by listening to each of the target's equilibria at (a, c) (a
+    constant input, for the records' warm-up length)."""
     setup = tri.setup
     loop = tri.loop(a, c)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
-    seeds += analysis.pinv_seeds(loop.w_out, list(setup.system(a, c).equilibria().values()))
-    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
+    seeds += [analysis.listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
     out = sweep.measure_point(
         loop,
         1.0,
@@ -462,7 +461,7 @@ def census_crossings(rows, which):
 def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
     """The mixture's fixed points at (a, c) for the ``c_values`` of one column, taken downwards (continuation: every fixed point found
     at one c seeds Newton at the next, besides the standard seeds -- the origin of state space, ``n_starts`` training states and the
-    pseudo-inverse images of the target's equilibria where they exist). The census of the plane runs names a fixed point by the target's
+    states the reservoir reaches by listening to the target's equilibria where they exist). The census of the plane runs names a fixed point by the target's
     equilibrium it stands for and so records nothing below the target's fold; this follows the RC's own. One row per fixed point: its
     readout, the modulus and argument of its complex pair and its real multiplier of largest modulus, stability, the rails fraction,
     the census name (P2 / P1 / other) and whether it lies within the records' box (the bounding box of the three training series, widened
@@ -477,7 +476,9 @@ def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
         loop = tri.loop(a, c)
         nm = R.namer(tri.setup, a, c, tri.reach)
         seeds = [np.zeros(loop.size)] + list(starts) + [f["state"] for f in prev]
-        seeds += analysis.pinv_seeds(loop.w_out, tri.setup.system(a, c).equilibria().values())
+        seeds += [
+            analysis.listen_seed(tri.res, v, tri.setup.warm) for v in tri.setup.system(a, c).equilibria().values()
+        ]
         fps = analysis.find_fixed_points(loop, 1.0, seeds)
         out = []
         for f in sorted(fps, key=lambda f: float(f["readout"][0])):
