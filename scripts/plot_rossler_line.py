@@ -5,9 +5,10 @@ path runs of the target and of the mixture and of their ``rossler_sections`` run
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
     (c) the eigenvalues of the closed loop A + W_in W_out(a, c) along the line: the N - 3 that training leaves where A_0 has them (grey,
         spectrum.csv) and the three it moves, at every point of the line (colour = a), with the unit circle
-    (d) the moved complex pair (upper branch) enlarged, colour = a
+    (d) the three moved eigenvalues enlarged (the complex pair, both members, and the real one), colour = a
 For the control with a random input layer (``--model mixture_random``), which moves every eigenvalue: in (c) grey = the closed loop's
-eigenvalues inside the disc of A_0 at the vertex models, colour = those outside that disc at every point, the disc dashed.
+eigenvalues inside the disc of A_0 at the vertex models, colour = those outside that disc at every point, the disc dashed, and the
+panel wide enough for all of them; (d) encloses every eigenvalue outside the disc.
     python scripts/plot_rossler_line.py [--line line_c4] [--group rossler_full_observe] [--truth-group <group of the target's runs>]
         [--model mixture | mixture_random]  ->  figures/<group>/<line>.png (mixture_random: <line>_random.png) and .pdf
 """
@@ -164,7 +165,7 @@ def main() -> int:
     axb.set_xlabel(f"$a$ (the line $c$ = {c0:g})")
     plt.setp(axa.get_xticklabels(), visible=False)
     axa.set_xlim(a.min() - 0.004, a.max() + 0.004)
-    # (c) the closed loop's spectrum along the line; (d) the moved complex pair enlarged
+    # (c) the closed loop's spectrum along the line; (d) the moved eigenvalues enlarged
     cmap = plt.get_cmap("viridis")
     norm = plt.Normalize(a.min(), a.max())
     spec = OUTPUTS / args.group / f"{args.line}_{args.model}" / "metrics" / "spectrum.csv"
@@ -200,22 +201,21 @@ def main() -> int:
         linewidths=0,
         label="outside the disc" if rnd else "the 3 moved by training",
     )
+    R = max(1.12, float(np.max(np.abs(alle))) + 0.06)  # every moved eigenvalue inside the panel (as in Fig. 1)
     axc.set_aspect("equal")
-    axc.set_xlim(-1.12, 1.12)
-    axc.set_ylim(-1.12, 1.12)
+    axc.set_xlim(-R, R)
+    axc.set_ylim(-R, R)
     axc.set_xlabel("Re", labelpad=1)
     axc.set_ylabel("Im")
     axc.legend(loc="lower left", **LEG)
     axc.text(0.02, 0.97, "(c)", transform=axc.transAxes, va="top", fontsize=9)
-    up = alle[alle.imag > 1e-9] if np.any(alle.imag > 1e-9) else alle  # the upper branch of the moved complex pair
-    upa = alla[alle.imag > 1e-9] if np.any(alle.imag > 1e-9) else alla
-    axd.scatter(up.real, up.imag, c=cmap(norm(upa)), s=4, linewidths=0)
-    pr = 0.08 * (np.ptp(up.real) + 1e-6)
-    pi = 0.12 * (np.ptp(up.imag) + 1e-6)
-    axd.set_xlim(
-        min(float(up.real.min()), float(np.sqrt(max(0.0, 1.0 - up.imag.max() ** 2)))) - pr, float(up.real.max()) + pr
-    )
-    axd.set_ylim(float(up.imag.min()) - pi, float(up.imag.max()) + pi)
+    axd.scatter(
+        alle.real, alle.imag, c=cmap(norm(alla)), s=4, linewidths=0
+    )  # every moved eigenvalue, both members of a pair
+    pr = 0.06 * (np.ptp(alle.real) + 1e-6)
+    pi = 0.12 * (np.ptp(alle.imag) + 1e-6)
+    axd.set_xlim(float(alle.real.min()) - pr, float(alle.real.max()) + pr)
+    axd.set_ylim(float(alle.imag.min()) - pi, float(alle.imag.max()) + pi)
     axd.ticklabel_format(useOffset=False)
     axd.tick_params(labelsize=6.5)
     axd.set_xlabel("Re", labelpad=1)
