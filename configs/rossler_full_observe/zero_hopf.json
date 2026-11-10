@@ -5,6 +5,6 @@
   "runs": {
     "zh_truth": {"model": "truth", "grid": {"a": [0.1, 0.3, 0.005], "c": [0.3, 1.2, 0.02]}, "description": "the target on its corner, a 0.10 ... 0.30 x c 0.30 ... 1.20"},
     "zh_rc": {"model": "mixture", "rc": "rc.json", "grid": {"a": [0.066, 0.266, 0.005], "c": [0.01, 1.17, 0.02]}, "description": "the mixture of TA on the RC's corner, a 0.066 ... 0.266 x c 0.01 ... 1.17"},
-    "zh_rc_fixed_points": {"kind": "rossler_fixed_points", "model": "mixture", "rc": "rc.json", "grid": {"a": [0.066, 0.266, 0.005], "c": [0.01, 1.17, 0.02]}, "description": "the mixture's own fixed points on the RC's corner, tracked downwards in c column by column: its Hopf curve, fold and Zero-Hopf point"}
+    "zh_rc_fixed_points": {"kind": "rossler_fixed_points", "model": "mixture", "rc": "rc.json", "columns": [0.066, 0.266, 0.005], "c_window": [0.01, 1.17], "continuation": {"first_step": 0.01, "largest_step": 0.03, "smallest_step": 0.0001}, "description": "the mixture's own fixed points on the RC's corner, each column a followed along c by pseudo-arclength continuation from the top of the window: its Hopf curve and fold (Newton on the augmented systems) and its Zero-Hopf point"}
   }
 }

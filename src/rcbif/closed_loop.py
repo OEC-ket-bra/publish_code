@@ -21,7 +21,7 @@ Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` sha
 back to ``apply`` / ``tangent``; None where no one matrix gives the map: a mixture of two or more readouts, the target),
 ``size``, ``dt`` and ``reach``; a mixture ignores the ``eps`` and ``w_cl`` these take. So
 :func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target, and
-:func:`rcbif.analysis.newton` one Newton for the fixed points of both closed loops.
+:func:`rcbif.analysis.fixed_point` one Newton for the fixed points of both closed loops.
 """
 
 from __future__ import annotations

@@ -212,7 +212,7 @@ def label_tail(loop, tail, final_state, channel, exponents=None):
     half = tail.size // 2
     decay = float(np.ptp(tail[half:]) / np.ptp(tail[:half])) if np.ptp(tail[:half]) > 1e-14 else 1.0
     if amplitude < th.settling_fraction * loop.reach or decay < th.settled_decay:
-        s, ok, _ = analysis.newton(loop, 1.0, final_state)
+        s, ok, _ = analysis.fixed_point(loop, 1.0, final_state)
         if ok:
             mu = np.linalg.eigvals(analysis.jacobian(loop, 1.0, s))
             x_fp = float(loop.readout(s)[0])

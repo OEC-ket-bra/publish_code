@@ -5,8 +5,8 @@
 * ``rossler_sections``     -- the long first-return maps (Barrio's section) of the points of a plane or path run and their kind
   (spiral / screw / funnel);
 * ``rossler_curves``       -- the target's analytic bifurcation curves and the Hopf crossings of the census of plane runs;
-* ``rossler_fixed_points`` -- the mixture's own fixed points tracked downwards in c on a window: its Hopf curve, fold and Zero-Hopf
-  point.
+* ``rossler_fixed_points`` -- the mixture's own fixed points followed along c by continuation, column by column: its Hopf curve,
+  fold and Zero-Hopf point.
 """
 
 from __future__ import annotations
@@ -242,24 +242,24 @@ def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
 
 # -------------------------------------------------------------------------------------- the mixture's own fixed points
 def _job_fixed_points(spec):
-    cfg, a, cs = spec
+    cfg, a = spec
     _init(cfg)
     t0 = time.time()
-    rows, fold = RP.track_fixed_points(_T["tri"], a, cs)
-    return rows, fold, round(time.time() - t0, 1)
+    rows, bifurcations, column = RP.track_column(_T["tri"], a, cfg["c_window"], cfg["continuation"])
+    column["seconds"] = round(time.time() - t0, 1)
+    return rows, bifurcations, column
 
 
 def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
-    """The mixture's own fixed points on a window (``grid``), tracked column by column downwards in c (continuation), for the RC's
-    own Hopf curve, fold and Zero-Hopf point -- the census of the plane runs names fixed points by the target's equilibria and so
-    records nothing below the target's fold. Writes fixed_points.csv (one row per fixed point and grid point), events.csv /
-    events.json (per column: the Hopf points of the inner fixed point, the fold refined by bisection, the lowest c with a fixed
-    point; and where Hopf and fold meet)."""
-    a_vals = make_grid(*cfg["grid"]["a"]).tolist()
-    c_vals = make_grid(*cfg["grid"]["c"]).tolist()
+    """The mixture's own fixed points on the columns ``columns`` (a: lowest, highest, step) of the window ``c_window``, each column
+    followed along c by continuation (``continuation``: the steps of the arclength), for the RC's own Hopf curve, fold and Zero-Hopf
+    point -- the census of the plane runs names fixed points by the target's equilibria and so records nothing below the target's
+    fold. Writes fixed_points.csv (the branch of every column, one row per point), bifurcations.csv (one row per fold or Hopf point,
+    solved by Newton on its augmented system) and events.json (per column: the Hopf points, the fold and the complex pair's modulus
+    on it, why the branch ended; and the Zero-Hopf point, solved by Newton on the fold's and the Hopf point's conditions together)."""
+    a_vals = make_grid(*cfg["columns"]).tolist()
     if smoke:
         a_vals = a_vals[:: max(1, len(a_vals) // 4)][:4]
-        c_vals = c_vals[:: max(1, len(c_vals) // 12)]
     _init(cfg)
     out.snapshot(
         cfg,
@@ -268,43 +268,46 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
             "vertices": _T["tri"].vertex_rows,
             "reach": _T["tri"].reach,
             "n_columns": len(a_vals),
-            "n_c": len(c_vals),
             "workers": workers,
             "smoke": smoke,
         },
     )
     print(
-        f"Rossler fixed points (mixture): {len(a_vals)} columns x {len(c_vals)} values of c, {workers} workers",
+        f"Rossler fixed points (mixture): {len(a_vals)} columns, c in {cfg['c_window']}, {workers} workers",
         flush=True,
     )
     t0 = time.time()
-    rows, events = [], []
+    rows, bifurcations, columns = [], [], []
     with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
-        for a, (rr, fold, sec) in zip(a_vals, ex.map(_job_fixed_points, [(cfg, a, c_vals) for a in a_vals])):
+        for rr, bb, column in ex.map(_job_fixed_points, [(cfg, a) for a in a_vals]):
             rows += rr
-            ev = RP.column_events(rr, c_vals, fold)
-            ev["seconds"] = sec
-            events.append(ev)
-            inner = "" if fold is None else f" (inner |pair| there {fold['inner_pair_mod']:.4f})"
+            bifurcations += bb
+            columns.append(column)
+            failed = sum(not b["converged"] for b in bb)
             print(
-                f"  a={a:.3f}: Hopf {ev['hopf']}, fold {ev['fold']}{inner}, lowest c with a fixed point {ev['lowest_c']} ({ev['n_at_lowest']} there) [{sec} s]",
+                f"  a={column['a']:.3f}: Hopf {column['hopf']}, fold {column['fold']} (|pair| there {column['pair_mod_at_fold']}), "
+                f"{column['n_points']} points down to c = {column['lowest_c']}, {column['ended']}"
+                + (f", {failed} NOT CONVERGED" if failed else "")
+                + f" [{column['seconds']} s]",
                 flush=True,
             )
-    zh, how = RP.zero_hopf_of(events)
+    zh = RP.zero_hopf_point(_T["tri"], bifurcations)
     out.write_csv("fixed_points.csv", rows)
-    out.write_csv("events.csv", events)
+    out.write_csv("bifurcations.csv", [{k: v for k, v in b.items() if k != "state"} for b in bifurcations])
     out.write_json(
         "events.json",
         {
-            "columns": events,
-            "zero_hopf": zh,
-            "zero_hopf_how": how,
-            "grid": cfg["grid"],
+            "columns": columns,
+            "zero_hopf": [zh["a"], zh["c"]] if zh is not None and zh["converged"] else None,
+            "zero_hopf_point": zh,
+            "c_window": cfg["c_window"],
+            "continuation": cfg["continuation"],
             "seconds": round(time.time() - t0, 1),
         },
     )
     print(
-        f"== Zero-Hopf point of the mixture (Hopf meets fold): {zh} ({how}); {len(rows)} fixed points; done in {time.time() - t0:.0f} s"
+        f"== Zero-Hopf point of the mixture (a multiplier 1 and a complex pair on the unit circle): {zh}; {len(rows)} points, "
+        f"{len(bifurcations)} bifurcation points; done in {time.time() - t0:.0f} s"
     )
 
 

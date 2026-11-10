@@ -5,7 +5,7 @@ The same procedure is applied to whichever model is being swept -- the closed lo
 target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the sweep variable handed in as ``eps`` is the gain for
 the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
 
-1. **fixed points** -- Newton (:func:`rcbif.analysis.newton`; for the target, fsolve on its map) from the seeds the
+1. **fixed points** -- Newton (:func:`rcbif.analysis.fixed_point`; for the target, fsolve on its map) from the seeds the
    experiment hands in -- each experiment writes its own list from the parts of :mod:`rcbif.analysis` --; each fixed
    point is named (by geometry, or by the equilibrium it stands for) and its multipliers recorded.
 2. **orbits** -- one batched rollout from the training starts and from +- delta along every unstable direction of

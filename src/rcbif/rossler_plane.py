@@ -457,156 +457,157 @@ def census_crossings(rows, which):
     return pts
 
 
-# ------------------------------------------------------------------------------ the mixture's own fixed points, tracked downwards in c
-def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
-    """The mixture's fixed points at (a, c) for the ``c_values`` of one column, taken downwards (continuation: every fixed point found
-    at one c seeds Newton at the next, besides the standard seeds -- the origin of state space, ``n_starts`` training states and the
-    states the reservoir reaches by listening to the target's equilibria where they exist). The census of the plane runs names a fixed point by the target's
-    equilibrium it stands for and so records nothing below the target's fold; this follows the RC's own. One row per fixed point: its
-    readout, the modulus and argument of its complex pair and its real multiplier of largest modulus, stability, the rails fraction,
-    the census name (P2 / P1 / other) and whether it lies within the records' box (the bounding box of the three training series, widened
-    by a tenth of the reach on each side: a fixed point outside it is a spurious one the data say nothing about, kept in the table but
-    left out of the events). When the fixed points within the box (two or more) are lost between one grid point and the next below, the
-    fold is refined by ``bisections`` halvings of that interval (the last fixed points seeding Newton each time), and returned with the
-    rows as the midpoint of the final interval, with the inner fixed point's complex-pair modulus at its last position; None otherwise."""
-    starts = even_rows(tri.starts, n_starts)
-    lo, hi = tri.T.min(axis=0) - 0.1 * tri.reach, tri.T.max(axis=0) + 0.1 * tri.reach
-
-    def at(c, prev):
-        loop = tri.loop(a, c)
-        nm = R.namer(tri.setup, a, c, tri.reach)
-        seeds = [np.zeros(loop.size)] + list(starts) + [f["state"] for f in prev]
-        seeds += [
-            analysis.listen_seed(tri.res, v, tri.setup.warm) for v in tri.setup.system(a, c).equilibria().values()
-        ]
-        fps = analysis.find_fixed_points(loop, 1.0, seeds)
-        out = []
-        for f in sorted(fps, key=lambda f: float(f["readout"][0])):
-            r = f["readout"]
-            mu = analysis.leading_multipliers(f["multipliers"], 4)
-            cp = mu[np.abs(mu.imag) > 1e-9]
-            re = mu[np.abs(mu.imag) <= 1e-9]
-            out.append(
-                {
-                    "a": float(a),
-                    "c": float(c),
-                    "n_at_point": len(fps),
-                    "name": nm(r, []),
-                    "x": float(r[0]),
-                    "y": float(r[1]),
-                    "z": float(r[2]),
-                    "stable": bool(f["max_modulus"] < 1.0),
-                    "pair_mod": float(np.abs(cp[0])) if cp.size else None,
-                    "pair_arg": float(abs(np.angle(cp[0]))) if cp.size else None,
-                    "real": float(re.real[np.argmax(np.abs(re))]) if re.size else None,
-                    "rails": float(f["saturation"]),
-                    "within_box": bool(np.all((r >= lo) & (r <= hi))),
-                }
-            )
-        return fps, out
-
-    grid = sorted(float(v) for v in c_values)[::-1]
-    rows, prev, fold, last_with, last_fps = [], [], None, None, []
-    for c in grid:
-        fps, out = at(c, prev)
-        rows += out
-        prev = fps
-        if sum(r["within_box"] for r in out) >= 2:
-            last_with, last_fps = c, fps
-    if last_with is not None and any(c < last_with for c in grid):
-        c_hi, c_lo, fps_hi = last_with, max(c for c in grid if c < last_with), last_fps
-        if not any(
-            r["c"] == c_lo and r["within_box"] for r in rows
-        ):  # none within the box at the grid point below: a fold between
-            inner = min((r for r in rows if r["c"] == last_with and r["within_box"]), key=lambda r: r["x"])
-            for _ in range(bisections):
-                mid = 0.5 * (c_hi + c_lo)
-                fps, out = at(mid, fps_hi)
-                if sum(r["within_box"] for r in out) >= 2:
-                    c_hi, fps_hi = mid, fps
-                    inner = min((r for r in out if r["within_box"]), key=lambda r: r["x"])
-                else:
-                    c_lo = mid
-            fold = {
-                "c": round(0.5 * (c_hi + c_lo), 5),
-                "c_with": round(c_hi, 5),
-                "c_without": round(c_lo, 5),
-                "inner_pair_mod": inner["pair_mod"],
-                "inner_stable": inner["stable"],
-            }
-    return rows, fold
-
-
-def column_events(rows, c_values, fold_refined=None):
-    """The events of one column of :func:`track_fixed_points`, from the fixed points within the records' box: the Hopf points of the
-    inner fixed point (the smallest x at each c): the c where its complex pair's modulus crosses 1, interpolated between neighbouring
-    grid points; the fold: the midpoint between the lowest c with any fixed point and the grid point below it, when two fixed points
-    exist at that lowest c and the grid goes on below (None otherwise) -- replaced by ``fold_refined`` (the bisection of
-    :func:`track_fixed_points`) when given; the lowest c with a fixed point and how many there are."""
-    by_c = {}
-    for r in rows:
-        if r.get("within_box", True):
-            by_c.setdefault(r["c"], []).append(r)
-    grid = sorted(float(v) for v in c_values)
-    step = float(np.min(np.diff(grid))) if len(grid) > 1 else 0.0
-    cs = sorted(by_c)
-    inner = {c: min(by_c[c], key=lambda r: r["x"]) for c in cs}
-    hopf = []
-    for c0, c1 in zip(cs[:-1], cs[1:]):
-        m0, m1 = inner[c0]["pair_mod"], inner[c1]["pair_mod"]
-        if m0 is not None and m1 is not None and (m0 - 1.0) * (m1 - 1.0) < 0 and c1 - c0 < 1.5 * step:
-            hopf.append(round(c0 + (1.0 - m0) * (c1 - c0) / (m1 - m0), 4))
-    fold = None
-    lowest = cs[0] if cs else None
-    n_lowest = len(by_c[cs[0]]) if cs else 0
-    if cs and n_lowest >= 2:
-        below = [c for c in grid if c < cs[0]]
-        if below:
-            fold = round(0.5 * (cs[0] + max(below)), 4)
-    ev = {
-        "a": rows[0]["a"] if rows else None,
-        "hopf": hopf,
-        "fold": fold,
-        "lowest_c": lowest,
-        "n_at_lowest": n_lowest,
-        "n_c": len(cs),
-        "n_outside_box": sum(not r.get("within_box", True) for r in rows),
+# ------------------------------------------------------------------------------ the mixture's own fixed points, followed along c
+def describe_fixed_point(tri, a, c, state, multipliers):
+    """The columns of a fixed point of the mixture at (a, c) in the tables of its branches: the readout, the modulus and argument
+    of the leading complex pair and the leading real multiplier (of the four leading multipliers), the rails fraction."""
+    r = tri.loop(a, c).readout(state)
+    mu = analysis.leading_multipliers(multipliers, 4)
+    pair = mu[np.abs(mu.imag) > 1e-9]
+    real = mu[np.abs(mu.imag) <= 1e-9].real
+    return {
+        "a": float(a),
+        "c": float(c),
+        "x": float(r[0]),
+        "y": float(r[1]),
+        "z": float(r[2]),
+        "pair_mod": float(np.abs(pair[0])) if pair.size else None,
+        "pair_arg": float(abs(np.angle(pair[0]))) if pair.size else None,
+        "real": float(real[np.argmax(np.abs(real))]) if real.size else None,
+        "rails": analysis.state_saturation(state),
     }
-    if fold_refined is not None:
-        ev.update(
-            fold=fold_refined["c"],
-            fold_grid=fold,
-            fold_interval=[fold_refined["c_without"], fold_refined["c_with"]],
-            inner_pair_mod_at_fold=fold_refined["inner_pair_mod"],
-            inner_stable_at_fold=fold_refined["inner_stable"],
-        )
-    return ev
 
 
-def zero_hopf_of(events):
-    """The mixture's own Zero-Hopf point, as (point, how): the point of the fold where the inner fixed point's complex pair has modulus 1
-    (``inner_pair_mod_at_fold`` crossing 1 between neighbouring columns, a and the fold's c linearly interpolated); failing that (no
-    refined fold), where the difference Hopf - fold changes sign between neighbouring columns. (None, None) when neither happens."""
-    ev = sorted(events, key=lambda e: e["a"])
-    on_fold = [
-        (e["a"], e["fold"], e["inner_pair_mod_at_fold"])
-        for e in ev
-        if e.get("fold") is not None and e.get("inner_pair_mod_at_fold") is not None
-    ]
-    for (a0, f0, m0), (a1, f1, m1) in zip(on_fold[:-1], on_fold[1:]):
-        if (m0 - 1.0) * (m1 - 1.0) <= 0 and m0 != m1 and a1 - a0 < 1.5 * min(np.diff([q[0] for q in on_fold])):
-            t = (1.0 - m0) / (m1 - m0)
-            return [
-                round(a0 + t * (a1 - a0), 4),
-                round(f0 + t * (f1 - f0), 4),
-            ], "the inner fixed point's complex pair reaches modulus 1 on the fold"
-    pts = [(e["a"], min(e["hopf"]), e["fold"]) for e in ev if e["hopf"] and e["fold"] is not None]
-    for (a0, h0, f0), (a1, h1, f1) in zip(pts[:-1], pts[1:]):
-        d0, d1 = h0 - f0, h1 - f1
-        if d0 * d1 <= 0 and d0 != d1:
-            t = d0 / (d0 - d1)
-            return [
-                round(a0 + t * (a1 - a0), 4),
-                round(f0 + t * (f1 - f0), 4),
-            ], "the difference Hopf - fold changes sign between columns"
-    return None, None
+def track_column(tri, a, c_window, steps):
+    """The mixture's own fixed points along the column a: the branch through the fixed point that stands for the target's P2 at the
+    top of ``c_window``, followed downwards in c by :func:`rcbif.analysis.continue_branch` (``steps``: its ``first_step``,
+    ``largest_step`` and ``smallest_step``). The branch turns at the mixture's fold and comes back up in c as the fixed point that
+    stands for P1; it ends where it leaves the window or the records' box (the bounding box of the three training series, widened by
+    a tenth of the reach on each side: the data say nothing about a fixed point beyond it). Between two consecutive points of it,
+
+    * a change of sign of the heading is a fold, solved by :func:`rcbif.analysis.bifurcation_point` from the point nearer to it;
+    * a crossing of 1 by the modulus of the leading complex pair is a Hopf point, solved by the same from the linear interpolation
+      of the two points.
+
+    Returns
+
+    * the rows of the branch, one per point: its side (P2 before the fold, P1 after), the columns of
+      :func:`describe_fixed_point`, stability, the heading (the component along c of the branch's unit tangent);
+    * the bifurcation points, one row each: kind (fold / Hopf), side, the same columns there (at a fold the real multiplier is 1,
+      at a Hopf point the pair's modulus), the c Newton started from, whether it converged, its residual, and the state;
+    * the column's summary: the Hopf points of each side and the fold (those Newton converged on), the modulus of the complex pair
+      on the fold, the number of points, the lowest c and why the branch ended.
+    """
+    setup = tri.setup
+    eye = np.eye(tri.res.n)
+    lo, hi = tri.T.min(axis=0) - 0.1 * tri.reach, tri.T.max(axis=0) + 0.1 * tri.reach
+    column = {
+        "a": float(a),
+        "hopf": [],
+        "hopf_P1": [],
+        "fold": None,
+        "pair_mod_at_fold": None,
+        "n_points": 0,
+        "lowest_c": None,
+        "ended": None,
+    }
+
+    def family(state, c):
+        return tri.loop(a, c).tangent(state, eye)
+
+    def outside_records(state, c):
+        r = tri.loop(a, c).readout(state)
+        return None if np.all((r >= lo) & (r <= hi)) else "left the records' box"
+
+    def bifurcation(kind, side, state, c_start):
+        solved = analysis.bifurcation_point(family, state, [c_start], [kind])
+        c = float(solved["parameters"][0])
+        return {
+            "kind": kind,
+            "side": side,
+            **describe_fixed_point(tri, a, c, solved["state"], np.linalg.eigvals(family(solved["state"], c)[1])),
+            "c_start": float(c_start),
+            "converged": bool(solved["converged"]),
+            "residual": float(solved["residual"]),
+            "state": solved["state"],
+        }
+
+    c_top = float(c_window[1])
+    equilibria = setup.system(a, c_top).equilibria()
+    if "inner" not in equilibria:
+        return [], [], {**column, "ended": "the target has no equilibrium at the top of the window"}
+    start, converged, _ = analysis.fixed_point(
+        tri.loop(a, c_top), 1.0, analysis.listen_seed(tri.res, equilibria["inner"], setup.warm)
+    )
+    if not converged:
+        return [], [], {**column, "ended": "no fixed point at the top of the window"}
+    points, ended = analysis.continue_branch(family, start, c_top, -1.0, c_window, stop=outside_records, **steps)
+
+    rows, bifurcations, side = [], [], "P2"
+    for k, point in enumerate(points):
+        here = describe_fixed_point(tri, a, point["parameter"], point["state"], point["multipliers"])
+        if k > 0:
+            before, side_before = points[k - 1], side
+            if before["heading"] * point["heading"] < 0:
+                nearer = min((before, point), key=lambda q: abs(q["heading"]))
+                bifurcations.append(bifurcation("fold", "", nearer["state"], nearer["parameter"]))
+                side = "P1" if side == "P2" else "P2"
+            m0, m1 = rows[-1]["pair_mod"], here["pair_mod"]
+            if m0 is not None and m1 is not None and (m0 - 1.0) * (m1 - 1.0) < 0:
+                w = (1.0 - m0) / (m1 - m0)
+                bifurcations.append(
+                    bifurcation(
+                        "hopf",
+                        side_before if w < 0.5 else side,
+                        before["state"] + w * (point["state"] - before["state"]),
+                        before["parameter"] + w * (point["parameter"] - before["parameter"]),
+                    )
+                )
+        stable = bool(np.abs(point["multipliers"]).max() < 1.0)
+        rows.append({"side": side, **here, "stable": stable, "heading": point["heading"]})
+
+    solved = [b for b in bifurcations if b["converged"]]
+    folds = [b for b in solved if b["kind"] == "fold"]
+    column.update(
+        hopf=[b["c"] for b in solved if b["kind"] == "hopf" and b["side"] == "P2"],
+        hopf_P1=[b["c"] for b in solved if b["kind"] == "hopf" and b["side"] == "P1"],
+        fold=folds[0]["c"] if folds else None,
+        pair_mod_at_fold=folds[0]["pair_mod"] if folds else None,
+        n_points=len(rows),
+        lowest_c=min(r["c"] for r in rows),
+        ended=ended,
+    )
+    return rows, bifurcations, column
+
+
+def zero_hopf_point(tri, bifurcations):
+    """The mixture's own Zero-Hopf point: on its fold, where the complex pair lies on the unit circle. It is bracketed by the
+    folds (rows of :func:`track_column`) of two neighbouring columns whose complex pair's moduli lie on either side of 1, and solved
+    by :func:`rcbif.analysis.bifurcation_point` in (a, c) with both conditions, from the linear interpolation of the two folds.
+    Returns the row of the point (the columns of :func:`describe_fixed_point`, the (a, c) Newton started from, whether it converged,
+    its residual); None when no two neighbouring folds bracket it."""
+    eye = np.eye(tri.res.n)
+
+    def family(state, a, c):
+        return tri.loop(a, c).tangent(state, eye)
+
+    folds = sorted(
+        (b for b in bifurcations if b["kind"] == "fold" and b["converged"] and b["pair_mod"] is not None),
+        key=lambda b: b["a"],
+    )
+    for f0, f1 in zip(folds[:-1], folds[1:]):
+        if (f0["pair_mod"] - 1.0) * (f1["pair_mod"] - 1.0) < 0:
+            w = (1.0 - f0["pair_mod"]) / (f1["pair_mod"] - f0["pair_mod"])
+            a_start, c_start = f0["a"] + w * (f1["a"] - f0["a"]), f0["c"] + w * (f1["c"] - f0["c"])
+            solved = analysis.bifurcation_point(
+                family, f0["state"] + w * (f1["state"] - f0["state"]), [a_start, c_start], ["fold", "hopf"]
+            )
+            a, c = (float(v) for v in solved["parameters"])
+            return {
+                **describe_fixed_point(tri, a, c, solved["state"], np.linalg.eigvals(family(solved["state"], a, c)[1])),
+                "a_start": float(a_start),
+                "c_start": float(c_start),
+                "converged": bool(solved["converged"]),
+                "residual": float(solved["residual"]),
+            }
+    return None

@@ -1,11 +1,13 @@
-"""Nonlinear analysis of a map: fixed points by Newton, and Lyapunov exponents.
+"""Nonlinear analysis of a map: fixed points by Newton, their branches along a parameter with the fold and Hopf points, and
+Lyapunov exponents.
 
-Every routine takes a model with the Map interface (``apply``, ``tangent``, ``readout``, ``size``, ``dt``; see
-:mod:`rcbif.closed_loop`), the gain ``eps`` and the matrix ``w_cl`` its ``apply`` / ``tangent`` take (both ignored by a
-mixture): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`, and for the Jacobian
-and the exponents also the target's map :class:`~rcbif.reference_map.ReferenceMap`. There is one Newton and one Benettin
-routine in the repository. Where Newton starts from is the experiment's choice: the parts of a list of seeds are at the end
-of the fixed-point section, each experiment writes its own list.
+The routines for fixed points and exponents take a model with the Map interface (``apply``, ``tangent``, ``readout``,
+``size``, ``dt``; see :mod:`rcbif.closed_loop`), the gain ``eps`` and the matrix ``w_cl`` its ``apply`` / ``tangent`` take
+(both ignored by a mixture): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`,
+and for the Jacobian and the exponents also the target's map :class:`~rcbif.reference_map.ReferenceMap`. The routines for a
+branch take a family of maps as one function (see that section). There is one Newton (:func:`newton`, for any system of
+equations) and one Benettin routine in the repository. Where Newton starts from is the experiment's choice: the parts of a
+list of seeds are at the end of the fixed-point section, each experiment writes its own list.
 """
 
 from __future__ import annotations
@@ -22,42 +24,54 @@ def jacobian(model, eps: float, state: np.ndarray, w_cl: np.ndarray | None = Non
     return model.tangent(state, np.eye(model.size), eps, w_cl)[1]
 
 
-def newton(
-    model, eps: float, guess: np.ndarray, w_cl: np.ndarray | None = None, tol: float = 1e-12, max_iter: int = 200
-):
-    """Damped Newton for F(s) = s from ``guess``, F the map of ``model``: (state, converged, residual).
+def newton(system, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200):
+    """Damped Newton for G(y) = 0 from ``guess``: (y, converged, residual).
 
-    Newton rather than iteration of the map, so unstable fixed points are found and can be followed through their
-    bifurcations. Each step solves (DF - I) d = -(F(s) - s) and moves by d, halved (up to 30 times) until the residual
-    max |F(s) - s| decreases; converged when the residual is below ``tol``.
+    ``system(y)`` returns G(y) and its Jacobian DG(y). Each step solves DG d = -G and moves by d, halved (up to 30 times)
+    until the residual max |G| decreases; converged when the residual is below ``tol``.
     """
-    eye = np.eye(model.size)
-    state = np.asarray(guess, float).copy()
-    residual = np.inf
+    y = np.asarray(guess, float).copy()
     with np.errstate(all="ignore"):
+        g, dg = system(y)
+        residual = float(np.max(np.abs(g)))
         for _ in range(max_iter):
-            applied, jac = model.tangent(state, eye, eps, w_cl)
-            f = applied - state
-            residual = float(np.max(np.abs(f)))
             if not np.isfinite(residual):
-                return state, False, residual
+                return y, False, residual
             if residual < tol:
-                return state, True, residual
+                return y, True, residual
             try:
-                delta = np.linalg.solve(jac - eye, -f)
+                delta = np.linalg.solve(dg, -g)
             except np.linalg.LinAlgError:
-                return state, False, residual
+                return y, False, residual
             step = 1.0
-            for _ in range(30):  # damping: accept only a decrease of the residual
-                trial = state + step * delta
-                trial_f = model.apply(trial, eps, w_cl) - trial
-                if np.all(np.isfinite(trial_f)) and np.max(np.abs(trial_f)) < residual:
+            for _ in range(30):  # damping: accept only a decrease of the residual (nan is none)
+                trial = y + step * delta
+                trial_g, trial_dg = system(trial)
+                trial_residual = float(np.max(np.abs(trial_g)))
+                if trial_residual < residual:
                     break
                 step *= 0.5
             else:
-                return state, False, residual
-            state = trial
-    return state, False, residual
+                return y, False, residual
+            y, g, dg, residual = trial, trial_g, trial_dg, trial_residual
+    return y, False, residual
+
+
+def fixed_point(
+    model, eps: float, guess: np.ndarray, w_cl: np.ndarray | None = None, tol: float = 1e-12, max_iter: int = 200
+):
+    """Newton for a fixed point F(s) = s of the model's map from ``guess``: (state, converged, residual).
+
+    Newton rather than iteration of the map, so unstable fixed points are found too. The system is G(s) = F(s) - s with
+    the Jacobian DF - I.
+    """
+    eye = np.eye(model.size)
+
+    def system(state):
+        image, jac = model.tangent(state, eye, eps, w_cl)
+        return image - state, jac - eye
+
+    return newton(system, guess, tol, max_iter)
 
 
 def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
@@ -75,7 +89,7 @@ def find_fixed_points(
     """
     found: list[dict] = []
     for seed in seeds:
-        state, converged, _ = newton(model, eps, seed, w_cl=w_cl)
+        state, converged, _ = fixed_point(model, eps, seed, w_cl=w_cl)
         if not converged:
             continue
         if any(np.linalg.norm(state - f["state"]) < merge_tol for f in found):
@@ -125,6 +139,220 @@ def listen_seed(res, v, steps: int) -> np.ndarray:
     for _ in range(int(steps)):
         s = np.tanh(res.A @ s + wu + res.b)
     return s
+
+
+# ---------------------------------------------------------------------------
+# a branch of fixed points along one parameter, its fold and Hopf points
+# ---------------------------------------------------------------------------
+# A family of maps F(s; p) is given as one function ``family(state, p)`` that returns the image F(state; p) and the Jacobian
+# DF(state; p) -- for a closed loop built at the parameter p, ``lambda s, p: loop_at(p).tangent(s, np.eye(n))``; with two
+# parameters, ``family(state, p, q)``. The other derivatives Newton's matrices need (dF/dp, d(DF)/dp, the second derivative of
+# F along a vector) are central differences of that function, below. They enter only Newton's matrices: the equations are
+# evaluated without them, so a solution is accurate to Newton's tolerance, not to the differences' error.
+
+DIFFERENCE_STEP = 1e-6  # the step of the central differences, in a parameter and along a unit vector of state space
+
+
+def parameter_derivatives(family, state: np.ndarray, parameters: np.ndarray, which: int):
+    """dF/dp and d(DF)/dp at (state, parameters), p the parameter number ``which``."""
+    step = np.zeros(len(parameters))
+    step[which] = DIFFERENCE_STEP
+    image_above, jac_above = family(state, *(parameters + step))
+    image_below, jac_below = family(state, *(parameters - step))
+    return (image_above - image_below) / (2.0 * DIFFERENCE_STEP), (jac_above - jac_below) / (2.0 * DIFFERENCE_STEP)
+
+
+def jacobian_derivative_along(family, state: np.ndarray, parameters: np.ndarray, vector: np.ndarray) -> np.ndarray:
+    """The matrix of d/ds (DF(s; p) v) at ``state`` for a fixed ``vector`` v. The second derivative is symmetric, so this is
+    d/dt DF(state + t v; p) at t = 0."""
+    jac_ahead = family(state + DIFFERENCE_STEP * vector, *parameters)[1]
+    jac_behind = family(state - DIFFERENCE_STEP * vector, *parameters)[1]
+    return (jac_ahead - jac_behind) / (2.0 * DIFFERENCE_STEP)
+
+
+def continue_branch(
+    family,
+    state: np.ndarray,
+    p: float,
+    heading: float,
+    window: tuple[float, float],
+    first_step: float = 0.01,
+    largest_step: float = 0.03,
+    smallest_step: float = 1e-4,
+    max_points: int = 2000,
+    stop=None,
+):
+    """The branch of fixed points F(s; p) = s through the fixed point ``state`` at ``p``, by pseudo-arclength continuation.
+
+    The unknown is y = (s, p). From a point y of the branch with unit tangent t, the next point y' at arclength h solves
+
+        F(s'; p') - s' = 0,        t . (y' - y) = h
+
+    by Newton from the predictor y + h t. The parameter is an unknown, so the branch is followed through a fold, where it
+    turns back in p. It starts towards smaller p (``heading`` = -1) or larger (+1). h starts at ``first_step``, is halved
+    when Newton fails and grows by 1.3 up to ``largest_step`` after a step. The branch ends before the first point whose p
+    is outside ``window`` or for which ``stop(state, p)`` returns a reason (a string), when Newton fails at
+    ``smallest_step``, or after ``max_points``.
+
+    Returns the points and why the branch ended. A point is ``{"state", "parameter", "heading", "multipliers"}``:
+    ``heading`` is the parameter's component of the unit tangent (its sign changes at a fold), ``multipliers`` all
+    eigenvalues of DF.
+    """
+    n = state.size
+    eye = np.eye(n)
+
+    def bordered(y, last_row):
+        """F - s at y = (s, p), and the matrix [[DF - I, dF/dp], [last_row]]."""
+        image, jac = family(y[:n], y[n])
+        matrix = np.empty((n + 1, n + 1))
+        matrix[:n, :n] = jac - eye
+        matrix[:n, n] = parameter_derivatives(family, y[:n], y[n:], 0)[0]
+        matrix[n] = last_row
+        return image - y[:n], matrix
+
+    def tangent_at(y, previous):
+        """The unit tangent of the branch at y, on the side of the tangent ``previous``: (DF - I) t_s + dF/dp t_p = 0."""
+        t = np.linalg.solve(bordered(y, previous)[1], np.append(np.zeros(n), 1.0))
+        return t / np.linalg.norm(t)
+
+    def point(y, t):
+        return {
+            "state": y[:n],
+            "parameter": float(y[n]),
+            "heading": float(t[n]),
+            "multipliers": np.linalg.eigvals(family(y[:n], y[n])[1]),
+        }
+
+    y = np.append(np.asarray(state, float), float(p))
+    try:
+        t = tangent_at(y, np.append(np.zeros(n), float(heading)))
+    except np.linalg.LinAlgError:
+        return [], "no tangent at the start"
+    points = [point(y, t)]
+    h = float(first_step)
+    while len(points) < max_points:
+
+        def system(y_next):
+            residual, matrix = bordered(y_next, t)
+            return np.append(residual, t @ (y_next - y) - h), matrix
+
+        y_next, converged, _ = newton(system, y + h * t, max_iter=20)
+        if not converged:
+            h *= 0.5
+            if h < smallest_step:
+                return points, "Newton failed at the smallest step"
+            continue
+        if not window[0] <= y_next[n] <= window[1]:
+            return points, "left the window"
+        reason = None if stop is None else stop(y_next[:n], float(y_next[n]))
+        if reason is not None:
+            return points, reason
+        try:
+            t = tangent_at(y_next, t)
+        except np.linalg.LinAlgError:
+            return points, "no tangent"
+        y = y_next
+        points.append(point(y, t))
+        h = min(1.3 * h, float(largest_step))
+    return points, "max_points"
+
+
+def bifurcation_point(
+    family, state: np.ndarray, parameters, conditions, tol: float = 1e-12, max_iter: int = 50
+) -> dict:
+    """The point near (state, parameters) where a fixed point F(s; p) = s meets one condition per free parameter: Newton on the
+    augmented system, the fixed-point equation with, for each of ``conditions``,
+
+        "fold":  (DF - I) v = 0,           v0 . v = 1      (a multiplier is 1; the unknown v is its eigenvector)
+        "hopf":  DF w = exp(i theta) w,    <w0, w> = 1     (a complex pair of multipliers lies on the unit circle -- for a
+                                                           map, Neimark-Sacker; the unknowns are w = w_re + i w_im and theta)
+
+    in the unknowns (s, parameters, the conditions' own). One parameter and ``["fold"]`` or ``["hopf"]``: the fold or the Hopf
+    point of a branch (:func:`continue_branch`). Two parameters and both: a Zero-Hopf point. v0 and w0 are the unit
+    eigenvectors of DF(state; parameters) Newton starts from: of the real multiplier nearest 1, and of the complex multiplier
+    whose modulus is nearest 1 (theta starts at its argument).
+
+    Returns ``{"state", "parameters", "angle", "converged", "residual"}``; ``angle`` is theta (None without "hopf").
+    """
+    n, m = state.size, len(conditions)
+    parameters = np.asarray(parameters, float)
+    eye = np.eye(n)
+    failed = {"state": state, "parameters": parameters, "angle": None, "converged": False, "residual": np.inf}
+    mu, vectors = np.linalg.eig(family(state, *parameters)[1])
+    start, references, angle_at = [state, parameters], [], None
+    for condition in conditions:
+        chosen = np.flatnonzero(np.abs(mu.imag) <= 1e-9 if condition == "fold" else mu.imag > 1e-9)
+        if chosen.size == 0:
+            return failed
+        if condition == "fold":
+            v0 = vectors[:, chosen[np.argmin(np.abs(mu[chosen] - 1.0))]].real
+            v0 = v0 / np.linalg.norm(v0)
+            references.append(v0)
+            start.append(v0)
+        else:
+            k = chosen[np.argmin(np.abs(np.abs(mu[chosen]) - 1.0))]
+            w0 = vectors[:, k] / np.linalg.norm(vectors[:, k])
+            references.append(w0)
+            start += [w0.real, w0.imag, [np.angle(mu[k])]]
+            angle_at = sum(len(part) for part in start) - 1
+
+    def system(y):
+        s, p = y[:n], y[n : n + m]
+        image, jac = family(s, *p)
+        d_image, d_jac = zip(*(parameter_derivatives(family, s, p, j) for j in range(m)))
+        equations = [image - s]
+        matrix = np.zeros((y.size, y.size))
+        matrix[:n, :n] = jac - eye
+        matrix[:n, n : n + m] = np.column_stack(d_image)
+        row, col = n, n + m  # where the next condition's equations and unknowns begin
+        for condition, reference in zip(conditions, references):
+            if condition == "fold":
+                v = y[col : col + n]
+                equations += [jac @ v - v, [reference @ v - 1.0]]
+                rows, cols = slice(row, row + n), slice(col, col + n)
+                matrix[rows, :n] = jacobian_derivative_along(family, s, p, v)
+                matrix[rows, n : n + m] = np.column_stack([dj @ v for dj in d_jac])
+                matrix[rows, cols] = jac - eye
+                matrix[row + n, cols] = reference
+                row, col = row + n + 1, col + n
+            else:
+                w_re, w_im, theta = y[col : col + n], y[col + n : col + 2 * n], y[col + 2 * n]
+                cos, sin = np.cos(theta), np.sin(theta)
+                equations += [
+                    jac @ w_re - (cos * w_re - sin * w_im),  # the real part of DF w - exp(i theta) w
+                    jac @ w_im - (sin * w_re + cos * w_im),  # its imaginary part
+                    [
+                        reference.real @ w_re + reference.imag @ w_im - 1.0,
+                        reference.real @ w_im - reference.imag @ w_re,
+                    ],
+                ]
+                rows_re, rows_im = slice(row, row + n), slice(row + n, row + 2 * n)
+                cols_re, cols_im, col_theta = slice(col, col + n), slice(col + n, col + 2 * n), col + 2 * n
+                matrix[rows_re, :n] = jacobian_derivative_along(family, s, p, w_re)
+                matrix[rows_re, n : n + m] = np.column_stack([dj @ w_re for dj in d_jac])
+                matrix[rows_re, cols_re] = jac - cos * eye
+                matrix[rows_re, cols_im] = sin * eye
+                matrix[rows_re, col_theta] = sin * w_re + cos * w_im
+                matrix[rows_im, :n] = jacobian_derivative_along(family, s, p, w_im)
+                matrix[rows_im, n : n + m] = np.column_stack([dj @ w_im for dj in d_jac])
+                matrix[rows_im, cols_re] = -sin * eye
+                matrix[rows_im, cols_im] = jac - cos * eye
+                matrix[rows_im, col_theta] = -cos * w_re + sin * w_im
+                matrix[row + 2 * n, cols_re] = reference.real
+                matrix[row + 2 * n, cols_im] = reference.imag
+                matrix[row + 2 * n + 1, cols_re] = -reference.imag
+                matrix[row + 2 * n + 1, cols_im] = reference.real
+                row, col = row + 2 * n + 2, col + 2 * n + 1
+        return np.concatenate(equations), matrix
+
+    y, converged, residual = newton(system, np.concatenate(start), tol, max_iter)
+    return {
+        "state": y[:n],
+        "parameters": y[n : n + m],
+        "angle": None if angle_at is None else float(y[angle_at]),
+        "converged": converged,
+        "residual": residual,
+    }
 
 
 # ---------------------------------------------------------------------------
