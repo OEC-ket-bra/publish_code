@@ -1,0 +1,31 @@
+{
+  "description": "the control: the reservoir of rc.json without preshaping and with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed), trained on the same records the same way",
+  "reservoir": {
+    "seed": 0,
+    "n": 300,
+    "matrix": "random_matrix",
+    "symmetric": true,
+    "spectral_radius": 0.5,
+    "bias": 0.01,
+    "preshaping": null,
+    "input_layer": "random",
+    "input_scale": 1.0
+  },
+  "records": {
+    "attractor_start": [1.0, 1.0, 1.0],
+    "attractor_transient_tu": 400.0,
+    "transient_starts": [[1.0, 1.0, 1.0], [-1.0, -1.0, 1.0]],
+    "test_starts": {"n": 4, "seed": 7},
+    "warm_attractor": 1000,
+    "warm_transient": 100,
+    "rows": 2000,
+    "check": 3000,
+    "rows_test": 4000,
+    "truth_tu": 1000.0,
+    "long_tail": 20000
+  },
+  "readout": {
+    "ridge": 0.0,
+    "rcond": null
+  }
+}

@@ -1,7 +1,5 @@
 {
-  "experiment": "lorenz_partial_observe_seed/seeds",
-  "kind": "seeds",
-  "description": "The pair (25, 30) over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
+  "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the records of a single model: the attractor from its start after a transient (warm-up, training, check rows and a long tail for its shape); in the fixed-point regime the transients from the mirror pair (training) and from four test starts; the least-squares readout",
   "reservoir": {
     "seed": 0,
     "n": 300,
@@ -17,6 +15,10 @@
     "input_scale": 1.0
   },
   "records": {
+    "attractor_start": [1.0, 1.0, 1.0],
+    "attractor_transient_tu": 400.0,
+    "transient_starts": [[1.0, 1.0, 1.0], [-1.0, -1.0, 1.0]],
+    "test_starts": {"n": 4, "seed": 7},
     "warm_attractor": 1000,
     "warm_transient": 100,
     "rows": 2000,
@@ -25,30 +27,8 @@
     "truth_tu": 1000.0,
     "long_tail": 20000
   },
-  "windows": {
-    "rollout_steps": 6000,
-    "rollout_transient": 1500,
-    "le_steps": 4000,
-    "max_extensions": 16
-  },
-  "pair": [
-    25.0,
-    30.0
-  ],
-  "seeds": [
-    0,
-    49
-  ],
-  "grid": {
-    "lo": 1.0,
-    "hi": 36.0,
-    "step": 0.5
-  },
-  "shape_rhos": [
-    26.0,
-    28.0
-  ],
-  "stop_when_all_diverged": true,
-  "transient_check_tu": 4000.0,
-  "workers": 20
+  "readout": {
+    "ridge": 0.0,
+    "rcond": null
+  }
 }

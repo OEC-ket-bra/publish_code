@@ -1,15 +1,15 @@
 """Training and evaluation of ONE reservoir at one rho, x observed (the single models the mixtures are made of).
 
-attractor regime (rho >= 24.06 and the orbit from (1, 1, 1) after 400 tu has not settled): one record, warm-up 1000 + ``rows``
-  training rows + ``check`` rows (+ a continuation the shape is compared with). Checks: one-step fit; the in-sample valid
-  prediction time (from the first training state, NRMSE > 0.5, in Lyapunov times of the target's lambda_1 at rho) and the
-  out-of-sample one (50 starts in the check rows); the loop from the end of training with the windows (6000 steps, the last 4500
-  read): the reading (diverged / saturated / fixed point / the classifier on the x maxima) with the loop's Lyapunov spectrum
-  (4000 steps); the return map of the |x| maxima against the target's; sign changes and the range of |x|; the linear decoding
-  of the hidden (x, y, z); M = W_out Q; the moving eigenvalues; the loop's fixed points (Newton from the equilibrium seeds) and
-  their multipliers.
-transient regime (otherwise): the mirror pair (+-1, +-1, 1), warm-up 100 + ``rows`` rows each, nothing discarded (training);
-  4 other starts (test). Checks: one-step fit; prediction of each test transient (warm-up by teacher forcing, then the loop):
+attractor regime (rho above the target's end of chaos and the orbit from the attractor start, after its transient, has not
+  settled): one record, warm-up + ``rows`` training rows + ``check`` rows (+ a continuation the shape is compared with). Checks:
+  one-step fit; the in-sample valid prediction time (from the first training state, NRMSE > 0.5, in Lyapunov times of the
+  target's lambda_1 at rho) and the out-of-sample one (50 starts in the check rows); the loop from the end of training with the
+  windows: the reading (diverged / saturated / fixed point / the classifier on the x maxima) with the loop's Lyapunov spectrum;
+  the return map of the |x| maxima against the target's; sign changes and the range of |x|; the linear decoding of the hidden
+  (x, y, z); M = W_out Q; the moving eigenvalues; the loop's fixed points (Newton from the equilibrium seeds) and their
+  multipliers.
+transient regime (otherwise): the transient starts (the mirror pair), warm-up + ``rows`` rows each, nothing discarded
+  (training); the test starts (test). Checks: one-step fit; prediction of each test transient (warm-up by teacher forcing, then the loop):
   valid time and the equilibrium the loop ends on against the target's; the loop's fixed points at C+- and their multipliers
   against e^{dt J(C+-)}; the reading of long loops from the training starts; the decoding; M; the moving eigenvalues.
 Whether the model reproduces its point: :func:`attractor_success` / :func:`transient_success` (the other checks are recorded).
@@ -23,23 +23,13 @@ from rcbif import lorenz_x as L
 from rcbif.mixing import Loop
 from rcbif.readout import drive_states, fit
 
-RECORDS = dict(
-    warm_attractor=L.WARM_ATTR,
-    warm_transient=L.WARM_TRANS,
-    rows=L.ROWS,
-    check=L.CHECK,
-    rows_test=4000,
-    truth_tu=1000.0,
-    long_tail=20000,
-)  # long_tail: steps (400 tu) read for the shape of the attractor (return map, sign changes, range)
-
 _TRUTH_LS = {}
 
 
-def truth_ls_cached(rho, u0, total_tu=1000.0):
+def truth_ls_cached(setup: L.Setup, rho, u0, total_tu=1000.0):
     key = (round(float(rho), 6), float(total_tu))
     if key not in _TRUTH_LS:
-        _TRUTH_LS[key] = L.true_lyapunov(rho, u0, total_tu=total_tu)
+        _TRUTH_LS[key] = setup.true_lyapunov(rho, u0, total_tu=total_tu)
     return _TRUTH_LS[key]
 
 
@@ -53,15 +43,15 @@ def decode(states_train, hidden_train, states_test, hidden_test):
     ]
 
 
-def fixed_point_census(loop, rho, extra_seeds=()):
+def fixed_point_census(setup: L.Setup, loop, rho, extra_seeds=()):
     """Fixed points of the loop from the equilibrium seeds and extra states, named by their x."""
-    seeds = loop.equilibrium_seeds(L.equilibrium_xs(rho)) + [np.asarray(s, float) for s in extra_seeds]
+    seeds = loop.equilibrium_seeds(setup.equilibrium_xs(rho)) + [np.asarray(s, float) for s in extra_seeds]
     out = []
     for f in loop.fixed_points(seeds):
         out.append(
             {
                 "x": f["x"],
-                "equilibrium": L.which_equilibrium(f["x"], rho),
+                "equilibrium": setup.which_equilibrium(f["x"], rho),
                 "multipliers": [[float(m.real), float(m.imag)] for m in f["multipliers"]],
                 "stable": f["stable"],
                 "saturation": f["saturation"],
@@ -70,11 +60,11 @@ def fixed_point_census(loop, rho, extra_seeds=()):
     return out
 
 
-def multiplier_match(fps, rho):
+def multiplier_match(setup: L.Setup, fps, rho):
     """For the loop's fixed point at C+ (or C-): its complex pair and real multiplier against e^{dt J(C+)} (the same for C-)."""
     if rho <= 1.0:
         return {}
-    tm = L.eq_multipliers(rho, "C+")
+    tm = setup.eq_multipliers(rho, "C+")
     tp = tm[np.abs(tm.imag) > 1e-12]
     tr = tm[np.abs(tm.imag) <= 1e-12]
     out = {
@@ -99,20 +89,25 @@ def multiplier_match(fps, rho):
     return out
 
 
-def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
+def eval_attractor(setup: L.Setup, res, rho):
+    rec, windows = setup.records, setup.windows
     warm, rows, check, tail_len = rec["warm_attractor"], rec["rows"], rec["check"], rec["long_tail"]
-    traj = L.attractor_record(rho, warm + rows + check + tail_len)
+    traj = setup.attractor_record(rho, warm + rows + check + tail_len)
     x = traj[:, 0]
     states = drive_states(res, x[: warm + rows + check])
-    w_out, fit_err, S, T, info = fit([(states[warm : warm + rows], x[warm : warm + rows, None])])
-    tls = truth_ls_cached(rho, traj[warm + rows + check - 1], rec["truth_tu"])
+    w_out, fit_err, S, T, info = fit(
+        [(states[warm : warm + rows], x[warm : warm + rows, None])], setup.ridge, setup.rcond
+    )
+    tls = truth_ls_cached(setup, rho, traj[warm + rows + check - 1], rec["truth_tu"])
     lam = tls[0]
-    lt = 1.0 / (max(lam, 1e-3) * L.DT)
-    th = L.thresholds(lam)
+    lt = 1.0 / (max(lam, 1e-3) * setup.dt)
+    th = setup.thresholds(lam)
     reach = float(np.ptp(T))
     centre = float(np.mean(T))
-    loop = Loop(res, [w_out], dt=L.DT, th=th, reach=reach, centre=centre, le_steps=windows.le_steps, listen_steps=warm)
-    vin = L.vpt_in_sample(loop, states[warm], x[warm : warm + rows + check], lam)
+    loop = Loop(
+        res, [w_out], dt=setup.dt, th=th, reach=reach, centre=centre, le_steps=windows.le_steps, listen_steps=warm
+    )
+    vin = L.vpt_in_sample(loop, states[warm], x[warm : warm + rows + check], lam, setup.dt)
     starts = warm + rows + np.linspace(0, check - 1, 50, dtype=int)
     vm, vmin, _ = L.vpt_starts(loop, states, x, starts, 20 * int(lt) + 10, lt)
     # the windows for the label and the exponents (rollout 6000, the last 4500 read; Lyapunov 4000 steps) ...
@@ -139,7 +134,7 @@ def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
     row["truth_absx_range"] = [float(np.abs(tail_truth).min()), float(np.abs(tail_truth).max())]
     row["truth_xmax"] = zt.tolist()
     ls = loop.lyapunov(states[warm + rows], windows.le_steps) if not esc[0] else [float("nan")] * 3
-    lab = L.label_tail(loop, outs[:, 0], Sf[0], exponents=ls)
+    lab = L.label_tail(loop, outs[:, 0], Sf[0], setup.channel, exponents=ls)
     row["label"] = lab["label"]
     row["loop_ls"] = ls
     # ... and a long rollout (continuing the first) for the shape, over the same length as the target's tail
@@ -162,7 +157,7 @@ def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
             decay=float(lab.get("decay", 1.0)),
         )
         if lab["label"] == "fixed point":
-            row["fixed_point_at"] = L.which_equilibrium(tail[-1], rho)
+            row["fixed_point_at"] = setup.which_equilibrium(tail[-1], rho)
     else:
         row.update(
             loop_sign_changes=None, loop_absx_range=None, tent_distance=float("nan"), tent_coverage=0.0, loop_xmax=[]
@@ -177,9 +172,9 @@ def eval_attractor(res, rho, rec=RECORDS, windows=L.WINDOWS):
     row["M_norm"] = float(np.linalg.norm(Mq))
     row["W_out_norm"] = float(np.linalg.norm(w_out))
     row["moving_eigs"] = [[float(v.real), float(v.imag)] for v in res.moving_eigs(w_out)]
-    fps = fixed_point_census(loop, rho, extra_seeds=[S[0], S[-1]] + ([Sf[0]] if not esc[0] else []))
+    fps = fixed_point_census(setup, loop, rho, extra_seeds=[S[0], S[-1]] + ([Sf[0]] if not esc[0] else []))
     row["fixed_points"] = fps
-    row["multiplier_match"] = multiplier_match(fps, rho)
+    row["multiplier_match"] = multiplier_match(setup, fps, rho)
     row["max_abs_train_state"] = float(np.abs(S).max())
     row["success"] = attractor_success(row)
     return row, w_out, S
@@ -204,28 +199,29 @@ def attractor_success(r):
     return bool(z_ok and ls_ok and r["vpt_in_sample_LT"] >= 2.0)
 
 
-def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=None, ics_test=None):
-    """``gate``: the target's lambda_1 at rho = 28 (the classifier's gates for a loop whose target has no positive exponent)."""
+def eval_transients(setup: L.Setup, res, rho):
+    """The classifier's gates are those of ``lambda1_gate`` (the target here has no positive exponent)."""
+    rec, windows = setup.records, setup.windows
     warm, rows, rows_test = rec["warm_transient"], rec["rows"], rec["rows_test"]
-    ics_train = L.mirror_pair_ics() if ics_train is None else ics_train
-    ics_test = L.box_ics(4, seed=7) if ics_test is None else ics_test
+    ics_train = np.array(setup.transient_starts, float)
+    ics_test = L.box_ics(int(setup.test_starts["n"]), seed=int(setup.test_starts["seed"]))
     pairs, hid_tr, st_tr, starts = [], [], [], []
     for ic in ics_train:
-        traj = L.trajectory(rho, ic, warm + rows)
+        traj = setup.trajectory(rho, ic, warm + rows)
         x = traj[:, 0]
         st = drive_states(res, x)
         pairs.append((st[warm : warm + rows], x[warm : warm + rows, None]))
         st_tr.append(st[warm : warm + rows])
         hid_tr.append(traj[warm - 1 : warm + rows - 1])
         starts.append(st[warm])
-    w_out, fit_err, S, T, info = fit(pairs)
+    w_out, fit_err, S, T, info = fit(pairs, setup.ridge, setup.rcond)
     reach = float(np.ptp(T))
     centre = float(np.mean(T))
     loop = Loop(
         res,
         [w_out],
-        dt=L.DT,
-        th=L.thresholds(gate),
+        dt=setup.dt,
+        th=setup.thresholds(),
         reach=reach,
         centre=centre,
         le_steps=windows.le_steps,
@@ -235,7 +231,7 @@ def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=No
     var = var if var > 1e-12 else 1.0
     tests, st_te, hid_te = [], [], []
     for ic in ics_test:
-        traj = L.trajectory(rho, ic, warm + rows_test)
+        traj = setup.trajectory(rho, ic, warm + rows_test)
         x = traj[:, 0]
         st = drive_states(res, x[:warm])  # teacher forcing for the warm-up only
         st_full = drive_states(res, x)
@@ -245,15 +241,17 @@ def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=No
         o = outs[:, 0]
         e = np.sqrt((x[warm : warm + rows_test] - o) ** 2 / var)
         bad = np.flatnonzero(~(e <= 0.5))
-        t_valid = float((bad[0] if bad.size else rows_test) * L.DT)
+        t_valid = float((bad[0] if bad.size else rows_test) * setup.dt)
         truth_end = (
-            L.which_equilibrium(x[-1], rho) if np.ptp(x[-500:]) < 1e-2 * max(1.0, abs(x[-1])) + 1e-6 else "not settled"
+            setup.which_equilibrium(x[-1], rho)
+            if np.ptp(x[-500:]) < 1e-2 * max(1.0, abs(x[-1])) + 1e-6
+            else "not settled"
         )
         loop_end = (
             "escaped"
             if esc[0]
             else (
-                L.which_equilibrium(o[-1], rho)
+                setup.which_equilibrium(o[-1], rho)
                 if np.ptp(o[-500:]) < 1e-2 * max(1.0, abs(o[-1])) + 1e-6
                 else "not settled"
             )
@@ -277,17 +275,17 @@ def eval_transients(res, rho, gate, rec=RECORDS, windows=L.WINDOWS, ics_train=No
     outs, Sf, esc = loop.rollout_escaping(np.array(starts), windows.rollout_steps, keep_from=windows.rollout_transient)
     labs = []
     for k in range(len(starts)):
-        lab = L.label_tail(loop, outs[:, k], Sf[k])["label"]
-        labs.append(L.which_equilibrium(outs[-1, k], rho) if lab == "fixed point" else lab)
+        lab = L.label_tail(loop, outs[:, k], Sf[k], setup.channel)["label"]
+        labs.append(setup.which_equilibrium(outs[-1, k], rho) if lab == "fixed point" else lab)
     row["loop_labels_from_training_starts"] = labs
-    fps = fixed_point_census(loop, rho, extra_seeds=[s for s, e in zip(Sf, esc) if not e][:2] + [S[0]])
+    fps = fixed_point_census(setup, loop, rho, extra_seeds=[s for s, e in zip(Sf, esc) if not e][:2] + [S[0]])
     row["fixed_points"] = fps
-    row["multiplier_match"] = multiplier_match(fps, rho)
-    tm = L.eq_multipliers(rho, "C+") if rho > 1 else L.eq_multipliers(rho, "origin")
-    row["truth_ls"] = sorted([float(v) for v in np.log(np.abs(tm)) / L.DT], reverse=True)
+    row["multiplier_match"] = multiplier_match(setup, fps, rho)
+    tm = setup.eq_multipliers(rho, "C+") if rho > 1 else setup.eq_multipliers(rho, "origin")
+    row["truth_ls"] = sorted([float(v) for v in np.log(np.abs(tm)) / setup.dt], reverse=True)
     cfp = [f for f in fps if f["equilibrium"] in ("C+", "C-")]
     row["loop_ls"] = (
-        sorted([float(np.log(np.hypot(a, b)) / L.DT) for a, b in cfp[0]["multipliers"][:3]], reverse=True)
+        sorted([float(np.log(np.hypot(a, b)) / setup.dt) for a, b in cfp[0]["multipliers"][:3]], reverse=True)
         if cfp
         else [float("nan")] * 3
     )
@@ -313,11 +311,11 @@ def transient_success(r):
     return bool(pair_ok and ends_ok and no_escape)
 
 
-def train_at(res, rho, gate, rec=RECORDS, windows=L.WINDOWS):
+def train_at(setup: L.Setup, res, rho):
     """One single model at rho by the regime's recipe; returns (row, W_out, training states)."""
-    if L.attractor_regime(rho):
-        return eval_attractor(res, rho, rec, windows)
-    row, w_out, S = eval_transients(res, rho, gate, rec, windows)
-    if rho >= L.RHO_ATTR:
+    if setup.attractor_regime(rho):
+        return eval_attractor(setup, res, rho)
+    row, w_out, S = eval_transients(setup, res, rho)
+    if rho >= setup.end_of_chaos:
         row["regime"] = "transient (settled attractor record)"
     return row, w_out, S

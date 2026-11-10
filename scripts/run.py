@@ -16,7 +16,6 @@ on it). BLAS runs single-threaded (set here, before NumPy is imported): bit-for-
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 from pathlib import Path
@@ -26,7 +25,7 @@ for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif.experiments import KINDS  # noqa: E402
-from rcbif.io import OutputDir, load_config, load_run  # noqa: E402
+from rcbif.io import OutputDir, load_run  # noqa: E402
 
 
 def main() -> int:
@@ -48,14 +47,9 @@ def main() -> int:
         help="override the reservoir's input_scale (output: inspect/<group>/<run>_in<scale>)",
     )
     args = ap.parse_args()
-    if "runs" in json.loads(Path(args.config).read_text(encoding="utf-8")):
-        cfg = load_run(args.config, args.run)
-        reservoir = cfg.get("rc", {}).get("reservoir")
-        workers = args.workers or os.cpu_count() or 1
-    else:  # a configuration of the former layout (one file per run)
-        cfg = load_config(args.config)
-        reservoir = cfg.get("reservoir")
-        workers = args.workers or int(cfg.get("workers", 1))
+    cfg = load_run(args.config, args.run)
+    reservoir = cfg.get("rc", {}).get("reservoir")
+    workers = args.workers or os.cpu_count() or 1
     name = cfg["experiment"]
     if args.seed is not None:
         reservoir["seed"] = int(args.seed)

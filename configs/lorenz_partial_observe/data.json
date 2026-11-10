@@ -1,0 +1,9 @@
+{
+  "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853, and the end of its chaotic attractor going down (the route's reference and the single models' regime)",
+  "system": "lorenz",
+  "sigma": 10.0,
+  "beta": 2.6666666666666665,
+  "dt": 0.02,
+  "substeps": 2,
+  "end_of_chaos": 24.06
+}

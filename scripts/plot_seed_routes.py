@@ -1,6 +1,6 @@
 """The routes of a ``seeds`` run: one strip per reservoir seed of the rank-1 label (measure_point) along rho(s), the target's strip on top, the
 RC's Hopf points (C+ down-triangle, C- up-triangle) and the class of each route on the right.
-    python scripts/plot_seed_routes.py [--experiment lorenz_partial_observe_seed/seeds]  ->  figures/<group>_seed/routes.png
+    python scripts/plot_seed_routes.py [--experiment lorenz_partial_observe/seeds]  ->  figures/<group>/seed_routes.png
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from plot_style import LABEL_COLOURS, OUTPUTS, colour, figure_dir, read_json  # 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--experiment", default="lorenz_partial_observe_seed/seeds")
+    ap.add_argument("--experiment", default="lorenz_partial_observe/seeds")
     args = ap.parse_args()
     d = read_json(OUTPUTS / args.experiment / "metrics" / "routes.json")
     res = d["seeds"]
@@ -73,7 +73,7 @@ def main() -> int:
         f"pair ({rA:g}, {rB:g}), model mixing, {len(res)} reservoir seeds (A_0 and W_in's direction only): rank-1 label along rho(s); black lines = the samples, dashed = truth's end of chaos 24.06 / Hopf 24.74",
         fontsize=9,
     )
-    out = figure_dir(Path(args.experiment).parent) / "routes.png"
+    out = figure_dir(Path(args.experiment).parent) / "seed_routes.png"
     fig.tight_layout(rect=(0, 0.4 / height, 1, 1))
     fig.savefig(out, dpi=110)
     plt.close(fig)

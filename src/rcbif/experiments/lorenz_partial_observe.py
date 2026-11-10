@@ -1,9 +1,9 @@
-"""Fig. 3 -- the Lorenz system observed through x (configs/lorenz_partial_observe*): the kinds
+"""Fig. 3 -- the Lorenz system observed through x (configs/lorenz_partial_observe/): the kinds
 
 * ``pair``  -- the two single models at the samples (rho_A, rho_B), then their mixture swept along rho(s) with every detail the
   bifurcation figure draws (labels, exponents, invariant-set maxima, fixed points, root locus, the target);
 * ``seeds`` -- the pair over many reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of every seed and
-  its class, each seed also laid out as a pair run in outputs/<group>/s<kk>/ (not committed).
+  its class, each seed also laid out as a pair run in outputs/<group>/<run>/s<kk>/ (not committed).
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import time
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import numpy as np
 
@@ -19,19 +18,12 @@ from rcbif import line, routes, single
 from rcbif import lorenz_x as L
 from rcbif.io import OutputDir
 from rcbif.reservoir import build_reservoir
-from rcbif.windows import Windows
 
 
 # ------------------------------------------------------------------------------------------------------------ the pieces
 def reservoir_from(cfg, seed=None):
-    hp = cfg["reservoir"] if seed is None else dict(cfg["reservoir"], seed=int(seed))
+    hp = cfg["rc"]["reservoir"] if seed is None else dict(cfg["rc"]["reservoir"], seed=int(seed))
     return build_reservoir(hp, n_inputs=1)
-
-
-def records_from(cfg):
-    rec = dict(single.RECORDS)
-    rec.update(cfg.get("records", {}))
-    return rec
 
 
 def grid_from(cfg):
@@ -39,17 +31,13 @@ def grid_from(cfg):
     return np.round(np.arange(g["lo"], g["hi"] + 1e-9, g["step"]), 6)
 
 
-def transient_steps_of(cfg):
-    """The horizon of the long-transient test of chaotic attractors (``transient_check_tu`` in the config; 0 = off), in steps."""
-    return int(round(float(cfg.get("transient_check_tu", 0.0)) / L.DT))
-
-
 def _job_model(spec):
     """One single model (its own reservoir from the seed; cheap) at one rho."""
-    cfg, seed, rho, gate = spec
+    cfg, seed, rho = spec
     t0 = time.time()
+    setup = L.Setup.from_config(cfg)
     res = reservoir_from(cfg, seed)
-    row, w_out, S = single.train_at(res, rho, gate, records_from(cfg), Windows.from_config(cfg["windows"]))
+    row, w_out, S = single.train_at(setup, res, rho)
     row["seed"] = int(seed)
     row["seconds"] = round(time.time() - t0, 1)
     return row, w_out, S
@@ -65,6 +53,7 @@ def _init_point(G):
 def _job_point(rho):
     G = _G
     return line.measure_point(
+        G["setup"],
         G["res"],
         G["WA"],
         G["WB"],
@@ -73,40 +62,20 @@ def _job_point(rho):
         float(rho),
         G["starts"],
         G["reach"],
-        G["gate"],
-        G["windows"],
         truth_shapes=G["truth"],
         detail=G["detail"],
         truth_lyap=abs(rho / G["truth_step"] - round(rho / G["truth_step"])) < 1e-9,
         truth_tu=G["truth_tu"],
-        listen_steps=G["listen"],
-        transient_steps=G.get("transient_steps", 0),
         detail_truth=G.get("detail_truth", True),
     )
 
 
-def sweep_one(
-    res,
-    W,
-    rA,
-    rB,
-    rec,
-    windows,
-    gate,
-    truth,
-    grid,
-    detail,
-    truth_step,
-    truth_tu,
-    workers,
-    stop,
-    transient_steps=0,
-    detail_truth=True,
-):
+def sweep_one(setup, res, W, rA, rB, truth, grid, detail, truth_step, truth_tu, workers, stop, detail_truth=True):
     """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
-    starts = line.training_starts(W["states"][rA], W["states"][rB])
+    starts = line.training_starts(W["states"][rA], W["states"][rB], setup.n_starts)
     reach = max(W["reach"][rA], W["reach"][rB])
     G = dict(
+        setup=setup,
         res=res,
         WA=W[rA],
         WB=W[rB],
@@ -114,14 +83,10 @@ def sweep_one(
         rB=rB,
         starts=starts,
         reach=reach,
-        gate=gate,
-        windows=windows,
         truth=truth,
         detail=detail,
         truth_step=truth_step,
         truth_tu=truth_tu,
-        listen=rec["warm_attractor"],
-        transient_steps=transient_steps,
         detail_truth=detail_truth,
     )
     if workers > 1:
@@ -133,8 +98,8 @@ def sweep_one(
 
 def _job_truth(spec):
     """The target at one grid point (seed-independent: the seed study computes it once for all seeds)."""
-    rho, lyap, total_tu = spec
-    return line.truth_at(float(rho), lyap=bool(lyap), total_tu=float(total_tu))
+    setup, rho, lyap, total_tu = spec
+    return line.truth_at(setup, float(rho), lyap=bool(lyap), total_tu=float(total_tu))
 
 
 def readout_summary(info):
@@ -175,7 +140,8 @@ def model_summary(r):
     for j in range(3):
         out[f"loop_le{j + 1}"] = r["loop_ls"][j]
         out[f"truth_le{j + 1}"] = r["truth_ls"][j]
-        out[f"M{j + 1}"] = r["M"][0][j]
+        if j < len(r["M"][0]):  # M = W_out Q: three entries with anchoring, one with the random input layer
+            out[f"M{j + 1}"] = r["M"][0][j]
     for eq in ("C+", "C-"):
         mm = r["multiplier_match"].get(eq) or {}
         out[f"{eq}_pair_mod"] = (mm.get("pair") or [None])[0]
@@ -268,14 +234,26 @@ def write_sweep_tables(out: OutputDir, rows, rA, rB):
         out.write_csv("truth.csv", truth)
 
 
-def spectrum_rows(res):
-    """The reservoir's eigenvalues, flagged where the closed loop moves them (the three of the root locus)."""
-    a_eigs = np.linalg.eigvals(res.A)
-    r_eigs = np.linalg.eigvals(res.R)
-    return [
-        {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
-        for v in a_eigs
-    ]
+def spectrum_rows(res, W_outs):
+    """The reservoir's eigenvalues, flagged where the closed loop moves them (the three of the root locus). For the random input
+    layer, which moves every eigenvalue, the closed loop's eigenvalues at each single model (``W_outs``), flagged outside the disc
+    of A_0."""
+    if res.hp["input_layer"] == "anchoring":
+        a_eigs = np.linalg.eigvals(res.A)
+        r_eigs = np.linalg.eigvals(res.R)
+        return [
+            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
+            for v in a_eigs
+        ]
+    elif res.hp["input_layer"] == "random":
+        disc = float(np.max(np.abs(res.lam0))) * (1.0 + 1e-6)
+        return [
+            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": k}
+            for k, W in enumerate(W_outs)
+            for v in np.linalg.eigvals(res.A + res.W_in @ W)
+        ]
+    else:
+        raise ValueError(f"input_layer: {res.hp['input_layer']!r}")
 
 
 def save_orbits(path, rows):
@@ -291,17 +269,17 @@ def save_orbits(path, rows):
 # ------------------------------------------------------------------------------------------------------------- pair
 def run_pair(cfg, out: OutputDir, workers, smoke):
     rA, rB = (float(v) for v in cfg["pair"])
-    rec = records_from(cfg)
-    windows = Windows.from_config(cfg["windows"])
+    setup = L.Setup.from_config(cfg)
     grid = grid_from(cfg)
-    if smoke:
+    truth_tu = float(setup.records["truth_tu"])
+    if smoke:  # a short horizon for the target's exponents along the sweep (the single models keep theirs)
         grid = np.round(np.arange(rA - 2.0, rB + 1.0 + 1e-9, 1.0), 6)
-        rec["truth_tu"] = 100.0
-    gate = L.lambda1_gate(rec["truth_tu"])
+        truth_tu = 100.0
+    gate = setup.lambda1_gate
     res = reservoir_from(cfg)
     res.save(out.raw / "net.npz")
-    shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS))
-    truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
+    shape = tuple(cfg["shape_rhos"])
+    truth = {f"{rho:g}": line.truth_shape(setup, rho, total_tu=truth_tu) for rho in shape}
     print(
         f"pair ({rA:g}, {rB:g}): lambda_1 gate {gate:.6f}; grid {grid.min():g}..{grid.max():g} step {np.min(np.diff(grid)):g} ({grid.size} points), {workers} workers",
         flush=True,
@@ -309,7 +287,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     t0 = time.time()
     rows, W = [], {"reach": {}, "states": {}}
     with ProcessPoolExecutor(max_workers=2) as ex:
-        for row, w_out, S in ex.map(_job_model, [(cfg, res.hp["seed"], rho, gate) for rho in (rA, rB)]):
+        for row, w_out, S in ex.map(_job_model, [(cfg, res.hp["seed"], rho) for rho in (rA, rB)]):
             rows.append(row)
             W[row["rho"]] = w_out
             W["reach"][row["rho"]] = float(row["reach"])
@@ -317,10 +295,8 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     out.snapshot(
         cfg,
         {
-            "lambda1_gate": gate,
             "reservoir": res.hp,
-            "windows": windows.__dict__,
-            "records": rec,
+            "truth_tu": truth_tu,
             "grid": grid.tolist(),
             "readouts": {f"{r['rho']:g}": r["readout"] for r in rows},
             "workers": workers,
@@ -344,24 +320,21 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         C=res.C,
     )
     sw = sweep_one(
+        setup,
         res,
         W,
         rA,
         rB,
-        rec,
-        windows,
-        gate,
         truth,
         grid,
         True,
-        float(cfg.get("truth_lyapunov_step", 0.5)),
-        rec["truth_tu"],
+        float(cfg["truth_lyapunov_step"]),
+        truth_tu,
         workers,
-        cfg.get("stop_when_all_diverged", True),
-        transient_steps_of(cfg),
+        cfg["stop_when_all_diverged"],
     )
-    ev = line.events(sw, rA, rB, shape)
-    cls, flags = routes.route_class(ev, rA, rB)
+    ev = line.events(setup, sw, rA, rB, shape)
+    cls, flags = routes.route_class(ev, rA, rB, setup.end_of_chaos, setup.rho_hopf, setup.chaos_end_tol)
     ev.update(
         route_class=cls,
         flags=flags,
@@ -375,7 +348,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     )
     out.write_json("events.json", ev)
     write_sweep_tables(out, sw, rA, rB)
-    out.write_csv("spectrum.csv", spectrum_rows(res))
+    out.write_csv("spectrum.csv", spectrum_rows(res, [W[rA], W[rB]]))
     save_orbits(out.raw / "sweep.npz", sw)
     for r in sw:
         les = [
@@ -384,7 +357,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         ]
         print(
             f"  rho {r['rho']:6.2f}: {r['label']:12s} attractors {[(a['rank'], a['label'], a['started_from']) for a in r['attractors']]}  LE1 {les}"
-            f"  C+- {line.c_pm_of(r['fixed_points'], r['rho'])}  diverged {r['n_diverged']}/{r['n_starts']}",
+            f"  C+- {line.c_pm_of(setup, r['fixed_points'], r['rho'])}  diverged {r['n_diverged']}/{r['n_starts']}",
             flush=True,
         )
     print(
@@ -424,39 +397,35 @@ SINGLE_KEYS = (
 def _job_seed(spec):
     """One seed of the seed study: the two single models, the sweep (with the orbits and maxima of every point, for the seed's
     figure and gif; the target is added by the caller), the events and the route."""
-    cfg, seed, gate, truth, grid = spec
+    cfg, seed, truth, grid = spec
     t0 = time.time()
     rA, rB = (float(v) for v in cfg["pair"])
-    rec = records_from(cfg)
-    windows = Windows.from_config(cfg["windows"])
+    setup = L.Setup.from_config(cfg)
     res = reservoir_from(cfg, seed)
     rows, W = [], {"reach": {}, "states": {}}
     for rho in (rA, rB):
-        row, w_out, S = single.train_at(res, rho, gate, rec, windows)
+        row, w_out, S = single.train_at(setup, res, rho)
         rows.append(row)
         W[rho] = w_out
         W["reach"][rho] = float(row["reach"])
         W["states"][rho] = S
     sw = sweep_one(
+        setup,
         res,
         W,
         rA,
         rB,
-        rec,
-        windows,
-        gate,
         truth,
         grid,
         True,
         1.0,
-        rec["truth_tu"],
+        setup.records["truth_tu"],
         1,
-        cfg.get("stop_when_all_diverged", True),
-        transient_steps_of(cfg),
+        cfg["stop_when_all_diverged"],
         detail_truth=False,
     )
-    ev = line.events(sw, rA, rB, tuple(cfg.get("shape_rhos", line.SHAPE_RHOS)))
-    cls, flags = routes.route_class(ev, rA, rB)
+    ev = line.events(setup, sw, rA, rB, tuple(cfg["shape_rhos"]))
+    cls, flags = routes.route_class(ev, rA, rB, setup.end_of_chaos, setup.rho_hopf, setup.chaos_end_tol)
     segs = routes.segments(ev["majority"])
     return {
         "seed": int(seed),
@@ -472,19 +441,20 @@ def _job_seed(spec):
         "W_out": {f"{rho:g}": W[rho] for rho in (rA, rB)},
         "M_A": res.M(W[rA])[0].tolist(),
         "M_B": res.M(W[rB])[0].tolist(),
-        "spectrum": spectrum_rows(res),
+        "spectrum": spectrum_rows(res, [W[rA], W[rB]]),
     }
 
 
 def write_seed_run(base, cfg, r, truths, rA, rB, extra):
-    """One seed of the seed study laid out as a pair run, in outputs/<group>/s<kk>/ (not committed): the tables and orbits that
+    """One seed of the seed study laid out as a pair run, in outputs/<group>/<run>/s<kk>/ (not committed): the tables and orbits that
     scripts/plot_partial_line.py and scripts/gif_partial_line.py read, with the target from the study's one computation per grid
     point. Strips the orbits from the seed's rows (routes.json keeps the readings only)."""
-    o = OutputDir(f"{Path(base).parent}/s{r['seed']:02d}")
+    o = OutputDir(f"{base}/s{r['seed']:02d}")
     sw = r["rows"]
     for row in sw:
         row["truth"] = truths[row["rho"]]
-    o.snapshot(dict(cfg, reservoir=dict(cfg["reservoir"], seed=r["seed"])), dict(extra, of=base, seed=r["seed"]))
+    rc = dict(cfg["rc"], reservoir=dict(cfg["rc"]["reservoir"], seed=r["seed"]))
+    o.snapshot(dict(cfg, rc=rc), dict(extra, of=base, seed=r["seed"]))
     o.write_json(
         "events.json",
         dict(
@@ -517,22 +487,20 @@ def distribution(values):
 
 def run_seeds(cfg, out: OutputDir, workers, smoke):
     rA, rB = (float(v) for v in cfg["pair"])
-    rec = records_from(cfg)
     grid = grid_from(cfg)
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
-    if smoke:
+    if smoke:  # a short horizon for the target's exponents, everywhere
         seeds = seeds[:2]
         grid = np.round(np.arange(rA - 2.0, rB + 1.0 + 1e-9, 1.0), 6)
-        rec["truth_tu"] = 100.0
-        cfg = dict(cfg, records=rec)
-    gate = L.lambda1_gate(rec["truth_tu"])
-    shape = tuple(cfg.get("shape_rhos", line.SHAPE_RHOS))
-    truth = {f"{rho:g}": line.truth_shape(rho, total_tu=rec["truth_tu"]) for rho in shape}
+        cfg = dict(cfg, rc=dict(cfg["rc"], records=dict(cfg["rc"]["records"], truth_tu=100.0)))
+    setup = L.Setup.from_config(cfg)
+    truth_tu = float(setup.records["truth_tu"])
+    gate = setup.lambda1_gate
+    shape = tuple(cfg["shape_rhos"])
+    truth = {f"{rho:g}": line.truth_shape(setup, rho, total_tu=truth_tu) for rho in shape}
     out.snapshot(
         cfg,
         {
-            "lambda1_gate": gate,
-            "records": rec,
             "grid": grid.tolist(),
             "seeds": seeds,
             "workers": workers,
@@ -544,16 +512,16 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
         flush=True,
     )
     t0 = time.time()
-    step = float(cfg.get("truth_lyapunov_step", 0.5))
+    step = float(cfg["truth_lyapunov_step"])
     with ProcessPoolExecutor(max_workers=workers) as ex:
         truths = dict(
             zip(
                 [float(v) for v in grid],
-                ex.map(_job_truth, [(float(v), abs(v / step - round(v / step)) < 1e-9, rec["truth_tu"]) for v in grid]),
+                ex.map(_job_truth, [(setup, float(v), abs(v / step - round(v / step)) < 1e-9, truth_tu) for v in grid]),
             )
         )
         print(f"the target at {len(truths)} grid points: {time.time() - t0:.0f} s", flush=True)
-        res = list(ex.map(_job_seed, [(cfg, s, gate, truth, grid) for s in seeds]))
+        res = list(ex.map(_job_seed, [(cfg, s, truth, grid) for s in seeds]))
     for r in res:
         write_seed_run(
             out.name,
@@ -562,7 +530,7 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
             truths,
             rA,
             rB,
-            {"lambda1_gate": gate, "records": rec, "grid": grid.tolist(), "smoke": smoke},
+            {"grid": grid.tolist(), "smoke": smoke},
         )
         r.pop("M_A")
         r.pop("M_B")

@@ -97,12 +97,12 @@ def fit_readout(
     return solution.T, info
 
 
-def fit(pairs):
-    """pairs: list of (states, targets) -> W_out (d x N) by least squares (no ridge, no intercept), the NRMSE of the fit, the
-    stacked states S and targets T, and the solve's ``info`` (:func:`fit_readout`)."""
+def fit(pairs, regularization=0.0, rcond=None):
+    """pairs: list of (states, targets) -> W_out (d x N) by least squares (no intercept; :func:`fit_readout` with
+    ``regularization`` and ``rcond``), the NRMSE of the fit, the stacked states S and targets T, and the solve's ``info``."""
     S = np.vstack([p[0] for p in pairs])
     T = np.vstack([p[1] for p in pairs])
-    w_out, info = fit_readout(S, T, 0.0)
+    w_out, info = fit_readout(S, T, regularization, rcond)
     nrmse = float(np.sqrt(np.mean((S @ w_out.T - T) ** 2) / np.mean(np.var(T, axis=0))))
     return w_out, nrmse, S, T, info
 

@@ -70,11 +70,11 @@ def main() -> int:
         ax.set_title(f"records at $\\rho$ = {rho:g}", fontsize=9)
         if j == 0:
             ax.legend(loc="upper left", bbox_to_anchor=(-0.05, 1.02), fontsize=6.5, frameon=False)
-    rec = snap.get("record", {})
+    rec = snap["config"]["rc"]["records"]
     fig.text(
         0.5,
         0.02,
-        f"each record: {rec.get('warm', '?')} warm-up rows (light) + {rec.get('rows', '?')} fitted rows, dt = {snap.get('dt', '?')}",
+        f"each record: {rec['warm']} warm-up rows (light) + {rec['rows']} fitted rows, dt = {snap['config']['data']['dt']}",
         ha="center",
         fontsize=7.5,
     )

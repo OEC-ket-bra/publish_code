@@ -80,10 +80,10 @@ class Thresholds:
     )
 
     @staticmethod
-    def from_config(classifier: dict) -> "Thresholds":
+    def from_config(classifier: dict, lambda1: float | None = None) -> "Thresholds":
         """The thresholds of a classifier.json: ``thresholds`` with the three exponent gates given as fractions of ``lambda1_gate``
-        (the target's lambda_1 at its reference point)."""
-        gate = float(classifier["lambda1_gate"])
+        (the target's lambda_1 at its reference point), or of ``lambda1`` when given."""
+        gate = float(classifier["lambda1_gate"]) if lambda1 is None else float(lambda1)
         t = dict(classifier["thresholds"])
         return Thresholds(
             chaos_high=t.pop("chaos_high") * gate,

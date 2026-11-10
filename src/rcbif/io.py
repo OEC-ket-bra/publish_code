@@ -13,12 +13,6 @@ REPO = Path(__file__).resolve().parents[2]
 OUTPUTS = REPO / "outputs"
 
 
-def load_config(path: str | Path) -> dict:
-    cfg = json.loads(Path(path).read_text(encoding="utf-8"))
-    cfg["_path"] = str(path)
-    return cfg
-
-
 def load_run(path: str | Path, run: str | None = None) -> dict:
     """The configuration of one run: the experiment's JSON ``path`` with the entry ``run`` of its ``runs`` merged in (``run`` may
     be left out when there is one), and, from the same directory, data.json, classifier.json and the RC file the run names

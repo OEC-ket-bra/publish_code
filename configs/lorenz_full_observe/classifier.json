@@ -9,6 +9,7 @@
   "n_starts": 8,
   "section": "z",
   "lambda1_gate": 0.903649,
+  "lambda1_gate_at": {"rho": 28.0},
   "thresholds": {
     "chaos_high": 0.1,
     "chaos_low": 0.02,

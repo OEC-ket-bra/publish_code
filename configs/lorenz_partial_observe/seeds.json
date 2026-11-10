@@ -1,0 +1,14 @@
+{
+  "kind": "seeds",
+  "description": "the pair (25, 30) over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
+  "pair": [25.0, 30.0],
+  "seeds": [0, 49],
+  "grid": {"lo": 1.0, "hi": 36.0, "step": 0.5},
+  "truth_lyapunov_step": 0.5,
+  "shape_rhos": [26.0, 28.0],
+  "stop_when_all_diverged": true,
+  "runs": {
+    "seeds": {"rc": "rc.json"},
+    "seeds_random": {"rc": "rc_random.json", "description": "the control over the same seeds: without preshaping and with a random input layer"}
+  }
+}

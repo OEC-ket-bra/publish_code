@@ -1,8 +1,8 @@
 """Recompute the two constants the classifier's gates scale with (``lambda1_gate`` of classifier.json), by the repository's own
 Lyapunov routine, and compare them with the configs:
 
-* Lorenz (configs/lorenz_partial_observe and lorenz_full_observe): the target's lambda_1 at rho = 28, dt 0.02, from the end of the
-  rho = 28 record over 1000 time units;
+* Lorenz (configs/lorenz_partial_observe; lorenz_full_observe uses the same constant): the target's lambda_1 at ``lambda1_gate_at``
+  rho = 28, dt 0.02, from the end of the attractor record over 1000 time units;
 * Rossler (configs/rossler_full_observe): the target's lambda_1 at ``lambda1_gate_at`` (a, c) = (0.2, 5.7), dt 0.05, from the end of
   its record over 10000 time units (lambda_1 is about 0.07 there, so the run is long; about two minutes).
 
@@ -25,9 +25,11 @@ from rcbif import rossler_ac as R  # noqa: E402
 from rcbif.io import REPO, load_group  # noqa: E402
 
 if __name__ == "__main__":
-    v = L.measure_lambda1_gate()
+    cfg = load_group(REPO / "configs" / "lorenz_partial_observe")
+    at, gate = cfg["classifier"]["lambda1_gate_at"], float(cfg["classifier"]["lambda1_gate"])
+    v = L.Setup.from_config(cfg).measure_lambda1_gate(at["rho"])
     print(
-        f"Lorenz lambda_1(rho = 28): measured {v:.6f}, constant {L.LAMBDA1_GATE:.6f}, difference {v - L.LAMBDA1_GATE:+.6f}",
+        f"Lorenz lambda_1(rho = {at['rho']:g}): measured {v:.6f}, constant {gate:.6f}, difference {v - gate:+.6f}",
         flush=True,
     )
     cfg = load_group(REPO / "configs" / "rossler_full_observe")

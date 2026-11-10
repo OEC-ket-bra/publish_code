@@ -25,41 +25,40 @@ from rcbif import lorenz_x as L
 from rcbif import sweep
 from rcbif.mixing import Loop
 
-SHAPE_RHOS = (26.0, 28.0)  # where the loop's return map is compared with the target's
-LONG_TAIL = (
-    20000  # steps (400 tu) of the rank-1 attractor read for its return map (the length the target's maxima come from)
-)
-N_STARTS = 8  # training starts of the rollout: evenly spaced rows of the two models' training states
-
 
 # ---------------------------------------------------------------------------------------------------- starts and the target
-def training_starts(states_a, states_b, n=N_STARTS):
+def training_starts(states_a, states_b, n):
     """``n`` reservoir states evenly spaced over the two models' training states (stacked): the rollout's training starts."""
     S = np.vstack([np.asarray(states_a, float), np.asarray(states_b, float)])
     return S[np.linspace(0, S.shape[0] - 1, n).astype(int)]
 
 
-def truth_shape(rho, n=20000, total_tu=1000.0):
-    """The target's |x| maxima over 400 tu of the attractor at rho (after the transient) and its lambda_1 (``total_tu``)."""
-    traj = L.attractor_record(rho, n)
-    return {"xmax": L.xmax_series(traj[:, 0]).tolist(), "lambda1": L.true_lyapunov(rho, traj[-1], total_tu=total_tu)[0]}
+def truth_shape(setup: L.Setup, rho, total_tu=1000.0):
+    """The target's |x| maxima over ``long_tail`` steps of the attractor at rho (after the transient) and its lambda_1
+    (``total_tu``)."""
+    traj = setup.attractor_record(rho, setup.records["long_tail"])
+    return {
+        "xmax": L.xmax_series(traj[:, 0]).tolist(),
+        "lambda1": setup.true_lyapunov(rho, traj[-1], total_tu=total_tu)[0],
+    }
 
 
-def truth_at(rho, n=6000, lyap=True, total_tu=1000.0):
+def truth_at(setup: L.Setup, rho, n=6000, lyap=True, total_tu=1000.0):
     """The target at rho: an x series (the attractor after 400 tu, or the transient from (1, 1, 1)), the |x| maxima of the invariant
     set the orbit from (1, 1, 1) reaches (the attractor's maxima over the record, or the single value |x| of C+-), and its three
     Lyapunov exponents: the Benettin routine over ``total_tu`` on the attractor (only when ``lyap``), the real parts of the
     eigenvalues of J(C+-) (J(0) below the pitchfork) at an equilibrium."""
-    rec = L.attractor_record(rho, n)
+    rec = setup.attractor_record(rho, n)
     if np.ptp(rec[-1000:, 0]) >= 1e-2:
         return {
             "x": rec[-4500:, 0],
             "kind": "attractor",
             "xmax": L.xmax_series(rec[:, 0]),
-            "les": L.true_lyapunov(rho, rec[-1], total_tu=total_tu) if lyap else None,
+            "les": setup.true_lyapunov(rho, rec[-1], total_tu=total_tu) if lyap else None,
         }
-    x = L.trajectory(rho, L.IC, n)[:, 0]
-    ev = np.linalg.eigvals(L.jac(L.c_pm(rho)[0], rho)) if rho > 1.0 else np.linalg.eigvals(L.jac(np.zeros(3), rho))
+    x = setup.trajectory(rho, setup.attractor_start, n)[:, 0]
+    J = setup.system(rho).jacobian
+    ev = np.linalg.eigvals(J(setup.c_pm(rho)[0])) if rho > 1.0 else np.linalg.eigvals(J(np.zeros(3)))
     return {
         "x": x,
         "kind": "transient",
@@ -96,10 +95,10 @@ def fp_entry(f):
     }
 
 
-def c_pm_of(fps, rho):
+def c_pm_of(setup: L.Setup, fps, rho):
     """The loop's fixed points that stand for C+ and C- (within 15 % of the target's x; the nearest when several): [(x, stable)]."""
     out = []
-    for eq, e in zip(("C+", "C-"), L.c_pm(rho)):
+    for eq, e in zip(("C+", "C-"), setup.c_pm(rho)):
         cand = [(f["x"], f["stable"]) for f in fps if f["eq"] == eq]
         if cand:
             out.append(min(cand, key=lambda v: abs(v[0] - e[0])))
@@ -107,6 +106,7 @@ def c_pm_of(fps, rho):
 
 
 def measure_point(
+    setup: L.Setup,
     res,
     WA,
     WB,
@@ -115,47 +115,43 @@ def measure_point(
     rho,
     starts,
     reach,
-    gate,
-    windows,
     truth_shapes=None,
     detail=False,
     truth_lyap=False,
     truth_tu=1000.0,
-    listen_steps=L.WARM_ATTR,
     previous=(),
-    transient_steps=0,
     detail_truth=True,
 ):
-    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`;
-    ``transient_steps`` > 0 tests every chaotic attractor for a long transient (a chaos its orbits leave is not an attractor).
-    ``detail`` keeps the orbits and maxima the figures draw, with the target at rho unless ``detail_truth`` is False (a caller that
-    computes it once for many loops)."""
+    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`
+    with the setup's windows, gates and long-transient test (a chaos its orbits leave is not an attractor). ``detail`` keeps the
+    orbits and maxima the figures draw, with the target at rho unless ``detail_truth`` is False (a caller that computes it once for
+    many loops)."""
     s = (rho - rA) / (rB - rA)
-    th = L.thresholds(gate)
+    th = setup.thresholds()
     loop = Loop(
         res,
         [WA, WB],
         [1.0 - s, s],
-        dt=L.DT,
+        dt=setup.dt,
         th=th,
         reach=reach,
         centre=0.0,
-        le_steps=windows.le_steps,
-        listen_steps=listen_steps,
+        le_steps=setup.windows.le_steps,
+        listen_steps=setup.records["warm_attractor"],
     )
-    namer = lambda readout, others: L.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
+    namer = lambda readout, others: setup.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
     out = sweep.measure_point(
         loop,
         1.0,
         np.asarray(starts, float),
-        windows,
+        setup.windows,
         th,
-        L.CHANNEL,
+        setup.channel,
         previous_fixed_points=previous,
-        target_equilibria=[np.array([x]) for x in L.equilibrium_xs(rho)],
+        target_equilibria=[np.array([x]) for x in setup.equilibrium_xs(rho)],
         namer=namer,
         keep_tails=2,
-        transient_steps=transient_steps,
+        transient_steps=setup.transient_steps,
     )
     point, atts, fps, tails = out["point"], out["attractors"], out["fixed_points"], out["tails"]
     fp_rows = [fp_entry(f) for f in fps]
@@ -192,7 +188,9 @@ def measure_point(
             if (
                 abs(rho - float(key)) < 1e-9
             ):  # the return map of the rank-1 attractor over a long rollout from where its reading left it
-                outs, _, esc = loop.rollout_escaping(np.asarray(atts[0]["end_state"], float)[None, :], LONG_TAIL)
+                outs, _, esc = loop.rollout_escaping(
+                    np.asarray(atts[0]["end_state"], float)[None, :], setup.records["long_tail"]
+                )
                 d, cov = (
                     L.tent_distance(L.xmax_series(outs[:, 0]), np.asarray(tsh["xmax"], float))
                     if not esc[0]
@@ -210,7 +208,7 @@ def measure_point(
         row["xmax"] = xm
         row["tails"] = [t[:, 0] for t in tails]
         if detail_truth:
-            row["truth"] = truth_at(rho, lyap=truth_lyap, total_tu=truth_tu)
+            row["truth"] = truth_at(setup, rho, lyap=truth_lyap, total_tu=truth_tu)
     return row
 
 
@@ -252,11 +250,11 @@ def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
 
 
 # ------------------------------------------------------------------------------------------------------------- events
-def track(rows, eq):
+def track(setup: L.Setup, rows, eq):
     """(rho, |complex pair|, stable) of the loop's fixed point at C+ (or C-): the one nearest to the target's equilibrium at each rho."""
     out = []
     for r in rows:
-        cp, cm = L.c_pm(r["rho"])
+        cp, cm = setup.c_pm(r["rho"])
         e = cp if eq == "C+" else cm
         cand = [f for f in r["fixed_points"] if f["eq"] == eq and f["pair"]]
         if cand:
@@ -265,11 +263,11 @@ def track(rows, eq):
     return out
 
 
-def hopf_points(rows, max_gap=1.01):
+def hopf_points(setup: L.Setup, rows, max_gap=1.01):
     """Where the tracked C+ / C- complex pair crosses |mu| = 1 (linear interpolation between neighbouring grid points)."""
     res = {}
     for eq in ("C+", "C-"):
-        tr = track(rows, eq)
+        tr = track(setup, rows, eq)
         res[eq] = []
         for (r0, m0, _), (r1, m1, _) in zip(tr[:-1], tr[1:]):
             if (m0 - 1.0) * (m1 - 1.0) < 0 and r1 - r0 < max_gap:
@@ -277,10 +275,10 @@ def hopf_points(rows, max_gap=1.01):
     return res
 
 
-def category(rA, rB):
-    if rB < L.RHO_ATTR:
+def category(setup: L.Setup, rA, rB):
+    if rB < setup.end_of_chaos:
         return "pre-chaos"
-    if rA >= L.RHO_ATTR:
+    if rA >= setup.end_of_chaos:
         return "chaos"
     return "mixed"
 
@@ -299,8 +297,8 @@ def end_of_chaos(rows, rA):
     return end, below
 
 
-def events(rows, rA, rB, shape_rhos=SHAPE_RHOS):
-    hop = hopf_points(rows)
+def events(setup: L.Setup, rows, rA, rB, shape_rhos):
+    hop = hopf_points(setup, rows)
     ev = {"hopf_C+": hop["C+"], "hopf_C-": hop["C-"]}
     lab = [(r["rho"], r["label"] == "chaotic") for r in rows]
     onset = None
@@ -323,7 +321,7 @@ def events(rows, rA, rB, shape_rhos=SHAPE_RHOS):
         if rr and rr.get("tent" + key):
             ev["tent" + key] = rr["tent" + key]
             ev["lambda1_" + key] = rr["attractors"][0]["lambda1"]
-    cat = category(rA, rB)
+    cat = category(setup, rA, rB)
     want = {"pre-chaos": "fixed point", "chaos": "chaotic"}.get(cat)
     inner = [r for r in rows if rA < r["rho"] < rB]
     ev["category"] = cat
