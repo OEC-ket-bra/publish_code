@@ -5,11 +5,9 @@ The same procedure is applied to whichever model is being swept -- the closed lo
 target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the sweep variable handed in as ``eps`` is the gain for
 the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
 
-1. **fixed points** -- Newton from a set of seeds (the origin of state space, the linearised guess, a few training
-   states, the fixed points of the previous grid point, the target's equilibria pulled back through the readout --
-   for a mixture also the states reached by listening to each equilibrium's observation -- and points along the
-   coordinate axes of the observation out to five times the reach, also pulled back); each is named (by geometry, or
-   by the equilibrium it stands for) and its multipliers recorded.
+1. **fixed points** -- Newton (:func:`rcbif.analysis.newton`; for the target, fsolve on its map) from the seeds the
+   experiment hands in -- each experiment writes its own list from the parts of :mod:`rcbif.analysis` --; each fixed
+   point is named (by geometry, or by the equilibrium it stands for) and its multipliers recorded.
 2. **orbits** -- one batched rollout from the training starts and from +- delta along every unstable direction of
    every unsaturated fixed point (a start next to a stable fixed point only falls back onto it), so coexisting
    attractors are found rather than assumed away. Orbits that left the target are counted and set aside: blown up, or
@@ -51,9 +49,7 @@ from rcbif.classify import (
     section,
     section_groups,
 )
-from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import even_rows
 from rcbif.windows import Windows
 
 DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
@@ -61,11 +57,10 @@ SEPARATRIX_CAPTURE = 0.25  # of the distance between the mirror pair: nearer tha
 SEPARATRIX_EXIT = 1.0  # readout units: the clock of tau_exit starts when the branch is this far from the origin
 FP_MERGE_TOL = 1e-6  # two Newton solutions closer than this (state space) are one fixed point
 STORE_POINTS = 4000  # samples of the rank-1 orbit kept per grid point
-AXIS_SEEDS = 10  # readout points along each coordinate axis, +-k * reach / 2 for k = 1 .. AXIS_SEEDS
 
 
 # ---------------------------------------------------------------------------
-# model adapters: the same calls for the closed loop, the mixture and the reference map
+# model adapters: the calls that differ between the closed loops and the reference map
 # ---------------------------------------------------------------------------
 
 
@@ -73,24 +68,11 @@ def _is_reference(model) -> bool:
     return isinstance(model, ReferenceMap)
 
 
-def _is_mixture(model) -> bool:
-    return isinstance(model, CloopMix)
-
-
 def _fixed_points(model, eps, seeds, w_cl):
+    """The distinct fixed points reached from ``seeds``: fsolve on the target's map, Newton on a closed loop."""
     if _is_reference(model):
         return model.fixed_points(eps, seeds)
-    if _is_mixture(model):
-        return model.find_fixed_points(seeds, merge_tol=FP_MERGE_TOL)
     return analysis.find_fixed_points(model, eps, seeds, w_cl=w_cl, merge_tol=FP_MERGE_TOL)
-
-
-def _jacobian(model, eps, state, w_cl):
-    if _is_reference(model):
-        return model.tangent(state, np.eye(3), eps)[1]
-    if _is_mixture(model):
-        return model.jacobian(state)
-    return analysis.jacobian(model, eps, state, w_cl=w_cl)
 
 
 def _lyapunov(model, eps, state, windows: Windows, w_cl):
@@ -107,7 +89,7 @@ def _unstable_directions(model, eps, state, w_cl, limit: int = 3) -> list[np.nda
     A complex pair contributes the real and imaginary parts of its eigenvector (orthonormalised); at most ``limit``
     directions. The rollout starts are placed only along these.
     """
-    vals, vecs = np.linalg.eig(_jacobian(model, eps, state, w_cl))
+    vals, vecs = np.linalg.eig(analysis.jacobian(model, eps, state, w_cl))
     dirs: list[np.ndarray] = []
     for i in np.argsort(-np.abs(vals)):
         if abs(vals[i]) <= 1.0 or len(dirs) >= limit:
@@ -287,34 +269,6 @@ def settle(model, eps, tail, state, windows: Windows, th: Thresholds, channel: i
         n_ext += 1
 
 
-def fixed_point_seeds(model, eps, training_starts, previous, target_equilibria, w_cl) -> list[np.ndarray]:
-    """Where Newton starts from (see the module docstring). ``target_equilibria``: the target's equilibria in observation
-    coordinates (readout vectors)."""
-    if _is_reference(model):
-        return model.equilibrium_seeds(eps) + list(previous)
-    n = model.size
-    seeds = [np.zeros(n)]
-    if not _is_mixture(model) or model.single:
-        seeds.append(analysis.linear_fixed_point_guess(model.cl if _is_mixture(model) else model, eps, w_cl=w_cl))
-    seeds += list(even_rows(training_starts, min(4, training_starts.shape[0])))
-    seeds += list(previous)
-    pinv = np.linalg.pinv(model.w_out)
-    seeds += [np.clip(pinv @ np.asarray(v, float), -0.999, 0.999) for v in target_equilibria]
-    if _is_mixture(model):  # the states reached by listening to each equilibrium's observation
-        seeds += (
-            [model.listen_seed(float(np.atleast_1d(v)[0])) for v in target_equilibria]
-            if model.w_out.shape[0] == 1
-            else []
-        )
-    for axis in range(model.w_out.shape[0]):
-        for k in range(1, AXIS_SEEDS + 1):
-            for sign in (1.0, -1.0):
-                v = np.zeros(model.w_out.shape[0])
-                v[axis] = sign * k * model.reach / 2.0
-                seeds.append(np.clip(pinv @ v, -0.999, 0.999))
-    return seeds
-
-
 # ---------------------------------------------------------------------------
 # one grid point
 # ---------------------------------------------------------------------------
@@ -327,8 +281,7 @@ def measure_point(
     windows: Windows,
     th: Thresholds,
     channel: int,
-    previous_fixed_points=(),
-    target_equilibria=(),
+    seeds,
     keep_orbits: bool = False,
     separatrix: dict | None = None,
     namer=None,
@@ -338,7 +291,7 @@ def measure_point(
 ) -> dict:
     """Fixed points, coexisting attractors and their classification at one grid point.
 
-    ``namer`` names the fixed points (default by geometry); ``keep_tails`` representative tails (rank order) are
+    ``seeds``: where the search for fixed points starts from (states of the model), the experiment's list. ``namer`` names the fixed points (default by geometry); ``keep_tails`` representative tails (rank order) are
     returned under ``tails`` for the figures; ``separatrix``: the configuration of :func:`separatrix_branches` when the
     experiment asks for it, else None. ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
     (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
@@ -346,7 +299,6 @@ def measure_point(
     """
     reach = model.reach
     w_cl = model.matrix(eps)  # handed to the analysis routines; None for a mixture of two or more and the target
-    seeds = fixed_point_seeds(model, eps, starts, previous_fixed_points, target_equilibria, w_cl)
     fps = _fixed_points(model, eps, seeds, w_cl)
     _name_fixed_points(fps, reach, namer)
     sep = separatrix_branches(model, eps, fps, channel, w_cl, separatrix) if separatrix else []

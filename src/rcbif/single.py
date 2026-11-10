@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from rcbif import analysis
 from rcbif import lorenz_x as L
 from rcbif.closed_loop import CloopMix
 from rcbif.run_reservoir import drive, fit, reach_of
@@ -32,17 +33,25 @@ def truth_ls_cached(setup: L.Setup, rho, u0, total_tu=1000.0):
     return _TRUTH_LS[key]
 
 
-def fixed_point_census(setup: L.Setup, loop, rho, extra_seeds=()):
-    """Fixed points of the loop from the equilibrium seeds and extra states, named by their x."""
-    seeds = loop.equilibrium_seeds(setup.equilibrium_xs(rho)) + [np.asarray(s, float) for s in extra_seeds]
+def fixed_point_census(setup: L.Setup, loop, rho, listen_steps, extra_seeds=()):
+    """Fixed points of the single model ``loop``, named by their x. Newton starts from the origin of state space, the linearised
+    guess, at each equilibrium of the target the state reached by listening to its x for ``listen_steps`` steps and its x pulled back
+    through the readout, and the ``extra_seeds``."""
+    seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.b)]
+    for x in setup.equilibrium_xs(rho):
+        seeds += [analysis.listen_seed(loop.res, x, listen_steps)] + analysis.pinv_seeds(loop.w_out, [x])
+    seeds += [np.asarray(s, float) for s in extra_seeds]
     out = []
-    for f in loop.fixed_points(seeds):
+    for f in analysis.find_fixed_points(loop, 1.0, seeds):
+        x = float(f["readout"][0])
         out.append(
             {
-                "x": f["x"],
-                "equilibrium": setup.which_equilibrium(f["x"], rho),
-                "multipliers": [[float(m.real), float(m.imag)] for m in f["multipliers"]],
-                "stable": f["stable"],
+                "x": x,
+                "equilibrium": setup.which_equilibrium(x, rho),
+                "multipliers": [
+                    [float(m.real), float(m.imag)] for m in analysis.leading_multipliers(f["multipliers"], 4)
+                ],
+                "stable": bool(f["max_modulus"] < 1.0),
                 "saturation": f["saturation"],
             }
         )
@@ -93,9 +102,7 @@ def eval_attractor(setup: L.Setup, res, rho):
     th = setup.thresholds(lam)
     reach = reach_of(T)
     centre = float(np.mean(T))
-    loop = CloopMix(
-        res, [w_out], dt=setup.dt, th=th, reach=reach, centre=centre, le_steps=windows.le_steps, listen_steps=warm
-    )
+    loop = CloopMix(res, [w_out], dt=setup.dt, th=th, reach=reach, centre=centre, le_steps=windows.le_steps)
     vin = L.vpt_in_sample(loop, states[warm], x[warm : warm + rows + check], lam, setup.dt)
     starts = warm + rows + np.linspace(0, check - 1, 50, dtype=int)
     vm, vmin, _ = L.vpt_starts(loop, states, x, starts, 20 * int(lt) + 10, lt)
@@ -156,7 +163,7 @@ def eval_attractor(setup: L.Setup, res, rho):
     row["M_norm"] = float(np.linalg.norm(Mq))
     row["W_out_norm"] = float(np.linalg.norm(w_out))
     row["moving_eigs"] = [[float(v.real), float(v.imag)] for v in res.moving_eigs(w_out)]
-    fps = fixed_point_census(setup, loop, rho, extra_seeds=[S[0], S[-1]] + ([Sf[0]] if not esc[0] else []))
+    fps = fixed_point_census(setup, loop, rho, warm, extra_seeds=[S[0], S[-1]] + ([Sf[0]] if not esc[0] else []))
     row["fixed_points"] = fps
     row["multiplier_match"] = multiplier_match(setup, fps, rho)
     row["max_abs_train_state"] = float(np.abs(S).max())
@@ -207,7 +214,6 @@ def eval_transients(setup: L.Setup, res, rho):
         reach=reach,
         centre=centre,
         le_steps=windows.le_steps,
-        listen_steps=rec["warm_attractor"],
     )
     var = float(np.var(T))
     var = var if var > 1e-12 else 1.0
@@ -257,7 +263,9 @@ def eval_transients(setup: L.Setup, res, rho):
         lab = L.label_tail(loop, outs[:, k], Sf[k], setup.channel)["label"]
         labs.append(setup.which_equilibrium(outs[-1, k], rho) if lab == "fixed point" else lab)
     row["loop_labels_from_training_starts"] = labs
-    fps = fixed_point_census(setup, loop, rho, extra_seeds=[s for s, e in zip(Sf, esc) if not e][:2] + [S[0]])
+    fps = fixed_point_census(
+        setup, loop, rho, rec["warm_attractor"], extra_seeds=[s for s, e in zip(Sf, esc) if not e][:2] + [S[0]]
+    )
     row["fixed_points"] = fps
     row["multiplier_match"] = multiplier_match(setup, fps, rho)
     tm = setup.eq_multipliers(rho, "C+") if rho > 1 else setup.eq_multipliers(rho, "origin")

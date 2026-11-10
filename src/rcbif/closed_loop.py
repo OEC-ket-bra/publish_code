@@ -13,15 +13,15 @@ on the reservoir state.
 
 with no gain. One readout is the ordinary closed loop (the single models of Fig. 3); two readouts with weights (1 - s, s)
 are the line between two samples (Figs. 1 and 3), three with barycentric weights a plane (Fig. 2). It also carries the
-divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target),
-batched rollouts, Newton for the fixed points of the mixed map, and the seeds Newton starts from.
+divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target) and
+batched rollouts.
 
 Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` shares: ``apply`` (one step), ``tangent``
 (one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``matrix`` (the closed-loop matrix W_cl, handed
 back to ``apply`` / ``tangent``; None where no one matrix gives the map: a mixture of two or more readouts, the target),
 ``size``, ``dt`` and ``reach``; a mixture ignores the ``eps`` and ``w_cl`` these take. So
-:func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target;
-:func:`rcbif.sweep.measure_point` branches on the class where they differ.
+:func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target, and
+:func:`rcbif.analysis.newton` one Newton for the fixed points of both closed loops.
 """
 
 from __future__ import annotations
@@ -104,8 +104,7 @@ class CloopEps:
 class CloopMix:
     """The closed loop of K readouts ``w_outs`` with weights ``weights`` (model mixing). ``dt`` is the sampling interval,
     ``th`` the classifier's constants, ``reach`` and ``centre`` (physical units) the divergence rule's scale, ``le_steps``
-    the default Lyapunov window, ``listen_steps`` the length of the constant-input listening that seeds Newton at an
-    equilibrium."""
+    the default Lyapunov window."""
 
     def __init__(
         self,
@@ -118,7 +117,6 @@ class CloopMix:
         reach=40.0,
         centre=0.0,
         le_steps=4000,
-        listen_steps=1000,
         training_series=None,
     ):
         w_outs = [np.asarray(W, float) for W in w_outs]
@@ -136,23 +134,12 @@ class CloopMix:
         self.size = res.n
         self.th = th
         self.le_steps = int(le_steps)
-        self.listen_steps = int(listen_steps)
         self.reach = float(reach)
         self.centre = float(centre)
         self.blowup = np.inf
         self.training_series = (
             None if training_series is None else np.asarray(training_series, float)
         )  # the data's centre for the divergence rule of the sweep
-        # one readout as the CloopEps at eps = 1, for the Newton and the linear guess of rcbif.analysis
-        self.cl = CloopEps(
-            w_res=res.A,
-            w_in=res.W_in,
-            bias=res.b,
-            w_out=self.w_out,
-            dt=self.dt,
-            training_states=np.zeros((0, res.n)),
-            training_series=np.zeros((0, 1)),
-        )
 
     @property
     def single(self):
@@ -184,9 +171,6 @@ class CloopMix:
     def readout(self, S):
         return np.asarray(S, float) @ self.w_out_t
 
-    def jacobian(self, s):
-        return self.tangent(s, np.eye(self.res.n))[1]
-
     def escaped(self, x):
         """Outputs (physical units) that have left the target: not finite or farther than ``runaway`` reaches from the centre."""
         x = np.asarray(x, float)
@@ -209,23 +193,6 @@ class CloopMix:
                     obs = obs[: t + 1]
                     break
         return {"observations": obs, "final_states": S, "diverged_at": diverged_at}
-
-    def find_fixed_points(self, seeds, merge_tol=1e-6):
-        """Distinct fixed points Newton reaches from ``seeds``, in the format of :func:`rcbif.analysis.find_fixed_points`
-        (state, readout, multipliers, max_modulus, saturation)."""
-        out = []
-        for f in self.fixed_points(seeds, merge=merge_tol):
-            mu = np.linalg.eigvals(self.jacobian(f["state"]))
-            out.append(
-                {
-                    "state": f["state"],
-                    "readout": self.readout(f["state"]),
-                    "multipliers": mu,
-                    "max_modulus": float(np.abs(mu).max()),
-                    "saturation": f["saturation"],
-                }
-            )
-        return out
 
     def rollout_escaping(self, S0, steps, keep_from=0):
         """Batched rollout with the divergence rule applied on the way: outputs (kept rows, n_starts) from step keep_from on
@@ -253,82 +220,3 @@ class CloopMix:
         if not le["valid"] or self.escaped(float((np.asarray(le["end_state"]) @ self.w_out_t)[0])):
             return [float("nan")] * count
         return [float(v) for v in le["per_time"]]
-
-    # -- fixed points
-    def newton(self, s0, tol=1e-12):
-        """A fixed point from s0: the damped Newton of :mod:`rcbif.analysis` for one matrix, the same iteration on the mixed map otherwise."""
-        if self.single:
-            fp = analysis.fixed_point(self.cl, 1.0, s0, w_cl=self.w_cls[0], tol=tol)
-            return fp["state"], bool(fp["converged"]), float(fp["residual"])
-        s = np.asarray(s0, float).copy()
-        I = np.eye(self.res.n)
-        r = np.inf
-        with np.errstate(all="ignore"):
-            for _ in range(200):
-                new, J = self.tangent(s, I)
-                g = new - s
-                r = float(np.max(np.abs(g)))
-                if not np.isfinite(r):
-                    return s, False, r
-                if r < tol:
-                    return s, True, r
-                try:
-                    d = np.linalg.solve(J - I, -g)
-                except np.linalg.LinAlgError:
-                    return s, False, r
-                step = 1.0
-                for _ in range(30):
-                    s_try = s + step * d
-                    g_try = self.apply(s_try) - s_try
-                    if np.all(np.isfinite(g_try)) and np.max(np.abs(g_try)) < r:
-                        break
-                    step *= 0.5
-                else:
-                    return s, False, r
-                s = s_try
-        return s, False, r
-
-    def multipliers(self, s, k=4):
-        mu = np.linalg.eigvals(self.jacobian(s))
-        return mu[np.argsort(-np.abs(mu))][:k]
-
-    def fixed_points(self, seeds, merge=1e-6):
-        """Distinct fixed points reached by Newton from the seeds: dicts (state, x (physical), multipliers, stable, saturation = rails fraction)."""
-        found = []
-        for s0 in seeds:
-            s, ok, r = self.newton(s0)
-            if not ok or any(np.linalg.norm(s - f["state"]) < merge for f in found):
-                continue
-            mu = self.multipliers(s)
-            found.append(
-                {
-                    "state": s,
-                    "x": float((s @ self.w_out_t)[0]),
-                    "multipliers": mu,
-                    "stable": bool(np.max(np.abs(mu)) < 1.0),
-                    "saturation": analysis.state_saturation(s),
-                }
-            )
-        return found
-
-    def listen_seed(self, x, steps=None):
-        """The reservoir state after listening to the constant input x (an equilibrium's observation): the loop's fixed point there, if the model is good."""
-        steps = self.listen_steps if steps is None else int(steps)
-        s = np.zeros(self.res.n)
-        wu = self.res.W_in[:, 0] * float(x)
-        for _ in range(steps):
-            s = np.tanh(self.res.A @ s + wu + self.b)
-        return s
-
-    def pinv_seed(self, x):
-        return np.clip(np.linalg.pinv(self.w_out) @ np.atleast_1d(float(x)), -0.999, 0.999)
-
-    def equilibrium_seeds(self, xs):
-        """Newton seeds: the origin of state space, the linearised guess (single model), and the listening and pinv states at each
-        observed equilibrium value in ``xs``."""
-        out = [np.zeros(self.res.n)]
-        if self.single:
-            out.append(analysis.linear_fixed_point_guess(self.cl, 1.0, w_cl=self.w_cls[0]))
-        for x in xs:
-            out += [self.listen_seed(x), self.pinv_seed(x)]
-        return out

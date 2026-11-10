@@ -1,87 +1,65 @@
-"""Nonlinear analysis of the closed loop: fixed points and Lyapunov exponents.
+"""Nonlinear analysis of a map: fixed points by Newton, and Lyapunov exponents.
 
-All functions take a :class:`~rcbif.closed_loop.CloopEps` and a gain ``eps``,
-except :func:`lyapunov_spectrum`, which takes any map with the Map interface
-(the closed loops of :mod:`rcbif.closed_loop` or the reference map) and is the
-one Lyapunov routine of the repository.
+Every routine takes a model with the Map interface (``apply``, ``tangent``, ``readout``, ``size``, ``dt``; see
+:mod:`rcbif.closed_loop`), the gain ``eps`` and the matrix ``w_cl`` its ``apply`` / ``tangent`` take (both ignored by a
+mixture): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`, and for the Jacobian
+and the exponents also the target's map :class:`~rcbif.reference_map.ReferenceMap`. There is one Newton and one Benettin
+routine in the repository. Where Newton starts from is the experiment's choice: the parts of a list of seeds are at the end
+of the fixed-point section, each experiment writes its own list.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import numpy as np
 
-if TYPE_CHECKING:  # for the annotations only: rcbif.closed_loop imports this module
-    from rcbif.closed_loop import CloopEps
+AXIS_SEEDS = 10  # points along each coordinate axis of the observation, +-k * reach / 2 for k = 1 .. AXIS_SEEDS
 
 # ---------------------------------------------------------------------------
-# fixed points of the closed-loop map
+# fixed points
 # ---------------------------------------------------------------------------
 
 
-def jacobian(loop: CloopEps, eps: float, state: np.ndarray, w_cl: np.ndarray | None = None) -> np.ndarray:
-    """Jacobian of ``s -> tanh(W_cl s + b)`` at ``state``: diag(1 - tanh^2) W_cl."""
-    w_cl = loop.matrix(eps) if w_cl is None else w_cl
-    applied = np.tanh(w_cl @ np.asarray(state, float) + loop.bias)
-    return (1.0 - applied**2)[:, None] * w_cl
+def jacobian(model, eps: float, state: np.ndarray, w_cl: np.ndarray | None = None) -> np.ndarray:
+    """The Jacobian of the map at ``state``: its tangent step applied to the identity."""
+    return model.tangent(state, np.eye(model.size), eps, w_cl)[1]
 
 
-def linear_fixed_point_guess(loop: CloopEps, eps: float, w_cl: np.ndarray | None = None) -> np.ndarray:
-    """Newton seed from the linearised equation ``(I - W_cl) s = b``, rescaled into tanh's box."""
-    w_cl = loop.matrix(eps) if w_cl is None else w_cl
-    n = w_cl.shape[0]
-    try:
-        guess = np.linalg.solve(np.eye(n) - w_cl, loop.bias)
-    except np.linalg.LinAlgError:
-        return np.zeros(n)
-    peak = float(np.max(np.abs(guess))) if np.all(np.isfinite(guess)) else np.inf
-    if not np.isfinite(peak):
-        return np.zeros(n)
-    return guess * (0.9 / peak) if peak >= 0.9 else guess
+def newton(
+    model, eps: float, guess: np.ndarray, w_cl: np.ndarray | None = None, tol: float = 1e-12, max_iter: int = 200
+):
+    """Damped Newton for F(s) = s from ``guess``, F the map of ``model``: (state, converged, residual).
 
-
-def fixed_point(
-    loop: CloopEps,
-    eps: float,
-    guess: np.ndarray,
-    w_cl: np.ndarray | None = None,
-    tol: float = 1e-12,
-    max_iter: int = 200,
-) -> dict:
-    """Damped Newton iteration for ``tanh(W_cl s + b) = s`` from ``guess``.
-
-    Newton rather than iteration of the map, so unstable fixed points can be
-    followed through their bifurcations. Returns the state, whether it
-    converged, and the residual.
+    Newton rather than iteration of the map, so unstable fixed points are found and can be followed through their
+    bifurcations. Each step solves (DF - I) d = -(F(s) - s) and moves by d, halved (up to 30 times) until the residual
+    max |F(s) - s| decreases; converged when the residual is below ``tol``.
     """
-    w_cl = loop.matrix(eps) if w_cl is None else w_cl
-    n = w_cl.shape[0]
-    eye = np.eye(n)
+    eye = np.eye(model.size)
     state = np.asarray(guess, float).copy()
     residual = np.inf
-    for iteration in range(1, max_iter + 1):
-        applied = np.tanh(w_cl @ state + loop.bias)
-        f = applied - state
-        residual = float(np.max(np.abs(f)))
-        if residual < tol:
-            return {"state": state, "converged": True, "residual": residual, "iterations": iteration}
-        jac = (1.0 - applied**2)[:, None] * w_cl - eye
-        try:
-            delta = np.linalg.solve(jac, -f)
-        except np.linalg.LinAlgError:
-            break
-        step = 1.0
-        for _ in range(30):  # damping: accept only a decrease of the residual
-            trial = state + step * delta
-            trial_f = np.tanh(w_cl @ trial + loop.bias) - trial
-            if np.all(np.isfinite(trial_f)) and np.max(np.abs(trial_f)) < residual:
-                break
-            step *= 0.5
-        else:
-            break
-        state = trial
-    return {"state": state, "converged": False, "residual": residual, "iterations": max_iter}
+    with np.errstate(all="ignore"):
+        for _ in range(max_iter):
+            applied, jac = model.tangent(state, eye, eps, w_cl)
+            f = applied - state
+            residual = float(np.max(np.abs(f)))
+            if not np.isfinite(residual):
+                return state, False, residual
+            if residual < tol:
+                return state, True, residual
+            try:
+                delta = np.linalg.solve(jac - eye, -f)
+            except np.linalg.LinAlgError:
+                return state, False, residual
+            step = 1.0
+            for _ in range(30):  # damping: accept only a decrease of the residual
+                trial = state + step * delta
+                trial_f = model.apply(trial, eps, w_cl) - trial
+                if np.all(np.isfinite(trial_f)) and np.max(np.abs(trial_f)) < residual:
+                    break
+                step *= 0.5
+            else:
+                return state, False, residual
+            state = trial
+    return state, False, residual
 
 
 def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
@@ -90,27 +68,25 @@ def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
 
 
 def find_fixed_points(
-    loop: CloopEps, eps: float, seeds: list[np.ndarray], w_cl: np.ndarray | None = None, merge_tol: float = 1e-6
+    model, eps: float, seeds: list[np.ndarray], w_cl: np.ndarray | None = None, merge_tol: float = 1e-6
 ) -> list[dict]:
-    """Every distinct fixed point Newton reaches from ``seeds``, with its multipliers.
+    """Every distinct fixed point Newton reaches from ``seeds`` (two closer than ``merge_tol`` in state space are one).
 
-    Each entry carries the reservoir state, the readout, the multipliers (eigenvalues
-    of the Jacobian), their largest modulus, and the saturation of the state.
+    Each entry carries the reservoir state, the readout, the multipliers (all eigenvalues of the Jacobian), their largest
+    modulus, and the saturation of the state.
     """
-    w_cl = loop.matrix(eps) if w_cl is None else w_cl
     found: list[dict] = []
     for seed in seeds:
-        fp = fixed_point(loop, eps, seed, w_cl=w_cl)
-        if not fp["converged"]:
+        state, converged, _ = newton(model, eps, seed, w_cl=w_cl)
+        if not converged:
             continue
-        state = fp["state"]
         if any(np.linalg.norm(state - f["state"]) < merge_tol for f in found):
             continue
-        mu = np.linalg.eigvals(jacobian(loop, eps, state, w_cl=w_cl))
+        mu = np.linalg.eigvals(jacobian(model, eps, state, w_cl=w_cl))
         found.append(
             {
                 "state": state,
-                "readout": loop.readout(state),
+                "readout": model.readout(state),
                 "multipliers": mu,
                 "max_modulus": float(np.abs(mu).max()),
                 "saturation": state_saturation(state),
@@ -119,8 +95,61 @@ def find_fixed_points(
     return found
 
 
+def leading_multipliers(multipliers: np.ndarray, count: int) -> np.ndarray:
+    """The ``count`` multipliers of largest modulus, largest first."""
+    mu = np.asarray(multipliers)
+    return mu[np.argsort(-np.abs(mu))][:count]
+
+
+# -- the parts of a list of Newton seeds (reservoir states)
+
+
+def linear_seed(w_cl: np.ndarray, bias: np.ndarray) -> np.ndarray:
+    """The solution of the linearised equation (I - W_cl) s = b of one closed-loop matrix, rescaled into tanh's box."""
+    n = w_cl.shape[0]
+    try:
+        guess = np.linalg.solve(np.eye(n) - w_cl, bias)
+    except np.linalg.LinAlgError:
+        return np.zeros(n)
+    peak = float(np.max(np.abs(guess))) if np.all(np.isfinite(guess)) else np.inf
+    if not np.isfinite(peak):
+        return np.zeros(n)
+    return guess * (0.9 / peak) if peak >= 0.9 else guess
+
+
+def listen_seed(res, v, steps: int) -> np.ndarray:
+    """The state of the reservoir ``res`` after listening to the constant input ``v`` (an equilibrium's observation) for
+    ``steps`` steps from the zero state: the fixed point of the driven reservoir, s = tanh(A s + W_in v + b). A fixed point of
+    the closed loop whose readout is v satisfies the same equation, so this is the loop's fixed point there if the model
+    reproduces the equilibrium."""
+    s = np.zeros(res.n)
+    wu = res.W_in @ np.atleast_1d(np.asarray(v, float))
+    for _ in range(int(steps)):
+        s = np.tanh(res.A @ s + wu + res.b)
+    return s
+
+
+def pinv_seeds(w_out: np.ndarray, points) -> list[np.ndarray]:
+    """For each observation in ``points``, the state of least norm whose readout it is, pinv(W_out) v, clipped into tanh's
+    box. Of all the states with that readout it is the one nearest the origin of state space, not a state near the data."""
+    pinv = np.linalg.pinv(w_out)
+    return [np.clip(pinv @ np.atleast_1d(np.asarray(v, float)), -0.999, 0.999) for v in points]
+
+
+def axis_points(n_outputs: int, reach: float, count: int = AXIS_SEEDS) -> list[np.ndarray]:
+    """Observations along each coordinate axis, +-k * reach / 2 for k = 1 .. ``count`` (out to five times the reach)."""
+    points = []
+    for axis in range(n_outputs):
+        for k in range(1, count + 1):
+            for sign in (1.0, -1.0):
+                v = np.zeros(n_outputs)
+                v[axis] = sign * k * reach / 2.0
+                points.append(v)
+    return points
+
+
 # ---------------------------------------------------------------------------
-# Lyapunov exponents of the closed loop
+# Lyapunov exponents
 # ---------------------------------------------------------------------------
 
 LE_SKIP = 200  # map steps at the start of the window left out of the average (the frame is aligning)
@@ -131,11 +160,8 @@ def lyapunov_spectrum(
 ) -> dict:
     """Benettin QR along the orbit of a map from ``state``: the leading ``count`` exponents.
 
-    ``model`` is anything with the Map interface (``apply``, ``tangent``, ``dt``,
-    ``size``): the closed loops :class:`~rcbif.closed_loop.CloopEps` and
-    :class:`~rcbif.closed_loop.CloopMix` or the reference map
-    :class:`~rcbif.reference_map.ReferenceMap`; the routine is the same for all,
-    so the predictor's exponents and the target's are one measurement.
+    The routine is the same for the closed loops and the target's map, so the
+    predictor's exponents and the target's are one measurement.
 
     Two passes. First the orbit: ``steps`` applications of the map from
     ``state``, stopping (result invalid) if it blows up or leaves the model's

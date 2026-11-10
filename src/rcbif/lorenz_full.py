@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rcbif import sweep
+from rcbif import analysis, sweep
 from rcbif.classify import Thresholds, fixed_point_class
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
@@ -119,16 +119,23 @@ def namer(reach, origin_fraction=0.02, same=1e-3):
     return name
 
 
-def measure_gain(setup: Setup, loop, eps, previous=()):
-    """The model of one sample at feedback gain eps, read by the one procedure from ``n_starts`` of its training states."""
+def measure_gain(setup: Setup, loop, eps):
+    """The model of one sample at feedback gain eps, read by the one procedure from ``n_starts`` of its training states. Newton starts
+    from the origin of state space, the linearised guess, four of the starts, and the points along the observation's axes pulled back
+    through the readout."""
+    eps = float(eps)
+    starts = even_rows(loop.training_states, setup.n_starts)
+    seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(eps), loop.bias)]
+    seeds += list(even_rows(starts, min(4, len(starts))))
+    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
     out = sweep.measure_point(
         loop,
-        float(eps),
-        even_rows(loop.training_states, setup.n_starts),
+        eps,
+        starts,
         setup.windows,
         setup.th,
         setup.channel,
-        previous_fixed_points=previous,
+        seeds,
         keep_tails=1,
         separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,
@@ -138,8 +145,10 @@ def measure_gain(setup: Setup, loop, eps, previous=()):
     return out
 
 
-def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previous=()):
-    """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two)."""
+def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
+    """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two).
+    Newton starts from the origin of state space, four of the starts, the target's equilibria at rho pulled back through the readout,
+    and the points along the observation's axes pulled back the same way."""
     s = (rho - rA) / (rB - rA)
     loop = CloopMix(
         res,
@@ -151,6 +160,10 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previ
         le_steps=setup.windows.le_steps,
         training_series=T,
     )
+    seeds = [np.zeros(loop.size)]
+    seeds += list(even_rows(starts, min(4, len(starts))))
+    seeds += analysis.pinv_seeds(loop.w_out, list(setup.system(rho).equilibria().values()))
+    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
     out = sweep.measure_point(
         loop,
         1.0,
@@ -158,8 +171,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previ
         setup.windows,
         setup.th,
         setup.channel,
-        previous_fixed_points=previous,
-        target_equilibria=list(setup.system(rho).equilibria().values()),
+        seeds,
         keep_tails=1,
         separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,
@@ -170,7 +182,8 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T, previ
 
 
 def measure_truth(setup: Setup, rho):
-    """The target at rho, read by the one procedure from ``n_starts`` states of its records."""
+    """The target at rho, read by the one procedure from ``n_starts`` states of its records; its fixed points are searched from
+    the origin and its equilibria."""
     U = np.vstack([u[setup.warm :] for u in records(setup, rho)])
     reach = max(reach_of(U), 1e-3)
     ref = ReferenceMap(
@@ -188,6 +201,7 @@ def measure_truth(setup: Setup, rho):
         setup.windows,
         setup.th,
         setup.channel,
+        ref.equilibrium_seeds(1.0),
         keep_tails=1,
         separatrix=setup.separatrix,
         transient_steps=setup.transient_steps,

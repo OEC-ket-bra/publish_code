@@ -22,8 +22,9 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import lorenz_x as L
-from rcbif import sweep
+from rcbif import analysis, sweep
 from rcbif.closed_loop import CloopMix
+from rcbif.run_reservoir import even_rows
 
 
 # ------------------------------------------------------------------------------------------------------------- the target
@@ -102,13 +103,14 @@ def measure_point(
     detail=False,
     truth_lyap=False,
     truth_tu=1000.0,
-    previous=(),
     detail_truth=True,
 ):
     """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`
     with the setup's windows, gates and long-transient test (a chaos its orbits leave is not an attractor). ``detail`` keeps the
     orbits and maxima the figures draw, with the target at rho unless ``detail_truth`` is False (a caller that computes it once for
-    many loops)."""
+    many loops). Newton starts from the origin of state space, four of the starts, the target's equilibria at rho (their x) pulled
+    back through the readout, the states reached by listening to each equilibrium's x, and the points along the x axis pulled back
+    through the readout."""
     s = (rho - rA) / (rB - rA)
     th = setup.thresholds()
     loop = CloopMix(
@@ -120,18 +122,23 @@ def measure_point(
         reach=reach,
         centre=0.0,
         le_steps=setup.windows.le_steps,
-        listen_steps=setup.records["warm_attractor"],
     )
+    starts = np.asarray(starts, float)
+    equilibrium_xs = setup.equilibrium_xs(rho)
+    seeds = [np.zeros(loop.size)]
+    seeds += list(even_rows(starts, min(4, len(starts))))
+    seeds += analysis.pinv_seeds(loop.w_out, equilibrium_xs)
+    seeds += [analysis.listen_seed(res, x, setup.records["warm_attractor"]) for x in equilibrium_xs]
+    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
     namer = lambda readout, others: setup.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
     out = sweep.measure_point(
         loop,
         1.0,
-        np.asarray(starts, float),
+        starts,
         setup.windows,
         th,
         setup.channel,
-        previous_fixed_points=previous,
-        target_equilibria=[np.array([x]) for x in setup.equilibrium_xs(rho)],
+        seeds,
         namer=namer,
         keep_tails=2,
         transient_steps=setup.transient_steps,

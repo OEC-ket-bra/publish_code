@@ -7,7 +7,8 @@ run_reservoir    driving the reservoir with a series, the least-squares readout;
 closed_loop      the trained reservoir on its own output: one readout at a feedback gain (CloopEps), the affine combination of
                  readouts (CloopMix): the single model, the line and the plane between samples
 sweep            measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, long transients)
-analysis         Newton fixed points, Jacobians, the one Benettin routine for Lyapunov exponents
+analysis         the one Newton for fixed points and the parts of its seeds, Jacobians, the one Benettin routine for Lyapunov
+                 exponents
 classify         the Poincare section at the maxima of one coordinate, the period counter, the orbit label
 windows          the measurement budgets of a rollout
 reference_map    the target's time-dt map with the same Map interface (its exponents and fixed points)

@@ -17,7 +17,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import rossler_ac as R
-from rcbif import sweep
+from rcbif import analysis, sweep
 from rcbif.classify import section
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
@@ -116,6 +116,7 @@ def measure_truth_point(setup: R.Setup, a, c):
         setup.windows,
         setup.th,
         setup.channel,
+        ref.equilibrium_seeds(1.0),
         namer=R.namer(setup, a, c, reach),
         keep_tails=1,
     )
@@ -175,8 +176,15 @@ class Triangle:
 
 
 def measure_mixture_point(tri, a, c):
+    """The triangle's mixture at (a, c), read by the one procedure from the training starts. Newton starts from the origin of state
+    space, four of the starts, the target's equilibria at (a, c) pulled back through the readout, and the points along the
+    observation's axes pulled back the same way."""
     setup = tri.setup
     loop = tri.loop(a, c)
+    seeds = [np.zeros(loop.size)]
+    seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
+    seeds += analysis.pinv_seeds(loop.w_out, list(setup.system(a, c).equilibria().values()))
+    seeds += analysis.pinv_seeds(loop.w_out, analysis.axis_points(loop.w_out.shape[0], loop.reach))
     out = sweep.measure_point(
         loop,
         1.0,
@@ -184,7 +192,7 @@ def measure_mixture_point(tri, a, c):
         setup.windows,
         setup.th,
         setup.channel,
-        target_equilibria=list(setup.system(a, c).equilibria().values()),
+        seeds,
         namer=R.namer(setup, a, c, tri.reach),
         keep_tails=1,
     )
@@ -467,17 +475,14 @@ def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
 
     def at(c, prev):
         loop = tri.loop(a, c)
-        pinv = np.linalg.pinv(loop.w_out)
         nm = R.namer(tri.setup, a, c, tri.reach)
         seeds = [np.zeros(loop.size)] + list(starts) + [f["state"] for f in prev]
-        seeds += [
-            np.clip(pinv @ np.asarray(q, float), -0.999, 0.999) for q in tri.setup.system(a, c).equilibria().values()
-        ]
-        fps = loop.fixed_points(seeds)
+        seeds += analysis.pinv_seeds(loop.w_out, tri.setup.system(a, c).equilibria().values())
+        fps = analysis.find_fixed_points(loop, 1.0, seeds)
         out = []
-        for f in sorted(fps, key=lambda f: float(loop.readout(f["state"])[0])):
-            r = loop.readout(f["state"])
-            mu = np.asarray(f["multipliers"])
+        for f in sorted(fps, key=lambda f: float(f["readout"][0])):
+            r = f["readout"]
+            mu = analysis.leading_multipliers(f["multipliers"], 4)
             cp = mu[np.abs(mu.imag) > 1e-9]
             re = mu[np.abs(mu.imag) <= 1e-9]
             out.append(
@@ -489,7 +494,7 @@ def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
                     "x": float(r[0]),
                     "y": float(r[1]),
                     "z": float(r[2]),
-                    "stable": bool(f["stable"]),
+                    "stable": bool(f["max_modulus"] < 1.0),
                     "pair_mod": float(np.abs(cp[0])) if cp.size else None,
                     "pair_arg": float(abs(np.angle(cp[0]))) if cp.size else None,
                     "real": float(re.real[np.argmax(np.abs(re))]) if re.size else None,
