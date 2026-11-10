@@ -209,7 +209,7 @@ def main() -> int:
         default="rossler_full_observe/zh_rc_fixed_points",
         help="the RC's own fixed points tracked on that corner (its Hopf curve, fold and Zero-Hopf point)",
     )
-    ap.add_argument("--curves", default="rossler_full_observe/curves")
+    ap.add_argument("--curves", default="rossler_full_observe/bifurcation_curves")
     ap.add_argument("--sections-truth", default="rossler_full_observe/sections_plane_truth")
     ap.add_argument("--sections-mixture", default="rossler_full_observe/sections_plane_mixture")
     ap.add_argument("--out", default="rossler_full_observe")

@@ -34,14 +34,20 @@ def load_run(path: str | Path, run: str | None = None) -> dict:
         raise SystemExit(f"{path}: no run {run!r}; the runs are {', '.join(runs)}")
     spec = dict(runs[run])
     rc_file = spec.pop("rc", "rc.json")
-    d = path.parent
-    cfg = {"experiment": f"{d.name}/{run}", "run": run, **exp, **spec}
-    cfg["data"] = json.loads((d / "data.json").read_text(encoding="utf-8"))
+    cfg = {"experiment": f"{path.parent.name}/{run}", "run": run, **exp, **spec, **load_group(path.parent, rc_file)}
+    cfg["_path"] = str(path)
+    return cfg
+
+
+def load_group(directory: str | Path, rc_file: str | None = "rc.json") -> dict:
+    """The configs an experiment directory shares: ``data`` (data.json), ``rc`` (the RC file ``rc_file``; none if None) and
+    ``classifier`` (classifier.json)."""
+    d = Path(directory)
+    cfg = {"data": json.loads((d / "data.json").read_text(encoding="utf-8"))}
     if rc_file is not None:
         cfg["rc_file"] = rc_file
         cfg["rc"] = json.loads((d / rc_file).read_text(encoding="utf-8"))
     cfg["classifier"] = json.loads((d / "classifier.json").read_text(encoding="utf-8"))
-    cfg["_path"] = str(path)
     return cfg
 
 

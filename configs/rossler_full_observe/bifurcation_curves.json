@@ -1,0 +1,16 @@
+{
+  "kind": "rossler_curves",
+  "description": "the bifurcation curves of the Rossler (a, c) plane: the target's Hopf curves of P2 and P1, the fold and the Zero-Hopf point (analytic); the Hopf crossings of the census of the plane runs",
+  "of": [
+    "rossler_full_observe/plane_truth",
+    "rossler_full_observe/plane_mixture",
+    "rossler_full_observe/plane_mixture_random",
+    "rossler_full_observe/zh_truth",
+    "rossler_full_observe/zh_rc"
+  ],
+  "c_range": [0.1, 10.0],
+  "dc": 0.01,
+  "runs": {
+    "bifurcation_curves": {}
+  }
+}

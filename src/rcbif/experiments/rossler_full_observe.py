@@ -1,10 +1,10 @@
-"""Fig. 2 -- the Rossler (a, c) plane, fully observed (configs/rossler_full_observe): the kinds
+"""Fig. 2 -- the Rossler (a, c) plane, fully observed (configs/rossler_full_observe/): the kinds
 
 * ``rossler_plane``        -- the plane (``grid``) or a segment through it (``path``), read point by point by the one procedure: the
   target (``model: truth``) or the barycentric mixture of the triangle's three vertex models (``model: mixture``);
 * ``rossler_sections``     -- the long first-return maps (Barrio's section) of the points of a plane or path run and their kind
   (spiral / screw / funnel);
-* ``rossler_curves``       -- the target's analytic bifurcation curves and the Hopf crossings of every plane run's census;
+* ``rossler_curves``       -- the target's analytic bifurcation curves and the Hopf crossings of the census of plane runs;
 * ``rossler_fixed_points`` -- the mixture's own fixed points tracked downwards in c on a window: its Hopf curve, fold and Zero-Hopf
   point.
 """
@@ -12,7 +12,6 @@
 from __future__ import annotations
 
 import csv
-import json
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -24,16 +23,17 @@ from rcbif import rossler_plane as RP
 from rcbif.io import OUTPUTS, OutputDir
 from rcbif.reservoir import build_reservoir
 
-_T = {}  # the triangle (reservoir and vertex models) of the current configuration, in each process
+_T = {}  # the setup and, for the mixture, the triangle (reservoir and vertex models) of the current configuration, in each process
 
 
-def _rossler_reservoir(cfg):
-    return build_reservoir(cfg["reservoir"], n_inputs=3)
-
-
-def _init_triangle(cfg):
-    if cfg.get("model", "truth") != "truth" and "tri" not in _T:
-        _T["tri"] = RP.Triangle(_rossler_reservoir(cfg), cfg["triangle"])
+def _init(cfg):
+    if _T.get("key") == cfg["experiment"]:
+        return
+    _T.clear()
+    _T["key"] = cfg["experiment"]
+    _T["setup"] = setup = R.Setup.from_config(cfg)
+    if cfg["model"] == "mixture":
+        _T["tri"] = RP.Triangle(setup, build_reservoir(cfg["rc"]["reservoir"], n_inputs=3), cfg["triangle"])
 
 
 def grid_points(g):
@@ -79,11 +79,11 @@ def spectrum_rows(tri):
 # ------------------------------------------------------------------------------------------------- the plane and its paths
 def _job_plane(spec):
     cfg, a, c = spec
+    _init(cfg)
     t0 = time.time()
-    if cfg.get("model", "truth") == "truth":
-        row, end, sec = RP.measure_truth_point(a, c)
+    if cfg["model"] == "truth":
+        row, end, sec = RP.measure_truth_point(_T["setup"], a, c)
     else:
-        _init_triangle(cfg)
         row, end, sec = RP.measure_mixture_point(_T["tri"], a, c)
         row["moving_eigs"] = [complex(v) for v in _T["tri"].moving_eigs(a, c)]
     row["seconds"] = round(time.time() - t0, 1)
@@ -104,27 +104,18 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     if smoke:
         pts = pts[:: max(1, len(pts) // 12)][:12]
         ts = None if ts is None else ts[:: max(1, len(ts) // 12)][:12]
-    extra = {
-        "lambda1_gate": R.LAMBDA1_GATE,
-        "windows": R.WINDOWS.__dict__,
-        "record": R.RECORD,
-        "dt": R.DT,
-        "start": R.START,
-        "n_points": len(pts),
-        "workers": workers,
-        "smoke": smoke,
-    }
-    mixture = cfg.get("model", "truth") != "truth"
+    extra = {"n_points": len(pts), "workers": workers, "smoke": smoke}
+    _init(cfg)
+    mixture = cfg["model"] == "mixture"
     if mixture:
-        _init_triangle(cfg)
         extra.update(reservoir=_T["tri"].res.hp, vertices=_T["tri"].vertex_rows, reach=_T["tri"].reach)
     out.snapshot(cfg, extra)
     if mixture:
         out.write_csv("spectrum.csv", spectrum_rows(_T["tri"]))
-    print(f"Rossler plane ({cfg.get('model', 'truth')}): {len(pts)} points, {workers} workers", flush=True)
+    print(f"Rossler plane ({cfg['model']}): {len(pts)} points, {workers} workers", flush=True)
     t0 = time.time()
     rows, ends, secs, maxima = [], {}, {}, []
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg,)) as ex:
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
         for k, (row, end, sec) in enumerate(ex.map(_job_plane, [(cfg, a, c) for a, c in pts], chunksize=2)):
             row["index"] = k
             if ts is not None:
@@ -159,8 +150,8 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 # --------------------------------------------------------------------------------------------------------- the sections
 def _job_sections_loop(spec):
     cfg, a, c, end, tail = spec
-    _init_triangle(cfg)
-    xs, ys, tl = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, tail=tail)
+    _init(cfg)
+    xs, ys, tl = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, _T["setup"].b, tail=tail)
     if xs is None:
         return {"a": a, "c": c, "kind_y": "diverged"}, None, None, None
     return (
@@ -172,16 +163,17 @@ def _job_sections_loop(spec):
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
-    """The long sections of every chaotic or unresolved point of a plane (or path) experiment ``of`` (``points: all``: of every point
-    with an end state), and the extrema counts of their first-return maps (x maxima; Barrio's section -y at x = x_P2, dx/dt > 0):
-    spiral / screw / funnel / banded. The target is integrated from the rank-1 attractor's end state as one batch (2000 x maxima per
-    point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000 dropped).
-    With ``tail`` (steps) the orbit's last states go to raw/sections.npz too (tail_<index>; the animated line)."""
+    """The long sections of every chaotic or unresolved point of a plane (or path) run ``of`` (``points: all``: of every point with
+    an end state), and the extrema counts of their first-return maps (x maxima; Barrio's section -y at x = x_P2, dx/dt > 0): spiral
+    / screw / funnel / banded. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``: the
+    target, or the mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000 x
+    maxima per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000
+    dropped). With ``tail`` (steps) the orbit's last states go to raw/sections.npz too (tail_<index>; the animated line)."""
     src = OUTPUTS / cfg["of"]
     rows = list(csv_rows(src / "metrics" / "plane.csv"))
-    snap = json.load(open(src / "metrics" / "config_snapshot.json", encoding="utf-8"))
     z = np.load(src / "raw" / "attractors.npz")
-    model = snap["config"].get("model", "truth")
+    model = cfg["model"]
+    _init(cfg)
     tail = int(cfg.get("tail", 0))
     every = cfg.get("points", "chaotic") == "all"
     sel = [
@@ -215,7 +207,9 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
         c = np.array([float(r["c"]) for r in sel])
         st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
         for lo in range(0, len(sel), 500):  # batches of 500 points
-            xs, ys, dead, tails = RP.truth_sections(a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500], tail=tail)
+            xs, ys, dead, tails = RP.truth_sections(
+                _T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500], tail=tail
+            )
             for i in range(len(xs)):
                 k = lo + i
                 r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
@@ -227,9 +221,8 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
                     raws[f"tail_{int(sel[k]['index']):05d}"] = tails[i].astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
     else:
-        cfg_m = dict(snap["config"])
-        with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg_m,)) as ex:
-            jobs = [(cfg_m, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"], tail) for r in sel]
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
+            jobs = [(cfg, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"], tail) for r in sel]
             for k, (row, xs, ys, tl) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
                 row["index"] = int(sel[k]["index"])
                 res.append(row)
@@ -254,7 +247,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
 def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
     """The bifurcation curves of the plane: the target's Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic), and,
     for every plane experiment in ``of``, the Hopf crossings of P2 and P1 read off its census."""
-    res = RP.analytic_curves(c_range=tuple(cfg.get("c_range", (0.1, 12.0))), dc=float(cfg.get("dc", 0.01)))
+    res = RP.analytic_curves(float(cfg["data"]["b"]), c_range=tuple(cfg["c_range"]), dc=float(cfg["dc"]))
     for of in cfg["of"]:
         rows = list(csv_rows(OUTPUTS / of / "metrics" / "plane.csv"))
         res[of] = {"hopf_P2": RP.census_crossings(rows, "P2"), "hopf_P1": RP.census_crossings(rows, "P1")}
@@ -270,7 +263,7 @@ def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
 # -------------------------------------------------------------------------------------- the mixture's own fixed points
 def _job_fixed_points(spec):
     cfg, a, cs = spec
-    _init_triangle(cfg)
+    _init(cfg)
     t0 = time.time()
     rows, fold = RP.track_fixed_points(_T["tri"], a, cs)
     return rows, fold, round(time.time() - t0, 1)
@@ -288,7 +281,7 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
     if smoke:
         a_vals = a_vals[:: max(1, len(a_vals) // 4)][:4]
         c_vals = c_vals[:: max(1, len(c_vals) // 12)]
-    _init_triangle(cfg)
+    _init(cfg)
     out.snapshot(
         cfg,
         {
@@ -307,7 +300,7 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
     )
     t0 = time.time()
     rows, events = [], []
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init_triangle, initargs=(cfg,)) as ex:
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
         for a, (rr, fold, sec) in zip(a_vals, ex.map(_job_fixed_points, [(cfg, a, c_vals) for a in a_vals])):
             rows += rr
             ev = RP.column_events(rr, c_vals, fold)

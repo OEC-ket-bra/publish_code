@@ -1,11 +1,11 @@
 """The Rossler (a, c) plane read point by point -- the target and the barycentric mixture of three vertex models -- with the
 census of the two equilibria, and the long sections and extrema counts of the first-return maps (spiral / screw / funnel).
 
-* :func:`measure_truth_point`: the target at (a, c), read by :func:`rcbif.sweep.measure_point` from 8 states of its record from
-  (0.5, 0, 0) (where the record leaves, the label is 'diverged' and only the census of the equilibria is taken);
+* :func:`measure_truth_point`: the target at (a, c), read by :func:`rcbif.sweep.measure_point` from states of its record (where the
+  record leaves, the label is 'diverged' and only the census of the equilibria is taken);
 * :class:`Triangle`: the three vertex models (one readout each from its record; the reservoir and the input layer shared) and their
   mixture s' = sum_k w_k(a, c) tanh((A + W_in W_k) s + b), sum_k w_k = 1, w_k = 1 at vertex k (barycentric weights);
-  :func:`measure_mixture_point` reads it at (a, c) by the same procedure from 8 states evenly spread over the vertices' training states;
+  :func:`measure_mixture_point` reads it at (a, c) by the same procedure from states evenly spread over the vertices' training states;
 * :func:`fixed_point_summary`: the census entry standing for P1 (outer) or P2 (inner): its stability and its multipliers (the Hopf
   curves of the plane are where the complex pair crosses the unit circle);
 * the sections (Barrio et al. 2009): -y at the crossings of x = x_P2 with dx/dt > 0, and the extrema of the binned first-return map
@@ -20,7 +20,7 @@ from rcbif import rossler_ac as R
 from rcbif import sweep
 from rcbif.classify import section
 from rcbif.reference_map import ReferenceMap
-from rcbif.systems import System, flow_map
+from rcbif.systems import Rossler, System, flow_map
 
 ETA = 0.01  # the persistence of an extremum, as a fraction of the sequence's range
 NBINS, MIN_COUNT, GAP_BANDED = 64, 5, 0.3
@@ -78,12 +78,12 @@ def point_row(out, a, c):
 
 
 # -------------------------------------------------------------------------------------------------------------- the target
-def measure_truth_point(a, c, rec=R.RECORD, windows=R.WINDOWS):
-    u = R.record(a, c, rec)
+def measure_truth_point(setup: R.Setup, a, c):
+    u = R.record(setup, a, c)
     if u is None:
-        ref = ReferenceMap(systems=[R.system(a, c)], weights=[1.0], dt=R.DT, substeps=R.SUBSTEPS, reach=1.0)
+        ref = ReferenceMap(systems=[setup.system(a, c)], weights=[1.0], dt=setup.dt, substeps=setup.substeps, reach=1.0)
         fps = ref.fixed_points(1.0, ref.equilibrium_seeds(1.0))
-        nm = R.namer(a, c, 1.0)
+        nm = R.namer(setup, a, c, 1.0)
         for f in fps:
             f["class"] = nm(f["readout"], [])
             f["stable"] = bool(f["max_modulus"] < 1.0)
@@ -96,14 +96,26 @@ def measure_truth_point(a, c, rec=R.RECORD, windows=R.WINDOWS):
             **fixed_point_summary(fps, "P1"),
         }
         return row, None, np.zeros(0)
-    w, n = rec["warm"], rec["rows"]
+    w, n = setup.warm, setup.rows
     train = u[w : w + n]
     reach = R.reach_of(train)
     ref = ReferenceMap(
-        systems=[R.system(a, c)], weights=[1.0], dt=R.DT, substeps=R.SUBSTEPS, reach=reach, training_series=train
+        systems=[setup.system(a, c)],
+        weights=[1.0],
+        dt=setup.dt,
+        substeps=setup.substeps,
+        reach=reach,
+        training_series=train,
     )
     out = sweep.measure_point(
-        ref, 1.0, train[R.even_rows(n)], windows, R.thresholds(), R.CHANNEL, namer=R.namer(a, c, reach), keep_tails=1
+        ref,
+        1.0,
+        train[R.even_rows(n, setup.n_starts)],
+        setup.windows,
+        setup.th,
+        setup.channel,
+        namer=R.namer(setup, a, c, reach),
+        keep_tails=1,
     )
     return point_row(out, a, c)
 
@@ -112,16 +124,17 @@ def measure_truth_point(a, c, rec=R.RECORD, windows=R.WINDOWS):
 class Triangle:
     """The three vertex models and their barycentric mixture (see the module docstring)."""
 
-    def __init__(self, res, vertices, rec=R.RECORD):
+    def __init__(self, setup: R.Setup, res, vertices):
+        self.setup = setup
         self.res = res
         self.vertices = np.asarray(vertices, float)
-        n = rec["rows"]
+        n = setup.rows
         W, S, T, reach, rows = [], [], [], [], []
         for a, c in self.vertices:
-            u = R.record(a, c, rec)
+            u = R.record(setup, a, c)
             if u is None:
                 raise ValueError(f"the record of the vertex ({a}, {c}) leaves")
-            w_out, fit, Sv, Tv, info = R.train_single(res, a, c, u, rec)
+            w_out, fit, Sv, Tv, info = R.train_single(setup, res, u)
             W.append(w_out)
             S.append(Sv[:n])
             T.append(Tv[:n])
@@ -132,23 +145,23 @@ class Triangle:
         self.T = np.vstack(T)
         self.reach = float(max(reach))
         self.vertex_rows = rows
-        self.starts = self.S[R.even_rows(self.S.shape[0])]
+        self.starts = self.S[R.even_rows(self.S.shape[0], setup.n_starts)]
         self._M = np.array([self.vertices[:, 0], self.vertices[:, 1], np.ones(3)])
 
     def weights(self, a, c):
         return np.linalg.solve(self._M, np.array([float(a), float(c), 1.0]))
 
-    def loop(self, a, c, windows=R.WINDOWS):
+    def loop(self, a, c):
         from rcbif.mixing import Loop
 
         return Loop(
             self.res,
             self.W,
             self.weights(a, c),
-            dt=R.DT,
-            th=R.thresholds(),
+            dt=self.setup.dt,
+            th=self.setup.th,
             reach=self.reach,
-            le_steps=windows.le_steps,
+            le_steps=self.setup.windows.le_steps,
             training_series=self.T,
         )
 
@@ -161,17 +174,18 @@ class Triangle:
         return self.res.moving_eigs(self.w_out(a, c))
 
 
-def measure_mixture_point(tri, a, c, windows=R.WINDOWS):
-    loop = tri.loop(a, c, windows)
+def measure_mixture_point(tri, a, c):
+    setup = tri.setup
+    loop = tri.loop(a, c)
     out = sweep.measure_point(
         loop,
         1.0,
         tri.starts,
-        windows,
-        R.thresholds(),
-        R.CHANNEL,
-        target_equilibria=[q for q in R.equilibria(a, c) if q is not None],
-        namer=R.namer(a, c, tri.reach),
+        setup.windows,
+        setup.th,
+        setup.channel,
+        target_equilibria=[q for q in R.equilibria(setup, a, c) if q is not None],
+        namer=R.namer(setup, a, c, tri.reach),
         keep_tails=1,
     )
     row, end, sec = point_row(out, a, c)
@@ -190,7 +204,7 @@ def measure_mixture_point(tri, a, c, windows=R.WINDOWS):
 class BatchRossler(System):
     """Rossler with one (a, c) per row of the state stack (b common): a batch of points integrates as one long vector."""
 
-    def __init__(self, a, c, b=R.B):
+    def __init__(self, a, c, b):
         self.a, self.c, self.b = np.asarray(a, float), np.asarray(c, float), float(b)
 
     def rhs(self, u):
@@ -198,10 +212,10 @@ class BatchRossler(System):
         return np.stack([-y - z, x + self.a * y, self.b + z * (x - self.c)], axis=-1)
 
 
-def x_p2(a, c):
+def x_p2(a, c, b):
     a = np.asarray(a, float)
     c = np.asarray(c, float)
-    return (c - np.sqrt(c * c - 4.0 * a * R.B)) / 2.0
+    return (c - np.sqrt(c * c - 4.0 * a * b)) / 2.0
 
 
 def crossings_minus_y(series, xp):
@@ -314,30 +328,30 @@ def kind_of(count, gap):
     return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
 
 
-def truth_sections(a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000, tail=0):
+def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000, tail=0):
     """Both section sequences (x maxima; Barrio's -y) of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as
     one batch until every surviving point has ``target`` x maxima (``t_max`` at most) after ``t_discard`` time units; with ``tail`` > 0
     also the last ``tail`` states of every point (at most ``chunk``: the orbit's tail, for the figures), else None."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
-    sysm = BatchRossler(a, c)
+    sysm = BatchRossler(a, c, setup.b)
     states = np.array(starts, float).reshape(-1, 3)
     k = states.shape[0]
-    xp = x_p2(a, c)
+    xp = x_p2(a, c, setup.b)
     xs = [[] for _ in range(k)]
     ys = [[] for _ in range(k)]
     dead = np.zeros(k, bool)
 
     def advance(st):
         with np.errstate(all="ignore"):
-            st = flow_map(sysm, st, R.DT, R.SUBSTEPS)
+            st = flow_map(sysm, st, setup.dt, setup.substeps)
         bad = ~np.all(np.isfinite(st), axis=1) | (np.abs(st).max(axis=1) > 1e3)
         if bad.any():
             dead[bad] = True
             st[bad] = 0.0
         return st
 
-    for _ in range(int(round(t_discard / R.DT))):
+    for _ in range(int(round(t_discard / setup.dt))):
         states = advance(states)
     t = 0.0
     buf = np.empty((chunk, k, 3))
@@ -350,7 +364,7 @@ def truth_sections(a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, ch
                 ser = buf[:, i, :]
                 xs[i].append(section(ser, 0)[0])
                 ys[i].append(crossings_minus_y(ser, xp[i]))
-        t += chunk * R.DT
+        t += chunk * setup.dt
         have = min((sum(len(v) for v in xs[i]) for i in range(k) if not dead[i]), default=target)
         if have >= target:
             break
@@ -363,7 +377,7 @@ def truth_sections(a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, ch
     )
 
 
-def loop_sections(loop, start, a, c, steps=250000, discard=10000, tail=0):
+def loop_sections(loop, start, a, c, b, steps=250000, discard=10000, tail=0):
     """Both section sequences of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the first ``discard`` dropped; with
     ``tail`` > 0 also the last ``tail`` observations (the orbit's tail), else None. (None, None, None) if the orbit diverges."""
     with np.errstate(all="ignore"):
@@ -372,7 +386,7 @@ def loop_sections(loop, start, a, c, steps=250000, discard=10000, tail=0):
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
         return None, None, None
     o = obs[discard:]
-    return section(o, 0)[0], crossings_minus_y(o, x_p2(a, c)), (o[-int(tail) :].copy() if tail > 0 else None)
+    return section(o, 0)[0], crossings_minus_y(o, x_p2(a, c, b)), (o[-int(tail) :].copy() if tail > 0 else None)
 
 
 def section_row(xs, ys):
@@ -387,42 +401,42 @@ def section_row(xs, ys):
 
 
 # ------------------------------------------------------------------------------------------------- the bifurcation curves
-def equilibrium(a, c, which):
+def equilibrium(a, c, which, b):
     """P2 (inner, x = (c - sqrt(c^2 - 4ab)) / 2) or P1 (outer, + sign) of the target; None below the fold c^2 = 4ab."""
-    d = c * c - 4.0 * a * R.B
+    d = c * c - 4.0 * a * b
     if d < 0:
         return None
     x = (c - np.sqrt(d)) / 2.0 if which == "P2" else (c + np.sqrt(d)) / 2.0
     return np.array([x, -x / a, x / a])
 
 
-def pair_real_part(a, c, which):
+def pair_real_part(a, c, which, b):
     """The real part of the complex pair of the target's Jacobian at P1 / P2 (nan when the equilibrium or the pair does not exist)."""
-    p = equilibrium(a, c, which)
+    p = equilibrium(a, c, which, b)
     if p is None:
         return np.nan
-    ev = np.linalg.eigvals(R.system(a, c).jacobian(p))
+    ev = np.linalg.eigvals(Rossler(a=float(a), b=float(b), c=float(c)).jacobian(p))
     cp = ev[np.abs(ev.imag) > 1e-12]
     return float(cp.real.max()) if cp.size else np.nan
 
 
-def analytic_curves(a_range=(0.02, 0.40), c_range=(0.1, 12.0), dc=0.01):
+def analytic_curves(b, a_range=(0.02, 0.40), c_range=(0.1, 12.0), dc=0.01):
     """The target's Hopf curves of P2 and P1 (a(c), from the zero of the real part of the complex pair, bracketed on a fine a grid and
     refined by bisection), the fold c = 2 sqrt(a b) and the Zero-Hopf point (b, 2b)."""
     from scipy.optimize import brentq
 
     out = {
-        "fold": [[float(a), float(2.0 * np.sqrt(a * R.B))] for a in np.linspace(a_range[0], a_range[1], 200)],
-        "zero_hopf": [R.B, 2.0 * R.B],
+        "fold": [[float(a), float(2.0 * np.sqrt(a * b))] for a in np.linspace(a_range[0], a_range[1], 200)],
+        "zero_hopf": [b, 2.0 * b],
     }
     ag = np.linspace(0.001, 0.6, 1200)
     for which in ("P2", "P1"):
         pts = []
         for c in np.arange(c_range[0], c_range[1] + 1e-9, dc):
-            f = np.array([pair_real_part(a, c, which) for a in ag])
+            f = np.array([pair_real_part(a, c, which, b) for a in ag])
             for k in np.flatnonzero(np.isfinite(f[:-1]) & np.isfinite(f[1:]) & (np.sign(f[:-1]) != np.sign(f[1:]))):
                 pts.append(
-                    [float(brentq(lambda a: pair_real_part(a, c, which), ag[k], ag[k + 1], xtol=1e-10)), float(c)]
+                    [float(brentq(lambda a: pair_real_part(a, c, which, b), ag[k], ag[k + 1], xtol=1e-10)), float(c)]
                 )
         out[f"hopf_{which}"] = pts
     return out
@@ -462,9 +476,11 @@ def track_fixed_points(tri, a, c_values, n_starts=4, bisections=7):
     def at(c, prev):
         loop = tri.loop(a, c)
         pinv = np.linalg.pinv(loop.w_out)
-        nm = R.namer(a, c, tri.reach)
+        nm = R.namer(tri.setup, a, c, tri.reach)
         seeds = [np.zeros(loop.size)] + list(starts) + [f["state"] for f in prev]
-        seeds += [np.clip(pinv @ np.asarray(q, float), -0.999, 0.999) for q in R.equilibria(a, c) if q is not None]
+        seeds += [
+            np.clip(pinv @ np.asarray(q, float), -0.999, 0.999) for q in R.equilibria(tri.setup, a, c) if q is not None
+        ]
         fps = loop.fixed_points(seeds)
         out = []
         for f in sorted(fps, key=lambda f: float(loop.readout(f["state"])[0])):
