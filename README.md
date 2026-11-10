@@ -61,7 +61,6 @@ src/rcbif/
   io.py             configurations, output directories, provenance (config snapshot, git commit and trees, environment)
 outputs/<group>/<run>/metrics/   committed: config_snapshot.json and the tables
 outputs/<group>/<run>/raw/       not tracked: reservoirs, readouts, orbits
-tests/test_basic.py             fast checks (python -m pytest tests)
 ```
 
 Every `metrics/` directory holds `config_snapshot.json`: the configuration, the git commit the run started at and the git hashes of `src/`, `configs/` and `scripts/run.py` there (they name the code that made the tables by its content), the environment (Python, NumPy, SciPy, the platform, the CPU, the BLAS), and what the run derived (the conventions, the readouts' solves). The tables:

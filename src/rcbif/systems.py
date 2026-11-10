@@ -6,18 +6,13 @@ Every time series in this repository is an orbit of flow_map: SUBSTEPS fixed ste
 from __future__ import annotations
 
 import numpy as np
-from scipy.integrate import DOP853, solve_ivp
+from scipy.integrate import DOP853
 
-INTEGRATOR = "DOP853"  # the adaptive reference (tests only)
-RTOL = ATOL = 1e-12
 SUBSTEPS = 2  # fixed DOP853 steps per dt in the map
-_NO_CONTROL = 1e10  # tolerances so loose that no step is ever rejected: the step stays as set
 
 
 class System:
     """A 3-D autonomous flow du/dt = f(u); ``rhs`` takes a state or a stack of states (the state on the last axis)."""
-
-    name = "system"
 
     def rhs(self, u: np.ndarray) -> np.ndarray:
         raise NotImplementedError
@@ -25,8 +20,6 @@ class System:
 
 class Lorenz(System):
     """dx/dt = sigma (y - x),  dy/dt = x (rho - z) - y,  dz/dt = x y - beta z."""
-
-    name = "Lorenz"
 
     def __init__(self, sigma: float = 10.0, rho: float = 28.0, beta: float = 8.0 / 3.0):
         self.sigma, self.rho, self.beta = float(sigma), float(rho), float(beta)
@@ -55,8 +48,6 @@ class Lorenz(System):
 
 class Rossler(System):
     """dx/dt = -y - z,  dy/dt = x + a y,  dz/dt = b + z (x - c)   (the 1976 form)."""
-
-    name = "Rossler"
 
     def __init__(self, a: float = 0.2, b: float = 0.2, c: float = 5.7):
         self.a, self.b, self.c = float(a), float(b), float(c)
@@ -88,14 +79,7 @@ class Rossler(System):
 
 
 def integrate(system: System, ic, n: int, dt: float, transient: float = 0.0, substeps: int = SUBSTEPS) -> np.ndarray:
-    """``n`` samples of one orbit, ``dt`` apart, after discarding ``transient`` time units.
-
-    The orbit of the time-dt map :func:`flow_map` from ``ic``: the transient is
-    ``round(transient / dt)`` applications of the map, the samples are the next
-    ``n`` states. Every time series in this repository -- training data, the
-    continuation used for the prediction check, the reference map's orbits -- is
-    produced by this one map.
-    """
+    """``n`` states of the orbit of :func:`flow_map` from ``ic``, ``dt`` apart, after ``round(transient / dt)`` steps discarded."""
     u = np.asarray(ic, float).reshape(1, -1)
     n_transient = int(round(transient / dt))
     for _ in range(n_transient):
@@ -107,45 +91,12 @@ def integrate(system: System, ic, n: int, dt: float, transient: float = 0.0, sub
     return out
 
 
-def integrate_adaptive(
-    system: System, ic, n: int, dt: float, transient: float = 0.0, rtol: float = RTOL, atol: float = ATOL
-) -> np.ndarray:
-    """The adaptive reference: DOP853 at tight tolerances, dense output ``dt`` apart (tests only)."""
-    t_eval = transient + np.arange(n) * dt
-    sol = solve_ivp(
-        lambda t, u: system.rhs(np.asarray(u)),
-        (0.0, float(t_eval[-1])),
-        np.asarray(ic, float),
-        method=INTEGRATOR,
-        rtol=rtol,
-        atol=atol,
-        t_eval=t_eval,
-    )
-    if not sol.success:
-        raise RuntimeError(f"{system.name}: integration failed ({sol.message})")
-    return sol.y.T
-
-
-class _FixedStepDOP853(DOP853):
-    """SciPy's DOP853 with its error control switched off.
-
-    The step is set by ``first_step = max_step``; with the error estimate
-    returning zero every step is accepted as it is, so the step never changes,
-    and a state that overflows passes through as inf/nan, as it would in plain
-    arithmetic (the rollouts freeze such a state afterwards).
-    """
-
-    def _estimate_error_norm(self, K, h, scale):
-        return 0.0
-
-
 _A, _B = DOP853.A, DOP853.B  # the tableau of SciPy's DOP853 (12 stages)
 
 
 def _fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
     """``n`` steps of size ``h`` of DOP853 for ``dy/dt = f(y)``, on the flat vector ``y``: SciPy's ``rk_step`` written out (the
-    stages, the update with the weights B, the last stage reused as the first of the next step), the same operations in the same
-    order as :func:`_scipy_fixed_steps`, whose result it reproduces bit for bit (``tests/test_basic.py``)."""
+    stages, the update with the weights B, the last stage reused as the first of the next step)."""
     K = np.empty((_A.shape[0] + 1, y.size))
     f0 = f(y)
     for _ in range(n):
@@ -156,18 +107,6 @@ def _fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
         f0 = f(y)
         K[-1] = f0
     return y
-
-
-def _scipy_fixed_steps(f, y: np.ndarray, h: float, n: int) -> np.ndarray:
-    """The same ``n`` steps by SciPy's solver object (the step fixed, the error estimate zero): the reference of :func:`_fixed_steps`."""
-    solver = _FixedStepDOP853(
-        lambda t, v: f(v), 0.0, y, n * h, first_step=h, max_step=h, rtol=_NO_CONTROL, atol=_NO_CONTROL
-    )
-    for _ in range(n):
-        message = solver.step()
-        if message is not None or solver.step_size != h:  # cannot happen; make sure it is noticed if it does
-            raise RuntimeError(f"the step is no longer fixed: {message!r}, {solver.step_size!r} instead of {h!r}")
-    return solver.y
 
 
 def flow_map(system: System, u: np.ndarray, dt: float, substeps: int = SUBSTEPS) -> np.ndarray:
