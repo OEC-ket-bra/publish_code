@@ -1,25 +1,8 @@
-"""The reference counterpart of the predictor: the map U_eps(u) = phi_dt(eps u), and its (eps, p) mixture.
+"""The target as a map with the closed loop's interface, so that measure_point reads the target as it reads a model.
 
-The predictor learns the time-dt map phi_dt of the target and feeds its output
-back through the gain eps. If the readout reproduced phi_dt exactly, the closed
-loop's recorded orbit would obey
-
-    U_eps(u) = phi_dt(eps u)                                    (single training point)
-    U_{eps,p}(u) = p phi_dt(eps u; A) + (1 - p) phi_dt(eps u; B)  (two readouts mixed with weight p)
-
-These maps are iterated here with the same windows, section and classifier as
-the predictor, so a bifurcation diagram of the predictor can be laid beside the
-diagram of the map it approximates. No reservoir is involved.
-
-:class:`ReferenceMap` exposes the same Map interface as :class:`~rcbif.readout.ClosedLoop`
-(``apply``, ``tangent``, ``rollout``, ``readout``, ``reach``), with the 3-D state
-itself as the "reservoir state", so the sweeps and the Lyapunov routine
-(:func:`rcbif.analysis.lyapunov_spectrum`) treat both alike. The map is the
-same fixed-step DOP853 map that produced the training data
-(:func:`rcbif.systems.flow_map`); its Jacobian, for the multipliers of the
-fixed points and for the tangent frame of the Lyapunov routine, is taken by
-central differences of the map itself (:meth:`ReferenceMap.tangent`), the derivative
-of the discrete map as for the closed loop.
+U(u) = sum_k w_k phi_dt(eps u; system_k): with one system at eps = 1, as in every experiment here, the target's time-dt map
+itself; with a gain eps or several systems mixed, the map an exact readout would give. Its Jacobian is taken by central
+differences of the map.
 """
 
 from __future__ import annotations
@@ -31,7 +14,6 @@ from scipy.optimize import fsolve
 
 from rcbif.systems import SUBSTEPS, System, flow_map
 
-BLOWUP = 1e3
 FD_DELTA = 1e-5  # the step of the central differences of the Jacobian, as a fraction of the reach
 
 
@@ -43,7 +25,8 @@ class ReferenceMap:
     substeps: int = SUBSTEPS
     reach: float = 1.0  # the scale of the training data, for the classifier
     training_series: np.ndarray | None = None
-    blowup: float = BLOWUP  # a state beyond this is treated as escaped
+    # a state beyond this in |x| or |z| has escaped: a guard against overflow, not the divergence rule (sweep._left)
+    blowup: float = 1e3
 
     @property
     def size(self) -> int:
@@ -58,14 +41,8 @@ class ReferenceMap:
         return out
 
     def tangent(self, u: np.ndarray, M: np.ndarray, eps: float, w_cl=None) -> tuple[np.ndarray, np.ndarray]:
-        """(U_eps(u), D U_eps(u) M), the Jacobian by central differences of the map itself.
-
-        The step is ``FD_DELTA * reach``; the seven evaluations go through
-        :meth:`apply` as one stack, so the gain and the mixture are differentiated
-        with the map. Against the variational equation integrated with the map's
-        own steps, the Lyapunov exponents agree to 1e-10 for difference steps
-        between 1e-3 and 1e-5 (experiment log, 2026-09-26).
-        """
+        """(U(u), D U(u) M), the Jacobian by central differences of the map, step ``FD_DELTA * reach`` (the seven evaluations as
+        one stack through :meth:`apply`)."""
         u = np.asarray(u, float).reshape(3)
         d = FD_DELTA * float(self.reach)
         probes = np.concatenate([u[None, :], u + d * np.eye(3), u - d * np.eye(3)])
@@ -80,7 +57,7 @@ class ReferenceMap:
         return None
 
     def rollout(self, eps: float, starts: np.ndarray, steps: int) -> dict:
-        """Same contract as ClosedLoop.rollout; a state that leaves |x| or |z| < BLOWUP is set to NaN."""
+        """Same contract as ClosedLoop.rollout; a state beyond ``blowup`` in |x| or |z| is set to NaN."""
         states = np.array(starts, float, copy=True)
         if states.ndim == 1:
             states = states[None, :]
@@ -93,8 +70,8 @@ class ReferenceMap:
                 states[alive] = self.apply(states[alive], eps)
                 blown = (
                     ~np.all(np.isfinite(states), axis=1)
-                    | (np.abs(states[:, 0]) > BLOWUP)
-                    | (np.abs(states[:, 2]) > BLOWUP)
+                    | (np.abs(states[:, 0]) > self.blowup)
+                    | (np.abs(states[:, 2]) > self.blowup)
                 )
                 if diverged_at < 0 and np.any(blown & alive):
                     diverged_at = t
@@ -121,7 +98,7 @@ class ReferenceMap:
             sol, info, ier, _ = fsolve(
                 lambda u: self.apply(u, eps) - u, np.asarray(seed, float), full_output=True, xtol=1e-13
             )
-            if not np.all(np.isfinite(sol)) or np.max(np.abs(sol)) > BLOWUP:
+            if not np.all(np.isfinite(sol)) or np.max(np.abs(sol)) > self.blowup:
                 continue
             if float(np.max(np.abs(info["fvec"]))) > 1e-8:  # judged by the residual, not by fsolve's flag
                 continue
