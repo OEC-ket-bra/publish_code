@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+from scipy.linalg import block_diag
 
 SELECTIONS = ("real_high", "real_low", "modulus_high", "modulus_low")
 
@@ -57,158 +58,205 @@ class Reservoir:
         return np.asarray(W_out, float) @ self.Q
 
     def moving_eigs(self, W_out):
-        """The eigenvalues of A + W_in W_out that training moves: with anchoring those of R + C M; with the random input layer,
-        which moves every eigenvalue, those outside the disc of A_0 (|mu| > its spectral radius), by decreasing modulus."""
-        if self.hp["input_layer"] == "random":
+        """The eigenvalues of A + W_in W_out that training moves."""
+        if self.hp["input_layer"] == "anchoring":  # those of R + C M; the others stay where A has them
+            return np.linalg.eigvals(self.R + self.C @ self.M(W_out))
+        elif (
+            self.hp["input_layer"] == "random"
+        ):  # every one moves: those outside the disc of A_0, by decreasing modulus
             mu = np.linalg.eigvals(self.A + self.W_in @ np.asarray(W_out, float))
             disc = float(np.max(np.abs(self.lam0))) * (1.0 + 1e-6)
             mu = mu[np.abs(mu) > disc]
             return mu[np.argsort(-np.abs(mu), kind="stable")]
-        return np.linalg.eigvals(self.R + self.C @ self.M(W_out))
+        else:
+            raise ValueError(f"input_layer: {self.hp['input_layer']!r}")
 
     def save(self, fn):
         Path(fn).parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(fn, A=self.A, W_in=self.W_in, b=self.b, Q=self.Q, hp=json.dumps(self.hp))
 
 
+@dataclass(eq=False)
+class Eigenspace:
+    """One real invariant subspace of A: its eigenvalue(s) ``mu`` (one real value, or a complex pair) and its columns ``cols``
+    in the basis of the spectrum (for a pair: the real and the imaginary part of its eigenvector)."""
+
+    mu: np.ndarray
+    cols: list[int]
+
+
+@dataclass
+class Spectrum:
+    """The real invariant subspaces of A: ``basis`` (N x N, real), ``left`` the rows dual to it (left @ basis = I; None when A
+    is symmetric: basis.T), and the subspaces ``spaces``."""
+
+    basis: np.ndarray
+    left: np.ndarray | None
+    spaces: list[Eigenspace]
+
+
 def build_reservoir(hp: dict, n_inputs: int) -> Reservoir:
     """The reservoir of the hyperparameters ``hp`` (see the module docstring) for ``n_inputs`` observed coordinates."""
-    n = int(hp["n"])
-    symmetric = bool(hp["symmetric"])
-    rng_a, rng_in = (np.random.default_rng(s) for s in np.random.SeedSequence(int(hp["seed"])).spawn(2))
-    A0 = _matrix(hp, n, rng_a)
-    lam0, basis, left, groups = _spectrum(A0, symmetric)
-    scale = float(hp["spectral_radius"]) / float(np.max(np.abs(lam0)))
-    A0 = A0 * scale
-    lam0 = lam0 * scale
-    for g in groups:
-        g["mu"] = g["mu"] * scale
-    A = A0
-    record = dict(hp)
-    if hp.get("preshaping"):
-        A, groups, record["replaced_eigenvalues"] = _preshape(A0, basis, left, groups, hp["preshaping"])
+    rng_matrix, rng_input = (np.random.default_rng(s) for s in np.random.SeedSequence(int(hp["seed"])).spawn(2))
+    derived = {}
+
+    # A_0, scaled to the spectral radius, with its spectrum
+    A0, lam0, spectrum = scaled_matrix(hp, rng_matrix)
+
+    # slow-spectrum preshaping
+    if hp["preshaping"]:
+        A, spectrum, derived["replaced_eigenvalues"] = preshape(A0, spectrum, hp["preshaping"])
+    else:
+        A = A0
+
+    # the input layer
     if hp["input_layer"] == "anchoring":
-        picked = _pick(groups, hp["eigvals_selection"], int(hp["subspace_dim"]))
-        Q = basis[:, [k for g in picked for k in g["cols"]]]
-        if not symmetric:
-            Q = np.linalg.qr(Q)[0]  # an orthonormal basis of the same invariant subspace
-        record["anchored_eigenvalues"] = [[float(m.real), float(m.imag)] for g in picked for m in g["mu"]]
-        if hp["input_coefficients"] == "identity":
-            if n_inputs != Q.shape[1]:
-                raise ValueError("input_coefficients 'identity' needs as many inputs as subspace_dim")
-            W_in = float(hp["input_scale"]) * Q
-        elif hp["input_coefficients"] == "gaussian":
-            W = Q @ rng_in.standard_normal((Q.shape[1], n_inputs))
-            W_in = float(hp["input_scale"]) * W / np.linalg.norm(W, axis=0, keepdims=True)
-        else:
-            raise ValueError(f"input_coefficients: {hp['input_coefficients']!r}")
+        W_in, Q, derived["anchored_eigenvalues"] = anchored_input(hp, spectrum, n_inputs, rng_input)
     elif hp["input_layer"] == "random":
-        W = rng_in.uniform(-1.0, 1.0, (n, n_inputs))
-        W_in = float(hp["input_scale"]) * W / np.linalg.norm(W, axis=0, keepdims=True)
-        Q = np.linalg.qr(W_in)[0]  # spans W_in; not invariant under A
+        W_in, Q = random_input(hp, n_inputs, rng_input)
     else:
         raise ValueError(f"input_layer: {hp['input_layer']!r}")
-    return Reservoir(A=A, W_in=W_in, b=float(hp["bias"]) * np.ones(n), Q=Q, hp=record, lam0=lam0)
+
+    b = float(hp["bias"]) * np.ones(int(hp["n"]))
+    return Reservoir(A=A, W_in=W_in, b=b, Q=Q, hp={**hp, **derived}, lam0=lam0)
 
 
-def _matrix(hp, n, rng):
-    """A_0 before scaling: entries uniform in [-1, 1] (on the edges of an Erdos-Renyi graph for "er"), symmetrised if asked."""
+def scaled_matrix(hp, rng):
+    """A_0 scaled to the spectral radius, its eigenvalues and its spectrum. The matrix is decomposed before it is scaled
+    (scaling multiplies the eigenvalues and leaves the eigenvectors as they are)."""
+    n = int(hp["n"])
     if hp["matrix"] == "random_matrix":
         raw = rng.uniform(-1.0, 1.0, (n, n))
     elif hp["matrix"] == "er":
         edges = rng.random((n, n)) < float(hp["connection_prob"])
-        if hp["symmetric"]:
+        if hp["symmetric"]:  # the edges of the upper triangle, mirrored
             edges = np.triu(edges)
             edges = edges | edges.T
         raw = edges * rng.uniform(-1.0, 1.0, (n, n))
     else:
         raise ValueError(f"matrix: {hp['matrix']!r}")
-    return (raw + raw.T) / 2.0 if hp["symmetric"] else raw
+
+    if hp["symmetric"]:
+        raw = (raw + raw.T) / 2.0
+        lam, V = np.linalg.eigh(raw)
+        V = fix_signs(V)
+    else:
+        lam, V = np.linalg.eig(raw)
+
+    scale = float(hp["spectral_radius"]) / float(np.max(np.abs(lam)))
+    A0 = raw * scale
+    lam0 = lam * scale
+
+    if hp["symmetric"]:  # every eigenvalue real, the eigenvectors orthonormal
+        spectrum = Spectrum(basis=V, left=None, spaces=[Eigenspace(np.array([lam0[k]]), [k]) for k in range(lam0.size)])
+    else:
+        spectrum = real_spectrum(lam0, V)
+    return A0, lam0, spectrum
 
 
-def _spectrum(A0, symmetric):
-    """The eigenvalues of A_0 and its real invariant subspaces: ``basis`` (N x N, real), whose columns span them, ``left`` the
-    rows with left @ basis = I (None for a symmetric A_0: the transpose), and one group per real eigenvalue or complex pair,
-    ``mu`` its eigenvalue(s) and ``cols`` its columns of ``basis`` (for a pair the real and the imaginary part of its
-    eigenvector)."""
-    if symmetric:
-        lam, V = np.linalg.eigh(A0)
-        return lam, _fix_signs(V), None, [{"mu": np.array([lam[k]]), "cols": [k]} for k in range(lam.size)]
-    lam, V = np.linalg.eig(A0)
-    L = np.linalg.inv(V)  # its rows are the left eigenvectors, L V = I
-    cols, rows, groups = [], [], []
+def real_spectrum(lam, V):
+    """The real invariant subspaces of a non-symmetric matrix from its eigenvalues ``lam`` and eigenvectors ``V``: a real
+    eigenvalue gives its eigenvector, a complex pair the real and the imaginary part of one eigenvector v = x + i y; the left
+    rows come from L = V^{-1} (for a pair, 2 Re l and -2 Im l are dual to x and y)."""
+    L = np.linalg.inv(V)
+    columns, rows, spaces = [], [], []
     for k in range(lam.size):
         if abs(lam[k].imag) < 1e-10:
-            groups.append({"mu": np.array([lam[k].real]), "cols": [len(cols)]})
-            cols.append(V[:, k].real)
+            spaces.append(Eigenspace(np.array([lam[k].real]), [len(columns)]))
+            columns.append(V[:, k].real)
             rows.append(L[k].real)
-        elif (
-            lam[k].imag > 0
-        ):  # the pair once; with v = x + i y and its left row l: 2 Re l and -2 Im l are dual to x and y
-            groups.append({"mu": np.array([lam[k], np.conj(lam[k])]), "cols": [len(cols), len(cols) + 1]})
-            cols += [V[:, k].real, V[:, k].imag]
+        elif lam[k].imag > 0:  # each pair once
+            spaces.append(Eigenspace(np.array([lam[k], np.conj(lam[k])]), [len(columns), len(columns) + 1]))
+            columns += [V[:, k].real, V[:, k].imag]
             rows += [2.0 * L[k].real, -2.0 * L[k].imag]
-    return lam, np.column_stack(cols), np.vstack(rows), groups
+    return Spectrum(basis=np.column_stack(columns), left=np.vstack(rows), spaces=spaces)
 
 
-def _fix_signs(V):
+def fix_signs(V):
     """Each column's entry of largest magnitude made positive (removes the sign ambiguity of eigenvectors)."""
     V = np.array(V, float, copy=True)
     k = np.argmax(np.abs(V), axis=0)
     return V * np.sign(V[k, np.arange(V.shape[1])])[None, :]
 
 
-def _pick(groups, selection, dim):
-    """The groups taken in the order of ``selection`` until their dimensions add up to ``dim`` (a pair that would overshoot is
-    passed over)."""
+def pick(spaces, selection, dim):
+    """The subspaces taken in the order of ``selection`` until their dimensions add up to ``dim`` (a pair that would overshoot
+    is passed over)."""
     if selection not in SELECTIONS:
         raise ValueError(f"eigvals_selection: {selection!r} (one of {SELECTIONS})")
     part, side = selection.split("_")
-    key = np.array([(g["mu"][0].real if part == "real" else abs(g["mu"][0])) for g in groups])
+    if part == "real":
+        key = np.array([s.mu[0].real for s in spaces])
+    else:
+        key = np.array([abs(s.mu[0]) for s in spaces])
     order = np.argsort(-key if side == "high" else key, kind="stable")
     picked, total = [], 0
     for k in order:
-        d = len(groups[k]["cols"])
+        d = len(spaces[k].cols)
         if total + d <= dim:
-            picked.append(groups[k])
+            picked.append(spaces[k])
             total += d
         if total == dim:
             return picked
     raise ValueError(f"cannot pick eigenvalues spanning exactly {dim} dimensions")
 
 
-def _preshape(A0, basis, left, groups, spec):
-    """Algorithm 1 of the preshaping construction: A = A_0 + X (B - Y A_0 X) Y on the real invariant subspace X of the
-    eigenvalues picked (Y its left basis, Y X = I), B the real canonical form of the new eigenvalues. The columns X stay a basis
-    of A's invariant subspace, now of the new eigenvalues. Returns A, the groups of A (the picked ones replaced by the new
-    eigenvalues on the same columns) and the eigenvalues replaced."""
+def preshape(A0, spectrum, spec):
+    """Algorithm 1 of the preshaping construction: A = A_0 + X (B - Y A_0 X) Y, with X the real invariant subspace of the
+    eigenvalues picked by ``spec["eigvals_selection"]``, Y its left basis (Y X = I) and B the real canonical form of the new
+    eigenvalues ``spec["eigenvalues"]``. The columns X stay a basis of A's invariant subspace, now of the new eigenvalues.
+    Returns A, the spectrum of A and the eigenvalues replaced."""
     blocks, mus = [], []
     for e in spec["eigenvalues"]:
-        if isinstance(e, dict):
+        if isinstance(e, dict):  # the pair m e^{+-i theta}
             theta = np.pi * float(e["angle_over_pi"])
             m = float(e["modulus"])
             blocks.append(np.array([[m * np.cos(theta), m * np.sin(theta)], [-(m * np.sin(theta)), m * np.cos(theta)]]))
             mus.append(np.array([m * np.exp(1j * theta), m * np.exp(-1j * theta)]))
-        else:
+        else:  # a real eigenvalue
             blocks.append(np.array([[float(e)]]))
             mus.append(np.array([float(e)]))
-    dim = sum(b.shape[0] for b in blocks)
-    picked = _pick(groups, spec["eigvals_selection"], dim)
-    cols = [k for g in picked for k in g["cols"]]
-    X = basis[:, cols]
-    Y = X.T if left is None else left[cols, :]
-    B = np.zeros((dim, dim))
-    k = 0
-    for blk in blocks:
-        B[k : k + blk.shape[0], k : k + blk.shape[0]] = blk
-        k += blk.shape[0]
+    B = block_diag(*blocks)
+
+    picked = pick(spectrum.spaces, spec["eigvals_selection"], B.shape[0])
+    cols = [k for s in picked for k in s.cols]
+    X = spectrum.basis[:, cols]
+    Y = X.T if spectrum.left is None else spectrum.left[cols, :]
     A = A0 + X @ (B - Y @ A0 @ X) @ Y
+
     new, k = [], 0
     for blk, mu in zip(blocks, mus):
-        new.append({"mu": mu, "cols": cols[k : k + blk.shape[0]]})
+        new.append(Eigenspace(mu, cols[k : k + blk.shape[0]]))
         k += blk.shape[0]
-    taken = [any(g is p for p in picked) for g in groups]
-    first = taken.index(True)
-    kept = [g for g, t in zip(groups, taken) if not t]
-    replaced = [[float(m.real), float(m.imag)] for g in picked for m in g["mu"]]
-    return A, kept[:first] + new + kept[first:], replaced
+    kept = [s for s in spectrum.spaces if s not in picked]
+    replaced = [[float(m.real), float(m.imag)] for s in picked for m in s.mu]
+    return A, Spectrum(basis=spectrum.basis, left=spectrum.left, spaces=kept + new), replaced
+
+
+def anchored_input(hp, spectrum, n_inputs, rng):
+    """Anchoring: W_in in the real invariant subspace of the eigenvalues picked by ``eigvals_selection`` (of dimension
+    ``subspace_dim``), each column of norm ``input_scale``. Returns W_in, the orthonormal basis Q of the subspace and the
+    eigenvalues picked."""
+    spaces = pick(spectrum.spaces, hp["eigvals_selection"], int(hp["subspace_dim"]))
+    Q = spectrum.basis[:, [k for s in spaces for k in s.cols]]
+    if not hp["symmetric"]:  # the real and imaginary parts of eigenvectors are not orthonormal
+        Q = np.linalg.qr(Q)[0]
+
+    if hp["input_coefficients"] == "identity":  # one basis vector per input
+        if n_inputs != Q.shape[1]:
+            raise ValueError("input_coefficients 'identity' needs as many inputs as subspace_dim")
+        W_in = float(hp["input_scale"]) * Q
+    elif hp["input_coefficients"] == "gaussian":
+        W = Q @ rng.standard_normal((Q.shape[1], n_inputs))
+        W_in = float(hp["input_scale"]) * W / np.linalg.norm(W, axis=0, keepdims=True)
+    else:
+        raise ValueError(f"input_coefficients: {hp['input_coefficients']!r}")
+    return W_in, Q, [[float(m.real), float(m.imag)] for s in spaces for m in s.mu]
+
+
+def random_input(hp, n_inputs, rng):
+    """The random input layer: entries uniform in [-1, 1], each column of norm ``input_scale``. Returns W_in and an
+    orthonormal basis Q of its columns (not invariant under A)."""
+    W = rng.uniform(-1.0, 1.0, (int(hp["n"]), n_inputs))
+    W_in = float(hp["input_scale"]) * W / np.linalg.norm(W, axis=0, keepdims=True)
+    return W_in, np.linalg.qr(W_in)[0]
