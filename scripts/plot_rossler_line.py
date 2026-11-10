@@ -51,7 +51,7 @@ def load(group, line, model):
         int(round(float(q["t"]) * (n - 1))): (np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0))
         for q in read_csv(base / "maxima.csv")
     }
-    kinds = {int(r["index"]): r.get("kind_y") for r in read_csv(sec)} if sec.exists() else {}
+    kinds = {int(r["index"]): r.get("kind") for r in read_csv(sec)} if sec.exists() else {}
     for k, r in enumerate(rows):
         r["xmax"] = maxima.get(k, np.zeros(0))
         r["kind"] = kinds.get(int(r["index"])) if r["label"] == "chaotic" else None

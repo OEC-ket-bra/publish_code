@@ -65,13 +65,13 @@ def main() -> int:
             lo, hi = s.min(), s.max()
             ax.plot([lo, hi], [lo, hi], color="0.7", lw=0.5)
             ax.set_title(
-                f"{who}: {r.get('kind_y')} ({res['count']} extrema)\n(a, c) = ({r['a']:.3f}, {r['c']:.2f})",
+                f"{who}: {r.get('kind')} ({res['count']} extrema)\n(a, c) = ({r['a']:.3f}, {r['c']:.2f})",
                 fontsize=7.5,
             )
             ax.set_xlabel("$s_n$")
             ax.set_ylabel("$s_{n+1}$")
-            if r.get("kind_y") != kind:
-                print(f"note: {who} at ({a:g}, {c:g}) is {r.get('kind_y')}, not {kind}")
+            if r.get("kind") != kind:
+                print(f"note: {who} at ({a:g}, {c:g}) is {r.get('kind')}, not {kind}")
     fig.tight_layout()
     out = figure_dir(args.group)
     for ext in ("png", "pdf"):

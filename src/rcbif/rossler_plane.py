@@ -9,7 +9,8 @@ census of the two equilibria, and the long sections and extrema counts of the fi
 * :func:`fixed_point_summary`: the census entry standing for P1 (outer) or P2 (inner): its stability and its multipliers (the Hopf
   curves of the plane are where the complex pair crosses the unit circle);
 * the sections (Barrio et al. 2009): -y at the crossings of x = x_P2 with dx/dt > 0, and the extrema of the binned first-return map
-  after a persistence filter -- 1 = spiral, 2 = screw, >= 3 = funnel, a gappy map = banded (:func:`return_map_extrema`, :func:`kind_of`).
+  that stand out of its thickness -- 1 = spiral, 2 = screw, >= 3 = funnel; a gappy map = banded, a map that is no curve = scattered
+  (:func:`return_map_extrema`, :func:`kind_of`).
 """
 
 from __future__ import annotations
@@ -18,14 +19,17 @@ import numpy as np
 
 from rcbif import rossler_ac as R
 from rcbif import analysis, sweep
-from rcbif.classify import section
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import even_rows, reach_of
 from rcbif.systems import Rossler, System, flow_map
 
-ETA = 0.01  # the persistence of an extremum, as a fraction of the sequence's range
-NBINS, MIN_COUNT, GAP_BANDED = 64, 5, 0.3
+# the first-return map s_n -> s_{n+1} of a section sequence (:func:`return_map_extrema`, :func:`kind_of`)
+NBINS = 64  # equal-width bins of s_n over the sequence's range
+MIN_COUNT = 5  # a bin with fewer points is empty
+ETA = 0.01  # an extremum counts when the oscillation it makes exceeds this fraction of the range (and the map's thickness there)
+GAP_BANDED = 0.3  # a map with more than this fraction of empty bins between its ends is banded
+THICK_SCATTERED = 0.3  # a map thicker than this fraction of the range is not a curve: scattered
 
 
 # ------------------------------------------------------------------------------------------------------------- the census
@@ -236,122 +240,108 @@ def crossings_minus_y(series, xp):
     return -y
 
 
-def return_map_extrema(s, eta=ETA, nbins=NBINS, min_count=MIN_COUNT):
-    """Extrema of the binned first-return map s_n -> s_{n+1}: equal-width bins over the range of s, bins with fewer than ``min_count``
-    points empty, the bin medians joined piecewise (pieces break at empty bins), turning points counted after removing, smallest first,
-    adjacent oscillations lower than ``eta`` x range. Returns dict(count, gap, n_pieces, centres, medians, mask, extrema); ``gap`` is
-    the fraction of empty bins between the first and the last non-empty one."""
+def return_map_extrema(s):
+    """The extrema of the first-return map s_n -> s_{n+1} of a section sequence, read off its bin medians.
+
+    The pairs (s_n, s_{n+1}) are put in ``NBINS`` equal-width bins of s_n; a bin with ``MIN_COUNT`` points or more has a median
+    of s_{n+1} and a thickness: the spread (5th to 95th percentile) of s_{n+1} about the straight line fitted to the bin's points.
+    A map that is one curve is thin; where the section cuts several sheets of the attractor the pairs lie on several curves, the
+    medians jump between them from bin to bin, and the thickness is the distance between the sheets.
+
+    The medians of the non-empty bins, in order, are one polyline. Its turning points are cancelled in pairs -- the pair with the
+    smallest oscillation relative to its threshold first -- while the oscillation between two neighbouring turning points (or a
+    turning point and an end) is below its threshold: the largest of ``ETA`` x the range and the thickness of the two bins they
+    lie in. What remains are the extrema that stand out of the map's thickness where they lie.
+
+    Returns ``count`` (None for a sequence too short or not finite), ``gap`` (the fraction of empty bins between the first and
+    the last non-empty one), ``thickness`` (the 90th percentile of the bins' thickness, as a fraction of the range), and for
+    the figures ``centres``, ``medians``, ``mask`` (the non-empty bins) and ``extrema`` (the bins of the counted extrema).
+    """
     s = np.asarray(s, float)
+    nothing = {
+        "gap": None,
+        "thickness": None,
+        "centres": np.zeros(0),
+        "medians": np.zeros(0),
+        "mask": np.zeros(0, bool),
+    }
     if s.size < 50 or not np.isfinite(s).all():
-        return {
-            "count": None,
-            "gap": None,
-            "n_pieces": 0,
-            "centres": np.zeros(0),
-            "medians": np.zeros(0),
-            "mask": np.zeros(0, bool),
-            "extrema": [],
-        }
+        return {"count": None, **nothing, "extrema": []}
     lo, hi = s.min(), s.max()
-    rng = hi - lo
-    if rng <= 0:
-        return {
-            "count": 0,
-            "gap": 0.0,
-            "n_pieces": 1,
-            "centres": np.array([lo]),
-            "medians": np.array([lo]),
-            "mask": np.ones(1, bool),
-            "extrema": [],
-        }
-    edges = np.linspace(lo, hi, nbins + 1)
-    idx = np.clip(np.searchsorted(edges, s[:-1], side="right") - 1, 0, nbins - 1)
-    nxt = s[1:]
-    centres = 0.5 * (edges[:-1] + edges[1:])
-    medians = np.full(nbins, np.nan)
-    counts = np.bincount(idx, minlength=nbins)
-    for j in np.flatnonzero(counts >= min_count):
-        medians[j] = np.median(nxt[idx == j])
+    span = hi - lo
+    if span <= 0:
+        return {"count": 0, **nothing, "gap": 0.0, "thickness": 0.0, "extrema": []}
+    before, after = s[:-1], s[1:]
+    edges = np.linspace(lo, hi, NBINS + 1)
+    bin_of = np.clip(np.searchsorted(edges, before, side="right") - 1, 0, NBINS - 1)
+    medians = np.full(NBINS, np.nan)
+    thickness = np.zeros(NBINS)
+    for j in np.flatnonzero(np.bincount(bin_of, minlength=NBINS) >= MIN_COUNT):
+        x, y = before[bin_of == j], after[bin_of == j]
+        medians[j] = np.median(y)
+        about = y - np.polyval(np.polyfit(x, y, 1), x) if np.ptp(x) > 0 else y - medians[j]
+        thickness[j] = np.percentile(about, 95) - np.percentile(about, 5)
     mask = np.isfinite(medians)
-    nz = np.flatnonzero(mask)
-    gap = float(1.0 - nz.size / (nz[-1] - nz[0] + 1)) if nz.size else 1.0
-    pieces, start = [], None
-    for j in range(nbins + 1):
-        if j < nbins and mask[j]:
-            start = j if start is None else start
-        elif start is not None:
-            pieces.append((start, j))
-            start = None
-    count, extrema = 0, []
-    for p, q in pieces:
-        y = medians[p:q]
-        if y.size < 3:
-            continue
-        sgn = np.sign(np.diff(y))
-        for i in range(1, sgn.size):
-            if sgn[i] == 0:
-                sgn[i] = sgn[i - 1]
-        turns = [i for i in range(1, sgn.size) if sgn[i] != sgn[i - 1] and sgn[i - 1] != 0]
-        pts = [0] + turns + [y.size - 1]
-        while len(pts) > 2:
-            amps = [abs(y[pts[i + 1]] - y[pts[i]]) for i in range(len(pts) - 1)]
-            i = int(np.argmin(amps))
-            if amps[i] >= eta * rng:
-                break
-            interior = [m for m in (i, i + 1) if 0 < m < len(pts) - 1]
-            if not interior:
-                break
-            for m in sorted(interior, reverse=True):
-                del pts[m]
-            kept = pts[1:-1]
-            pts = [0] + [m for n_, m in enumerate(kept) if (n_ == 0 or np.sign(y[m] - y[pts[n_]]) != 0)] + [y.size - 1]
-            changed = True
-            while changed and len(pts) > 2:
-                changed = False
-                for m in range(1, len(pts) - 1):
-                    if np.sign(y[pts[m]] - y[pts[m - 1]]) == np.sign(y[pts[m + 1]] - y[pts[m]]):
-                        del pts[m]
-                        changed = True
-                        break
-        inner = pts[1:-1]
-        count += len(inner)
-        extrema += [p + m for m in inner]
+    bins = np.flatnonzero(mask)
+    values = medians[bins]
+
+    def turning(kept):
+        """``kept`` (positions in ``values``) without those that are not turning points of the polyline through them."""
+        v = values[kept]
+        inner = [kept[i] for i in range(1, len(kept) - 1) if (v[i] - v[i - 1]) * (v[i + 1] - v[i]) < 0]
+        return [kept[0]] + inner + [kept[-1]]
+
+    kept = turning(list(range(bins.size)))
+    while len(kept) > 2:
+        swings = np.abs(np.diff(values[kept]))
+        thresholds = np.array(
+            [max(ETA * span, thickness[bins[i]], thickness[bins[j]]) for i, j in zip(kept[:-1], kept[1:])]
+        )
+        k = int(np.argmin(swings / thresholds))
+        if swings[k] >= thresholds[k]:
+            break
+        del kept[max(k, 1) : min(k + 2, len(kept) - 1)]  # the two turning points of the oscillation (an end is not one)
+        kept = turning(kept)
     return {
-        "count": count,
-        "gap": gap,
-        "n_pieces": len(pieces),
-        "centres": centres,
+        "count": len(kept) - 2,
+        "gap": float(1.0 - bins.size / (bins[-1] - bins[0] + 1)),
+        "thickness": float(np.percentile(thickness[bins], 90) / span),
+        "centres": 0.5 * (edges[:-1] + edges[1:]),
         "medians": medians,
         "mask": mask,
-        "extrema": extrema,
+        "extrema": [int(bins[i]) for i in kept[1:-1]],
     }
 
 
-def kind_of(count, gap):
+def kind_of(count, gap, thickness):
+    """The kind of a first-return map from :func:`return_map_extrema`: escaped (no sequence), banded (gappy), scattered (too thick
+    to be a curve), else by its extrema: 0 monotone, 1 spiral, 2 screw, 3 or more funnel."""
     if count is None:
         return "escaped"
-    if gap is not None and gap > GAP_BANDED:
+    if gap > GAP_BANDED:
         return "banded"
+    if thickness > THICK_SCATTERED:
+        return "scattered"
     return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
 
 
 def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000, tail=0):
-    """Both section sequences (x maxima; Barrio's -y) of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as
-    one batch until every surviving point has ``target`` x maxima (``t_max`` at most) after ``t_discard`` time units; with ``tail`` > 0
-    also the last ``tail`` states of every point (at most ``chunk``: the orbit's tail, for the figures), else None."""
+    """Barrio's section sequence of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as one batch until
+    every surviving point has ``target`` crossings (``t_max`` at most) after ``t_discard`` time units. The orbit is read in chunks of
+    ``chunk`` steps, each opened by the last state of the one before, so that no crossing is lost between two chunks. Returns the
+    sequences, which points escaped, and with ``tail`` > 0 the last ``tail`` states of every point (at most ``chunk``; else None)."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
-    sysm = BatchRossler(a, c, setup.b)
+    system = BatchRossler(a, c, setup.b)
     states = np.array(starts, float).reshape(-1, 3)
     k = states.shape[0]
     xp = [x_p2(ai, ci, setup.b) for ai, ci in zip(a, c)]
-    xs = [[] for _ in range(k)]
-    ys = [[] for _ in range(k)]
+    sequences = [[] for _ in range(k)]
     dead = np.zeros(k, bool)
 
     def advance(st):
         with np.errstate(all="ignore"):
-            st = flow_map(sysm, st, setup.dt, setup.substeps)
+            st = flow_map(system, st, setup.dt, setup.substeps)
         bad = ~np.all(np.isfinite(st), axis=1) | (np.abs(st).max(axis=1) > 1e3)
         if bad.any():
             dead[bad] = True
@@ -361,50 +351,45 @@ def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_d
     for _ in range(int(round(t_discard / setup.dt))):
         states = advance(states)
     t = 0.0
-    buf = np.empty((chunk, k, 3))
+    buf = np.empty((chunk + 1, k, 3))
     while t < t_max:
-        for j in range(chunk):
+        buf[0] = states
+        for j in range(1, chunk + 1):
             states = advance(states)
             buf[j] = states
         for i in range(k):
             if not dead[i]:
-                ser = buf[:, i, :]
-                xs[i].append(section(ser, 0)[0])
-                ys[i].append(crossings_minus_y(ser, xp[i]))
+                sequences[i].append(crossings_minus_y(buf[:, i, :], xp[i]))
         t += chunk * setup.dt
-        have = min((sum(len(v) for v in xs[i]) for i in range(k) if not dead[i]), default=target)
-        if have >= target:
+        if min((sum(len(v) for v in sequences[i]) for i in range(k) if not dead[i]), default=target) >= target:
             break
     tails = [buf[-int(tail) :, i, :].copy() for i in range(k)] if tail > 0 else None
-    return (
-        [np.concatenate(v) if v else np.zeros(0) for v in xs],
-        [np.concatenate(v) if v else np.zeros(0) for v in ys],
-        dead,
-        tails,
-    )
+    return [np.concatenate(v) if v else np.zeros(0) for v in sequences], dead, tails
 
 
 def loop_sections(loop, start, a, c, b, steps=250000, discard=10000, tail=0):
-    """Both section sequences of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the first ``discard`` dropped; with
-    ``tail`` > 0 also the last ``tail`` observations (the orbit's tail), else None. (None, None, None) if the orbit diverges."""
+    """Barrio's section sequence of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the first ``discard`` dropped;
+    with ``tail`` > 0 also the last ``tail`` observations (the orbit's tail), else None. (None, None) if the orbit diverges."""
     with np.errstate(all="ignore"):
         res = loop.rollout(1.0, np.asarray(start, float)[None, :], steps)
     obs = res["observations"][:, 0, :]
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
-        return None, None, None
+        return None, None
     o = obs[discard:]
-    return section(o, 0)[0], crossings_minus_y(o, x_p2(a, c, b)), (o[-int(tail) :].copy() if tail > 0 else None)
+    return crossings_minus_y(o, x_p2(a, c, b)), (o[-int(tail) :].copy() if tail > 0 else None)
 
 
-def section_row(xs, ys):
-    """The extrema counts and kinds of both sequences."""
-    row = {"n_xmax": int(xs.size), "n_ycross": int(ys.size)}
-    for tag, seq in (("x", xs), ("y", ys)):
-        r = return_map_extrema(seq)
-        row[f"count_{tag}"] = r["count"]
-        row[f"gap_{tag}"] = None if r["gap"] is None else round(r["gap"], 3)
-        row[f"kind_{tag}"] = kind_of(r["count"], r["gap"])
-    return row
+def section_row(sequence):
+    """The row of a section sequence in sections.csv: its length, the extrema count of its first-return map, the map's gap and
+    thickness, and its kind."""
+    r = return_map_extrema(sequence)
+    return {
+        "n_crossings": int(sequence.size),
+        "count": r["count"],
+        "gap": None if r["gap"] is None else round(r["gap"], 3),
+        "thickness": None if r["thickness"] is None else round(r["thickness"], 3),
+        "kind": kind_of(r["count"], r["gap"], r["thickness"]),
+    }
 
 
 # ------------------------------------------------------------------------------------------------- the bifurcation curves

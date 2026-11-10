@@ -1,7 +1,7 @@
 """The bifurcation planes of Fig. 2 from the committed metrics: the target's (a, c) plane and its corner at its Zero-Hopf point, and the
 same two for the barycentric mixture of the triangle's three vertex models -- the RC's corner being the window where its own fold, the
 Hopf curve of its inner fixed point and its own Zero-Hopf point lie (tracked by the ``rossler_fixed_points`` run). The chaotic points are
-coloured by the kind of their first-return map (spiral / screw / funnel; banded or monotone as 'other') from the sections runs. The
+coloured by the kind of their first-return map (spiral / screw / funnel; banded, scattered or monotone as 'other') from the sections runs. The
 target's panels carry its Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the RC's panels
 carry only what is the RC's own: the Hopf crossings of P2 in the mixture's census, its tracked fold, Hopf curve and Zero-Hopf point, and
 the triangle (its vertices -- the three records -- emphasised). Nothing of the target is drawn on the RC. Without the corners (``--zh-truth
@@ -69,12 +69,12 @@ def read_kinds(experiment):
     path = OUTPUTS / experiment / "metrics" / "sections.csv"
     if not path.exists():
         return {}
-    return {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("kind_y") for r in read_csv(path)}
+    return {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("kind") for r in read_csv(path)}
 
 
 def label_image(rows, kinds=None):
     """The plane's labels as an image on its regular grid: (a values, c values, index array into ORDER); a chaotic point takes the kind of
-    its first-return map when ``kinds`` has one (banded or monotone: 'other')."""
+    its first-return map when ``kinds`` has one (banded, scattered or monotone: 'other')."""
     a = np.array(sorted({float(r["a"]) for r in rows}))
     c = np.array(sorted({float(r["c"]) for r in rows}))
     for v in (a, c):  # several runs may be joined: they must form one regular grid

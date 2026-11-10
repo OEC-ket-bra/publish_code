@@ -131,24 +131,24 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 def _job_sections_loop(spec):
     cfg, a, c, end, tail = spec
     _init(cfg)
-    xs, ys, tl = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, _T["setup"].b, tail=tail)
-    if xs is None:
-        return {"a": a, "c": c, "kind_y": "diverged"}, None, None, None
+    sequence, tl = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, _T["setup"].b, tail=tail)
+    if sequence is None:
+        return {"a": a, "c": c, "kind": "diverged"}, None, None
     return (
-        {"a": a, "c": c, **RP.section_row(xs, ys)},
-        xs.astype(np.float32),
-        ys.astype(np.float32),
+        {"a": a, "c": c, **RP.section_row(sequence)},
+        sequence.astype(np.float32),
         (None if tl is None else tl.astype(np.float32)),
     )
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     """The long sections of every chaotic or unresolved point of a plane (or path) run ``of`` (``points: all``: of every point with
-    an end state), and the extrema counts of their first-return maps (x maxima; Barrio's section -y at x = x_P2, dx/dt > 0): spiral
-    / screw / funnel / banded. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``: the
-    target, or the mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000 x
-    maxima per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000
-    dropped). With ``tail`` (steps) the orbit's last states go to raw/sections.npz too (tail_<index>; the animated line)."""
+    an end state), and the extrema counts of their first-return maps (Barrio's section -y at x = x_P2, dx/dt > 0): spiral / screw
+    / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``:
+    the target, or the mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000
+    crossings per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first
+    10000 dropped). The sequences go to raw/sections.npz (y_<index>), with ``tail`` (steps) the orbit's last states too
+    (tail_<index>; the animated line)."""
     src = OUTPUTS / cfg["of"]
     rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
@@ -187,28 +187,26 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
         c = np.array([float(r["c"]) for r in sel])
         st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
         for lo in range(0, len(sel), 500):  # batches of 500 points
-            xs, ys, dead, tails = RP.truth_sections(
+            sequences, dead, tails = RP.truth_sections(
                 _T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500], tail=tail
             )
-            for i in range(len(xs)):
+            for i, sequence in enumerate(sequences):
                 k = lo + i
                 r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
-                r.update({"kind_y": "escaped"} if dead[i] else RP.section_row(xs[i], ys[i]))
+                r.update({"kind": "escaped"} if dead[i] else RP.section_row(sequence))
                 res.append(r)
-                raws[f"x_{int(sel[k]['index']):05d}"] = xs[i].astype(np.float32)
-                raws[f"y_{int(sel[k]['index']):05d}"] = ys[i].astype(np.float32)
+                raws[f"y_{int(sel[k]['index']):05d}"] = sequence.astype(np.float32)
                 if tails is not None and not dead[i]:
                     raws[f"tail_{int(sel[k]['index']):05d}"] = tails[i].astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
     else:
         with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
             jobs = [(cfg, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"], tail) for r in sel]
-            for k, (row, xs, ys, tl) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
+            for k, (row, sequence, tl) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
                 row["index"] = int(sel[k]["index"])
                 res.append(row)
-                if xs is not None:
-                    raws[f"x_{row['index']:05d}"] = xs
-                    raws[f"y_{row['index']:05d}"] = ys
+                if sequence is not None:
+                    raws[f"y_{row['index']:05d}"] = sequence
                 if tl is not None:
                     raws[f"tail_{row['index']:05d}"] = tl
                 if (k + 1) % 200 == 0 or k + 1 == len(sel):
@@ -217,7 +215,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     np.savez_compressed(out.raw / "sections.npz", **raws)
     print(
         "kinds (Barrio's section): "
-        + ", ".join(f"{k} {v}" for k, v in Counter(r.get("kind_y") for r in res).most_common())
+        + ", ".join(f"{k} {v}" for k, v in Counter(r.get("kind") for r in res).most_common())
         + f"; done in {time.time() - t0:.0f} s",
         flush=True,
     )

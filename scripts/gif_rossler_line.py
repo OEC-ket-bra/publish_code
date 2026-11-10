@@ -63,8 +63,8 @@ def load(group, line, truth_group=None):
                     "label": r["label"],
                     "inside": r.get("inside") is True,
                     "xmax": maxima.get(k, np.zeros(0)),
-                    "kind": s.get("kind_y") if r["label"] in ("chaotic", "unresolved") else None,
-                    "count": s.get("count_y"),
+                    "kind": s.get("kind") if r["label"] in ("chaotic", "unresolved") else None,
+                    "count": s.get("count"),
                     "moving": parse_complex(r.get("moving_eigs")),
                     "tail": (
                         np.asarray(z[f"tail_{i:05d}"], float) if z is not None and f"tail_{i:05d}" in z.files else None
