@@ -1,13 +1,13 @@
 """Run one experiment from a configuration file: the DATA side only (no figure is drawn here).
 
-    python scripts/run.py configs/<group>/<run>.json [--smoke] [--workers N] [--seed S] [--strength G]
+    python scripts/run.py configs/<group>/<run>.json [--smoke] [--workers N] [--seed S] [--input-scale G]
 
 The ``kind`` of the configuration names what runs it (:mod:`rcbif.experiments`): ``lorenz_full`` and ``lorenz_full_seeds`` (Fig. 1),
 ``rossler_plane``, ``rossler_sections``, ``rossler_curves`` and ``rossler_fixed_points`` (Fig. 2), ``pair`` and ``seeds`` (Fig. 3).
 Outputs go to outputs/<group>/<run>/metrics/ (committed: the numbers the paper quotes) and outputs/<group>/<run>/raw/ (not tracked:
 reservoir, readouts, orbits); a seed study lays each seed out under outputs/<group>/s<kk>/ (not tracked). ``--smoke`` runs a
-handful of grid points / seeds into outputs/smoke/<group>/<run>/; ``--seed`` and ``--strength`` (the reservoir seed, the input
-strength) into outputs/inspect/. BLAS runs single-threaded (set here, before NumPy is imported): bit-for-bit reproduction needs it.
+handful of grid points / seeds into outputs/smoke/<group>/<run>/; ``--seed`` and ``--input-scale`` (the reservoir seed, the
+reservoir's input_scale) into outputs/inspect/. BLAS runs single-threaded (set here, before NumPy is imported): bit-for-bit reproduction needs it.
 """
 
 from __future__ import annotations
@@ -37,10 +37,10 @@ def main() -> int:
         help="override the reservoir seed (output: inspect/<group>/<run>_s<kk>; for inspecting one seed)",
     )
     ap.add_argument(
-        "--strength",
+        "--input-scale",
         type=float,
         default=None,
-        help="override the input strength (output: inspect/<group>/<run>_g<strength>)",
+        help="override the reservoir's input_scale (output: inspect/<group>/<run>_in<scale>)",
     )
     args = ap.parse_args()
     cfg = load_config(args.config)
@@ -49,11 +49,11 @@ def main() -> int:
     if args.seed is not None:
         cfg["reservoir"] = dict(cfg["reservoir"], seed=int(args.seed))
         name += f"_s{args.seed:02d}"
-    if args.strength is not None:
-        cfg["reservoir"] = dict(cfg["reservoir"], input_scale=float(args.strength))
-        name += f"_g{args.strength:g}"
+    if args.input_scale is not None:
+        cfg["reservoir"] = dict(cfg["reservoir"], input_scale=float(args.input_scale))
+        name += f"_in{args.input_scale:g}"
     name = (
-        "smoke/" if args.smoke else "inspect/" if (args.seed is not None or args.strength is not None) else ""
+        "smoke/" if args.smoke else "inspect/" if (args.seed is not None or args.input_scale is not None) else ""
     ) + name
     out = OutputDir(name)
     print(f"experiment {name} ({cfg['kind']}) -> {out.root}", flush=True)

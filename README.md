@@ -34,7 +34,7 @@ The runs are grouped by figure, `configs/<group>/<run>.json` -> `outputs/<group>
 | `lorenz_partial_observe` | Fig. 3: `pair` | `metrics/` |
 | `lorenz_partial_observe_seed` | Fig. 3 over reservoir seeds: `seeds` (the tables), `s<kk>` (each seed laid out as a pair run) | `seeds/metrics/` only |
 
-`outputs/smoke/` (`--smoke`), `outputs/inspect/` (`--seed`, `--strength`) and `outputs/explore/` are never committed. A figure of one run goes to `figures/<group>/<run>/`, a figure that joins several runs to `figures/<group>/`.
+`outputs/smoke/` (`--smoke`), `outputs/inspect/` (`--seed`, `--input-scale`) and `outputs/explore/` are never committed. A figure of one run goes to `figures/<group>/<run>/`, a figure that joins several runs to `figures/<group>/`.
 
 ```text
 configs/<group>/    one JSON file per run, <run>.json
