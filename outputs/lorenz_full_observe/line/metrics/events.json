@@ -53,7 +53,7 @@
     24.6963,
     25.0945
   ],
-  "chaos_from": 24.1,
+  "chaos_from": 24.2,
   "leaves_from": null,
   "homoclinic": [
     [
@@ -1028,7 +1028,7 @@
     ],
     [
       24.1,
-      "chaotic"
+      "fixed point"
     ],
     [
       24.2,
@@ -2831,7 +2831,11 @@
     [
       24.0,
       "mirror pair"
+    ],
+    [
+      24.1,
+      "mirror pair"
     ]
   ],
-  "seconds": 400.1
+  "seconds": 412.1
 }

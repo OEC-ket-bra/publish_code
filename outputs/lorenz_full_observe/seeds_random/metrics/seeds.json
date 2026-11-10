@@ -1496,7 +1496,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 173.0,
+        "seconds": 177.7,
         "moved_count": [
           7,
           10
@@ -2131,7 +2131,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 17.0,
+        "seconds": 14.9,
         "moved_count": [
           8,
           8
@@ -3515,7 +3515,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 194.2,
+        "seconds": 200.9,
         "moved_count": [
           7,
           11
@@ -4172,7 +4172,7 @@
             "other"
           ]
         ],
-        "seconds": 10.3,
+        "seconds": 9.7,
         "moved_count": [
           10,
           10
@@ -5562,7 +5562,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 228.9,
+        "seconds": 228.2,
         "moved_count": [
           7,
           9
@@ -6214,7 +6214,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.7,
+        "seconds": 8.2,
         "moved_count": [
           7,
           7
@@ -7669,7 +7669,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 224.3,
+        "seconds": 222.0,
         "moved_count": [
           6,
           11
@@ -8326,7 +8326,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.1,
+        "seconds": 8.4,
         "moved_count": [
           6,
           6
@@ -9054,7 +9054,7 @@
           ],
           [
             33.4,
-            "diverged"
+            "fixed point"
           ],
           [
             33.6,
@@ -9957,9 +9957,13 @@
           [
             33.2,
             "other"
+          ],
+          [
+            33.4,
+            "other"
           ]
         ],
-        "seconds": 75.1,
+        "seconds": 67.0,
         "moved_count": [
           6,
           9
@@ -10567,7 +10571,7 @@
             "other"
           ]
         ],
-        "seconds": 18.3,
+        "seconds": 16.1,
         "moved_count": [
           6,
           6
@@ -11347,7 +11351,7 @@
           ],
           [
             35.2,
-            "fixed point"
+            "chaotic"
           ],
           [
             35.4,
@@ -12078,13 +12082,9 @@
           [
             33.0,
             "other"
-          ],
-          [
-            35.2,
-            "other"
           ]
         ],
-        "seconds": 115.8,
+        "seconds": 86.6,
         "moved_count": [
           6,
           9
@@ -12733,7 +12733,7 @@
             "other"
           ]
         ],
-        "seconds": 10.7,
+        "seconds": 5.5,
         "moved_count": [
           6,
           6
@@ -14073,7 +14073,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 223.1,
+        "seconds": 122.6,
         "moved_count": [
           7,
           11
@@ -14712,7 +14712,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 12.0,
+        "seconds": 5.8,
         "moved_count": [
           7,
           7
@@ -15694,7 +15694,7 @@
           ],
           [
             44.2,
-            "period-2"
+            "chaotic"
           ],
           [
             44.4,
@@ -16147,7 +16147,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 233.3,
+        "seconds": 129.0,
         "moved_count": [
           6,
           8
@@ -16787,7 +16787,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.8,
+        "seconds": 4.9,
         "moved_count": [
           6,
           6
@@ -18397,7 +18397,7 @@
             "other"
           ]
         ],
-        "seconds": 89.8,
+        "seconds": 48.4,
         "moved_count": [
           7,
           9
@@ -19044,7 +19044,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.0,
+        "seconds": 9.8,
         "moved_count": [
           8,
           8
@@ -20451,7 +20451,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 208.0,
+        "seconds": 116.3,
         "moved_count": [
           5,
           9
@@ -21108,7 +21108,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 8.2,
+        "seconds": 5.0,
         "moved_count": [
           5,
           5
@@ -22551,7 +22551,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 230.2,
+        "seconds": 130.4,
         "moved_count": [
           6,
           8
@@ -23212,7 +23212,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 9.5,
+        "seconds": 5.8,
         "moved_count": [
           8,
           8
@@ -24645,7 +24645,7 @@
             "other"
           ]
         ],
-        "seconds": 76.0,
+        "seconds": 44.7,
         "moved_count": [
           6,
           9
@@ -25259,7 +25259,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 13.0,
+        "seconds": 6.6,
         "moved_count": [
           7,
           7
@@ -26171,7 +26171,7 @@
           ],
           [
             42.0,
-            "period-8"
+            "chaotic"
           ],
           [
             42.2,
@@ -26664,7 +26664,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 202.9,
+        "seconds": 128.6,
         "moved_count": [
           5,
           10
@@ -27309,7 +27309,7 @@
             "other"
           ]
         ],
-        "seconds": 4.0,
+        "seconds": 4.4,
         "moved_count": [
           5,
           5
@@ -28742,7 +28742,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 167.0,
+        "seconds": 122.8,
         "moved_count": [
           5,
           9
@@ -29403,7 +29403,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 4.4,
+        "seconds": 4.6,
         "moved_count": [
           5,
           5
@@ -30716,7 +30716,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 203.4,
+        "seconds": 134.5,
         "moved_count": [
           7,
           9
@@ -31360,7 +31360,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 8.0,
+        "seconds": 4.8,
         "moved_count": [
           7,
           7
@@ -31415,7 +31415,7 @@
         "hopf_C-": [],
         "hopf": [],
         "chaos_from": 32.4,
-        "leaves_from": 36.2,
+        "leaves_from": 36.0,
         "homoclinic": [
           [
             13.0,
@@ -32145,7 +32145,7 @@
           ],
           [
             36.0,
-            "chaotic"
+            "diverged"
           ],
           [
             36.2,
@@ -32962,7 +32962,7 @@
             "other"
           ]
         ],
-        "seconds": 101.2,
+        "seconds": 52.0,
         "moved_count": [
           5,
           9
@@ -33610,7 +33610,7 @@
             "other"
           ]
         ],
-        "seconds": 11.2,
+        "seconds": 6.0,
         "moved_count": [
           5,
           5
@@ -35049,7 +35049,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 251.7,
+        "seconds": 127.3,
         "moved_count": [
           6,
           10
@@ -35705,7 +35705,7 @@
             "other"
           ]
         ],
-        "seconds": 7.0,
+        "seconds": 4.6,
         "moved_count": [
           7,
           7
@@ -37118,7 +37118,7 @@
             "other"
           ]
         ],
-        "seconds": 170.4,
+        "seconds": 88.1,
         "moved_count": [
           5,
           8
@@ -37770,7 +37770,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.9,
+        "seconds": 5.3,
         "moved_count": [
           5,
           5
@@ -38607,7 +38607,7 @@
           ],
           [
             38.0,
-            "diverged"
+            "chaotic"
           ],
           [
             38.2,
@@ -39220,7 +39220,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 229.7,
+        "seconds": 115.8,
         "moved_count": [
           5,
           11
@@ -39881,7 +39881,7 @@
             "other"
           ]
         ],
-        "seconds": 7.3,
+        "seconds": 4.7,
         "moved_count": [
           6,
           6
@@ -41310,7 +41310,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 234.1,
+        "seconds": 118.2,
         "moved_count": [
           7,
           9
@@ -41962,7 +41962,7 @@
             "other"
           ]
         ],
-        "seconds": 10.4,
+        "seconds": 6.0,
         "moved_count": [
           7,
           7

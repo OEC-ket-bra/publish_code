@@ -82,9 +82,9 @@
   "class_A_given_single_pass": [],
   "rate_given_single_pass": 0.0,
   "hopf_C+": {
-    "found": 42,
-    "median": 24.866,
-    "min": 24.118,
+    "found": 41,
+    "median": 24.876,
+    "min": 24.124,
     "max": 27.345
   },
   "hopf_C-": {
@@ -99,5 +99,5 @@
     "min": 24.5,
     "max": 25.0
   },
-  "seconds": 1458.0
+  "seconds": 2805.1
 }

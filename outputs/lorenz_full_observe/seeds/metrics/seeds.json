@@ -1640,7 +1640,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 177.1
+        "seconds": 236.1
       },
       "hopf_C+_above": 24.4908,
       "hopf_C-_above": 26.6142
@@ -2236,7 +2236,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.4
+        "seconds": 22.6
       },
       "hopf_C+_above": 1.0052,
       "hopf_C-_above": 1.0049
@@ -3731,7 +3731,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 203.9
+        "seconds": 268.1
       },
       "hopf_C+_above": 25.0946,
       "hopf_C-_above": 24.6962
@@ -4303,7 +4303,7 @@
             "other"
           ]
         ],
-        "seconds": 18.3
+        "seconds": 21.4
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -5115,7 +5115,7 @@
           ],
           [
             35.2,
-            "fixed point"
+            "chaotic"
           ],
           [
             35.4,
@@ -5836,10 +5836,6 @@
             "mirror pair"
           ],
           [
-            35.2,
-            "mirror pair"
-          ],
-          [
             35.4,
             "mirror pair"
           ],
@@ -6036,7 +6032,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 130.4
+        "seconds": 170.6
       },
       "hopf_C+_above": 25.0194,
       "hopf_C-_above": 26.6522
@@ -6608,7 +6604,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.5
+        "seconds": 22.4
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -8107,7 +8103,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 216.8
+        "seconds": 269.1
       },
       "hopf_C+_above": 24.7779,
       "hopf_C-_above": 25.2619
@@ -8647,7 +8643,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 16.2
+        "seconds": 18.7
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -10182,7 +10178,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 202.0
+        "seconds": 261.6
       },
       "hopf_C+_above": 26.9964,
       "hopf_C-_above": 24.6897
@@ -10778,7 +10774,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 17.9
+        "seconds": 21.2
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -12281,7 +12277,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 209.1
+        "seconds": 266.9
       },
       "hopf_C+_above": 24.4422,
       "hopf_C-_above": 25.2622
@@ -12909,7 +12905,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.3
+        "seconds": 21.9
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -14412,7 +14408,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 203.7
+        "seconds": 237.2
       },
       "hopf_C+_above": 24.8674,
       "hopf_C-_above": 25.2175
@@ -15004,7 +15000,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.6
+        "seconds": 19.6
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -16519,7 +16515,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 260.6
+        "seconds": 263.7
       },
       "hopf_C+_above": 25.5846,
       "hopf_C-_above": 23.9997
@@ -17123,7 +17119,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 23.3
+        "seconds": 21.4
       },
       "hopf_C+_above": 1.005,
       "hopf_C-_above": 1.0051
@@ -18884,7 +18880,7 @@
             "other"
           ]
         ],
-        "seconds": 156.9
+        "seconds": 155.9
       },
       "hopf_C+_above": 26.7565,
       "hopf_C-_above": 23.8197
@@ -19456,7 +19452,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 22.6
+        "seconds": 21.1
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -21029,7 +21025,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 235.7
+        "seconds": 226.9
       },
       "hopf_C+_above": 25.5178,
       "hopf_C-_above": 25.5312
@@ -21657,7 +21653,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.5
+        "seconds": 12.7
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -22477,7 +22473,7 @@
           ],
           [
             35.6,
-            "fixed point"
+            "chaotic"
           ],
           [
             35.8,
@@ -23178,10 +23174,6 @@
             "mirror pair"
           ],
           [
-            35.6,
-            "mirror pair"
-          ],
-          [
             36.0,
             "mirror pair"
           ],
@@ -23366,7 +23358,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 171.9
+        "seconds": 96.2
       },
       "hopf_C+_above": 26.4428,
       "hopf_C-_above": 24.3185
@@ -23934,7 +23926,7 @@
             "other"
           ]
         ],
-        "seconds": 34.7
+        "seconds": 19.0
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.0048
@@ -25437,7 +25429,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 221.7
+        "seconds": 125.2
       },
       "hopf_C+_above": 24.1717,
       "hopf_C-_above": 25.4159
@@ -25993,7 +25985,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.3
+        "seconds": 20.2
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -27492,7 +27484,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 245.5
+        "seconds": 262.3
       },
       "hopf_C+_above": 25.1536,
       "hopf_C-_above": 24.7876
@@ -28044,7 +28036,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 20.9
+        "seconds": 20.4
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0047
@@ -29797,7 +29789,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 149.8
+        "seconds": 166.3
       },
       "hopf_C+_above": 26.2781,
       "hopf_C-_above": 24.8449
@@ -30337,7 +30329,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 19.9
+        "seconds": 18.8
       },
       "hopf_C+_above": 1.005,
       "hopf_C-_above": 1.0051
@@ -31836,7 +31828,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 259.1
+        "seconds": 285.1
       },
       "hopf_C+_above": 24.8911,
       "hopf_C-_above": 25.1146
@@ -32416,7 +32408,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.1
+        "seconds": 19.5
       },
       "hopf_C+_above": 1.0052,
       "hopf_C-_above": 1.0049
@@ -34065,7 +34057,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 191.1
+        "seconds": 209.6
       },
       "hopf_C+_above": 25.4564,
       "hopf_C-_above": 25.4637
@@ -34613,7 +34605,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 20.1
+        "seconds": 18.5
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0051
@@ -34709,7 +34701,7 @@
           26.2449
         ],
         "chaos_from": 25.2,
-        "leaves_from": 43.6,
+        "leaves_from": null,
         "homoclinic": [
           [
             13.8,
@@ -35587,23 +35579,23 @@
           ],
           [
             43.4,
-            "fixed point"
+            "chaotic"
           ],
           [
             43.6,
-            "diverged"
+            "fixed point"
           ],
           [
             43.8,
-            "diverged"
+            "fixed point"
           ],
           [
             44.0,
-            "diverged"
+            "fixed point"
           ],
           [
             44.2,
-            "diverged"
+            "fixed point"
           ],
           [
             44.4,
@@ -35611,11 +35603,11 @@
           ],
           [
             44.6,
-            "diverged"
+            "fixed point"
           ],
           [
             44.8,
-            "diverged"
+            "fixed point"
           ],
           [
             45.0,
@@ -36128,7 +36120,19 @@
             "mirror pair"
           ],
           [
-            43.4,
+            43.6,
+            "other"
+          ],
+          [
+            43.8,
+            "other"
+          ],
+          [
+            44.0,
+            "other"
+          ],
+          [
+            44.2,
             "other"
           ],
           [
@@ -36136,11 +36140,19 @@
             "other"
           ],
           [
+            44.6,
+            "other"
+          ],
+          [
+            44.8,
+            "other"
+          ],
+          [
             45.0,
             "other"
           ]
         ],
-        "seconds": 250.2
+        "seconds": 280.4
       },
       "hopf_C+_above": 26.2449,
       "hopf_C-_above": 24.9876
@@ -36768,7 +36780,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.6
+        "seconds": 21.1
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0049
@@ -38279,7 +38291,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 251.2
+        "seconds": 247.3
       },
       "hopf_C+_above": 24.5306,
       "hopf_C-_above": 25.3238
@@ -38560,7 +38572,7 @@
           ],
           [
             1.035,
-            "period-8"
+            "chaotic"
           ],
           [
             1.04,
@@ -38853,7 +38865,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 22.5
+        "seconds": 18.6
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -40773,7 +40785,7 @@
             "other"
           ]
         ],
-        "seconds": 49.0
+        "seconds": 45.1
       },
       "hopf_C+_above": null,
       "hopf_C-_above": 24.3912
@@ -41381,7 +41393,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 19.7
+        "seconds": 15.8
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0048
@@ -42912,7 +42924,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 256.4
+        "seconds": 213.8
       },
       "hopf_C+_above": 25.2939,
       "hopf_C-_above": 26.9083
@@ -43492,7 +43504,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.6
+        "seconds": 18.3
       },
       "hopf_C+_above": 1.0053,
       "hopf_C-_above": 1.0049

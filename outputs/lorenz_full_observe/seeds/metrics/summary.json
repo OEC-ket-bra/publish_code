@@ -21,7 +21,7 @@
     18,
     19
   ],
-  "seconds": 4567.3,
+  "seconds": 4744.1,
   "line": {
     "origin_never_stable": 0,
     "first_origin_loss_kind": {
@@ -250,9 +250,9 @@
       }
     },
     "leaves_from": {
-      "found": 6,
+      "found": 5,
       "of": 20,
-      "median": 42.0,
+      "median": 40.8,
       "min": 39.0,
       "max": 45.0,
       "by_seed": {
@@ -272,7 +272,7 @@
         "13": null,
         "14": null,
         "15": null,
-        "16": 43.6,
+        "16": null,
         "17": 43.2,
         "18": null,
         "19": null

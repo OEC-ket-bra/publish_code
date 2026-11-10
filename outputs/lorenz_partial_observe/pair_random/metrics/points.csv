@@ -37,24 +37,24 @@ rho,s,label,n_starts,n_diverged,n_saturated,n_attractors
 21.75,-0.65,fixed point,26,9,0,2
 22.0,-0.6,fixed point,20,6,0,2
 22.25,-0.55,chaotic,20,13,0,2
-22.5,-0.5,fixed point,20,18,0,1
-22.75,-0.45,fixed point,26,20,0,2
+22.5,-0.5,fixed point,20,18,0,2
+22.75,-0.45,fixed point,26,22,0,2
 23.0,-0.4,fixed point,14,3,0,2
 23.25,-0.35,fixed point,14,3,0,2
 23.5,-0.3,fixed point,14,2,0,2
 23.75,-0.25,fixed point,14,0,1,2
 24.0,-0.2,fixed point,14,2,0,2
-24.25,-0.15,fixed point,20,4,0,2
-24.5,-0.1,fixed point,14,3,0,3
-24.75,-0.05,unresolved,22,10,0,6
+24.25,-0.15,fixed point,20,4,0,3
+24.5,-0.1,fixed point,14,4,0,2
+24.75,-0.05,unresolved,22,5,0,7
 25.0,0.0,chaotic,22,0,0,1
-25.25,0.05,unresolved,22,0,0,2
-25.5,0.1,diverged,22,6,0,0
-25.75,0.15,diverged,22,15,0,0
+25.25,0.05,period-1,22,0,4,1
+25.5,0.1,diverged,22,9,0,0
+25.75,0.15,diverged,22,22,0,0
 26.0,0.2,diverged,22,22,0,0
 26.25,0.25,diverged,22,22,0,0
 26.5,0.3,diverged,22,22,0,0
-26.75,0.35,saturated,22,19,3,0
+26.75,0.35,saturated,22,20,2,0
 27.0,0.4,diverged,22,22,0,0
 27.25,0.45,diverged,22,22,0,0
 27.5,0.5,diverged,22,22,0,0
@@ -63,12 +63,12 @@ rho,s,label,n_starts,n_diverged,n_saturated,n_attractors
 28.25,0.65,diverged,22,22,0,0
 28.5,0.7,diverged,22,22,0,0
 28.75,0.75,diverged,22,22,0,0
-29.0,0.8,diverged,22,22,0,0
+29.0,0.8,saturated,22,21,1,0
 29.25,0.85,diverged,22,22,0,0
 29.5,0.9,diverged,22,22,0,0
 29.75,0.95,diverged,22,22,0,0
 30.0,1.0,chaotic,22,2,0,1
-30.25,1.05,diverged,22,22,0,0
+30.25,1.05,saturated,22,17,5,0
 30.5,1.1,diverged,22,22,0,0
 30.75,1.15,diverged,22,22,0,0
 31.0,1.2,diverged,22,22,0,0

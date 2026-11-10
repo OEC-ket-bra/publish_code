@@ -9,8 +9,8 @@
   ],
   "chaos_onset": null,
   "upper_limit": 30.25,
-  "end_of_chaos": 24.75,
-  "chaos_free_below": 24.5,
+  "end_of_chaos": 25.0,
+  "chaos_free_below": 24.75,
   "category": "chaos",
   "interior_points": 19,
   "interior_failures": 19,
@@ -217,7 +217,7 @@
     ],
     [
       25.25,
-      "unresolved"
+      "period-1"
     ],
     [
       25.5,
@@ -277,7 +277,7 @@
     ],
     [
       29.0,
-      "diverged"
+      "saturated"
     ],
     [
       29.25,
@@ -297,7 +297,7 @@
     ],
     [
       30.25,
-      "diverged"
+      "saturated"
     ],
     [
       30.5,
@@ -395,10 +395,10 @@
   "route_class": "E: chaos lost between the samples",
   "flags": {
     "chaos_down": false,
-    "end_of_chaos": 24.75,
-    "chaos_free_below": 24.5,
-    "below": "fixed point",
-    "band": 2.25,
+    "end_of_chaos": 25.0,
+    "chaos_free_below": 24.75,
+    "below": "unresolved",
+    "band": 0.0,
     "hp": 24.658,
     "hm": 24.705,
     "upper_limit": 30.25,
@@ -407,7 +407,7 @@
       36.0
     ]
   },
-  "route": "period-4 36-35.75 -> period-2 35.5 -> diverged 35.25 -> period-2 35-33.75 -> diverged 33.5 -> period-2 33.25-33 -> diverged 32.75-31.75 -> saturated 31.5 -> diverged 31.25-30.25 -> chaotic 30 -> diverged 29.75-27 -> saturated 26.75 -> diverged 26.5-25.5 -> unresolved 25.25 -> chaotic 25 -> unresolved 24.75 -> fixed point 24.5-22.5 -> chaotic 22.25 -> fixed point 22-21.25 -> diverged 21-20.25 -> period-4 20 -> chaotic 19.75 -> period-1 19.5-18.5 -> diverged 18.25-13",
+  "route": "period-4 36-35.75 -> period-2 35.5 -> diverged 35.25 -> period-2 35-33.75 -> diverged 33.5 -> period-2 33.25-33 -> diverged 32.75-31.75 -> saturated 31.5 -> diverged 31.25-30.5 -> saturated 30.25 -> chaotic 30 -> diverged 29.75-29.25 -> saturated 29 -> diverged 28.75-27 -> saturated 26.75 -> diverged 26.5-25.5 -> period-1 25.25 -> chaotic 25 -> unresolved 24.75 -> fixed point 24.5-22.5 -> chaotic 22.25 -> fixed point 22-21.25 -> diverged 21-20.25 -> period-4 20 -> chaotic 19.75 -> period-1 19.5-18.5 -> diverged 18.25-13",
   "pair": [
     25.0,
     30.0
@@ -425,5 +425,5 @@
     ]
   ],
   "invariant_residual": 0.239670565174246,
-  "seconds": 351.1
+  "seconds": 340.3
 }
