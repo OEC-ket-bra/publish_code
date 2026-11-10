@@ -190,13 +190,10 @@ def measure_mixture_point(tri, a, c, windows=R.WINDOWS):
 class BatchRossler(System):
     """Rossler with one (a, c) per row of the state stack (b common): a batch of points integrates as one long vector."""
 
+    name = "BatchRossler"
+
     def __init__(self, a, c, b=R.B):
-        object.__setattr__(self, "a", np.asarray(a, float))
-        object.__setattr__(self, "c", np.asarray(c, float))
-        object.__setattr__(self, "b", float(b))
-        object.__setattr__(self, "name", "BatchRossler")
-        object.__setattr__(self, "params", {"b": float(b), "n": int(self.a.size)})
-        object.__setattr__(self, "canonical_ic", (1.0, 1.0, 1.0))
+        self.a, self.c, self.b = np.asarray(a, float), np.asarray(c, float), float(b)
 
     def rhs(self, u):
         x, y, z = u[..., 0], u[..., 1], u[..., 2]

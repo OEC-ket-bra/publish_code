@@ -139,12 +139,3 @@ class ReferenceMap:
                 }
             )
         return found
-
-    def describe(self) -> dict:
-        return {
-            "systems": [s.describe() for s in self.systems],
-            "weights": list(self.weights),
-            "dt": self.dt,
-            "substeps": self.substeps,
-            "reach": self.reach,
-        }
