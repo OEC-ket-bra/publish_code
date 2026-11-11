@@ -111,7 +111,9 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 def _job_sections_loop(spec):
     cfg, a, c, end = spec
     _init(cfg)
-    sequence = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, _T["setup"].b, float(cfg["section_offset"]))
+    sequence = RP.loop_sections(
+        _T["tri"].loop(a, c), end, a, c, _T["setup"].b, float(cfg["section_offset"]), cfg.get("section", "plane")
+    )
     if sequence is None:
         return {"a": a, "c": c, "kind": "diverged"}, None
     return {"a": a, "c": c, **RP.section_row(sequence)}, sequence.astype(np.float32)
@@ -119,7 +121,8 @@ def _job_sections_loop(spec):
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     """The long sections of every chaotic or unresolved point of a plane run ``of``, and the extrema counts of their first-return
-    maps (-y at the crossings of the plane x = x_P2 + ``section_offset`` with dx/dt > 0; Barrio's section is offset 0): spiral /
+    maps (``section``: 'plane', -y at the crossings of the plane x = x_P2 + ``section_offset`` with dx/dt > 0, Barrio's section
+    being offset 0; or 'minima_of_y', -y at the local minima of y): spiral /
     screw / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the model
     (``model``: the target, or the mixture of the run's configs) is this run's. The target is integrated from the end state as one
     batch (2000 crossings per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state
@@ -152,7 +155,12 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
         st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
         for lo in range(0, len(sel), 500):  # batches of 500 points
             sequences, dead = RP.truth_sections(
-                _T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500], float(cfg["section_offset"])
+                _T["setup"],
+                a[lo : lo + 500],
+                c[lo : lo + 500],
+                st[lo : lo + 500],
+                float(cfg["section_offset"]),
+                cfg.get("section", "plane"),
             )
             for i, sequence in enumerate(sequences):
                 k = lo + i
@@ -174,7 +182,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     out.write_csv("sections.csv", res)
     np.savez_compressed(out.raw / "sections.npz", **raws)
     print(
-        f"kinds (section x = x_P2 + {float(cfg['section_offset']):g}): "
+        f"kinds (section {RP.section_name(cfg.get('section', 'plane'), float(cfg['section_offset']))}): "
         + ", ".join(f"{k} {v}" for k, v in Counter(r.get("kind") for r in res).most_common())
         + f"; done in {time.time() - t0:.0f} s",
         flush=True,

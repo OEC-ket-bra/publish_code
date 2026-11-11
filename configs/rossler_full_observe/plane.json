@@ -3,6 +3,7 @@
   "description": "the Rossler (a, c) plane, read by measure_point at every point of the grid",
   "triangle": [[0.12, 2.0], [0.35, 2.0], [0.12, 7.0]],
   "grid": {"a": [0.02, 0.4, 0.01], "c": [0.1, 10.0, 0.1]},
+  "section": "minima_of_y",
   "section_offset": 0.5,
   "runs": {
     "plane_truth": {"model": "truth", "description": "the target at every point of the grid, read from states of its record"},

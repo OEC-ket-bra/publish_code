@@ -243,6 +243,30 @@ def crossings_minus_y(series, xp):
     return -y
 
 
+def minima_minus_y(series):
+    """-y at the local minima of y (the samples 1 .. n - 2 with y below both neighbours), refined by the parabola through the
+    three samples. A minimum of y lies on the plane dy/dt = x + a y = 0, which holds both equilibria, and is crossed there with
+    d^2y/dt^2 = -y - z > 0: the condition of Barrio's crossing (dx/dt > 0), on the plane through P2 that also holds P1."""
+    w = -series[:, 1]
+    j = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1
+    return w[j] - 0.125 * (w[j + 1] - w[j - 1]) ** 2 / (w[j - 1] - 2.0 * w[j] + w[j + 1])
+
+
+def section_name(section, offset):
+    """How a section is called in the logs."""
+    return f"x = x_P2 + {offset:g}" if section == "plane" else "minima of y"
+
+
+def section_points(series, a, c, b, section, offset):
+    """The section sequence of an orbit (rows: x, y, z) at (a, c): ``section`` 'plane' -- -y at the crossings of x = x_P2 +
+    ``offset`` with dx/dt > 0 -- or 'minima_of_y' -- -y at the local minima of y (``offset`` unused)."""
+    if section == "plane":
+        return crossings_minus_y(series, x_p2(a, c, b) + offset)
+    if section == "minima_of_y":
+        return minima_minus_y(series)
+    raise ValueError(f"unknown section {section!r}")
+
+
 def return_map_extrema(s):
     """The extrema of the first-return map s_n -> s_{n+1} of a section sequence, read off its bin medians.
 
@@ -331,17 +355,22 @@ def kind_of(count, gap, thickness):
     return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
 
 
-def truth_sections(setup: R.Setup, a, c, starts, offset, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000):
-    """The section sequence (-y at the crossings of x = x_P2 + ``offset`` with dx/dt > 0) of the target at a batch of points
-    (a_i, c_i) from ``starts`` (k x 3), integrated as one batch until every surviving point has ``target`` crossings (``t_max`` at
-    most) after ``t_discard`` time units. The orbit is read in chunks of ``chunk`` steps, each opened by the last state of the one
-    before, so that no crossing is lost between two chunks. Returns the sequences and which points escaped."""
+def truth_sections(
+    setup: R.Setup, a, c, starts, offset, section="plane", target=2000, t_max=15000.0, t_discard=500.0, chunk=4000
+):
+    """The section sequence (:func:`section_points`: ``section`` 'plane', -y at the crossings of x = x_P2 + ``offset`` with
+    dx/dt > 0, or 'minima_of_y') of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as one batch
+    until every surviving point has ``target`` section points (``t_max`` at most) after ``t_discard`` time units. The orbit is
+    read in chunks of ``chunk`` steps, each opened by the last state of the one before (and, for the minima, preceded by the state
+    before it), so that no section point is lost or repeated between two chunks. Returns the sequences and which points
+    escaped."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
     system = BatchRossler(a, c, setup.b)
     states = np.array(starts, float).reshape(-1, 3)
     k = states.shape[0]
     xp = [x_p2(ai, ci, setup.b) + offset for ai, ci in zip(a, c)]
+    previous = None  # the state before the one that opens the chunk (for the minima)
     sequences = [[] for _ in range(k)]
     dead = np.zeros(k, bool)
 
@@ -365,22 +394,31 @@ def truth_sections(setup: R.Setup, a, c, starts, offset, target=2000, t_max=1500
             buf[j] = states
         for i in range(k):
             if not dead[i]:
-                sequences[i].append(crossings_minus_y(buf[:, i, :], xp[i]))
+                if section == "plane":
+                    sequences[i].append(crossings_minus_y(buf[:, i, :], xp[i]))
+                elif (
+                    section == "minima_of_y"
+                ):  # the minima at the samples 0 .. chunk - 1 (the last opens the next chunk)
+                    window = buf[:, i, :] if previous is None else np.vstack([previous[i][None, :], buf[:, i, :]])
+                    sequences[i].append(minima_minus_y(window))
+                else:
+                    raise ValueError(f"unknown section {section!r}")
+        previous = buf[chunk - 1].copy()
         t += chunk * setup.dt
         if min((sum(len(v) for v in sequences[i]) for i in range(k) if not dead[i]), default=target) >= target:
             break
     return [np.concatenate(v) if v else np.zeros(0) for v in sequences], dead
 
 
-def loop_sections(loop, start, a, c, b, offset, steps=250000, discard=10000):
-    """The section sequence (the same plane, x = x_P2 + ``offset`` with the target's P2) of a loop's orbit from ``start`` (a
+def loop_sections(loop, start, a, c, b, offset, section="plane", steps=250000, discard=10000):
+    """The section sequence (:func:`section_points`; the plane is placed by the target's P2) of a loop's orbit from ``start`` (a
     reservoir state): ``steps`` steps, the first ``discard`` dropped. None if the orbit diverges."""
     with np.errstate(all="ignore"):
         res = loop.rollout(1.0, np.asarray(start, float)[None, :], steps)
     obs = res["observations"][:, 0, :]
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
         return None
-    return crossings_minus_y(obs[discard:], x_p2(a, c, b) + offset)
+    return section_points(obs[discard:], a, c, b, section, offset)
 
 
 def section_row(sequence):
