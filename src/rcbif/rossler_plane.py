@@ -8,7 +8,9 @@ census of the two equilibria, and the long sections and extrema counts of the fi
   :func:`measure_mixture_point` reads it at (a, c) by the same procedure from states evenly spread over the vertices' training states;
 * :func:`fixed_point_summary`: the census entry standing for P1 (outer) or P2 (inner): its stability and its multipliers (the Hopf
   curves of the plane are where the complex pair crosses the unit circle);
-* the sections (Barrio et al. 2009): -y at the crossings of x = x_P2 with dx/dt > 0, and the extrema of the binned first-return map
+* the sections: -y at the crossings of the plane x = x_P2 + offset with dx/dt > 0 (offset 0 is the section of Barrio et al. 2009;
+  the orbit coming back from its excursion in z grazes that plane, which makes the first-return map jump, so the plane is taken
+  a little to the right: ``section_offset`` of plane.json), and the extrema of the binned first-return map
   that stand out of its thickness -- 1 = spiral, 2 = screw, >= 3 = funnel; a gappy map = banded, a map that is no curve = scattered
   (:func:`return_map_extrema`, :func:`kind_of`).
 """
@@ -224,13 +226,14 @@ class BatchRossler(System):
 
 
 def x_p2(a, c, b):
-    """The x of the target's inner equilibrium P2 at (a, c), where Barrio's section is taken (nan before the fold c^2 = 4ab)."""
+    """The x of the target's inner equilibrium P2 at (a, c), from which the section's plane is placed (nan before the fold
+    c^2 = 4ab)."""
     eq = Rossler(a=a, b=b, c=c).equilibria()
     return float(eq["inner"][0]) if "inner" in eq else np.nan
 
 
 def crossings_minus_y(series, xp):
-    """-y at the crossings of x = xp with dx/dt > 0 (x from <= xp to > xp between samples), linearly interpolated (Barrio's section)."""
+    """-y at the crossings of the plane x = xp with dx/dt > 0 (x from <= xp to > xp between samples), linearly interpolated."""
     d = series[:, 0] - xp
     idx = np.flatnonzero((d[:-1] <= 0) & (d[1:] > 0))
     if idx.size == 0:
@@ -253,9 +256,10 @@ def return_map_extrema(s):
     turning point and an end) is below its threshold: the largest of ``ETA`` x the range and the thickness of the two bins they
     lie in. What remains are the extrema that stand out of the map's thickness where they lie.
 
-    Returns ``count`` (None for a sequence too short or not finite), ``gap`` (the fraction of empty bins between the first and
-    the last non-empty one), ``thickness`` (the 90th percentile of the bins' thickness, as a fraction of the range), and for
-    the figures ``centres``, ``medians``, ``mask`` (the non-empty bins) and ``extrema`` (the bins of the counted extrema).
+    Returns ``count`` (None for a sequence too short, not finite, or with no bin of ``MIN_COUNT`` points), ``gap`` (the fraction
+    of empty bins between the first and the last non-empty one), ``thickness`` (the 90th percentile of the bins' thickness, as a
+    fraction of the range), and for the figures ``centres``, ``medians``, ``mask`` (the non-empty bins) and ``extrema`` (the bins
+    of the counted extrema).
     """
     s = np.asarray(s, float)
     nothing = {
@@ -283,6 +287,8 @@ def return_map_extrema(s):
         thickness[j] = np.percentile(about, 95) - np.percentile(about, 5)
     mask = np.isfinite(medians)
     bins = np.flatnonzero(mask)
+    if bins.size == 0:
+        return {"count": None, **nothing, "extrema": []}
     values = medians[bins]
 
     def turning(kept):
@@ -325,17 +331,17 @@ def kind_of(count, gap, thickness):
     return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
 
 
-def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000):
-    """Barrio's section sequence of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as one batch until
-    every surviving point has ``target`` crossings (``t_max`` at most) after ``t_discard`` time units. The orbit is read in chunks of
-    ``chunk`` steps, each opened by the last state of the one before, so that no crossing is lost between two chunks. Returns the
-    sequences and which points escaped."""
+def truth_sections(setup: R.Setup, a, c, starts, offset, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000):
+    """The section sequence (-y at the crossings of x = x_P2 + ``offset`` with dx/dt > 0) of the target at a batch of points
+    (a_i, c_i) from ``starts`` (k x 3), integrated as one batch until every surviving point has ``target`` crossings (``t_max`` at
+    most) after ``t_discard`` time units. The orbit is read in chunks of ``chunk`` steps, each opened by the last state of the one
+    before, so that no crossing is lost between two chunks. Returns the sequences and which points escaped."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
     system = BatchRossler(a, c, setup.b)
     states = np.array(starts, float).reshape(-1, 3)
     k = states.shape[0]
-    xp = [x_p2(ai, ci, setup.b) for ai, ci in zip(a, c)]
+    xp = [x_p2(ai, ci, setup.b) + offset for ai, ci in zip(a, c)]
     sequences = [[] for _ in range(k)]
     dead = np.zeros(k, bool)
 
@@ -366,15 +372,15 @@ def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_d
     return [np.concatenate(v) if v else np.zeros(0) for v in sequences], dead
 
 
-def loop_sections(loop, start, a, c, b, steps=250000, discard=10000):
-    """Barrio's section sequence of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the first ``discard`` dropped.
-    None if the orbit diverges."""
+def loop_sections(loop, start, a, c, b, offset, steps=250000, discard=10000):
+    """The section sequence (the same plane, x = x_P2 + ``offset`` with the target's P2) of a loop's orbit from ``start`` (a
+    reservoir state): ``steps`` steps, the first ``discard`` dropped. None if the orbit diverges."""
     with np.errstate(all="ignore"):
         res = loop.rollout(1.0, np.asarray(start, float)[None, :], steps)
     obs = res["observations"][:, 0, :]
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
         return None
-    return crossings_minus_y(obs[discard:], x_p2(a, c, b))
+    return crossings_minus_y(obs[discard:], x_p2(a, c, b) + offset)
 
 
 def section_row(sequence):
