@@ -1,10 +1,9 @@
 """The first-return maps of Fig. 2 at three points -- a spiral, a screw and a funnel attractor -- for the target (top) and the RC (bottom),
 from the committed section metrics (``rossler_sections`` runs of the target and of the mixture) and the sequences in raw/sections.npz:
 Barrio's section -y at x = x_P2 (dx/dt > 0), s_n -> s_{n+1}, with the binned medians and the extrema counted.
-The three points (the author, 2026-11-05): the spiral (0.23, 4) and the screw (0.33, 4) on the line c = 4; the funnel, which the line
-does not have where the target and the RC are both funnel, at the point of the plane where both are funnel nearest that line (the
-largest c): (0.38, 3.0).
-    python scripts/plot_rossler_returnmaps.py [--points "spiral:sections_line_c4:0.23,4 screw:sections_line_c4:0.33,4 funnel:sections_plane:0.38,3"]
+The three points (the author, 2026-11-05), all on the plane's grid: the spiral (0.23, 4) and the screw (0.33, 4) on the line c = 4, and
+(0.38, 3.0).
+    python scripts/plot_rossler_returnmaps.py [--points "spiral:sections_plane:0.23,4 screw:sections_plane:0.33,4 funnel:sections_plane:0.38,3"]
         ->  figures/rossler_full_observe/return_maps.png and .pdf
 """
 
@@ -22,7 +21,7 @@ from plot_style import OUTPUTS, figure_dir, read_csv  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif.rossler_plane import return_map_extrema  # noqa: E402
 
-POINTS = "spiral:sections_line_c4:0.23,4 screw:sections_line_c4:0.33,4 funnel:sections_plane:0.38,3"
+POINTS = "spiral:sections_plane:0.23,4 screw:sections_plane:0.33,4 funnel:sections_plane:0.38,3"
 
 
 def main() -> int:

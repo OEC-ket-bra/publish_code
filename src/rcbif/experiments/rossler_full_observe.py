@@ -1,8 +1,8 @@
 """Fig. 2 -- the Rossler (a, c) plane, fully observed (configs/rossler_full_observe/): the kinds
 
-* ``rossler_plane``        -- the plane (``grid``) or a segment through it (``path``), read point by point by the one procedure: the
-  target (``model: truth``) or the barycentric mixture of the triangle's three vertex models (``model: mixture``);
-* ``rossler_sections``     -- the long first-return maps (Barrio's section) of the points of a plane or path run and their kind
+* ``rossler_plane``        -- the plane (``grid``), read point by point by the one procedure: the target (``model: truth``) or the
+  barycentric mixture of the triangle's three vertex models (``model: mixture``);
+* ``rossler_sections``     -- the long first-return maps (Barrio's section) of the chaotic points of a plane run and their kind
   (spiral / screw / funnel);
 * ``rossler_curves``       -- the target's analytic bifurcation curves and the Hopf crossings of the census of plane runs;
 * ``rossler_fixed_points`` -- the mixture's own fixed points followed along c by continuation, column by column: its Hopf curve,
@@ -54,7 +54,7 @@ def spectrum_rows(tri):
     ]
 
 
-# ------------------------------------------------------------------------------------------------- the plane and its paths
+# ------------------------------------------------------------------------------------------------------------ the plane
 def _job_plane(spec):
     cfg, a, c = spec
     _init(cfg)
@@ -69,21 +69,13 @@ def _job_plane(spec):
 
 
 def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
-    """The Rossler (a, c) plane (``grid``) or a segment through it (``path``), read point by point by the one procedure: the target
-    (``model: truth``) or the barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv
-    (labels, exponents, the P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv
-    (:func:`spectrum_rows`), and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point;
-    the maxima also as metrics/maxima.csv on a path)."""
-    if "path" in cfg:  # n points from start to end in (a, c), and their parameter t in [0, 1]
-        A, B = np.asarray(cfg["path"]["start"], float), np.asarray(cfg["path"]["end"], float)
-        ts = np.linspace(0.0, 1.0, int(cfg["path"]["n"]))
-        pts = [(round(float(A[0] + s * (B[0] - A[0])), 9), round(float(A[1] + s * (B[1] - A[1])), 9)) for s in ts]
-    else:
-        pts = [(a, c) for a in make_grid(*cfg["grid"]["a"]).tolist() for c in make_grid(*cfg["grid"]["c"]).tolist()]
-        ts = None
+    """The Rossler (a, c) plane (``grid``), read point by point by the one procedure: the target (``model: truth``) or the
+    barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv (labels, exponents, the
+    P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (:func:`spectrum_rows`),
+    and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point)."""
+    pts = [(a, c) for a in make_grid(*cfg["grid"]["a"]).tolist() for c in make_grid(*cfg["grid"]["c"]).tolist()]
     if smoke:
         pts = pts[:: max(1, len(pts) // 12)][:12]
-        ts = None if ts is None else ts[:: max(1, len(ts) // 12)][:12]
     extra = {"n_points": len(pts), "workers": workers, "smoke": smoke}
     _init(cfg)
     mixture = cfg["model"] == "mixture"
@@ -94,21 +86,10 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
         out.write_csv("spectrum.csv", spectrum_rows(_T["tri"]))
     print(f"Rossler plane ({cfg['model']}): {len(pts)} points, {workers} workers", flush=True)
     t0 = time.time()
-    rows, ends, secs, maxima = [], {}, {}, []
+    rows, ends, secs = [], {}, {}
     with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
         for k, (row, end, sec) in enumerate(ex.map(_job_plane, [(cfg, a, c) for a, c in pts], chunksize=2)):
             row["index"] = k
-            if ts is not None:
-                row["t"] = float(ts[k])
-                maxima.append(
-                    {
-                        "t": float(ts[k]),
-                        "a": row["a"],
-                        "c": row["c"],
-                        "label": row["label"],
-                        "values": np.asarray(sec, float),
-                    }
-                )
             rows.append(row)
             if end is not None:
                 ends[f"end_{k:05d}"] = end
@@ -117,8 +98,6 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
                 print(f"  {k + 1}/{len(pts)} [{time.time() - t0:.0f} s]", flush=True)
     out.write_csv("plane.csv", rows)
     np.savez_compressed(out.raw / "attractors.npz", ac=np.array(pts), **ends, **secs)
-    if maxima:
-        out.write_csv("maxima.csv", maxima)
     print(
         "labels: "
         + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common())
@@ -129,38 +108,27 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 
 # --------------------------------------------------------------------------------------------------------- the sections
 def _job_sections_loop(spec):
-    cfg, a, c, end, tail = spec
+    cfg, a, c, end = spec
     _init(cfg)
-    sequence, tl = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, _T["setup"].b, tail=tail)
+    sequence = RP.loop_sections(_T["tri"].loop(a, c), end, a, c, _T["setup"].b)
     if sequence is None:
-        return {"a": a, "c": c, "kind": "diverged"}, None, None
-    return (
-        {"a": a, "c": c, **RP.section_row(sequence)},
-        sequence.astype(np.float32),
-        (None if tl is None else tl.astype(np.float32)),
-    )
+        return {"a": a, "c": c, "kind": "diverged"}, None
+    return {"a": a, "c": c, **RP.section_row(sequence)}, sequence.astype(np.float32)
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
-    """The long sections of every chaotic or unresolved point of a plane (or path) run ``of`` (``points: all``: of every point with
-    an end state), and the extrema counts of their first-return maps (Barrio's section -y at x = x_P2, dx/dt > 0): spiral / screw
-    / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``:
-    the target, or the mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000
-    crossings per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first
-    10000 dropped). The sequences go to raw/sections.npz (y_<index>), with ``tail`` (steps) the orbit's last states too
-    (tail_<index>; the animated line)."""
+    """The long sections of every chaotic or unresolved point of a plane run ``of``, and the extrema counts of their first-return
+    maps (Barrio's section -y at x = x_P2, dx/dt > 0): spiral / screw / funnel, or banded / scattered. The points and the rank-1
+    attractors' end states are read from ``of``; the model (``model``: the target, or the mixture of the run's configs) is this
+    run's. The target is integrated from the end state as one batch (2000 crossings per point, at most 15000 tu, 500 tu
+    discarded); the mixture's loop runs 250000 steps from its end state (the first 10000 dropped). The sequences go to
+    raw/sections.npz (y_<index>)."""
     src = OUTPUTS / cfg["of"]
     rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
     model = cfg["model"]
     _init(cfg)
-    tail = int(cfg.get("tail", 0))
-    every = cfg.get("points", "chaotic") == "all"
-    sel = [
-        r
-        for r in rows
-        if (every or r["label"] in ("chaotic", "unresolved")) and f"end_{int(r['index']):05d}" in z.files
-    ]
+    sel = [r for r in rows if r["label"] in ("chaotic", "unresolved") and f"end_{int(r['index']):05d}" in z.files]
     if smoke:
         sel = sel[:6]
     out.snapshot(
@@ -169,17 +137,12 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
             "of": cfg["of"],
             "model": model,
             "n_points": len(sel),
-            "points": "all" if every else "chaotic / unresolved",
-            "tail": tail,
             "eta": RP.ETA,
             "workers": workers,
             "smoke": smoke,
         },
     )
-    print(
-        f"sections of {cfg['of']} ({model}): {len(sel)} {'points' if every else 'chaotic / unresolved points'}",
-        flush=True,
-    )
+    print(f"sections of {cfg['of']} ({model}): {len(sel)} chaotic / unresolved points", flush=True)
     t0 = time.time()
     res, raws = [], {}
     if model == "truth":
@@ -187,28 +150,22 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
         c = np.array([float(r["c"]) for r in sel])
         st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
         for lo in range(0, len(sel), 500):  # batches of 500 points
-            sequences, dead, tails = RP.truth_sections(
-                _T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500], tail=tail
-            )
+            sequences, dead = RP.truth_sections(_T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500])
             for i, sequence in enumerate(sequences):
                 k = lo + i
                 r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
                 r.update({"kind": "escaped"} if dead[i] else RP.section_row(sequence))
                 res.append(r)
                 raws[f"y_{int(sel[k]['index']):05d}"] = sequence.astype(np.float32)
-                if tails is not None and not dead[i]:
-                    raws[f"tail_{int(sel[k]['index']):05d}"] = tails[i].astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
     else:
         with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
-            jobs = [(cfg, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"], tail) for r in sel]
-            for k, (row, sequence, tl) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
+            jobs = [(cfg, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"]) for r in sel]
+            for k, (row, sequence) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
                 row["index"] = int(sel[k]["index"])
                 res.append(row)
                 if sequence is not None:
                     raws[f"y_{row['index']:05d}"] = sequence
-                if tl is not None:
-                    raws[f"tail_{row['index']:05d}"] = tl
                 if (k + 1) % 200 == 0 or k + 1 == len(sel):
                     print(f"  {k + 1}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
     out.write_csv("sections.csv", res)

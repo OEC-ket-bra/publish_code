@@ -325,11 +325,11 @@ def kind_of(count, gap, thickness):
     return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
 
 
-def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000, tail=0):
+def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000):
     """Barrio's section sequence of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as one batch until
     every surviving point has ``target`` crossings (``t_max`` at most) after ``t_discard`` time units. The orbit is read in chunks of
     ``chunk`` steps, each opened by the last state of the one before, so that no crossing is lost between two chunks. Returns the
-    sequences, which points escaped, and with ``tail`` > 0 the last ``tail`` states of every point (at most ``chunk``; else None)."""
+    sequences and which points escaped."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
     system = BatchRossler(a, c, setup.b)
@@ -363,20 +363,18 @@ def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_d
         t += chunk * setup.dt
         if min((sum(len(v) for v in sequences[i]) for i in range(k) if not dead[i]), default=target) >= target:
             break
-    tails = [buf[-int(tail) :, i, :].copy() for i in range(k)] if tail > 0 else None
-    return [np.concatenate(v) if v else np.zeros(0) for v in sequences], dead, tails
+    return [np.concatenate(v) if v else np.zeros(0) for v in sequences], dead
 
 
-def loop_sections(loop, start, a, c, b, steps=250000, discard=10000, tail=0):
-    """Barrio's section sequence of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the first ``discard`` dropped;
-    with ``tail`` > 0 also the last ``tail`` observations (the orbit's tail), else None. (None, None) if the orbit diverges."""
+def loop_sections(loop, start, a, c, b, steps=250000, discard=10000):
+    """Barrio's section sequence of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the first ``discard`` dropped.
+    None if the orbit diverges."""
     with np.errstate(all="ignore"):
         res = loop.rollout(1.0, np.asarray(start, float)[None, :], steps)
     obs = res["observations"][:, 0, :]
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
-        return None, None
-    o = obs[discard:]
-    return crossings_minus_y(o, x_p2(a, c, b)), (o[-int(tail) :].copy() if tail > 0 else None)
+        return None
+    return crossings_minus_y(obs[discard:], x_p2(a, c, b))
 
 
 def section_row(sequence):
