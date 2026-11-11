@@ -7,7 +7,7 @@ A reservoir computer is trained on a few time series of a parametrised dynamical
 | figure | system | observed | models swept |
 | --- | --- | --- | --- |
 | Fig. 1 | Lorenz (sigma = 10, beta = 8/3), rho | x, y, z | the records at rho = 10 and 20 mixed along rho (line); the rho = 20 model at feedback gain eps; both over 20 reservoir seeds; the control with a random input layer, the same runs |
-| Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle TA = (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (plane); the control with a random input layer |
+| Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle TA = (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (plane); the control with a random input layer (its readout has a ridge of 1e-14: without one the control's single models leave two of the three training orbits in closed loop; the anchored reservoir has none) |
 | Fig. 3 | Lorenz, rho | x only | the models at rho = 25 and 30 mixed along rho (line), and the same pair over 50 reservoir seeds |
 
 ## Quick start
