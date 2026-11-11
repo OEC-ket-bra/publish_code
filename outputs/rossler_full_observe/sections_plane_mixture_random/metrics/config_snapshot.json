@@ -41,7 +41,7 @@
     },
     "rc_file": "rc_random.json",
     "rc": {
-      "description": "the control: the reservoir of rc.json with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed), trained the same way",
+      "description": "the control: the reservoir of rc.json (the same A and bias) with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed), trained on the same records; its readout has a ridge (1e-14: W_out minimises |S W^T - T|^2 + ridge |W|^2), because without one its single models at (0.35, 2) and (0.12, 7) leave their own training orbits in closed loop; the anchored reservoir of rc.json is fitted without a ridge",
       "reservoir": {
         "seed": 1,
         "n": 300,
@@ -64,7 +64,7 @@
         "check": 6000
       },
       "readout": {
-        "ridge": 0.0,
+        "ridge": 1e-14,
         "rcond": null
       }
     },
@@ -104,10 +104,10 @@
     }
   },
   "config_file": "configs/rossler_full_observe/plane.json",
-  "git_commit": "400401b7a83e0a47430bdf090b51a4a420a642ec",
+  "git_commit": "9ad5c963f06332b2e8e19a9ac5e97f7a2d8db042",
   "git_trees": {
-    "src": "eb26ef9849c6594cd633d165d32b9b1a03104a5c",
-    "configs": "363c53bab7bbd9bca287a0f1b19d1413d906d3a9",
+    "src": "f575c9fbdc9f3f861d560b09c65e27c94260a2bd",
+    "configs": "0e08ab5769b588840107551e6e24fe73fe8ba250",
     "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
   },
   "environment": {
@@ -134,9 +134,7 @@
   },
   "of": "rossler_full_observe/plane_mixture_random",
   "model": "mixture",
-  "n_points": 22,
-  "points": "chaotic / unresolved",
-  "tail": 0,
+  "n_points": 1011,
   "eta": 0.01,
   "workers": 16,
   "smoke": false
