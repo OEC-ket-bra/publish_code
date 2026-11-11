@@ -1,6 +1,7 @@
 """The first-return maps of Fig. 2 at three points -- a spiral, a screw and a funnel attractor -- for the target (top) and the RC (bottom),
 from the committed section metrics (``rossler_sections`` runs of the target and of the mixture) and the sequences in raw/sections.npz:
-Barrio's section -y at x = x_P2 (dx/dt > 0), s_n -> s_{n+1}, with the binned medians and the extrema counted.
+Barrio's section -y at x = x_P2 (dx/dt > 0), s_n -> s_{n+1}, with the binned medians and the extrema counted. Every panel is
+square, with the same range and ticks on both axes.
 The three points (the author, 2026-11-05), all on the plane's grid: the spiral (0.23, 4) and the screw (0.33, 4) on the line c = 4, and
 (0.38, 3.0).
     python scripts/plot_rossler_returnmaps.py [--points "spiral:sections_plane:0.23,4 screw:sections_plane:0.33,4 funnel:sections_plane:0.38,3"]
@@ -41,6 +42,7 @@ def main() -> int:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
 
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7})
     fig, axes = plt.subplots(2, len(pts), figsize=(2.4 * len(pts), 4.8))
@@ -67,8 +69,14 @@ def main() -> int:
                 f"{who}: {r.get('kind')} ({res['count']} extrema)\n(a, c) = ({r['a']:.3f}, {r['c']:.2f})",
                 fontsize=7.5,
             )
-            ax.set_xlabel("$s_n$")
-            ax.set_ylabel("$s_{n+1}$")
+            # a square panel: the same range and the same ticks on both axes
+            pad = 0.03 * (hi - lo)
+            ticks = [t for t in MaxNLocator(nbins=5).tick_values(lo, hi) if lo - pad <= t <= hi + pad]
+            ax.set_xlim(lo - pad, hi + pad), ax.set_ylim(lo - pad, hi + pad)
+            ax.set_xticks(ticks), ax.set_yticks(ticks)
+            ax.set_aspect("equal")
+            ax.set_xlabel("$s_n = -y_n$")
+            ax.set_ylabel("$s_{n+1} = -y_{n+1}$")
             if r.get("kind") != kind:
                 print(f"note: {who} at ({a:g}, {c:g}) is {r.get('kind')}, not {kind}")
     fig.tight_layout()
