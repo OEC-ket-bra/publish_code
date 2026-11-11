@@ -30,6 +30,7 @@
         0.1
       ]
     },
+    "section_offset": 0.5,
     "of": "rossler_full_observe/plane_mixture_random",
     "model": "mixture",
     "data": {
@@ -104,10 +105,10 @@
     }
   },
   "config_file": "configs/rossler_full_observe/plane.json",
-  "git_commit": "9ad5c963f06332b2e8e19a9ac5e97f7a2d8db042",
+  "git_commit": "ebd382ec1641d0cd37c1e8e5849ec4dcb4d227d7",
   "git_trees": {
-    "src": "f575c9fbdc9f3f861d560b09c65e27c94260a2bd",
-    "configs": "0e08ab5769b588840107551e6e24fe73fe8ba250",
+    "src": "ba6860041ac82392926edec19da84237fb83bb70",
+    "configs": "bcf20a98ccb4f33ff449c4dfa608458c0a66a2a7",
     "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
   },
   "environment": {
