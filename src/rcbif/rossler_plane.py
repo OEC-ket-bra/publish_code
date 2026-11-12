@@ -430,7 +430,10 @@ def analytic_curves(b, a_range=(0.02, 0.40), c_range=(0.1, 12.0), dc=0.01):
 
 def census_crossings(rows, which):
     """Where the census's complex pair of P1 / P2 crosses the unit circle along a, row by row in c (linear interpolation of |mu| between
-    neighbouring grid points where the entry is found): the model's Hopf curve, as (a, c) points."""
+    two neighbouring points of the grid -- one step of a apart -- where the entry is found): the model's Hopf curve, as (a, c)
+    points."""
+    a_values = sorted({round(float(r["a"]), 6) for r in rows})
+    step = min(a1 - a0 for a0, a1 in zip(a_values[:-1], a_values[1:]))  # the grid's step of a
     by_c = {}
     for r in rows:
         if r.get(f"{which}_found") in (True, "True") and r.get(f"{which}_pair_mod") not in (None, ""):
@@ -439,7 +442,7 @@ def census_crossings(rows, which):
     for c, lst in sorted(by_c.items()):
         lst.sort()
         for (a0, m0), (a1, m1) in zip(lst[:-1], lst[1:]):
-            if (m0 - 1.0) * (m1 - 1.0) < 0 and a1 - a0 < 0.0201:
+            if (m0 - 1.0) * (m1 - 1.0) < 0 and a1 - a0 < 1.5 * step:
                 pts.append([a0 + (1.0 - m0) * (a1 - a0) / (m1 - m0), c])
     return pts
 
