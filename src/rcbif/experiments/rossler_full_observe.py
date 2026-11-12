@@ -35,28 +35,6 @@ def _init(cfg):
         _T["tri"] = RP.Triangle(setup, build_reservoir(cfg["rc"]["reservoir"], n_inputs=3), cfg["triangle"])
 
 
-def spectrum_rows(tri):
-    """The reservoir's eigenvalues, flagged where the closed loop moves them (the root locus figure). For the random input layer,
-    which moves every eigenvalue, the closed loop's eigenvalues at each vertex model, flagged outside the disc of A_0."""
-    res = tri.res
-    if res.hp["input_layer"] == "random":
-        disc = float(np.max(np.abs(res.lam0))) * (1.0 + 1e-6)
-        return [
-            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": k}
-            for k, W in enumerate(tri.W)
-            for v in np.linalg.eigvals(res.A + res.W_in @ W)
-        ]
-    elif res.hp["input_layer"] == "anchoring":
-        a_eigs = np.linalg.eigvals(res.A)
-        r_eigs = np.linalg.eigvals(res.R)
-        return [
-            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
-            for v in a_eigs
-        ]
-    else:
-        raise ValueError(f"input_layer: {res.hp['input_layer']!r}")
-
-
 # ------------------------------------------------------------------------------------------------------------ the plane
 def _job_plane(spec):
     cfg, a, c = spec
@@ -76,7 +54,7 @@ def _job_plane(spec):
 def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     """The Rossler (a, c) plane (``grid``), read point by point by the one procedure: the target (``model: truth``) or the
     barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv (labels, exponents, the
-    P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (:func:`spectrum_rows`),
+    P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`),
     and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point)."""
     pts = [(a, c) for a in make_grid(*cfg["grid"]["a"]).tolist() for c in make_grid(*cfg["grid"]["c"]).tolist()]
     if smoke:
@@ -88,7 +66,7 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
         extra.update(reservoir=_T["tri"].res.hp, vertices=_T["tri"].vertex_rows, reach=_T["tri"].reach)
     out.snapshot(cfg, extra)
     if mixture:
-        out.write_csv("spectrum.csv", spectrum_rows(_T["tri"]))
+        out.write_csv("spectrum.csv", _T["tri"].res.spectrum_rows(_T["tri"].W))
     print(f"Rossler plane ({cfg['model']}): {len(pts)} points, {workers} workers", flush=True)
     t0 = time.time()
     rows, ends, secs = [], {}, {}

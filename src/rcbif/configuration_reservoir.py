@@ -71,6 +71,26 @@ class Reservoir:
         else:
             raise ValueError(f"input_layer: {self.hp['input_layer']!r}")
 
+    def spectrum_rows(self, W_outs):
+        """The rows of spectrum.csv: the eigenvalues of A, flagged where training moves them (the ones the root locus follows).
+        For the random input layer, which moves every eigenvalue, the eigenvalues of A + W_in W_out for each readout of
+        ``W_outs`` (``model``: its place in the list), flagged outside the disc of A_0."""
+        if self.hp["input_layer"] == "anchoring":
+            r_eigs = np.linalg.eigvals(self.R)
+            return [
+                {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
+                for v in np.linalg.eigvals(self.A)
+            ]
+        elif self.hp["input_layer"] == "random":
+            disc = float(np.max(np.abs(self.lam0))) * (1.0 + 1e-6)
+            return [
+                {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": k}
+                for k, W in enumerate(W_outs)
+                for v in np.linalg.eigvals(self.A + self.W_in @ np.asarray(W, float))
+            ]
+        else:
+            raise ValueError(f"input_layer: {self.hp['input_layer']!r}")
+
     def save(self, fn):
         Path(fn).parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(fn, A=self.A, W_in=self.W_in, b=self.b, Q=self.Q, hp=json.dumps(self.hp))

@@ -68,7 +68,9 @@ def _job_point(rho):
 
 def sweep_one(setup, res, W, rA, rB, truth, grid, detail, truth_step, truth_tu, workers, stop, detail_truth=True):
     """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
-    starts = even_rows(np.vstack([W["states"][rA], W["states"][rB]]), setup.n_starts)  # over both models' training states
+    starts = even_rows(
+        np.vstack([W["states"][rA], W["states"][rB]]), setup.n_starts
+    )  # over both models' training states
     reach = max(W["reach"][rA], W["reach"][rB])
     G = dict(
         setup=setup,
@@ -230,28 +232,6 @@ def write_sweep_tables(out: OutputDir, rows):
         out.write_csv("truth.csv", truth)
 
 
-def spectrum_rows(res, W_outs):
-    """The reservoir's eigenvalues, flagged where the closed loop moves them (the three of the root locus). For the random input
-    layer, which moves every eigenvalue, the closed loop's eigenvalues at each single model (``W_outs``), flagged outside the disc
-    of A_0."""
-    if res.hp["input_layer"] == "anchoring":
-        a_eigs = np.linalg.eigvals(res.A)
-        r_eigs = np.linalg.eigvals(res.R)
-        return [
-            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
-            for v in a_eigs
-        ]
-    elif res.hp["input_layer"] == "random":
-        disc = float(np.max(np.abs(res.lam0))) * (1.0 + 1e-6)
-        return [
-            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": k}
-            for k, W in enumerate(W_outs)
-            for v in np.linalg.eigvals(res.A + res.W_in @ W)
-        ]
-    else:
-        raise ValueError(f"input_layer: {res.hp['input_layer']!r}")
-
-
 def save_orbits(path, rows):
     """raw/sweep.npz: the representative tails of the rank-1 and rank-2 attractors and the target's x at every grid point."""
     np.savez_compressed(
@@ -344,7 +324,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     )
     out.write_json("events.json", ev)
     write_sweep_tables(out, sw)
-    out.write_csv("spectrum.csv", spectrum_rows(res, [W[rA], W[rB]]))
+    out.write_csv("spectrum.csv", res.spectrum_rows([W[rA], W[rB]]))
     save_orbits(out.raw / "sweep.npz", sw)
     for r in sw:
         les = [
@@ -438,7 +418,7 @@ def _job_seed(spec):
         "W_out": {f"{rho:g}": W[rho] for rho in (rA, rB)},
         "M_A": res.M(W[rA])[0].tolist(),
         "M_B": res.M(W[rB])[0].tolist(),
-        "spectrum": spectrum_rows(res, [W[rA], W[rB]]),
+        "spectrum": res.spectrum_rows([W[rA], W[rB]]),
     }
 
 

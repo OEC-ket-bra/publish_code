@@ -98,9 +98,9 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     """Lorenz fully observed along one axis: ``method`` line (the two samples' models mixed along rho), gain (the first sample's
     model at feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv,
     fixed_points.csv, maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the line and
-    the gain spectrum.csv (the reservoir's eigenvalues, flagged where the closed loop moves them; for the random input layer, which
-    moves them all, the closed loop's eigenvalues at each sample's model, flagged outside the disc of A_0 -- root_locus.csv then
-    holds, at every point, the eigenvalues outside that disc, and events.json their fewest and most) and records.csv (the records
+    the gain spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer
+    root_locus.csv holds, at every point, the eigenvalues outside the disc of A_0, and events.json their fewest and most) and
+    records.csv (the records
     of the samples, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
     xs = make_grid(**cfg["grid"])
     if smoke:
@@ -183,32 +183,8 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     out.write_json("events.json", ev)
     np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
-    if random_layer:  # no eigenvalue of A stays put: the closed loop's whole spectrum at each sample's model
-        disc = float(np.max(np.abs(res.lam0))) * (1.0 + 1e-6)
-        out.write_csv(
-            "spectrum.csv",
-            [
-                {
-                    "re": float(v.real),
-                    "im": float(v.imag),
-                    "moved_by_training": bool(abs(v) > disc),
-                    "model": f"{rho:g}",
-                }
-                for rho in cfg["samples"]
-                for v in np.linalg.eigvals(res.A + res.W_in @ _F["models"][float(rho)][0])
-            ],
-        )
-    elif not truth:  # the reservoir's spectrum (flagged where the closed loop moves it)
-        a_eigs = np.linalg.eigvals(res.A)
-        r_eigs = np.linalg.eigvals(res.R)
-        out.write_csv(
-            "spectrum.csv",
-            [
-                {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
-                for v in a_eigs
-            ],
-        )
-    if not truth:  # the records the models were trained on
+    if not truth:  # the reservoir's spectrum and the records the models were trained on
+        out.write_csv("spectrum.csv", res.spectrum_rows([_F["models"][float(rho)][0] for rho in cfg["samples"]]))
         out.write_csv(
             "records.csv",
             [
@@ -251,12 +227,12 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     the ``methods`` (the line and the gain, on grids coarser than Fig. 1's) run by the same code as Fig. 1 (run_lorenz_full) with the
     run's configs, each laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed; the seed's figure:
     scripts/plot_lorenz_full.py --line <group>/<run>/s<kk>/line --gain <group>/<run>/s<kk>/gain). Writes seeds.csv (the events of
-    every seed and method), seeds.json (the same with the label of every grid point and the readouts' solves) and summary.json
+    every seed and method; of the homoclinic explosion, the lowest interval of each branch), seeds.json (the same with the label of every grid point and the readouts' solves) and summary.json
     (each event over the seeds)."""
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:
         seeds = seeds[:2]
-    truth = json.load(open(OUTPUTS / cfg["truth"] / "metrics" / "events.json", encoding="utf-8"))
+    truth = json.loads((OUTPUTS / cfg["truth"] / "metrics" / "events.json").read_text(encoding="utf-8"))
     out.snapshot(cfg, {"seeds": seeds, "workers": workers, "smoke": smoke})
     print(
         f"Fig. 1 over {len(seeds)} seeds: "
@@ -290,7 +266,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
             )
             print(
                 f"== seed {s:2d} {m}: origin stable {ev['origin_stable']}, loses stability {[(d['between'], d['kind'], d.get('pair_asymmetry')) for d in ev['origin_losses']]},"
-                f" homoclinic {ev['homoclinic'][:2]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}",
+                f" homoclinic + {ev['homoclinic_+'][:1]} - {ev['homoclinic_-'][:1]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}",
                 flush=True,
             )
     out.write_json(
@@ -304,6 +280,9 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
 
     def count(ev, lab):
         return sum(1 for _, q in ev["labels"] if q == lab)
+
+    def first(intervals):  # the lowest interval where a branch starts to go over to the other side, or None
+        return intervals[0] if intervals else None
 
     out.write_csv(
         "seeds.csv",
@@ -319,8 +298,8 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
                 "pitchfork": r["events"]["pitchfork"],
                 "pitchfork_asymmetry": r["events"]["pitchfork_asymmetry"],
                 "mirror_pair_from": r["events"]["mirror_pair_from"],
-                "homoclinic": np.asarray(r["events"]["homoclinic"][0] if r["events"]["homoclinic"] else [], float),
-                "n_homoclinic_flips": len(r["events"]["homoclinic"]),
+                "homoclinic_+": np.asarray(first(r["events"]["homoclinic_+"]) or [], float),
+                "homoclinic_-": np.asarray(first(r["events"]["homoclinic_-"]) or [], float),
                 "hopf_C+": np.asarray(r["events"]["hopf_C+"], float),
                 "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
                 "hopf_C+_above": r["hopf_C+_above"],
@@ -346,7 +325,8 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
         ("origin_unstable", lambda r: r["events"]["origin_unstable"]),
         ("pitchfork", lambda r: r["events"]["pitchfork"]),
         ("pitchfork_asymmetry", lambda r: r["events"]["pitchfork_asymmetry"]),
-        ("homoclinic_first_flip", lambda r: r["events"]["homoclinic"][0][1] if r["events"]["homoclinic"] else None),
+        ("homoclinic_+", lambda r: (first(r["events"]["homoclinic_+"]) or [None, None])[1]),
+        ("homoclinic_-", lambda r: (first(r["events"]["homoclinic_-"]) or [None, None])[1]),
         ("hopf_C+_above", lambda r: r["hopf_C+_above"]),
         ("hopf_C-_above", lambda r: r["hopf_C-_above"]),
         ("chaos_from", lambda r: r["events"]["chaos_from"]),
