@@ -26,6 +26,10 @@
     "min_crossings": 24,
     "settled_decay": 0.9,
     "curve_ratio": 10.0,
-    "closed_ratio": 3.0
+    "closed_ratio": 3.0,
+    "same_orbit": 0.05,
+    "same_fixed_point": 0.05,
+    "origin_fraction": 0.02,
+    "mirror_fraction": 0.05
   }
 }

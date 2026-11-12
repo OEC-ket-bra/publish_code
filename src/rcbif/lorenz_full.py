@@ -103,19 +103,19 @@ def train(setup: Setup, res, rho):
     return fit(pairs, setup.ridge, setup.rcond)
 
 
-def namer(reach, origin_fraction=0.02, same=1e-3):
+def namer(reach, th: Thresholds, same=1e-3):
     """The names of the fixed points in Fig. 1: those of :func:`rcbif.classify.fixed_point_class` (the origin, on the z axis, a mirror
     pair, other), except that only the fixed point nearest the origin (and any within ``same`` x reach of it: the same point found
-    twice) is the origin. The pair born at the pitchfork stays within the geometric tolerance of the origin (``origin_fraction`` x
+    twice) is the origin. The pair born at the pitchfork stays within the geometric tolerance of the origin (``th.origin_fraction`` x
     reach) for a while after it and is named by the rest of the rules -- a mirror pair, or 'other' when the model breaks the symmetry."""
 
     def name(readout, others):
         r = np.asarray(readout, float)
         pts = [r] + [np.asarray(o, float) for o in others]
         nearest = min(pts, key=lambda q: float(np.max(np.abs(q))))
-        if float(np.max(np.abs(r))) < origin_fraction * reach and float(np.max(np.abs(r - nearest))) < same * reach:
+        if float(np.max(np.abs(r))) < th.origin_fraction * reach and float(np.max(np.abs(r - nearest))) < same * reach:
             return "origin"
-        return fixed_point_class(r, reach, others, origin_fraction=0.0)
+        return fixed_point_class(r, reach, others, 0.0, th.mirror_fraction)
 
     return name
 
@@ -244,7 +244,7 @@ def measure_gain(setup: Setup, loop, eps):
         seeds,
         keep_tails=1,
         transient_steps=setup.transient_steps,
-        namer=namer(loop.reach),
+        namer=namer(loop.reach, setup.th),
     )
     out["separatrix"] = (
         separatrix_branches(loop, eps, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
@@ -281,7 +281,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
         seeds,
         keep_tails=1,
         transient_steps=setup.transient_steps,
-        namer=namer(loop.reach),
+        namer=namer(loop.reach, setup.th),
     )
     out["separatrix"] = (
         separatrix_branches(loop, 1.0, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
@@ -312,7 +312,7 @@ def measure_truth(setup: Setup, rho):
         [],  # no seeds: the target's fixed points are its equilibria
         keep_tails=1,
         transient_steps=setup.transient_steps,
-        namer=namer(reach),
+        namer=namer(reach, setup.th),
     )
     out["separatrix"] = (
         separatrix_branches(ref, 1.0, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []

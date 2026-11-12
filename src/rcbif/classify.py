@@ -6,7 +6,7 @@ the reference map's, Lorenz and Rossler -- so that two diagrams are always the s
 measurement of two systems.
 
 The section
-    The local maxima of one coordinate (``z`` for Lorenz, ``x`` for Rossler)
+    The local maxima of one coordinate (classifier.json's ``section``: ``z`` in Fig. 1, ``x`` in Figs. 2 and 3)
     are located from the sampled orbit and refined with a cubic spline
     through the series; the spline's state at the refined maximum (the
     maximum itself and the other two coordinates interpolated there) is the
@@ -94,6 +94,16 @@ class Thresholds:
     curve_ratio: float = 10.0  # largest / median edge of the section's minimum spanning tree below this: evenly spaced along a curve, not clusters
     closed_ratio: float = (
         3.0  # the two ends of that tree within this many median edges of each other: the curve is closed
+    )
+    same_orbit: float = (
+        0.05  # two tails nearer than this fraction of the larger amplitude (chamfer distance): one attractor
+    )
+    same_fixed_point: float = (
+        0.05  # two point-like tails whose ends are nearer than this fraction of the reach: one fixed point
+    )
+    origin_fraction: float = 0.02  # a fixed point within this fraction of the reach of 0: the origin (Lorenz's names)
+    mirror_fraction: float = (
+        0.05  # (-x, -y, z) within this fraction of the point's size: on the z axis, or a mirror pair
     )
 
     @staticmethod
@@ -326,7 +336,7 @@ def classify_orbit(tail: np.ndarray, exponents, th: Thresholds, channel: int) ->
 
 
 def fixed_point_class(
-    readout: np.ndarray, reach: float, others: list[np.ndarray], origin_fraction: float = 0.02, mirror_tol: float = 0.05
+    readout: np.ndarray, reach: float, others: list[np.ndarray], origin_fraction: float, mirror_fraction: float
 ) -> str:
     """Name a fixed point by geometry: the origin, on the z axis, a mirror pair (Lorenz C+-: its mirror image
     (-x, -y, z) is another fixed point of ``others``), or other. The z axis is tested before the mirror pair:
@@ -335,10 +345,10 @@ def fixed_point_class(
     if float(np.max(np.abs(r))) < origin_fraction * reach:
         return "origin"
     scale = max(float(np.max(np.abs(r))), 1e-12)
-    if abs(r[0]) < mirror_tol * scale and abs(r[1]) < mirror_tol * scale:
+    if abs(r[0]) < mirror_fraction * scale and abs(r[1]) < mirror_fraction * scale:
         return "z-axis"
     for o in others:
-        if np.max(np.abs(np.asarray(o) - np.array([-r[0], -r[1], r[2]]))) < mirror_tol * scale:
+        if np.max(np.abs(np.asarray(o) - np.array([-r[0], -r[1], r[2]]))) < mirror_fraction * scale:
             return "mirror pair"
     return "other"
 
@@ -351,8 +361,9 @@ def chamfer_distance(a: np.ndarray, b: np.ndarray, n_sub: int = 1000) -> float:
     return float(max(np.median(d.min(axis=1)), np.median(d.min(axis=0))))
 
 
-def dedupe_orbits(tails: list[np.ndarray], reach: float, tol: float = 0.05, point_fraction: float = 1e-3) -> list[int]:
-    """Group orbit tails that lie on the same attractor; returns a group index per tail."""
+def dedupe_orbits(tails: list[np.ndarray], reach: float, th: Thresholds) -> list[int]:
+    """Group orbit tails that lie on the same attractor (``th``: ``point_fraction``, ``same_fixed_point``, ``same_orbit``);
+    returns a group index per tail."""
     reps: list[
         tuple[np.ndarray, float]
     ] = []  # one representative per group (its tail, its amplitude): the group's first tail
@@ -361,12 +372,12 @@ def dedupe_orbits(tails: list[np.ndarray], reach: float, tol: float = 0.05, poin
         amp = float(np.max(np.ptp(t, axis=0))) if t.shape[0] > 1 else 0.0
         hit = None
         for k, (r, ramp) in enumerate(reps):  # compared with each group's representative in turn
-            tiny = point_fraction * reach  # an amplitude below this is a point
+            tiny = th.point_fraction * reach  # an amplitude below this is a point
             if amp < tiny and ramp < tiny:
-                if np.linalg.norm(t[-1] - r[-1]) < 0.05 * reach:  # the same fixed point
+                if np.linalg.norm(t[-1] - r[-1]) < th.same_fixed_point * reach:  # the same fixed point
                     hit = k
                     break
-            elif chamfer_distance(t, r) < tol * max(amp, ramp, tiny):  # the same orbit
+            elif chamfer_distance(t, r) < th.same_orbit * max(amp, ramp, tiny):  # the same orbit
                 hit = k
                 break
         if hit is None:
@@ -379,7 +390,7 @@ def dedupe_orbits(tails: list[np.ndarray], reach: float, tol: float = 0.05, poin
 def complexity(label: str) -> float:
     """Ranking of attractor classes (higher = more complex), used to order coexisting attractors.
 
-    chaotic > torus > period-k > fixed point > unresolved > saturated: a bounded orbit
+    chaotic > torus > period-k > fixed point > unresolved > saturated > diverged: a bounded orbit
     that has not settled yet still outranks the escape to the saturated fixed point.
     """
     if label == "chaotic":

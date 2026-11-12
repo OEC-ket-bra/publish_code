@@ -46,7 +46,6 @@ from rcbif.classify import (
     classify_orbit,
     complexity,
     dedupe_orbits,
-    fixed_point_class,
     is_settled,
     orbit_stats,
     period_of_section,
@@ -95,22 +94,22 @@ def unstable_directions(model, eps, state, w_cl, limit: int = 3) -> list[np.ndar
     return dirs
 
 
-def _name_fixed_points(fps: list[dict], reach: float, namer=None) -> None:
-    """Attach the name and the stability flag to every fixed point of the census. ``namer(readout, others) -> str``
-    names a point (default: by geometry, :func:`rcbif.classify.fixed_point_class`)."""
+def _name_fixed_points(fps: list[dict], namer) -> None:
+    """Attach the name and the stability flag to every fixed point of the census. ``namer(readout, others) -> str`` is the
+    experiment's (by the equilibrium a point stands for, or by geometry)."""
     readouts = [f["readout"] for f in fps]
     for f in fps:
         others = [r for r in readouts if r is not f["readout"]]
-        f["class"] = namer(f["readout"], others) if namer else fixed_point_class(f["readout"], reach, others)
+        f["class"] = namer(f["readout"], others)
         f["stable"] = bool(f["max_modulus"] < 1.0)
 
 
-def _add_to_census(fps: list[dict], found: dict, reach: float, namer=None) -> None:
+def _add_to_census(fps: list[dict], found: dict, namer) -> None:
     """Add a fixed point found on the way (from an orbit's end) to the census unless it is there, and name the census again
     (a name can depend on the other fixed points)."""
     if not any(np.linalg.norm(found["state"] - f["state"]) < analysis.MERGE_TOL for f in fps):
         fps.append(found)
-        _name_fixed_points(fps, reach, namer)
+        _name_fixed_points(fps, namer)
 
 
 def _left(model, tail, final, th: Thresholds, reach: float, centre) -> str | None:
@@ -223,7 +222,7 @@ def group_orbits(orbits: dict, th: Thresholds, reach: float) -> list[list[int]]:
     others.sort(
         key=lambda j: orbits[j]["status"] != "stationary"
     )  # stable sort: within each kind, in the order of the starts
-    index = dedupe_orbits([orbits[j]["tail"] for j in others], reach, point_fraction=th.point_fraction)
+    index = dedupe_orbits([orbits[j]["tail"] for j in others], reach, th)
     by_tail = [[j for j, g in zip(others, index) if g == k] for k in sorted(set(index))]
     return [members for _, members in at_fixed_point] + by_tail
 
@@ -246,7 +245,7 @@ def measure_point(
     th: Thresholds,
     channel: int,
     seeds,
-    namer=None,
+    namer,
     keep_tails: int = 2,
     transient_steps: int = 0,
     transient_orbits: int = 8,
@@ -254,7 +253,7 @@ def measure_point(
     """Fixed points, coexisting attractors and their classification at one grid point.
 
     ``seeds``: where the search for fixed points starts from (states of the model), the experiment's list. ``namer`` names the
-    fixed points (default by geometry). ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
+    fixed points (the experiment's). ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
     (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
     dropped; where its orbits land is counted instead.
 
@@ -265,7 +264,7 @@ def measure_point(
     reach = model.reach
     w_cl = model.matrix(eps)  # handed to the analysis routines; None for a mixture of two or more and the target
     fps = _fixed_points(model, eps, seeds, w_cl)
-    _name_fixed_points(fps, reach, namer)
+    _name_fixed_points(fps, namer)
     all_starts = [np.asarray(starts, float)]
     kinds = ["train"] * len(starts)
     for i, f in enumerate(fps):
@@ -284,7 +283,7 @@ def measure_point(
     gone += [o["status"] for o in orbits.values() if o["status"] in ("diverged", "saturated")]
     for o in orbits.values():
         if o["fixed_point"] is not None:
-            _add_to_census(fps, o["fixed_point"], reach, namer)
+            _add_to_census(fps, o["fixed_point"], namer)
     attractors = []
     nan = float("nan")
     for members in group_orbits(orbits, th, reach):
@@ -319,7 +318,7 @@ def measure_point(
                 )
                 if near and f["max_modulus"] < 1.0:
                     rec = first["stats"] | {"label": "fixed point", "_fixed_point": f["state"]}
-                    _add_to_census(fps, f, reach, namer)
+                    _add_to_census(fps, f, namer)
                 else:
                     rec = first["stats"] | {"label": "unresolved"}
             else:
@@ -483,7 +482,7 @@ def _check_transients(
                 )
                 if f is None or not near:
                     continue
-                _add_to_census(fps, f, reach, namer)
+                _add_to_census(fps, f, namer)
                 same = [
                     a
                     for a in attractors
