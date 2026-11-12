@@ -65,7 +65,7 @@ COLOURS = {
 
 
 def read_kinds(experiment):
-    """(a, c) -> the kind of the first-return map of each chaotic / unresolved point of a sections run, if it exists."""
+    """(a, c) -> the kind of the first-return map of each chaotic point of a sections run, if it exists."""
     path = OUTPUTS / experiment / "metrics" / "sections.csv"
     if not path.exists():
         return {}
