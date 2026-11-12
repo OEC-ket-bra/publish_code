@@ -1,4 +1,4 @@
-"""The training-point model: ONE reservoir trained at one rho, x observed (the two models a mixture is made of), and whether it
+"""Fig. 3, the training-point model: ONE reservoir trained at one rho, x observed (the two models a mixture is made of), and whether it
 reproduces the target at its training point.
 
 Training (:func:`train`): one record of the target's attractor at rho, taken after its transient: warm-up + ``rows`` training
@@ -8,7 +8,7 @@ one-step fit, and the valid prediction time -- in-sample (the loop from the firs
 times of the target's lambda_1 at rho) and out-of-sample (``VPT_STARTS`` starts in the check rows).
 
 The verdict (:func:`judge`): the closed loop of a training-point model is the mixture at its own training point, which the sweep
-measures as a grid point like any other (:func:`rcbif.line.measure_point`). The model reproduces its training point when the
+measures as a grid point like any other (:func:`rcbif.lorenz_partial_observe.pred_point.measure_point`). The model reproduces its training point when the
 rank-1 attractor there is chaotic, its |x| stays below ``absx_ratio_max`` times the target's largest |x|, its three Lyapunov
 exponents match the target's (lambda_1 and lambda_3 within ``lambda1_ratio`` and ``lambda3_ratio`` times the target's,
 |lambda_2| below ``lambda2_abs_max``) and it predicts the training interval for at least ``vpt_min_lyapunov_times`` Lyapunov
@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif import lorenz_x as L
 from rcbif.closed_loop import CloopMix
+from rcbif.lorenz_partial_observe.setup import Setup
 from rcbif.run_reservoir import drive, fit, reach_of
 
 VPT_ERROR = 0.5  # a prediction is valid while its error stays below this fraction of the record's standard deviation
@@ -29,7 +29,7 @@ VPT_STARTS = 50  # the out-of-sample starts, evenly spaced over the check rows
 _TRUTH_LS = {}  # the target's exponents at a rho, computed once in a process
 
 
-def truth_ls_cached(setup: L.Setup, rho, u0, total_tu):
+def truth_ls_cached(setup: Setup, rho, u0, total_tu):
     key = (round(float(rho), 6), float(total_tu))
     if key not in _TRUTH_LS:
         _TRUTH_LS[key] = setup.true_lyapunov(rho, u0, total_tu=total_tu)
@@ -69,7 +69,7 @@ def vpt_starts(loop, states, truth, starts, max_steps, lt_steps):
     return h
 
 
-def train(setup: L.Setup, res, rho):
+def train(setup: Setup, res, rho):
     """The training-point model at rho: its row (the fit, the valid prediction times, the target's exponents and largest |x| at
     rho, M = W_out Q), W_out and the training states."""
     if not setup.attractor_regime(rho):

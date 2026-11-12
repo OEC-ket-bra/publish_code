@@ -15,10 +15,11 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from rcbif import lorenz_full as LF
 from rcbif.closed_loop import CloopEps
 from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid
+from rcbif.lorenz_full_observe import events, pred_point, train_point
+from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.run_reservoir import even_rows, reach_of
 
 _F = {}  # the reservoir and the training points' models of the current configuration, in each process
@@ -31,12 +32,12 @@ def _init_full(cfg):
         return
     _F.clear()
     _F["key"] = cfg["experiment"]
-    _F["setup"] = setup = LF.Setup.from_config(cfg)
+    _F["setup"] = setup = Setup.from_config(cfg)
     if cfg["method"] == "truth":
         return
     res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=3)
     _F["res"] = res
-    _F["models"] = {float(rho): LF.train(setup, res, float(rho)) for rho in cfg["train_points"]}
+    _F["models"] = {float(rho): train_point.train(setup, res, float(rho)) for rho in cfg["train_points"]}
 
 
 def _job_full(spec):
@@ -49,7 +50,7 @@ def _job_full(spec):
     if cfg["method"] not in ("truth", "gain", "line"):
         raise ValueError(f"unknown method {cfg['method']!r}")
     if cfg["method"] == "truth":
-        out = LF.measure_truth(setup, x)
+        out = pred_point.measure_truth(setup, x)
         me = []
     elif cfg["method"] == "gain":
         res = _F["res"]
@@ -64,7 +65,7 @@ def _job_full(spec):
             training_series=T,
             eps=float(x),
         )
-        out = LF.measure_gain(setup, loop)
+        out = pred_point.measure_gain(setup, loop)
         me = res.moving_eigs(x * W)
     elif cfg["method"] == "line":
         res = _F["res"]
@@ -73,7 +74,7 @@ def _job_full(spec):
         WB, _, SB, TB, _ = _F["models"][rB]
         T = np.vstack([TA, TB])
         S = np.vstack([SA, SB])
-        out = LF.measure_line(
+        out = pred_point.measure_line(
             setup,
             res,
             WA,
@@ -87,7 +88,7 @@ def _job_full(spec):
         )
         s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
-    row, sec, tail = LF.point_row(out, x)
+    row, sec, tail = pred_point.point_row(out, x)
     row["moving_eigs"] = [complex(v) for v in me]
     row["seconds"] = round(time.time() - t0, 1)
     row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
@@ -139,7 +140,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
             secs[f"sec_{k:05d}"] = sec
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
-    ev = LF.full_events(rows, setup.pair_judged, setup.mirror_tol, setup.th.saturation)
+    ev = events.full_events(rows, setup.pair_judged, setup.mirror_tol, setup.th.saturation)
     ev["seconds"] = round(time.time() - t0, 1)
     random_layer = not truth and res.hp["input_layer"] == "random"
     if random_layer:  # how many eigenvalues training puts outside the disc of A_0
@@ -198,7 +199,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
                     "z": float(u[i, 2]),
                 }
                 for rho in cfg["train_points"]
-                for k, u in enumerate(LF.records(setup, float(rho)))
+                for k, u in enumerate(train_point.records(setup, float(rho)))
                 for i in range(u.shape[0])
             ],
         )

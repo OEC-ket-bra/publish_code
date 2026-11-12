@@ -49,12 +49,17 @@ src/rcbif/
                     seeds, pseudo-arclength continuation of a branch of fixed points, the one Benettin routine
   classify.py       the settings of classifier.json (windows, thresholds), the Poincare section at the maxima of one coordinate, the period counter, the orbit label
   reference_map.py  the target's time-dt map with the same interface as a loop (its exponents and fixed points)
-  lorenz_full.py    Fig. 1: records, the line, the gain, the target, and the events of a sweep (origin, pitchfork, Hopf, homoclinic)
-  rossler_ac.py     Fig. 2: conventions, records, the readout of one point
-  rossler_plane.py  Fig. 2: the plane, the triangle's mixture, the census of P1 / P2, sections and extrema counts, curves
-  lorenz_x.py       Fig. 3: the x-only conventions, the target's events and exponents
-  train_point.py, line.py, routes.py   Fig. 3: the training-point models, the line and its events, the route classes
-  experiments/      what scripts/run.py runs: lorenz_full_observe.py (Fig. 1), rossler_full_observe.py (Fig. 2), lorenz_partial_observe.py (Fig. 3)
+  lorenz_full_observe/     Fig. 1, rossler_full_observe/  Fig. 2, lorenz_partial_observe/  Fig. 3: one package per figure, named as its
+                    configs, one module per role --
+      setup.py        the conventions of a run, read from its configs
+      train_point.py  the training-point model: the record(s) at one parameter value and the readout fitted on them (Fig. 3: its
+                      prediction checks and whether it reproduces its training point)
+      pred_point.py   one prediction point: the model there (the line, the gain, the triangle's mixture, or the target), read by measure_point
+      events.py       the events of a sweep (Fig. 1: origin, pitchfork, Hopf, homoclinic; Fig. 3: Hopf, the end of chaos, the route's class)
+      separatrix.py   Fig. 1: the two branches of the origin's unstable manifold
+      return_map.py   Fig. 2: the section (-y at the minima of y) and the kind of the first-return map; Fig. 3: the map of the |x| maxima
+      curves.py, continuation.py   Fig. 2: the target's analytic curves and the census crossings; the mixture's own fixed points followed along c
+      run.py          what scripts/run.py runs
   io.py             the configuration of a run (load_run) and its grids, output directories and their tables, provenance (config snapshot, git commit and trees, environment)
 outputs/<group>/<run>/metrics/   committed: config_snapshot.json and the tables
 outputs/<group>/<run>/raw/       not tracked: reservoirs, readouts, orbits

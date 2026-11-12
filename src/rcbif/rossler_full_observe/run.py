@@ -17,10 +17,10 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from rcbif import rossler_ac as R
-from rcbif import rossler_plane as RP
 from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid, read_csv
+from rcbif.rossler_full_observe import continuation, curves, pred_point, return_map
+from rcbif.rossler_full_observe.setup import Setup
 
 _T = {}  # the setup and, for the mixture, the triangle (reservoir and vertex models) of the current configuration, in each process
 
@@ -30,9 +30,9 @@ def _init(cfg):
         return
     _T.clear()
     _T["key"] = cfg["experiment"]
-    _T["setup"] = setup = R.Setup.from_config(cfg)
+    _T["setup"] = setup = Setup.from_config(cfg)
     if cfg["model"] == "mixture":
-        _T["tri"] = RP.Triangle(setup, build_reservoir(cfg["rc"]["reservoir"], n_inputs=3), cfg["triangle"])
+        _T["tri"] = pred_point.Triangle(setup, build_reservoir(cfg["rc"]["reservoir"], n_inputs=3), cfg["triangle"])
 
 
 # ------------------------------------------------------------------------------------------------------------ the plane
@@ -41,9 +41,9 @@ def _job_plane(spec):
     _init(cfg)
     t0 = time.time()
     if cfg["model"] == "truth":
-        row, end, sec = RP.measure_truth_point(_T["setup"], a, c)
+        row, end, sec = pred_point.measure_truth_point(_T["setup"], a, c)
     elif cfg["model"] == "mixture":
-        row, end, sec = RP.measure_mixture_point(_T["tri"], a, c)
+        row, end, sec = pred_point.measure_mixture_point(_T["tri"], a, c)
         row["moving_eigs"] = [complex(v) for v in _T["tri"].moving_eigs(a, c)]
     else:
         raise ValueError(f"unknown model {cfg['model']!r}")
@@ -93,15 +93,15 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 def _job_sections_loop(spec):
     cfg, a, c, end = spec
     _init(cfg)
-    sequence = RP.loop_sections(_T["tri"].loop(a, c), end)
+    sequence = return_map.loop_sections(_T["tri"].loop(a, c), end)
     if sequence is None:
         return {"a": a, "c": c, "kind": "diverged"}, None
-    return {"a": a, "c": c, **RP.section_row(sequence)}, sequence.astype(np.float32)
+    return {"a": a, "c": c, **return_map.section_row(sequence)}, sequence.astype(np.float32)
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     """The long sections of every chaotic point of a plane run ``of`` (a section is needed only where the orbit is chaotic), and
-    the extrema counts of their first-return maps (-y at the local minima of y, :func:`rcbif.rossler_plane.minima_minus_y`):
+    the extrema counts of their first-return maps (-y at the local minima of y, :func:`rcbif.rossler_full_observe.return_map.minima_minus_y`):
     spiral / screw / funnel, or banded / scattered; ``diverged`` where the long orbit leaves and ``no section`` where it does
     not turn. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``: the target, or the
     mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000 minima per
@@ -124,7 +124,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
             "model": model,
             "n_points": len(sel),
             "points": "chaotic",
-            "eta": RP.ETA,
+            "eta": return_map.ETA,
             "workers": workers,
             "smoke": smoke,
         },
@@ -137,11 +137,13 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
         c = np.array([float(r["c"]) for r in sel])
         st = np.array([z[f"end_{int(r['index']):05d}"] for r in sel])
         for lo in range(0, len(sel), 500):  # batches of 500 points
-            sequences, dead = RP.truth_sections(_T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500])
+            sequences, dead = return_map.truth_sections(
+                _T["setup"], a[lo : lo + 500], c[lo : lo + 500], st[lo : lo + 500]
+            )
             for i, sequence in enumerate(sequences):
                 k = lo + i
                 r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
-                r.update({"kind": "diverged"} if dead[i] else RP.section_row(sequence))
+                r.update({"kind": "diverged"} if dead[i] else return_map.section_row(sequence))
                 res.append(r)
                 raws[f"y_{int(sel[k]['index']):05d}"] = sequence.astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
@@ -169,10 +171,10 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
 def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
     """The bifurcation curves of the plane: the target's Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic), and,
     for every plane experiment in ``of``, the Hopf crossings of P2 and P1 read off its census."""
-    res = RP.analytic_curves(float(cfg["data"]["b"]), c_range=tuple(cfg["c_range"]), dc=float(cfg["dc"]))
+    res = curves.analytic_curves(float(cfg["data"]["b"]), c_range=tuple(cfg["c_range"]), dc=float(cfg["dc"]))
     for of in cfg["of"]:
         rows = read_csv(OUTPUTS / of / "metrics" / "plane.csv")
-        res[of] = {"hopf_P2": RP.census_crossings(rows, "P2"), "hopf_P1": RP.census_crossings(rows, "P1")}
+        res[of] = {"hopf_P2": curves.census_crossings(rows, "P2"), "hopf_P1": curves.census_crossings(rows, "P1")}
         print(f"  {of}: census Hopf crossings P2 {len(res[of]['hopf_P2'])}, P1 {len(res[of]['hopf_P1'])}", flush=True)
     out.snapshot(cfg, {"of": cfg["of"]})
     out.write_json("curves.json", res)
@@ -187,7 +189,7 @@ def _job_fixed_points(spec):
     cfg, a = spec
     _init(cfg)
     t0 = time.time()
-    rows, bifurcations, column = RP.track_column(_T["tri"], a, cfg["c_window"], cfg["continuation"])
+    rows, bifurcations, column = continuation.track_column(_T["tri"], a, cfg["c_window"], cfg["continuation"])
     column["seconds"] = round(time.time() - t0, 1)
     return rows, bifurcations, column
 
@@ -233,7 +235,7 @@ def run_rossler_fixed_points(cfg, out: OutputDir, workers, smoke):
                 + f" [{column['seconds']} s]",
                 flush=True,
             )
-    zh = RP.zero_hopf_point(_T["tri"], bifurcations)
+    zh = continuation.zero_hopf_point(_T["tri"], bifurcations)
     out.write_csv("fixed_points.csv", rows)
     out.write_csv("bifurcations.csv", [{k: v for k, v in b.items() if k != "state"} for b in bifurcations])
     out.write_json(

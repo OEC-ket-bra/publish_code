@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import OUTPUTS, figure_dir, read_csv  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rcbif.rossler_plane import return_map_extrema  # noqa: E402
+from rcbif.rossler_full_observe.return_map import return_map_extrema  # noqa: E402
 
 POINTS = "spiral:sections_plane:0.23,4 screw:sections_plane:0.33,4 funnel:sections_plane:0.38,3"
 

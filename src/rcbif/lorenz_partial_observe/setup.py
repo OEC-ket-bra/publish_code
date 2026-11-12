@@ -1,12 +1,10 @@
-"""The Lorenz system observed through x alone (Fig. 3): its conventions (:class:`Setup`, read from the configs), the target at a
-rho, and the return map of an x series.
+"""Fig. 3, the conventions: what a run reads from its configs (:class:`Setup`), and the target at a rho.
 
 * the target (data.json): the Lorenz system, rho the parameter, its time-dt map (:mod:`rcbif.systems`) produces every series; the
   attractor record starts from ``attractor_start`` after ``attractor_transient_tu`` time units (rc.json);
 * the target's Lyapunov exponents: :func:`rcbif.analysis.lyapunov_spectrum` on the reference map, the one routine the closed loop
   is measured with as well;
-* the classifier's gates (classifier.json) scale with ``lambda1_gate``, the target's lambda_1 at ``lambda1_gate_at``;
-* the return map of the |x| maxima (:func:`xmax_series`) and its distance from the target's (:func:`tent_distance`).
+* the classifier's gates (classifier.json) scale with ``lambda1_gate``, the target's lambda_1 at ``lambda1_gate_at``.
 """
 
 from __future__ import annotations
@@ -136,30 +134,3 @@ class Setup:
         r = self.records
         rec = self.attractor_record(rho, r["warm_attractor"] + r["rows"] + r["check"])
         return self.true_lyapunov(rho, rec[-1], total_tu=total_tu)[0]
-
-
-# ------------------------------------------------------------------------------------------------ readings of an x series
-def xmax_series(x):
-    """Maxima of |x| (the return-map coordinate of the x-only problem; the target's map is a one-valued tent)."""
-    z = np.abs(np.asarray(x, float).ravel())
-    i = np.flatnonzero((z[1:-1] > z[:-2]) & (z[1:-1] >= z[2:])) + 1
-    return z[i]
-
-
-def tent_distance(zl, zt, nbins=32):
-    """Distance between two return maps (binned medians of z_{n+1} over the target's z_n range): mean |difference| / range,
-    and the fraction of the target's bins the loop covers."""
-    if zl.size < 10 or zt.size < 10:
-        return float("nan"), 0.0
-    lo, hi = float(zt.min()), float(zt.max())
-    edges = np.linspace(lo, hi, nbins + 1)
-    d, cov, n = [], 0, 0
-    for i in range(nbins):
-        mt = (zt[:-1] >= edges[i]) & (zt[:-1] < edges[i + 1])
-        ml = (zl[:-1] >= edges[i]) & (zl[:-1] < edges[i + 1])
-        if mt.sum() >= 3:
-            n += 1
-            if ml.sum() >= 3:
-                cov += 1
-                d.append(abs(np.median(zl[1:][ml]) - np.median(zt[1:][mt])))
-    return (float(np.mean(d) / (hi - lo)) if d else float("nan")), (cov / n if n else 0.0)

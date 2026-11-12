@@ -4,7 +4,7 @@
 
 An experiment's JSON lists its runs; the run (which may be left out when there is one) is read together with data.json,
 classifier.json and the RC file it names (rc.json unless it says otherwise) of the same directory (:func:`rcbif.io.load_run`). The
-``kind`` names what runs it (:mod:`rcbif.experiments`): ``lorenz_full`` and ``lorenz_full_seeds`` (Fig. 1), ``rossler_plane``,
+``kind`` names what runs it (the ``run`` module of the figure's package in src/rcbif/): ``lorenz_full`` and ``lorenz_full_seeds`` (Fig. 1), ``rossler_plane``,
 ``rossler_sections``, ``rossler_curves`` and ``rossler_fixed_points`` (Fig. 2), ``pair`` and ``seeds`` (Fig. 3). Outputs go to
 outputs/<group>/<run>/metrics/ (committed: the numbers the paper quotes) and outputs/<group>/<run>/raw/ (not tracked: reservoir,
 readouts, orbits); a seed study lays each seed out under outputs/<group>/<run>/s<kk>/ (not tracked). ``--smoke`` runs a handful of
@@ -24,8 +24,10 @@ for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rcbif.experiments import KINDS  # noqa: E402
+from rcbif import lorenz_full_observe, lorenz_partial_observe, rossler_full_observe  # noqa: E402
 from rcbif.io import OutputDir, load_run  # noqa: E402
+
+KINDS = {**lorenz_full_observe.KINDS, **rossler_full_observe.KINDS, **lorenz_partial_observe.KINDS}
 
 
 def main() -> int:

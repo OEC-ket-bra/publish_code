@@ -13,14 +13,12 @@ analysis         the one Newton (fixed points; fold, Hopf and Zero-Hopf points b
 classify         the settings of classifier.json (windows, thresholds), the Poincare section at the maxima of one coordinate,
                  the period counter, the orbit label
 reference_map    the target's time-dt map with the same Map interface (its exponents; its fixed points are its equilibria)
-lorenz_full      Fig. 1: the fully observed Lorenz conventions, the line, the gain, the target, and the events of a sweep
-rossler_ac       Fig. 2: the Rossler conventions, records and the readout of one point
-rossler_plane    Fig. 2: the (a, c) plane, the triangle's mixture, the sections (minima of y) and extrema counts, the curves
-lorenz_x         Fig. 3: the x-only Lorenz conventions: the record, the target's events and exponents, the return map of an x series
-train_point      Fig. 3: the training-point model at one rho: training, prediction checks, and whether it reproduces its point
-line             Fig. 3: the mixture of two models along rho(s): the measurement per grid point, the sweep, the events
-routes           Fig. 3: the route of a mixture along decreasing rho(s) and its class
-experiments      what scripts/run.py runs, one module per group of configurations
+lorenz_full_observe     Fig. 1: the Lorenz system fully observed
+rossler_full_observe    Fig. 2: the Rossler (a, c) plane, fully observed
+lorenz_partial_observe  Fig. 3: the Lorenz system observed through x alone
+                 each a package named as its configs, one module per role: setup (the conventions of a run), train_point (the
+                 training-point model), pred_point (one prediction point, read by measure_point), events (the events of a sweep),
+                 the figure's own tools (separatrix; return_map, curves, continuation; return_map), run (what scripts/run.py runs)
 io               configurations and their grids, output directories and their tables, provenance
 """
 

@@ -1,4 +1,5 @@
-"""The line between two training points: the mixture of two training-point models swept along rho(s) = rho_A + s (rho_B - rho_A), and its events.
+"""Fig. 3, one prediction point: the mixture of the two training-point models at rho(s) = rho_A + s (rho_B - rho_A), and the walk
+over the grid.
 
 At every grid point the loop ``(1 - s) Phi_A + s Phi_B`` is measured by the one procedure of the repository
 (:func:`rcbif.multistart.measure_point`): Newton for the fixed points from the equilibrium seeds, a batched rollout from the
@@ -8,37 +9,32 @@ is the most complex attractor reached from the data, the others coexist with it.
 label. With ``detail`` the point also carries the |x| maxima on each attractor, its representative orbit, and the target
 at that rho (its maxima and, on a coarser grid, its exponents) -- what the bifurcation figure draws.
 
-The sweep (:func:`sweep_pair`) walks away from the training points: down from rho_A and up from rho_A, and can stop a direction at
-the first grid point outside [rho_A, rho_B] where nothing bounded is left (every orbit diverged).
-
-Events (:func:`events`), one number each so that no pair is hand-picked: the Hopf points of the loop's C+ and C- (the tracked
-fixed point's complex pair through |mu| = 1), the end of chaos going down from rho_A (the lowest grid point at which a
-chaotic attractor still exists, rank 1 or coexisting; the next grid point down has none), the upper limit of the rank-1
-label, and the return map at the shape points.
+The sweep (:func:`sweep_pair`) walks away from the training points: down from rho_A and up from rho_A, and can stop a direction
+at the first grid point outside [rho_A, rho_B] where nothing bounded is left (every orbit diverged).
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from rcbif import lorenz_x as L
 from rcbif import multistart
 from rcbif.closed_loop import CloopMix
+from rcbif.lorenz_partial_observe.return_map import tent_distance, xmax_series
+from rcbif.lorenz_partial_observe.setup import Setup
 from rcbif.run_reservoir import even_rows, listen_seed
 
 
-# ------------------------------------------------------------------------------------------------------------- the target
-def truth_shape(setup: L.Setup, rho, total_tu=1000.0):
+def truth_shape(setup: Setup, rho, total_tu=1000.0):
     """The target's |x| maxima over ``long_tail`` steps of the attractor at rho (after the transient) and its lambda_1
     (``total_tu``)."""
     traj = setup.attractor_record(rho, setup.records["long_tail"])
     return {
-        "xmax": L.xmax_series(traj[:, 0]).tolist(),
+        "xmax": xmax_series(traj[:, 0]).tolist(),
         "lambda1": setup.true_lyapunov(rho, traj[-1], total_tu=total_tu)[0],
     }
 
 
-def truth_at(setup: L.Setup, rho, n=6000, lyap=True, total_tu=1000.0):
+def truth_at(setup: Setup, rho, n=6000, lyap=True, total_tu=1000.0):
     """The target at rho: an x series (the attractor after 400 tu, or the transient from (1, 1, 1)), the |x| maxima of the invariant
     set the orbit from (1, 1, 1) reaches (the attractor's maxima over the record, or the single value |x| of C+-), and its three
     Lyapunov exponents: the Benettin routine over ``total_tu`` on the attractor (only when ``lyap``), the real parts of the
@@ -48,7 +44,7 @@ def truth_at(setup: L.Setup, rho, n=6000, lyap=True, total_tu=1000.0):
         return {
             "x": rec[-4500:, 0],
             "kind": "attractor",
-            "xmax": L.xmax_series(rec[:, 0]),
+            "xmax": xmax_series(rec[:, 0]),
             "les": setup.true_lyapunov(rho, rec[-1], total_tu=total_tu) if lyap else None,
         }
     x = setup.trajectory(rho, setup.attractor_start, n)[:, 0]
@@ -63,7 +59,6 @@ def truth_at(setup: L.Setup, rho, n=6000, lyap=True, total_tu=1000.0):
     }
 
 
-# ------------------------------------------------------------------------------------------------------- one grid point
 def invariant_maxima(label, tail, fp_x=None):
     """|x| maxima on an attractor from its representative tail (the tail read by the procedure, after any extension): the fixed
     point's |x| for 'fixed point', the maxima over the whole tail for 'chaotic' / 'torus', the maxima of the last third of the
@@ -72,8 +67,8 @@ def invariant_maxima(label, tail, fp_x=None):
     if label == "fixed point":
         return np.array([abs(float(fp_x)) if fp_x is not None else abs(tail[-1])])
     if label in ("chaotic", "torus"):
-        return L.xmax_series(tail)
-    return L.xmax_series(tail[-(tail.size // 3) :])
+        return xmax_series(tail)
+    return xmax_series(tail[-(tail.size // 3) :])
 
 
 def fp_entry(f):
@@ -92,7 +87,7 @@ def fp_entry(f):
 
 
 def measure_point(
-    setup: L.Setup,
+    setup: Setup,
     res,
     WA,
     WB,
@@ -180,7 +175,7 @@ def measure_point(
                     np.asarray(atts[0]["end_state"], float)[None, :], setup.records["long_tail"]
                 )
                 d, cov = (
-                    L.tent_distance(L.xmax_series(outs[:, 0]), np.asarray(tsh["xmax"], float))
+                    tent_distance(xmax_series(outs[:, 0]), np.asarray(tsh["xmax"], float))
                     if not esc[0]
                     else (float("nan"), 0.0)
                 )
@@ -200,7 +195,6 @@ def measure_point(
     return row
 
 
-# ------------------------------------------------------------------------------------------------------------ the sweep
 def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
     """Measure ``point(rho)`` on the grid, walking away from the training points (down from rho_A, then up), ``batch`` points at a time
     through ``mapper`` (``map`` when None); a walk stops at the first grid point outside [rho_A, rho_B] where every orbit
@@ -228,62 +222,3 @@ def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
                 break
             i += len(chunk)
     return [rows[r] for r in sorted(rows)]
-
-
-# ------------------------------------------------------------------------------------------------------------- events
-def track(setup: L.Setup, rows, eq):
-    """(rho, |complex pair|, stable) of the loop's fixed point at C+ (or C-): the one nearest to the target's equilibrium at each rho."""
-    out = []
-    for r in rows:
-        e = setup.equilibria(r["rho"])[eq]
-        cand = [f for f in r["fixed_points"] if f["eq"] == eq and f["pair"]]
-        if cand:
-            f = min(cand, key=lambda f: abs(f["x"] - e[0]))
-            out.append((r["rho"], f["pair"][0], f["stable"]))
-    return out
-
-
-def hopf_points(setup: L.Setup, rows, max_gap=1.01):
-    """Where the tracked C+ / C- complex pair crosses |mu| = 1 (linear interpolation between neighbouring grid points)."""
-    res = {}
-    for eq in ("C+", "C-"):
-        tr = track(setup, rows, eq)
-        res[eq] = []
-        for (r0, m0, _), (r1, m1, _) in zip(tr[:-1], tr[1:]):
-            if (m0 - 1.0) * (m1 - 1.0) < 0 and r1 - r0 < max_gap:
-                res[eq].append(round(r0 + (1.0 - m0) * (r1 - r0) / (m1 - m0), 3))
-    return res
-
-
-def end_of_chaos(rows, rA):
-    """Going down from rho_A: the lowest grid point at which a chaotic attractor still exists (rank 1 or coexisting; the run of
-    such grid points that contains rho_A), and the first grid point below it without one (None when the grid ends first)."""
-    anyc = {r["rho"]: "chaotic" in r["labels"] for r in rows}
-    end = None
-    below = None
-    for rho in sorted((v for v in anyc if v <= rA + 1e-9), reverse=True):
-        if not anyc[rho]:
-            below = rho
-            break
-        end = rho
-    return end, below
-
-
-def events(setup: L.Setup, rows, rA, rB, shape_rhos):
-    """The events of a sweep: the Hopf points of the loop's C+ and C- (:func:`hopf_points`), the end of chaos going down from
-    rho_A (:func:`end_of_chaos`), the upper limit (the first grid point above rho_B whose rank-1 label is not chaotic), the
-    return map of the rank-1 attractor against the target's at the ``shape_rhos`` (distance and coverage, with its lambda_1),
-    the range of rho the sweep covers, and the rank-1 label of every grid point."""
-    hop = hopf_points(setup, rows)
-    ev = {"hopf_C+": hop["C+"], "hopf_C-": hop["C-"]}
-    ev["upper_limit"] = next((r["rho"] for r in rows if r["rho"] > rB and r["label"] != "chaotic"), None)
-    ev["end_of_chaos"], ev["chaos_free_below"] = end_of_chaos(rows, rA)
-    for rho in shape_rhos:
-        key = f"{rho:g}"
-        rr = next((r for r in rows if abs(r["rho"] - rho) < 1e-9), None)
-        if rr and rr.get("tent" + key):
-            ev["tent" + key] = rr["tent" + key]
-            ev["lambda1_" + key] = rr["attractors"][0]["lambda1"]
-    ev["computed_range"] = [rows[0]["rho"], rows[-1]["rho"]] if rows else None
-    ev["labels"] = [[r["rho"], r["label"]] for r in rows]
-    return ev
