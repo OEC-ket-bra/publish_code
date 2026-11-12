@@ -122,7 +122,7 @@ def namer(reach, th: Thresholds):
 
 
 # ------------------------------------------------------------------------------------------------------ the separatrix
-def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list[dict]:
+def separatrix_branches(model, fps: list[dict], attractors: list[dict], channel: int, cfg: dict) -> list[dict]:
     """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
 
     The two orbits that leave the origin along its leading unstable direction, at ``+-delta`` (branch '+' is the one that
@@ -130,15 +130,15 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     of the section channel, the number of times the side changes afterwards, and whether the orbit is finally captured by one
     of the mirror pair and on which side (where that side flips along a sweep is the homoclinic explosion).
 
-    The method applies only where the model's own mirror pair C+- is there and both of it stable: elsewhere there is no side
-    to be captured on (above the Hopf of C+- the branches wander on the chaotic set), and the two rows say ``applies`` False
-    and nothing more. A branch is captured when it stays within ``capture_fraction`` of the pair's distance from one of the
+    The method applies only where the model's own mirror pair C+- is there and both of it stable, and none of the point's
+    attractors is chaotic: elsewhere there is no side to be captured on, or the branches wander on the chaotic set, and the
+    two rows say ``applies`` False and nothing more. A branch is captured when it stays within ``capture_fraction`` of the pair's distance from one of the
     pair for the whole last block (``block_time_units``); one that merely ends near it is not (in the bistable window, an
     orbit on the coexisting chaotic set). The clock of ``tau_exit`` starts when the branch is ``exit_radius`` (readout units)
     from the origin.
 
-    ``fps`` is the census of the point (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix``
-    entry. Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none when the
+    ``fps`` and ``attractors`` are the census and the attractors of the point (:func:`rcbif.multistart.measure_point`),
+    ``cfg`` the classifier's ``separatrix`` entry. Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none when the
     origin is absent or still stable.
     """
     origin = next((f for f in fps if f["class"] == "origin"), None)
@@ -148,7 +148,9 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     if not dirs:
         return []
     pair = [f for f in fps if f["class"] == "mirror pair"]
-    if len(pair) < 2 or not all(f["stable"] for f in pair):  # outside the method's domain: no stable side to land on
+    stable_pair = len(pair) >= 2 and all(f["stable"] for f in pair)
+    chaos = any(a["label"] == "chaotic" for a in attractors)
+    if not stable_pair or chaos:  # outside the method's domain: no stable side to land on, or chaos to wander on
         return [{"branch": branch, "applies": False} for branch in "+-"]
     delta = float(cfg["delta"])
     exit_radius = float(cfg["exit_radius"])
@@ -157,8 +159,8 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     block = max(1, int(round(float(cfg["block_time_units"]) / dt)))
     mirror = np.array([f["readout"] for f in pair], float)
     radius0 = float(cfg["capture_fraction"]) * float(np.linalg.norm(mirror[0] - mirror[1]))
-    # '+' leaves towards larger x (the sign of an eigenvector is arbitrary). delta has to stay well above the error of the
-    # origin's position along this direction, the Newton residual over (multiplier - 1): about 1e-8 just after the pitchfork
+    # the two starts: the origin moved by delta along its unstable direction, one way and the other. The sign of the direction
+    # (an eigenvector) is arbitrary, so it is turned to point towards larger x: the first start is the branch '+'
     towards_plus = dirs[0] if model.readout(dirs[0][None, :])[0, 0] > 0 else -dirs[0]
     starts = np.stack([origin["state"] + delta * towards_plus, origin["state"] - delta * towards_plus])
     chunks, state, done = [], starts, 0
@@ -245,7 +247,9 @@ def _measure(setup: Setup, model, starts, seeds):
         namer=namer(model.reach, setup.th),
     )
     out["separatrix"] = (
-        separatrix_branches(model, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
+        separatrix_branches(model, out["fixed_points"], out["attractors"], setup.channel, setup.separatrix)
+        if setup.separatrix
+        else []
     )
     out["reach"] = float(model.reach)
     return out
