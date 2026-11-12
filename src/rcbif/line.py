@@ -1,7 +1,7 @@
 """The line between two samples: the mixture of two single models swept along rho(s) = rho_A + s (rho_B - rho_A), and its events.
 
 At every grid point the loop ``(1 - s) Phi_A + s Phi_B`` is measured by the one procedure of the repository
-(:func:`rcbif.sweep.measure_point`): Newton for the fixed points from the equilibrium seeds, a batched rollout from the
+(:func:`rcbif.multistart.measure_point`): Newton for the fixed points from the equilibrium seeds, a batched rollout from the
 training starts and from the unstable directions of every fixed point, the grouping of the tails into attractors, the
 reading of each (settling, extensions, Lyapunov exponents, the classifier on the maxima of x) and their ranking -- rank 1
 is the most complex attractor reached from the data, the others coexist with it. The grid point's label is the rank-1
@@ -22,7 +22,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import lorenz_x as L
-from rcbif import sweep
+from rcbif import multistart
 from rcbif.closed_loop import CloopMix
 from rcbif.run_reservoir import even_rows, listen_seed
 
@@ -107,7 +107,7 @@ def measure_point(
     truth_tu=1000.0,
     detail_truth=True,
 ):
-    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.sweep.measure_point`
+    """The loop (1 - s) Phi_A + s Phi_B at rho(s) = rho, measured from the training ``starts`` by :func:`rcbif.multistart.measure_point`
     with the setup's windows, gates and long-transient test (a chaos its orbits leave is not an attractor). ``detail`` keeps the
     orbits and maxima the figures draw, with the target at rho unless ``detail_truth`` is False (a caller that computes it once for
     many loops). Newton starts from the origin of state space, four of the starts, and the states the reservoir reaches
@@ -130,7 +130,7 @@ def measure_point(
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, x, setup.records["warm_attractor"]) for x in equilibrium_xs]
     namer = lambda readout, others: setup.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
-    out = sweep.measure_point(
+    out = multistart.measure_point(
         loop,
         1.0,
         starts,

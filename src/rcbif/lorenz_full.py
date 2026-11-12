@@ -8,7 +8,7 @@ events read off a sweep.
   rho(s) = rho_A + s (rho_B - rho_A);
 * method 2, the gain: the model of one sample with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
   (:class:`rcbif.closed_loop.CloopEps`);
-* every point is read by :func:`rcbif.sweep.measure_point` with the settings of classifier.json, the target by the same procedure on
+* every point is read by :func:`rcbif.multistart.measure_point` with the settings of classifier.json, the target by the same procedure on
   its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from states of its records;
 * the fixed points are named by :func:`namer` (the geometric names, with one origin), for the model and the target alike;
 * Sparrow's separatrix method (:func:`separatrix_branches`): the two branches of the origin's unstable manifold followed at every
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rcbif import analysis, sweep
+from rcbif import analysis, multistart
 from rcbif.classify import Thresholds, Windows, fixed_point_class, section
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
@@ -134,7 +134,7 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
     where that side flips is the homoclinic explosion). The method applies only where the model's own mirror pair C+-
     is there and both of it stable: elsewhere there is no side to be captured on (above the Hopf of C+- the branches
     wander on the chaotic set), and the two rows say ``applies`` False and nothing more. ``fps`` is the census of the point
-    (:func:`rcbif.sweep.measure_point`), ``cfg`` the classifier's ``separatrix`` entry. A branch is captured when it
+    (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix`` entry. A branch is captured when it
     stays within ``SEPARATRIX_CAPTURE`` of the pair's distance from one of the pair for the whole last block
     (``block_time_units``); one that merely ends near it is not (in the bistable window, an orbit on the coexisting
     chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
@@ -146,7 +146,7 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
     origin = next((f for f in fps if f["class"] == "origin"), None)
     if origin is None:
         return []
-    dirs = sweep.unstable_directions(model, eps, origin["state"], model.matrix(eps), limit=1)
+    dirs = multistart.unstable_directions(model, eps, origin["state"], model.matrix(eps), limit=1)
     if not dirs:
         return []
     pair = [f for f in fps if f["class"] == "mirror pair"]
@@ -234,7 +234,7 @@ def measure_gain(setup: Setup, loop, eps):
     starts = even_rows(loop.training_states, setup.n_starts)
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(eps), loop.bias)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    out = sweep.measure_point(
+    out = multistart.measure_point(
         loop,
         eps,
         starts,
@@ -271,7 +271,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
-    out = sweep.measure_point(
+    out = multistart.measure_point(
         loop,
         1.0,
         starts,
@@ -302,7 +302,7 @@ def measure_truth(setup: Setup, rho):
         reach=reach,
         training_series=U,
     )
-    out = sweep.measure_point(
+    out = multistart.measure_point(
         ref,
         1.0,
         even_rows(U, setup.n_starts),

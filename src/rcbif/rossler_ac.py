@@ -5,7 +5,7 @@ their names, the record of a point and the training of one readout.
   produces every series; the record starts at ``start`` (rc.json) and nothing is discarded (it holds the departure from the inner
   equilibrium and the arrival on the attractor): warm-up, training and check rows;
 * the equilibria P1 (outer, x near c) and P2 (inner, the one the attractor winds around);
-* a point is measured by :func:`rcbif.sweep.measure_point` with the settings of classifier.json (:mod:`rcbif.rossler_plane`).
+* a point is measured by :func:`rcbif.multistart.measure_point` with the settings of classifier.json (:mod:`rcbif.rossler_plane`).
 """
 
 from __future__ import annotations

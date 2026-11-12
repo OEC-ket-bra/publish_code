@@ -22,7 +22,7 @@ class ReferenceMap:
     substeps: int = SUBSTEPS
     reach: float = 1.0  # the scale of the training data, for the classifier
     training_series: np.ndarray | None = None
-    # a state beyond this in |x| or |z| has escaped: a guard against overflow, not the divergence rule (sweep._left)
+    # a state beyond this in |x| or |z| has escaped: a guard against overflow, not the divergence rule (multistart._left)
     blowup: float = 1e3
 
     @property

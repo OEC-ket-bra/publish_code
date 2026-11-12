@@ -38,7 +38,7 @@ The label
     of the sweep -- ``fixed point`` (a point, or
     an orbit settling onto a stable fixed point that Newton finds from its
     end), ``diverged`` (blown up or far from the data) and ``saturated`` (the
-    reservoir at tanh's rails) -- are decided in :mod:`rcbif.sweep` before
+    reservoir at tanh's rails) -- are decided in :mod:`rcbif.multistart` before
     classification.
 """
 
@@ -299,7 +299,7 @@ def classify_orbit(tail: np.ndarray, exponents, th: Thresholds, channel: int) ->
     non-empty, finite (steps x 3) array. Orbits that left the target (diverged:
     not finite or far from the data; saturated: the reservoir pinned at the
     rails of tanh) and orbits that are, or are settling onto, a fixed point are
-    decided by :func:`rcbif.sweep.measure_point` before any orbit reaches
+    decided by :func:`rcbif.multistart.measure_point` before any orbit reaches
     this function, and a tail that has not settled (:func:`is_settled`) is
     followed for further windows first; it reaches this function only after
     the last extension.

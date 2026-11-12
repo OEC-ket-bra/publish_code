@@ -44,7 +44,7 @@ src/rcbif/
   configuration_reservoir.py  the reservoir from the hyperparameters of a config: A_0, slow-spectrum preshaping, the anchored or random input layer
   run_reservoir.py  driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
   closed_loop.py    the trained reservoir on its own output: one readout at a gain eps (CloopEps), the affine combination of readouts (CloopMix)
-  sweep.py          measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, the long-transient test)
+  multistart.py     measure_point: the one measurement of a point from many starts (fixed points, orbits, attractors, ranking, the long-transient test)
   analysis.py       the one Newton (fixed points; fold, Hopf and Zero-Hopf points by their augmented systems), the parts of its
                     seeds, pseudo-arclength continuation of a branch of fixed points, the one Benettin routine
   classify.py       the settings of classifier.json (windows, thresholds), the Poincare section at the maxima of one coordinate, the period counter, the orbit label

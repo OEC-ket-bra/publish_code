@@ -1,8 +1,8 @@
-"""The measurement at one point of a sweep: fixed points, coexisting attractors and their classification.
+"""The measurement of one point from many starts: its fixed points, the attractors its orbits reach, and their labels.
 
 The same procedure is applied to whichever model is being swept -- the closed loop of one readout at a feedback gain
 (:class:`~rcbif.closed_loop.CloopEps`), the affine mixture of several closed-loop models (:class:`~rcbif.closed_loop.CloopMix`) or the
-target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the sweep variable handed in as ``eps`` is the gain for
+target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the variable handed in as ``eps`` is the gain for
 the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
 
 1. **fixed points** -- Newton (:func:`rcbif.analysis.fixed_point`) from the seeds the experiment hands in -- each

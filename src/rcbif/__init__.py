@@ -6,10 +6,11 @@ configuration_reservoir  the reservoir from its hyperparameters: A_0 (random mat
 run_reservoir    driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
 closed_loop      the trained reservoir on its own output: one readout at a feedback gain (CloopEps), the affine combination of
                  readouts (CloopMix): the single model, the line and the plane between samples
-sweep            measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, long transients)
+multistart       measure_point: the one measurement of a point from many starts (fixed points, orbits, attractors, ranking, long transients)
 analysis         the one Newton (fixed points; fold, Hopf and Zero-Hopf points by their augmented systems) and the parts of
                  its seeds, the continuation of a branch of fixed points, the one Benettin routine for Lyapunov exponents
-classify         the Poincare section at the maxima of one coordinate, the period counter, the orbit label
+classify         the settings of classifier.json (windows, thresholds), the Poincare section at the maxima of one coordinate,
+                 the period counter, the orbit label
 windows          the measurement budgets of a rollout
 reference_map    the target's time-dt map with the same Map interface (its exponents and fixed points)
 lorenz_full      Fig. 1: the fully observed Lorenz conventions, the line, the gain, the target, and the events of a sweep

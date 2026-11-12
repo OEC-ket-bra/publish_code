@@ -1,7 +1,7 @@
 """The Rossler (a, c) plane read point by point -- the target and the barycentric mixture of three vertex models -- with the
 census of the two equilibria, and the long sections and extrema counts of the first-return maps (spiral / screw / funnel).
 
-* :func:`measure_truth_point`: the target at (a, c), read by :func:`rcbif.sweep.measure_point` from states of its record (where the
+* :func:`measure_truth_point`: the target at (a, c), read by :func:`rcbif.multistart.measure_point` from states of its record (where the
   record leaves, the label is 'diverged' and only the census of the equilibria is taken);
 * :class:`Triangle`: the three vertex models (one readout each from its record; the reservoir and the input layer shared) and their
   mixture s' = sum_k w_k(a, c) tanh((A + W_in W_k) s + b), sum_k w_k = 1, w_k = 1 at vertex k (barycentric weights);
@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif import analysis, sweep
+from rcbif import analysis, multistart
 from rcbif import rossler_ac as R
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
@@ -114,7 +114,7 @@ def measure_truth_point(setup: R.Setup, a, c):
         reach=reach,
         training_series=train,
     )
-    out = sweep.measure_point(
+    out = multistart.measure_point(
         ref,
         1.0,
         even_rows(train, setup.n_starts),
@@ -189,7 +189,7 @@ def measure_mixture_point(tri, a, c):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
     seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
-    out = sweep.measure_point(
+    out = multistart.measure_point(
         loop,
         1.0,
         tri.starts,
