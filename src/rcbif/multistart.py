@@ -27,7 +27,7 @@ the first and is ignored by the other two (the mixture's weights and the target'
    such an orbit is still converging, and Newton from where the Lyapunov run left it decides between ``fixed point`` and
    ``unresolved``. A group whose orbit leaves the target during its Lyapunov window was a transient and is counted as
    diverged or saturated. The groups are then ranked: those reached from the training starts first (the basin the data
-   lives in), then by complexity (chaotic > torus > period-k > fixed point > unresolved > saturated). ``rank1`` is
+   lives in), then by complexity (chaotic > torus > period-k > fixed point > unresolved > saturated > diverged). ``rank1`` is
    therefore the most complex attractor reached from the data; an attractor reached only from a fixed-point neighbourhood
    is a coexisting one and ranks below.
 4. **the long-transient test** (optional, ``transient_steps``) -- every chaotic attractor is followed for a long time from up to
