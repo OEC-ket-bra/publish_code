@@ -303,7 +303,7 @@ def main() -> int:
     fig.legend(hs + h2, labels + l2, ncol=6, frameon=False, fontsize=6.5, **where)
     out = figure_dir(args.out)
     for ext in ("png", "pdf"):
-        fig.savefig(out / f"{args.name}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+        fig.savefig(out / f"{args.name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
     plt.close(fig)
     print("saved", out / f"{args.name}.png")
     return 0

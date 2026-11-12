@@ -295,7 +295,7 @@ def measure_point(
             rec.update(lambda1=nan, lambda2=nan, lambda3=nan)
         elif first["status"] == "unresolved":
             rec = first["stats"] | {"label": "unresolved", "lambda1": nan, "lambda2": nan, "lambda3": nan}
-        else:  # a settled tail: read by its exponents
+        elif first["status"] == "stationary":  # a settled tail: read by its exponents
             le = analysis.lyapunov_spectrum(model, eps, first["state"], count=3, steps=windows.le_steps, w_cl=w_cl)
             end_state = le.get("end_state")
             if end_state is None or not np.all(np.isfinite(end_state)):
@@ -514,7 +514,7 @@ def _check_transients(
                             "landed_from_transient": True,
                         }
                     )
-            else:
+            elif h[1] == "periodic":
                 le = analysis.lyapunov_spectrum(model, eps, h[2], count=3, steps=windows.le_steps, w_cl=w_cl)
                 seg = x_end[-block:]
                 new = classify_orbit(seg, le["per_time"], th, channel)

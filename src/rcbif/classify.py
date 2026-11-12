@@ -375,4 +375,8 @@ def complexity(label: str) -> float:
         return 2.0
     if label == "unresolved":
         return 1.5
-    return 1.0 if label == "saturated" else 0.0
+    if label == "saturated":
+        return 1.0
+    if label == "diverged":
+        return 0.0
+    raise ValueError(f"unknown label {label!r}")

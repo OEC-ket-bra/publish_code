@@ -540,7 +540,7 @@ def track_column(tri, a, c_window, steps):
             if before["heading"] * point["heading"] < 0:
                 nearer = min((before, point), key=lambda q: abs(q["heading"]))
                 bifurcations.append(bifurcation("fold", "", nearer["state"], nearer["parameter"]))
-                side = "P1" if side == "P2" else "P2"
+                side = {"P2": "P1", "P1": "P2"}[side]  # past the fold the branch stands for the other equilibrium
             m0, m1 = rows[-1]["pair_mod"], here["pair_mod"]
             if m0 is not None and m1 is not None and (m0 - 1.0) * (m1 - 1.0) < 0:
                 w = (1.0 - m0) / (m1 - m0)

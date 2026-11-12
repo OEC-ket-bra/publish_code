@@ -146,7 +146,7 @@ def draw(run, truth, x, ctx):
         lv = mx.get("rank1")
         if lv is not None and lv[0] != "fixed point" and lv[1].size > 2:
             v = lv[1]
-            axr.plot(v[:-1], v[1:], ".", color=cc, ms=ms, alpha=0.75 if who == "target" else 0.9, label=who)
+            axr.plot(v[:-1], v[1:], ".", color=cc, ms=ms, alpha={"target": 0.75, "RC": 0.9}[who], label=who)
             allv.append(v)
     if allv:
         v = np.concatenate(allv)
@@ -317,7 +317,12 @@ def main() -> int:
     args = ap.parse_args()
     d = load(args.run)
     method = d["snap"]["config"]["method"]
-    truth = load(args.truth) if method == "line" else None
+    if method == "line":
+        truth = load(args.truth)
+    elif method == "gain":
+        truth = None
+    else:
+        raise ValueError(f"unknown method {method!r}")
     grid = np.array(sorted({float(q["x"]) for q in d["points"]}))
     smp = [float(v) for v in d["snap"]["config"]["samples"]]
     if method == "line":
@@ -328,7 +333,7 @@ def main() -> int:
             "rho(s)",
         )
         title = f"the line: the models of rho = {smp[0]:g} and {smp[1]:g} mixed"
-    else:
+    elif method == "gain":
         samples, marks, xlabel, var = [1.0], (r"$\varepsilon = 1$",), r"feedback gain $\varepsilon$", "eps"
         title = f"the gain: the model of rho = {smp[0]:g} at feedback gain eps"
     rsv = d["snap"].get("reservoir", {})
@@ -389,7 +394,7 @@ def main() -> int:
             plt.close(fig)
             print("saved", fn)
         return 0
-    every = args.every or (2 if method == "line" else 1)
+    every = args.every or {"line": 2, "gain": 1}[method]
     from PIL import Image
 
     frames = []

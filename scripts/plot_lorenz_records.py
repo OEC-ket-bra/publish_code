@@ -80,7 +80,7 @@ def main() -> int:
     )
     out = figure_dir(args.run.split("/")[0])
     for ext in ("png", "pdf"):
-        fig.savefig(out / f"records.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+        fig.savefig(out / f"records.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
     plt.close(fig)
     print("saved", out / "records.png")
     return 0

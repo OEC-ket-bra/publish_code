@@ -49,7 +49,8 @@ def main() -> int:
     for j, (kind, run, a, c) in enumerate(pts):
         for row, (model, who, col) in enumerate((("truth", "target", "0.35"), ("mixture", "RC", "#c0392b"))):
             ax = axes[row, j]
-            base = OUTPUTS / ((args.truth_group or args.group) if model == "truth" else args.group) / f"{run}_{model}"
+            group = {"truth": args.truth_group or args.group, "mixture": args.group}[model]
+            base = OUTPUTS / group / f"{run}_{model}"
             rows = read_csv(base / "metrics" / "sections.csv")
             z = np.load(base / "raw" / "sections.npz")
             r = min(rows, key=lambda q: abs(q["a"] - a) + abs(q["c"] - c))
@@ -82,7 +83,7 @@ def main() -> int:
     fig.tight_layout()
     out = figure_dir(args.group)
     for ext in ("png", "pdf"):
-        fig.savefig(out / f"return_maps.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+        fig.savefig(out / f"return_maps.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
     plt.close(fig)
     print("saved", out / "return_maps.png")
     return 0

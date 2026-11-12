@@ -46,16 +46,20 @@ def _job_full(spec):
     _init_full(cfg)
     setup = _F["setup"]
     t0 = time.time()
+    if cfg["method"] not in ("truth", "gain", "line"):
+        raise ValueError(f"unknown method {cfg['method']!r}")
     if cfg["method"] == "truth":
         out = LF.measure_truth(setup, x)
         me = []
     elif cfg["method"] == "gain":
         res = _F["res"]
         W, _, S, T, _ = _F["models"][float(cfg["samples"][0])]
-        loop = CloopEps(w_res=res.A, w_in=res.W_in, bias=res.b, w_out=W, dt=setup.dt, training_states=S, training_series=T)
+        loop = CloopEps(
+            w_res=res.A, w_in=res.W_in, bias=res.b, w_out=W, dt=setup.dt, training_states=S, training_series=T
+        )
         out = LF.measure_gain(setup, loop, x)
         me = res.moving_eigs(x * W)
-    else:
+    elif cfg["method"] == "line":
         res = _F["res"]
         rA, rB = (float(v) for v in cfg["samples"])
         WA, _, SA, TA, _ = _F["models"][rA]
@@ -261,9 +265,12 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
             c.update(spec, kind="lorenz_full", experiment=f"{out.name}/s{s:02d}/{m}")
             c["rc"] = dict(cfg["rc"], reservoir=dict(cfg["rc"]["reservoir"], seed=int(s)))
             ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
-            top = (
-                1.0 if spec["method"] == "gain" else max(float(v) for v in spec["samples"])
-            )  # where the samples sit: eps = 1 on the gain axis
+            if spec["method"] == "gain":  # where the samples sit: eps = 1 on the gain axis
+                top = 1.0
+            elif spec["method"] == "line":
+                top = max(float(v) for v in spec["samples"])
+            else:
+                raise ValueError(f"unknown method {spec['method']!r}")
             res_rows.append(
                 {
                     "seed": int(s),

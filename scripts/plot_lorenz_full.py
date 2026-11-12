@@ -219,11 +219,10 @@ def draw(d, truth, method, xlabel, samples, mark, args):
             label="RC: other stable fixed point",
         )
     axa.legend(
-        **(
-            dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0))
-            if method == "line"
-            else dict(ncol=1, loc="upper left", bbox_to_anchor=(0.04, 1.0), labelspacing=0.2)
-        ),
+        **{
+            "line": dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)),
+            "gain": dict(ncol=1, loc="upper left", bbox_to_anchor=(0.04, 1.0), labelspacing=0.2),
+        }[method],
         **LEG,
     )  # clear of the data
     for v, lab in zip(samples, mark):
@@ -255,7 +254,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     axb.axhline(0.0, color="0.85", lw=0.5, zorder=0)
     axb.set_ylabel("Lyapunov exponents")
     axb.legend(
-        **(dict(ncol=3, loc="lower left", bbox_to_anchor=(0.0, 0.3)) if method == "line" else dict(ncol=3, loc="best")),
+        **{"line": dict(ncol=3, loc="lower left", bbox_to_anchor=(0.0, 0.3)), "gain": dict(ncol=3, loc="best")}[method],
         **LEG,
     )
     axb.text(0.005, 0.97, "(b)", transform=axb.transAxes, va="top", fontsize=9)
@@ -388,10 +387,10 @@ def main() -> int:
                 (r"$\rho_A$", r"$\rho_B$"),
                 args,
             )
-        else:
+        elif name == "gain":
             fig = draw(d, None, "gain", r"feedback gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",), args)
         for ext in ("png", "pdf"):
-            fig.savefig(out / f"fig1_{Path(run).name}.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+            fig.savefig(out / f"fig1_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
         plt.close(fig)
         print("saved", out / f"fig1_{Path(run).name}.png", "| RC:", events_text(d["events"]))
     return 0

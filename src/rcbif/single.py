@@ -153,7 +153,7 @@ def eval_attractor(setup: L.Setup, res, rho):
         )
         if lab["label"] == "fixed point":
             row["fixed_point_at"] = setup.which_equilibrium(tail[-1], rho)
-    else:
+    else:  # diverged or saturated
         row.update(
             loop_sign_changes=None, loop_absx_range=None, tent_distance=float("nan"), tent_coverage=0.0, loop_xmax=[]
         )

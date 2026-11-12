@@ -62,9 +62,11 @@ def _job_plane(spec):
     t0 = time.time()
     if cfg["model"] == "truth":
         row, end, sec = RP.measure_truth_point(_T["setup"], a, c)
-    else:
+    elif cfg["model"] == "mixture":
         row, end, sec = RP.measure_mixture_point(_T["tri"], a, c)
         row["moving_eigs"] = [complex(v) for v in _T["tri"].moving_eigs(a, c)]
+    else:
+        raise ValueError(f"unknown model {cfg['model']!r}")
     row["seconds"] = round(time.time() - t0, 1)
     return row, (None if end is None else np.asarray(end, np.float64)), np.asarray(sec, np.float32)
 
@@ -128,6 +130,8 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
     model = cfg["model"]
+    if model not in ("truth", "mixture"):
+        raise ValueError(f"unknown model {model!r}")
     _init(cfg)
     sel = [r for r in rows if r["label"] == "chaotic" and f"end_{int(r['index']):05d}" in z.files]
     if smoke:
@@ -160,7 +164,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
                 res.append(r)
                 raws[f"y_{int(sel[k]['index']):05d}"] = sequence.astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
-    else:
+    elif model == "mixture":
         with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
             jobs = [(cfg, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"]) for r in sel]
             for k, (row, sequence) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):

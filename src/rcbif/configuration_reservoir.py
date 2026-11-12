@@ -187,9 +187,12 @@ def pick(spaces, selection, dim):
     part, side = selection.split("_")
     if part == "real":
         key = np.array([s.mu[0].real for s in spaces])
-    else:
+    elif part == "modulus":
         key = np.array([abs(s.mu[0]) for s in spaces])
-    order = np.argsort(-key if side == "high" else key, kind="stable")
+    if side == "high":
+        order = np.argsort(-key, kind="stable")
+    elif side == "low":
+        order = np.argsort(key, kind="stable")
     picked, total = [], 0
     for k in order:
         d = len(spaces[k].cols)

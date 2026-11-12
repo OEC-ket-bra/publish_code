@@ -432,7 +432,7 @@ def origin_losses(rows, lead, pair_judged, mirror_tol):
             asym = float(np.max(np.abs(a - np.array([-b[0], -b[1], b[2]])))) / size
             kind = "pitchfork" if asym < mirror_tol else "asymmetric pitchfork"
             judged = {"judged_at": at, "pair_size": round(size, 4), "pair_asymmetry": round(asym, 4)}
-        else:
+        else:  # a real multiplier through +1 without a mirror pair, one on each side
             kind = "real, one-sided"
         out.append(
             {

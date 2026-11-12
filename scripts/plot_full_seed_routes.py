@@ -35,7 +35,15 @@ def strip(ax, y, ev, step, hopf=True):
         ax.barh(y, step, left=x - step / 2, height=0.8, color=c, linewidth=0, hatch=h, edgecolor="white" if h else None)
     for d in ev.get("origin_losses", []):  # the pitchfork of the origin (hollow: its pair is not a mirror pair)
         if d["kind"] in ("pitchfork", "asymmetric pitchfork"):
-            ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="k" if d["kind"] == "pitchfork" else "white")
+            ax.plot(
+                [d["x"]],
+                [y],
+                "D",
+                ms=4.5,
+                mec="k",
+                mew=0.9,
+                mfc={"pitchfork": "k", "asymmetric pitchfork": "white"}[d["kind"]],
+            )
     if hopf:
         for v in ev.get("hopf_C+", []):
             ax.plot([v], [y + 0.25], "kv", ms=4)
@@ -148,7 +156,7 @@ def draw_run(axes, exp, d, truth):
                 f"{who}: {what}\nline: the models at rho = 10 and 20 mixed; black = samples, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74",
                 fontsize=8.5,
             )
-        else:
+        elif m == "gain":
             ax.axvline(1.0, color="k", lw=0.8)
             ax.set_xlabel("eps")
             ax.set_title(f"{who}\ngain: the rho = 20 model at feedback gain eps; black = eps 1", fontsize=8.5)

@@ -269,7 +269,12 @@ def bifurcation_point(
     mu, vectors = np.linalg.eig(family(state, *parameters)[1])
     start, references, angle_at = [state, parameters], [], None
     for condition in conditions:
-        chosen = np.flatnonzero(np.abs(mu.imag) <= 1e-9 if condition == "fold" else mu.imag > 1e-9)
+        if condition == "fold":  # the real multipliers
+            chosen = np.flatnonzero(np.abs(mu.imag) <= 1e-9)
+        elif condition == "hopf":  # one of each complex pair (positive imaginary part)
+            chosen = np.flatnonzero(mu.imag > 1e-9)
+        else:
+            raise ValueError(f"unknown condition {condition!r} (fold or hopf)")
         if chosen.size == 0:
             return failed
         if condition == "fold":
@@ -277,7 +282,7 @@ def bifurcation_point(
             v0 = v0 / np.linalg.norm(v0)
             references.append(v0)
             start.append(v0)
-        else:
+        elif condition == "hopf":
             k = chosen[np.argmin(np.abs(np.abs(mu[chosen]) - 1.0))]
             w0 = vectors[:, k] / np.linalg.norm(vectors[:, k])
             references.append(w0)
@@ -303,7 +308,7 @@ def bifurcation_point(
                 matrix[rows, cols] = jac - eye
                 matrix[row + n, cols] = reference
                 row, col = row + n + 1, col + n
-            else:
+            elif condition == "hopf":
                 w_re, w_im, theta = y[col : col + n], y[col + n : col + 2 * n], y[col + 2 * n]
                 cos, sin = np.cos(theta), np.sin(theta)
                 equations += [

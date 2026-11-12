@@ -92,7 +92,7 @@ def main() -> int:
             )
         elif q["source"] == "rank1":
             axa.scatter(np.full(v.size, rho), v, s=1.6, color=colour(q["label"]), linewidths=0, rasterized=True)
-        else:
+        elif q["source"] == "rank2":
             axa.scatter(
                 np.full(v.size, rho) + 0.08,
                 v,
@@ -247,7 +247,7 @@ def main() -> int:
     cb.ax.tick_params(labelsize=7)
     out = figure_dir(args.experiment)
     for ext in ("png", "pdf"):
-        fig.savefig(out / f"partial_line.{ext}", dpi=300 if ext == "png" else None, bbox_inches="tight")
+        fig.savefig(out / f"partial_line.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
     plt.close(fig)
     print(
         "saved",

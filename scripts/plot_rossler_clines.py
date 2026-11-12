@@ -54,8 +54,8 @@ def main() -> int:
     ap.add_argument("--cmax", type=float, default=10.0, help="along c: the upper end of the lines")
     ap.add_argument("--out", default="rossler_full_observe")
     args = ap.parse_args()
-    var, fixed = ("c", "a") if args.along == "c" else ("a", "c")
-    at = args.at or ([0.12, 0.16, 0.20, 0.24, 0.28] if var == "c" else [3.0])
+    var, fixed = {"c": ("c", "a"), "a": ("a", "c")}[args.along]
+    at = args.at or {"c": [0.12, 0.16, 0.20, 0.24, 0.28], "a": [3.0]}[var]
     runs = {
         k: (read_csv(OUTPUTS / v / "metrics" / "plane.csv"), np.load(OUTPUTS / v / "raw" / "attractors.npz"))
         for k, v in (("target", args.truth), ("RC", args.mixture))
@@ -106,7 +106,7 @@ def main() -> int:
                 ax.axvspan(lo, hi, color="0.93", lw=0, zorder=0)
             ax.text(0.01, 0.95, f"${fixed}$ = {v0:g}", transform=ax.transAxes, va="top", fontsize=8)
             if i == 0:
-                ax.set_title("target" if k == "target" else "RC: three records mixed", fontsize=8.5)
+                ax.set_title({"target": "target", "RC": "RC: three records mixed"}[k], fontsize=8.5)
             if j == 0:
                 ax.set_ylabel("$x$ maxima")
             if i == n - 1:
