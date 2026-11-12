@@ -30,6 +30,7 @@
     "same_orbit": 0.05,
     "same_fixed_point": 0.05,
     "origin_fraction": 0.02,
+    "same_origin": 0.001,
     "mirror_fraction": 0.05
   }
 }

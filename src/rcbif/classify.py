@@ -79,9 +79,8 @@ class Thresholds:
     chaos_low: float  # lambda_1 above this after the section test found no period: chaotic
     neutral: float  # |lambda_i| (per time unit) below this counts as a zero exponent; two zeros, no period and a curve-filling section: a torus
     point_fraction: float = 1e-3  # tail amplitude below this fraction of the reach: a fixed point
-    coincide: float = (
-        COINCIDE  # section points within this fraction of the amplitude coincide: period 1, and nothing left to settle
-    )
+    # section points within this fraction of the amplitude coincide: period 1, and nothing left to settle
+    coincide: float = COINCIDE
     settling_fraction: float = 0.02  # amplitude below this (or any amplitude if still shrinking): Newton from the end decides whether it is settling onto a stable fixed point
     saturation: float = 0.5  # fraction of units at the rails above this: saturated (tested in the sweep)
     runaway: float = 10.0  # farther than this multiple of the reach from the data's centre: left the target
@@ -92,19 +91,17 @@ class Thresholds:
     min_crossings: int = 24  # section points needed to call an orbit a torus (every period up to 8 had min_revisit visits and none was found)
     settled_decay: float = 0.9  # second-half / first-half amplitude (or section spread) outside [this, 2 - this]: a transient; below this: Newton is tried
     curve_ratio: float = 10.0  # largest / median edge of the section's minimum spanning tree below this: evenly spaced along a curve, not clusters
-    closed_ratio: float = (
-        3.0  # the two ends of that tree within this many median edges of each other: the curve is closed
-    )
-    same_orbit: float = (
-        0.05  # two tails nearer than this fraction of the larger amplitude (chamfer distance): one attractor
-    )
-    same_fixed_point: float = (
-        0.05  # two point-like tails whose ends are nearer than this fraction of the reach: one fixed point
-    )
+    # the two ends of that tree within this many median edges of each other: the curve is closed
+    closed_ratio: float = 3.0
+    # two tails nearer than this fraction of the larger amplitude (chamfer distance): one attractor
+    same_orbit: float = 0.05
+    # two point-like tails whose ends are nearer than this fraction of the reach: one fixed point
+    same_fixed_point: float = 0.05
     origin_fraction: float = 0.02  # a fixed point within this fraction of the reach of 0: the origin (Lorenz's names)
-    mirror_fraction: float = (
-        0.05  # (-x, -y, z) within this fraction of the point's size: on the z axis, or a mirror pair
-    )
+    # two fixed points near the origin within this fraction of the reach of each other: the origin found twice (Fig. 1's names)
+    same_origin: float = 1e-3
+    # (-x, -y, z) within this fraction of the point's size: on the z axis, or a mirror pair
+    mirror_fraction: float = 0.05
 
     @staticmethod
     def from_config(classifier: dict, lambda1: float | None = None) -> "Thresholds":

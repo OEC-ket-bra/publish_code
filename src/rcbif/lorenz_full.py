@@ -101,17 +101,20 @@ def train(setup: Setup, res, rho):
     return fit(pairs, setup.ridge, setup.rcond)
 
 
-def namer(reach, th: Thresholds, same=1e-3):
+def namer(reach, th: Thresholds):
     """The names of the fixed points in Fig. 1: those of :func:`rcbif.classify.fixed_point_class` (the origin, on the z axis, a mirror
-    pair, other), except that only the fixed point nearest the origin (and any within ``same`` x reach of it: the same point found
-    twice) is the origin. The pair born at the pitchfork stays within the geometric tolerance of the origin (``th.origin_fraction`` x
+    pair, other), except that only the fixed point nearest the origin (and any within ``th.same_origin`` x reach of it: the same
+    point found twice) is the origin. The pair born at the pitchfork stays within the geometric tolerance of the origin (``th.origin_fraction`` x
     reach) for a while after it and is named by the rest of the rules -- a mirror pair, or 'other' when the model breaks the symmetry."""
 
     def name(readout, others):
         r = np.asarray(readout, float)
         pts = [r] + [np.asarray(o, float) for o in others]
         nearest = min(pts, key=lambda q: float(np.max(np.abs(q))))
-        if float(np.max(np.abs(r))) < th.origin_fraction * reach and float(np.max(np.abs(r - nearest))) < same * reach:
+        if (
+            float(np.max(np.abs(r))) < th.origin_fraction * reach
+            and float(np.max(np.abs(r - nearest))) < th.same_origin * reach
+        ):
             return "origin"
         return fixed_point_class(r, reach, others, 0.0, th.mirror_fraction)
 
@@ -119,10 +122,6 @@ def namer(reach, th: Thresholds, same=1e-3):
 
 
 # ------------------------------------------------------------------------------------------------------ the separatrix
-SEPARATRIX_CAPTURE = 0.25  # of the distance between the mirror pair: nearer than this, and staying, is capture
-SEPARATRIX_EXIT = 1.0  # readout units: the clock of tau_exit starts when the branch is this far from the origin
-
-
 def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list[dict]:
     """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
 
@@ -133,8 +132,8 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     is there and both of it stable: elsewhere there is no side to be captured on (above the Hopf of C+- the branches
     wander on the chaotic set), and the two rows say ``applies`` False and nothing more. ``fps`` is the census of the point
     (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix`` entry. A branch is captured when it
-    stays within ``SEPARATRIX_CAPTURE`` of the pair's distance from one of the pair for the whole last block
-    (``block_time_units``); one that merely ends near it is not (in the bistable window, an orbit on the coexisting
+    stays within ``capture_fraction`` of the pair's distance from one of the pair for the whole last block
+    (``block_time_units``); the clock of ``tau_exit`` starts when the branch is ``exit_radius`` (readout units) from the origin; one that merely ends near it is not (in the bistable window, an orbit on the coexisting
     chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
     when the origin is absent or still stable.
     """
@@ -147,13 +146,13 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     pair = [f for f in fps if f["class"] == "mirror pair"]
     if len(pair) < 2 or not all(f["stable"] for f in pair):  # outside the method's domain: no stable side to land on
         return [{"branch": branch, "applies": False} for branch in "+-"]
-    delta = float(cfg.get("delta", 1e-8))
-    exit_radius = float(cfg.get("exit_radius", SEPARATRIX_EXIT))
+    delta = float(cfg["delta"])
+    exit_radius = float(cfg["exit_radius"])
     dt = float(model.dt)
-    steps = int(round(float(cfg.get("horizon_time_units", 500.0)) / dt))
-    block = max(1, int(round(float(cfg.get("block_time_units", 25.0)) / dt)))
+    steps = int(round(float(cfg["horizon_time_units"]) / dt))
+    block = max(1, int(round(float(cfg["block_time_units"]) / dt)))
     mirror = np.array([f["readout"] for f in pair], float)
-    radius0 = SEPARATRIX_CAPTURE * float(np.linalg.norm(mirror[0] - mirror[1]))
+    radius0 = float(cfg["capture_fraction"]) * float(np.linalg.norm(mirror[0] - mirror[1]))
     starts = np.stack([origin["state"] + delta * dirs[0], origin["state"] - delta * dirs[0]])
     chunks, state, done = [], starts, 0
     while done < steps:
@@ -220,14 +219,15 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     return rows
 
 
-def measure_gain(setup: Setup, loop):
-    """The model of one sample at its feedback gain (``loop.eps``), read by the one procedure from ``n_starts`` of its training states. Newton starts
-    from the origin of state space, the linearised guess and four of the starts."""
-    starts = even_rows(loop.training_states, setup.n_starts)
-    seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.bias)]
-    seeds += list(even_rows(starts, min(4, len(starts))))
+# the reach of a target that rests on the origin (rho < 1) is 0; the thresholds are fractions of the reach and need a positive one
+REACH_FLOOR = 1e-3
+
+
+def _measure(setup: Setup, model, starts, seeds):
+    """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
+    with the two branches of the origin's unstable manifold (:func:`separatrix_branches`) and the model's reach."""
     out = multistart.measure_point(
-        loop,
+        model,
         starts,
         setup.windows,
         setup.th,
@@ -235,19 +235,28 @@ def measure_gain(setup: Setup, loop):
         seeds,
         keep_tails=1,
         transient_steps=setup.transient_steps,
-        namer=namer(loop.reach, setup.th),
+        namer=namer(model.reach, setup.th),
     )
     out["separatrix"] = (
-        separatrix_branches(loop, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
+        separatrix_branches(model, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
-    out["reach"] = float(loop.reach)
+    out["reach"] = float(model.reach)
     return out
 
 
+def measure_gain(setup: Setup, loop):
+    """The model of one sample at its feedback gain (``loop.eps``), from ``n_starts`` of its training states. Newton starts from
+    the origin of state space, the linearised guess and four of the starts."""
+    starts = even_rows(loop.training_states, setup.n_starts)
+    seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.bias)]
+    seeds += list(even_rows(starts, min(4, len(starts))))
+    return _measure(setup, loop, starts, seeds)
+
+
 def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
-    """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, read by the one procedure from ``starts`` (training states of the two).
-    Newton starts from the origin of state space, four of the starts, and the states the reservoir reaches by listening to each of
-    the target's equilibria at rho (a constant input, for the records' warm-up length)."""
+    """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, from ``starts`` (training states of the two). Newton starts from the
+    origin of state space, four of the starts, and the states the reservoir reaches by listening to each of the target's
+    equilibria at rho (a constant input, for the records' warm-up length)."""
     s = (rho - rA) / (rB - rA)
     loop = CloopMix(
         res,
@@ -262,52 +271,20 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
-    out = multistart.measure_point(
-        loop,
-        starts,
-        setup.windows,
-        setup.th,
-        setup.channel,
-        seeds,
-        keep_tails=1,
-        transient_steps=setup.transient_steps,
-        namer=namer(loop.reach, setup.th),
-    )
-    out["separatrix"] = (
-        separatrix_branches(loop, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
-    )
-    out["reach"] = float(loop.reach)
-    return out
+    return _measure(setup, loop, starts, seeds)
 
 
 def measure_truth(setup: Setup, rho):
-    """The target at rho, read by the one procedure from ``n_starts`` states of its records; its fixed points are searched from
-    the origin and its equilibria."""
+    """The target at rho, from ``n_starts`` states of its records. No Newton seeds: its fixed points are its equilibria."""
     U = np.vstack([u[setup.warm :] for u in records(setup, rho)])
-    reach = max(reach_of(U), 1e-3)
     ref = ReferenceMap(
         system=setup.system(rho),
         dt=setup.dt,
         substeps=setup.substeps,
-        reach=reach,
+        reach=max(reach_of(U), REACH_FLOOR),
         training_series=U,
     )
-    out = multistart.measure_point(
-        ref,
-        even_rows(U, setup.n_starts),
-        setup.windows,
-        setup.th,
-        setup.channel,
-        [],  # no seeds: the target's fixed points are its equilibria
-        keep_tails=1,
-        transient_steps=setup.transient_steps,
-        namer=namer(reach, setup.th),
-    )
-    out["separatrix"] = (
-        separatrix_branches(ref, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
-    )
-    out["reach"] = float(reach)
-    return out
+    return _measure(setup, ref, even_rows(U, setup.n_starts), [])
 
 
 def point_row(out, x):
