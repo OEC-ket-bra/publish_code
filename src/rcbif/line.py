@@ -13,8 +13,8 @@ the first grid point outside [rho_A, rho_B] where nothing bounded is left (every
 
 Events (:func:`events`), one number each so that no pair is hand-picked: the Hopf points of the loop's C+ and C- (the tracked
 fixed point's complex pair through |mu| = 1), the end of chaos going down from rho_A (the lowest grid point at which a
-chaotic attractor still exists, rank 1 or coexisting; the next grid point down has none), the chaos onset and the upper
-limit of the rank-1 label, the return map at the shape points, and the interior failures between the samples.
+chaotic attractor still exists, rank 1 or coexisting; the next grid point down has none), the upper limit of the rank-1
+label, and the return map at the shape points.
 """
 
 from __future__ import annotations
@@ -255,14 +255,6 @@ def hopf_points(setup: L.Setup, rows, max_gap=1.01):
     return res
 
 
-def category(setup: L.Setup, rA, rB):
-    if rB < setup.end_of_chaos:
-        return "pre-chaos"
-    if rA >= setup.end_of_chaos:
-        return "chaos"
-    return "mixed"
-
-
 def end_of_chaos(rows, rA):
     """Going down from rho_A: the lowest grid point at which a chaotic attractor still exists (rank 1 or coexisting; the run of
     such grid points that contains rho_A), and the first grid point below it without one (None when the grid ends first)."""
@@ -278,22 +270,13 @@ def end_of_chaos(rows, rA):
 
 
 def events(setup: L.Setup, rows, rA, rB, shape_rhos):
+    """The events of a sweep: the Hopf points of the loop's C+ and C- (:func:`hopf_points`), the end of chaos going down from
+    rho_A (:func:`end_of_chaos`), the upper limit (the first grid point above rho_B whose rank-1 label is not chaotic), the
+    return map of the rank-1 attractor against the target's at the ``shape_rhos`` (distance and coverage, with its lambda_1),
+    the range of rho the sweep covers, and the rank-1 label of every grid point."""
     hop = hopf_points(setup, rows)
     ev = {"hopf_C+": hop["C+"], "hopf_C-": hop["C-"]}
-    lab = [(r["rho"], r["label"] == "chaotic") for r in rows]
-    onset = None
-    for i in range(len(lab) - 2):
-        if lab[i][0] >= 16.0 and lab[i][1] and lab[i + 1][1] and lab[i + 2][1]:
-            onset = lab[i][0]
-            break
-    ev["chaos_onset"] = onset
-    top = None
-    lo = max(rB, 25.0)
-    for r, c in lab:
-        if r > lo and not c:
-            top = r
-            break
-    ev["upper_limit"] = top
+    ev["upper_limit"] = next((r["rho"] for r in rows if r["rho"] > rB and r["label"] != "chaotic"), None)
     ev["end_of_chaos"], ev["chaos_free_below"] = end_of_chaos(rows, rA)
     for rho in shape_rhos:
         key = f"{rho:g}"
@@ -301,14 +284,6 @@ def events(setup: L.Setup, rows, rA, rB, shape_rhos):
         if rr and rr.get("tent" + key):
             ev["tent" + key] = rr["tent" + key]
             ev["lambda1_" + key] = rr["attractors"][0]["lambda1"]
-    cat = category(setup, rA, rB)
-    want = {"pre-chaos": "fixed point", "chaos": "chaotic"}.get(cat)
-    inner = [r for r in rows if rA < r["rho"] < rB]
-    ev["category"] = cat
-    ev["interior_points"] = len(inner)
-    ev["interior_failures"] = sum(1 for r in inner if r["label"] != want) if want else None
     ev["computed_range"] = [rows[0]["rho"], rows[-1]["rho"]] if rows else None
-    ev["majority"] = [
-        [r["rho"], r["label"]] for r in rows
-    ]  # the rank-1 label per grid point (the name is kept for the route tools)
+    ev["labels"] = [[r["rho"], r["label"]] for r in rows]
     return ev

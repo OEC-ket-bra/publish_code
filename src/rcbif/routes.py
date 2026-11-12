@@ -8,10 +8,10 @@ label).
 from __future__ import annotations
 
 
-def segments(majority):
-    """Run-length encoding of the majority label along DECREASING rho(s): [label, from (high), to (low)]."""
+def segments(labels):
+    """Run-length encoding of the rank-1 label along DECREASING rho(s): [label, from (high), to (low)]."""
     segs = []
-    for rho, m in sorted(majority, key=lambda v: -v[0]):
+    for rho, m in sorted(labels, key=lambda v: -v[0]):
         if segs and segs[-1][0] == m:
             segs[-1][2] = rho
         else:
@@ -37,7 +37,7 @@ def route_class(ev, rA, rB, target_end, target_hopf, chaos_end_tol):
     H = target_hopf
     hp = min(ev["hopf_C+"], key=lambda v: abs(v - H)) if ev["hopf_C+"] else None
     hm = min(ev["hopf_C-"], key=lambda v: abs(v - H)) if ev["hopf_C-"] else None
-    maj = {round(g, 6): m for g, m in ev["majority"]}
+    maj = {round(g, 6): m for g, m in ev["labels"]}
     grid = sorted(maj, reverse=True)
     step = grid[0] - grid[1] if len(grid) > 1 else 0.0
     chaos_down = all(maj[g] == "chaotic" for g in grid if rA - 1e-9 <= g <= rB + 1e-9)

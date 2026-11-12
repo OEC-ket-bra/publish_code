@@ -314,7 +314,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     ev.update(
         route_class=cls,
         flags=flags,
-        route=routes.route_string(routes.segments(ev["majority"])),
+        route=routes.route_string(routes.segments(ev["labels"])),
         pair=[rA, rB],
         M_A=res.M(W[rA])[0].tolist(),
         M_B=res.M(W[rB])[0].tolist(),
@@ -403,7 +403,7 @@ def _job_seed(spec):
     )
     ev = line.events(setup, sw, rA, rB, tuple(cfg["shape_rhos"]))
     cls, flags = routes.route_class(ev, rA, rB, setup.end_of_chaos, setup.rho_hopf, setup.chaos_end_tol)
-    segs = routes.segments(ev["majority"])
+    segs = routes.segments(ev["labels"])
     return {
         "seed": int(seed),
         "single": [{k: r.get(k) for k in SINGLE_KEYS} for r in rows],

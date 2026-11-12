@@ -23,7 +23,7 @@ def main() -> int:
     d = read_json(OUTPUTS / args.experiment / "metrics" / "routes.json")
     res = d["seeds"]
     rA, rB = d["pair"]
-    grid = np.array(sorted({g for r in res for g, _ in r["events"]["majority"]}))
+    grid = np.array(sorted({g for r in res for g, _ in r["events"]["labels"]}))
     step = float(np.min(np.diff(grid))) if grid.size > 1 else 0.5
     import matplotlib
 
@@ -47,7 +47,7 @@ def main() -> int:
     for i, r in enumerate(res):
         yy = len(res) - 1 - i
         ev = r["events"]
-        for g, m in ev["majority"]:
+        for g, m in ev["labels"]:
             ax.barh(yy, step, left=g - step / 2, height=0.8, color=colour(m), linewidth=0)
         for v in ev["hopf_C+"]:
             ax.plot([v], [yy + 0.25], "kv", ms=4)
