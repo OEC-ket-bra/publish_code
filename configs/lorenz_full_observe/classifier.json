@@ -36,10 +36,7 @@
   "transient_check_tu": 4000.0,
   "separatrix": {
     "delta": 1e-06,
-    "horizon_time_units": 500.0,
-    "block_time_units": 25.0,
-    "capture_fraction": 0.25,
-    "exit_radius": 1.0
+    "horizon_time_units": 500.0
   },
   "events": {
     "pair_judged": 0.05,
