@@ -17,16 +17,16 @@ divergence rule of the sweeps (an output farther than ``runaway`` reaches from t
 batched rollouts.
 
 Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` shares: ``apply`` (one step), ``tangent``
-(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``matrix`` (the closed-loop matrix W_cl, handed
-back to ``apply`` / ``tangent``; None where no one matrix gives the map: a mixture of two or more readouts, the target),
-``size``, ``dt`` and ``reach``; a mixture ignores the ``eps`` and ``w_cl`` these take. So
+(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``size``, ``dt`` and ``reach``; a mixture and
+the target ignore the ``eps`` these take. The closed loops also give ``matrix``, the closed-loop matrix W_cl (None for a
+mixture of two or more readouts: no one matrix gives the map). So
 :func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target, and
 :func:`rcbif.analysis.fixed_point` one Newton for the fixed points of both closed loops.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -46,6 +46,7 @@ class CloopEps:
     dt: float  # sampling interval of the training data (time units per step)
     training_states: np.ndarray
     training_series: np.ndarray
+    _last: tuple = field(default=(None, None), init=False, repr=False, compare=False)  # (eps, W_cl(eps)) of the last call
 
     @property
     def size(self) -> int:
@@ -57,23 +58,23 @@ class CloopEps:
         return reach_of(self.training_series)
 
     def matrix(self, eps: float) -> np.ndarray:
-        """W_cl(eps) = A + eps W_in W_out."""
-        return self.w_res + float(eps) * (self.w_in @ self.w_out)
+        """W_cl(eps) = A + eps W_in W_out, kept for the last eps (a point's analysis takes it at every step)."""
+        if self._last[0] != float(eps):
+            self._last = (float(eps), self.w_res + float(eps) * (self.w_in @ self.w_out))
+        return self._last[1]
 
     def readout(self, states: np.ndarray) -> np.ndarray:
         return np.asarray(states) @ self.w_out.T
 
     # -- the Map interface (the module docstring)
-    def apply(self, states: np.ndarray, eps: float, w_cl: np.ndarray | None = None) -> np.ndarray:
+    def apply(self, states: np.ndarray, eps: float) -> np.ndarray:
         """One step of the closed loop, s -> tanh(W_cl(eps) s + b), for a state or a stack of states."""
-        w_cl = self.matrix(eps) if w_cl is None else w_cl
+        w_cl = self.matrix(eps)
         return np.tanh(np.asarray(states, float) @ w_cl.T + self.bias)
 
-    def tangent(
-        self, state: np.ndarray, frame: np.ndarray, eps: float, w_cl: np.ndarray | None = None
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def tangent(self, state: np.ndarray, frame: np.ndarray, eps: float) -> tuple[np.ndarray, np.ndarray]:
         """(next state, Jacobian at ``state`` applied to ``frame``): the tangent step of the closed loop."""
-        w_cl = self.matrix(eps) if w_cl is None else w_cl
+        w_cl = self.matrix(eps)
         applied = np.tanh(w_cl @ np.asarray(state, float) + self.bias)
         return applied, (1.0 - applied**2)[:, None] * (w_cl @ np.asarray(frame, float))
 
@@ -146,14 +147,14 @@ class CloopMix:
         return len(self.w_cls) == 1
 
     # -- the Map interface (the module docstring) and batched helpers
-    def apply(self, states, eps=1.0, w_cl=None):
+    def apply(self, states, eps=1.0):
         S = np.asarray(states, float)
         out = self.weights[0] * np.tanh(S @ self.w_cls_t[0] + self.b)
         for k in range(1, len(self.w_cls)):
             out = out + self.weights[k] * np.tanh(S @ self.w_cls_t[k] + self.b)
         return out
 
-    def tangent(self, state, frame, eps=1.0, w_cl=None):
+    def tangent(self, state, frame, eps=1.0):
         s = np.asarray(state, float)
         F = np.asarray(frame, float)
         new = np.zeros_like(s)

@@ -29,11 +29,11 @@ class ReferenceMap:
     def size(self) -> int:
         return 3
 
-    def apply(self, u: np.ndarray, eps: float = 1.0, w_cl=None) -> np.ndarray:
-        """phi_dt(u). ``eps`` and ``w_cl`` are the closed loops' arguments; the target's map has no gain and ignores them."""
+    def apply(self, u: np.ndarray, eps: float = 1.0) -> np.ndarray:
+        """phi_dt(u). ``eps`` is the closed loops' argument; the target's map has no gain and ignores it."""
         return flow_map(self.system, np.asarray(u, float), self.dt, self.substeps)
 
-    def tangent(self, u: np.ndarray, M: np.ndarray, eps: float = 1.0, w_cl=None) -> tuple[np.ndarray, np.ndarray]:
+    def tangent(self, u: np.ndarray, M: np.ndarray, eps: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
         """(U(u), D U(u) M), the Jacobian by central differences of the map, step ``FD_DELTA * reach`` (the seven evaluations as
         one stack through :meth:`apply`)."""
         u = np.asarray(u, float).reshape(3)
@@ -45,9 +45,6 @@ class ReferenceMap:
 
     def readout(self, states: np.ndarray) -> np.ndarray:
         return np.asarray(states, float)
-
-    def matrix(self, eps: float = 1.0):
-        return None
 
     def rollout(self, eps: float, starts: np.ndarray, steps: int) -> dict:
         """Same contract as :meth:`rcbif.closed_loop.CloopEps.rollout`; a state beyond ``blowup`` in |x| or |z| is set to NaN."""

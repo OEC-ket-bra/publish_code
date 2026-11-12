@@ -146,7 +146,7 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
     origin = next((f for f in fps if f["class"] == "origin"), None)
     if origin is None:
         return []
-    dirs = multistart.unstable_directions(model, eps, origin["state"], model.matrix(eps), limit=1)
+    dirs = multistart.unstable_directions(model, eps, origin["state"], limit=1)
     if not dirs:
         return []
     pair = [f for f in fps if f["class"] == "mirror pair"]
