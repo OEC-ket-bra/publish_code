@@ -30,6 +30,7 @@
         0.1
       ]
     },
+    "section": "minima_of_y",
     "section_offset": 0.5,
     "of": "rossler_full_observe/plane_truth",
     "model": "truth",
@@ -108,10 +109,10 @@
     }
   },
   "config_file": "configs/rossler_full_observe/plane.json",
-  "git_commit": "ebd382ec1641d0cd37c1e8e5849ec4dcb4d227d7",
+  "git_commit": "0b21a3f2bf60b2851634d9e498d74d036add70b5",
   "git_trees": {
-    "src": "ba6860041ac82392926edec19da84237fb83bb70",
-    "configs": "bcf20a98ccb4f33ff449c4dfa608458c0a66a2a7",
+    "src": "496e744979ce0ea89f0c63e8fb4f2c36c8c949ed",
+    "configs": "f5dacac71146dedb05d558f4f0e4985e5ccd4934",
     "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
   },
   "environment": {
@@ -138,7 +139,8 @@
   },
   "of": "rossler_full_observe/plane_truth",
   "model": "truth",
-  "n_points": 1414,
+  "n_points": 1378,
+  "points": "chaotic",
   "eta": 0.01,
   "workers": 16,
   "smoke": false
