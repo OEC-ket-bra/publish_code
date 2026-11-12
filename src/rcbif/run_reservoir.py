@@ -26,6 +26,12 @@ def drive(res, u):
     return states
 
 
+def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
+    """Fraction of reservoir units pinned at tanh's rails (|s| > threshold): a closed loop that has run to the rails sits at a
+    fixed point that says nothing about the target (the label 'saturated')."""
+    return float(np.mean(np.abs(state) > threshold))
+
+
 def listen_seed(res, v, steps: int) -> np.ndarray:
     """The state of the reservoir ``res`` after listening to the constant input ``v`` (an equilibrium of the target) for
     ``steps`` steps from the zero state (:func:`drive` with v repeated): the fixed point of the driven reservoir,

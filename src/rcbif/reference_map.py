@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from rcbif.analysis import MERGE_TOL
 from rcbif.systems import SUBSTEPS, System, flow_map
 
 FD_DELTA = 1e-5  # the step of the central differences of the Jacobian, as a fraction of the reach
@@ -73,7 +74,7 @@ class ReferenceMap:
                     break
         return {"observations": observations, "final_states": states, "diverged_at": diverged_at}
 
-    def fixed_points(self, merge_tol: float = 1e-6) -> list[dict]:
+    def fixed_points(self, merge_tol: float = MERGE_TOL) -> list[dict]:
         """The fixed points of U: the flow's equilibria (two closer than ``merge_tol`` are one; one beyond ``blowup`` is left
         out), each with the multipliers of U there."""
         found: list[dict] = []

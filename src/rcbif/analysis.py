@@ -14,6 +14,10 @@ from __future__ import annotations
 
 import numpy as np
 
+from rcbif.run_reservoir import state_saturation
+
+MERGE_TOL = 1e-6  # two fixed points closer than this (state space) are one (every census in the repository)
+
 # ---------------------------------------------------------------------------
 # fixed points
 # ---------------------------------------------------------------------------
@@ -74,13 +78,8 @@ def fixed_point(
     return newton(system, guess, tol, max_iter)
 
 
-def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
-    """Fraction of reservoir units pinned at tanh's rails (|s| > threshold)."""
-    return float(np.mean(np.abs(state) > threshold))
-
-
 def find_fixed_points(
-    model, eps: float, seeds: list[np.ndarray], w_cl: np.ndarray | None = None, merge_tol: float = 1e-6
+    model, eps: float, seeds: list[np.ndarray], w_cl: np.ndarray | None = None, merge_tol: float = MERGE_TOL
 ) -> list[dict]:
     """Every distinct fixed point Newton reaches from ``seeds`` (two closer than ``merge_tol`` in state space are one).
 

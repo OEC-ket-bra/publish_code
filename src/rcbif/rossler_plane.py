@@ -19,11 +19,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif import rossler_ac as R
 from rcbif import analysis, sweep
+from rcbif import rossler_ac as R
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import even_rows, listen_seed, reach_of
+from rcbif.run_reservoir import even_rows, listen_seed, reach_of, state_saturation
 from rcbif.systems import Rossler, System, flow_map
 
 # the first-return map s_n -> s_{n+1} of a section sequence (:func:`return_map_extrema`, :func:`kind_of`)
@@ -463,7 +463,7 @@ def describe_fixed_point(tri, a, c, state, multipliers):
         "pair_mod": float(np.abs(pair[0])) if pair.size else None,
         "pair_arg": float(abs(np.angle(pair[0]))) if pair.size else None,
         "real": float(real[np.argmax(np.abs(real))]) if real.size else None,
-        "rails": analysis.state_saturation(state),
+        "rails": state_saturation(state),
     }
 
 

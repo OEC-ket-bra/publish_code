@@ -22,6 +22,7 @@ import numpy as np
 from rcbif import analysis
 from rcbif.classify import Thresholds, classify_orbit
 from rcbif.reference_map import ReferenceMap
+from rcbif.run_reservoir import state_saturation
 from rcbif.systems import Lorenz, integrate
 from rcbif.windows import Windows
 
@@ -202,7 +203,7 @@ def label_tail(loop, tail, final_state, channel, exponents=None):
     th = loop.th
     if not np.all(np.isfinite(tail)) or np.any(loop.escaped(tail)):
         return {"label": "diverged"}
-    if analysis.state_saturation(final_state) > th.saturation:
+    if state_saturation(final_state) > th.saturation:
         return {"label": "saturated"}
     amplitude = float(np.ptp(tail))
     if amplitude < th.point_fraction * loop.reach:

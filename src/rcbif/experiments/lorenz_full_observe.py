@@ -132,7 +132,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
             secs[f"sec_{k:05d}"] = sec
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
-    ev = LF.full_events(rows, setup.pair_judged, setup.mirror_tol)
+    ev = LF.full_events(rows, setup.pair_judged, setup.mirror_tol, setup.th.saturation)
     ev["seconds"] = round(time.time() - t0, 1)
     random_layer = not truth and res.hp["input_layer"] == "random"
     if random_layer:  # how many eigenvalues training puts outside the disc of A_0

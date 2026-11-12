@@ -362,7 +362,7 @@ def point_row(out, x):
 
 
 # ------------------------------------------------------------------------------------------------------------- events
-def follow_pair(rows, k, pair, pair_judged):
+def follow_pair(rows, k, pair, pair_judged, saturation):
     """Follow the two new fixed points of :func:`origin_losses` up the sweep from row ``k`` -- each to the unsaturated fixed point other
     than the origin on its side of x = 0 nearest to where it was -- to the first row where the larger reaches ``pair_judged`` of the reach
     (just past the loss the pair is small, and a model's fixed small breach of x -> -x looks large beside it), or to the last row it can
@@ -375,7 +375,9 @@ def follow_pair(rows, k, pair, pair_judged):
                 c = [
                     np.asarray(q["readout"], float)
                     for q in rows[j]["fixed_points"]
-                    if q["class"] != "origin" and q["saturation"] < 0.5 and np.sign(q["readout"][0]) == np.sign(p[0])
+                    if q["class"] != "origin"
+                    and q["saturation"] <= saturation
+                    and np.sign(q["readout"][0]) == np.sign(p[0])
                 ]
                 if not c:
                     return at, pair
@@ -386,7 +388,7 @@ def follow_pair(rows, k, pair, pair_judged):
     return at, pair
 
 
-def origin_losses(rows, lead, pair_judged, mirror_tol):
+def origin_losses(rows, lead, pair_judged, mirror_tol, saturation):
     """Every grid interval, scanning upward, over which the origin loses stability (its leading multiplier's modulus through 1), and
     how: the leading multiplier at the upper point (real positive, real negative or complex), the interpolated crossing, and the new
     fixed points next to the origin -- at the upper point, the (at most two) unsaturated fixed points other than the origin that lie
@@ -404,7 +406,7 @@ def origin_losses(rows, lead, pair_judged, mirror_tol):
             (
                 (float(np.max(np.abs(np.asarray(q["readout"], float) - o))), i, q)
                 for i, q in enumerate(r["fixed_points"])
-                if q is not origin and q["class"] != "origin" and q["saturation"] < 0.5
+                if q is not origin and q["class"] != "origin" and q["saturation"] <= saturation
             ),
             key=lambda v: v[:2],
         )
@@ -427,7 +429,9 @@ def origin_losses(rows, lead, pair_judged, mirror_tol):
         elif mult == "real negative":
             kind = "flip"
         elif len(new) == 2 and sides == [-1.0, 1.0]:
-            at, (a, b) = follow_pair(rows, i + 1, [np.asarray(q["readout"], float) for q in new], pair_judged)
+            at, (a, b) = follow_pair(
+                rows, i + 1, [np.asarray(q["readout"], float) for q in new], pair_judged, saturation
+            )
             size = max(float(np.max(np.abs(a))), float(np.max(np.abs(b))))
             asym = float(np.max(np.abs(a - np.array([-b[0], -b[1], b[2]])))) / size
             kind = "pitchfork" if asym < mirror_tol else "asymmetric pitchfork"
@@ -464,7 +468,7 @@ def runs_of(xs):
     return out
 
 
-def full_events(rows, pair_judged, mirror_tol):
+def full_events(rows, pair_judged, mirror_tol, saturation):
     """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
     leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
     pair crosses the unit circle (Hopf), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
@@ -472,14 +476,14 @@ def full_events(rows, pair_judged, mirror_tol):
     ev = {}
 
     def lead(r, cls):
-        f = [q for q in r["fixed_points"] if q["class"] == cls and q["saturation"] < 0.5]
+        f = [q for q in r["fixed_points"] if q["class"] == cls and q["saturation"] <= saturation]
         return f[0] if f else None
 
     o = [(r["x"], lead(r, "origin")) for r in rows]
     o = [(x, f["mods"][0]) for x, f in o if f]
     ev["origin_unstable"] = next((x1 for (x0, m0), (x1, m1) in zip(o[:-1], o[1:]) if m0 < 1.0 <= m1), None)
     ev["origin_stable"] = runs_of([x for x, m in o if m < 1.0])
-    ev["origin_losses"] = origin_losses(rows, lead, pair_judged, mirror_tol)
+    ev["origin_losses"] = origin_losses(rows, lead, pair_judged, mirror_tol, saturation)
     pf = next((d for d in ev["origin_losses"] if d["kind"] in ("pitchfork", "asymmetric pitchfork")), None)
     ev["pitchfork"] = pf["x"] if pf else None
     ev["pitchfork_asymmetry"] = pf["pair_asymmetry"] if pf else None
@@ -490,7 +494,7 @@ def full_events(rows, pair_judged, mirror_tol):
             q
             for q in r["fixed_points"]
             if q["class"] == "mirror pair"
-            and q["saturation"] < 0.5
+            and q["saturation"] <= saturation
             and q["pair_mod"] is not None
             and sign * q["readout"][0] > 0
         ]

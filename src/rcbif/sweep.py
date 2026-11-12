@@ -52,10 +52,10 @@ from rcbif.classify import (
     section,
 )
 from rcbif.reference_map import ReferenceMap
+from rcbif.run_reservoir import state_saturation
 from rcbif.windows import Windows
 
 DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
-FP_MERGE_TOL = 1e-6  # two Newton solutions closer than this (state space) are one fixed point
 
 
 # ---------------------------------------------------------------------------
@@ -70,8 +70,8 @@ def _is_reference(model) -> bool:
 def _fixed_points(model, eps, seeds, w_cl):
     """The distinct fixed points reached by Newton from ``seeds`` on a closed loop; the target's are its equilibria (no seeds)."""
     if _is_reference(model):
-        return model.fixed_points(merge_tol=FP_MERGE_TOL)
-    return analysis.find_fixed_points(model, eps, seeds, w_cl=w_cl, merge_tol=FP_MERGE_TOL)
+        return model.fixed_points(merge_tol=analysis.MERGE_TOL)
+    return analysis.find_fixed_points(model, eps, seeds, w_cl=w_cl, merge_tol=analysis.MERGE_TOL)
 
 
 def unstable_directions(model, eps, state, w_cl, limit: int = 3) -> list[np.ndarray]:
@@ -108,7 +108,7 @@ def _name_fixed_points(fps: list[dict], reach: float, namer=None) -> None:
 def _add_to_census(fps: list[dict], found: dict, reach: float, namer=None) -> None:
     """Add a fixed point found on the way (from an orbit's end) to the census unless it is there, and name the census again
     (a name can depend on the other fixed points)."""
-    if not any(np.linalg.norm(found["state"] - f["state"]) < FP_MERGE_TOL for f in fps):
+    if not any(np.linalg.norm(found["state"] - f["state"]) < analysis.MERGE_TOL for f in fps):
         fps.append(found)
         _name_fixed_points(fps, reach, namer)
 
@@ -118,7 +118,7 @@ def _left(model, tail, final, th: Thresholds, reach: float, centre) -> str | Non
     data's centre) or ``saturated`` (the reservoir at the rails) -- or None."""
     if not np.all(np.isfinite(tail)) or float(np.max(np.abs(tail - centre))) > th.runaway * reach:
         return "diverged"
-    if not _is_reference(model) and analysis.state_saturation(final) > th.saturation:
+    if not _is_reference(model) and state_saturation(final) > th.saturation:
         return "saturated"
     return None
 
@@ -213,7 +213,7 @@ def group_orbits(orbits: dict, th: Thresholds, reach: float) -> list[list[int]]:
         if o["status"] == "fixed point":
             state = o["fixed_point"]["state"]
             for known, members in at_fixed_point:
-                if np.linalg.norm(state - known) < FP_MERGE_TOL:
+                if np.linalg.norm(state - known) < analysis.MERGE_TOL:
                     members.append(j)
                     break
             else:
@@ -331,7 +331,7 @@ def measure_point(
             for a in attractors
             if "_fixed_point" in rec
             and "_fixed_point" in a
-            and np.linalg.norm(a["_fixed_point"] - rec["_fixed_point"]) < FP_MERGE_TOL
+            and np.linalg.norm(a["_fixed_point"] - rec["_fixed_point"]) < analysis.MERGE_TOL
         ]
         if same:  # the fixed point other orbits reached already
             same[0]["n_orbits"] += len(members)
@@ -370,7 +370,7 @@ def measure_point(
         if rec["label"] == "fixed point" and "_fixed_point" in rec:
             state = rec.pop("_fixed_point")
             rec["fixed_point_class"] = next(
-                q["class"] for q in fps if np.linalg.norm(q["state"] - state) < FP_MERGE_TOL
+                q["class"] for q in fps if np.linalg.norm(q["state"] - state) < analysis.MERGE_TOL
             )
         rec.pop("_members", None)
     attractors = [
@@ -489,7 +489,7 @@ def _check_transients(
                     for a in attractors
                     if a["label"] == "fixed point"
                     and "_fixed_point" in a
-                    and np.linalg.norm(a["_fixed_point"] - f["state"]) < FP_MERGE_TOL
+                    and np.linalg.norm(a["_fixed_point"] - f["state"]) < analysis.MERGE_TOL
                 ]
                 if same:
                     same[0]["n_orbits"] += 1
