@@ -24,8 +24,8 @@ from rcbif.run_reservoir import even_rows, listen_seed, reach_of
 
 def namer(setup: Setup, a, c, reach):
     """Names a fixed point of a model of the point (a, c) by the target's equilibrium it stands for: 'P2' (inner), 'P1' (outer),
-    or 'other'. An equilibrium's name goes to one fixed point only: the nearest to it, if nearer than 5 % of the reach (near the
-    fold, where P1 and P2 are close, each still gets its own)."""
+    or 'other'. An equilibrium's name goes to one fixed point only: the nearest to it, if nearer than ``equilibrium_fraction`` of the reach
+    (near the fold, where P1 and P2 are close, each still gets its own)."""
     eq = setup.system(a, c).equilibria()  # none before the saddle-node c^2 = 4ab
 
     def name(readout, others):
@@ -35,7 +35,7 @@ def namer(setup: Setup, a, c, reach):
                 continue
             distance = float(np.linalg.norm(r - eq[key]))
             nearest = all(float(np.linalg.norm(np.asarray(o, float) - eq[key])) >= distance for o in others)
-            if distance < 0.05 * reach and nearest:
+            if distance < setup.th.equilibrium_fraction * reach and nearest:
                 return nm
         return "other"
 
@@ -168,9 +168,7 @@ class Triangle:
             self.W,
             self.weights(a, c),
             dt=self.setup.dt,
-            th=self.setup.th,
             reach=self.reach,
-            le_steps=self.setup.windows.le_steps,
             training_series=self.T,
         )
 

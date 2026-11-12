@@ -11,6 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif.rossler_full_observe.setup import Setup
+from rcbif.reference_map import BLOWUP
 from rcbif.systems import System, flow_map
 
 
@@ -144,7 +145,7 @@ def truth_sections(setup: Setup, a, c, starts, target=2000, t_max=15000.0, t_dis
     integrated as one batch until every surviving point has ``target`` section points (``t_max`` at most) after ``t_discard``
     time units. The orbit is read in chunks of ``chunk`` steps, each opened by the last state of the one before and preceded by
     the state before that, so that no minimum is lost or repeated between two chunks. Returns the sequences and which points
-    diverged (not finite, or beyond 1e3)."""
+    diverged (not finite, or beyond ``BLOWUP``)."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
     system = BatchRossler(a, c, setup.b)
@@ -157,7 +158,7 @@ def truth_sections(setup: Setup, a, c, starts, target=2000, t_max=15000.0, t_dis
     def advance(st):
         with np.errstate(all="ignore"):
             st = flow_map(system, st, setup.dt, setup.substeps)
-        bad = ~np.all(np.isfinite(st), axis=1) | (np.abs(st).max(axis=1) > 1e3)
+        bad = ~np.all(np.isfinite(st), axis=1) | (np.abs(st).max(axis=1) > BLOWUP)
         if bad.any():
             dead[bad] = True
             st[bad] = 0.0

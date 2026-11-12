@@ -8,6 +8,7 @@
     "rossler_full_observe/zh_truth",
     "rossler_full_observe/zh_rc"
   ],
+  "a_range": [0.02, 0.4],
   "c_range": [0.1, 10.0],
   "dc": 0.01,
   "runs": {

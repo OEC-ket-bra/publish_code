@@ -171,7 +171,9 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
 def run_rossler_curves(cfg, out: OutputDir, workers, smoke):
     """The bifurcation curves of the plane: the target's Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic), and,
     for every plane experiment in ``of``, the Hopf crossings of P2 and P1 read off its census."""
-    res = curves.analytic_curves(float(cfg["data"]["b"]), c_range=tuple(cfg["c_range"]), dc=float(cfg["dc"]))
+    res = curves.analytic_curves(
+        float(cfg["data"]["b"]), tuple(cfg["a_range"]), tuple(cfg["c_range"]), float(cfg["dc"])
+    )
     for of in cfg["of"]:
         rows = read_csv(OUTPUTS / of / "metrics" / "plane.csv")
         res[of] = {"hopf_P2": curves.census_crossings(rows, "P2"), "hopf_P1": curves.census_crossings(rows, "P1")}

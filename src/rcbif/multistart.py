@@ -112,7 +112,7 @@ def _add_to_census(fps: list[dict], found: dict, namer) -> None:
         _name_fixed_points(fps, namer)
 
 
-def _left(model, tail, final, th: Thresholds, reach: float, centre) -> str | None:
+def left_target(model, tail, final, th: Thresholds, reach: float, centre) -> str | None:
     """How an orbit left the target -- ``diverged`` (not finite, or farther than ``runaway`` times the reach from the
     data's centre) or ``saturated`` (the reservoir at the rails) -- or None."""
     if not np.all(np.isfinite(tail)) or float(np.max(np.abs(tail - centre))) > th.runaway * reach:
@@ -142,7 +142,7 @@ def _window(model, states, windows: Windows, th: Thresholds, reach: float, centr
     out = []
     for i in range(obs.shape[1]):
         tail = obs[windows.rollout_transient :, i, :]
-        left = _left(model, tail, ends[i], th, reach, centre) if tail.shape[0] else "diverged"
+        left = left_target(model, tail, ends[i], th, reach, centre) if tail.shape[0] else "diverged"
         out.append((tail, ends[i], left))
     return out
 
@@ -296,7 +296,7 @@ def measure_point(
             if end_state is None or not np.all(np.isfinite(end_state)):
                 left = "diverged"
             else:
-                left = _left(model, np.atleast_2d(model.readout(end_state)), end_state, th, reach, centre)
+                left = left_target(model, np.atleast_2d(model.readout(end_state)), end_state, th, reach, centre)
             if left is not None:  # it left during its Lyapunov window: a transient, and so were the orbits with it
                 gone += [left] * len(members)
                 continue

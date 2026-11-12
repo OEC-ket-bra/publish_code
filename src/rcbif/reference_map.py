@@ -13,6 +13,10 @@ from rcbif.analysis import MERGE_TOL
 from rcbif.systems import SUBSTEPS, System, flow_map
 
 FD_DELTA = 1e-5  # the step of the central differences of the Jacobian, as a fraction of the reach
+# the reach given to a target that is read for its exponents only (no data to take it from): FD_DELTA x this is the step
+LYAPUNOV_REACH = 40.0
+# a state of the target beyond this has run away: a guard against overflow, not the divergence rule (multistart.left_target)
+BLOWUP = 1e3
 
 
 @dataclass
@@ -22,8 +26,7 @@ class ReferenceMap:
     substeps: int = SUBSTEPS
     reach: float = 1.0  # the scale of the training data, for the classifier
     training_series: np.ndarray | None = None
-    # a state beyond this in |x| or |z| has escaped: a guard against overflow, not the divergence rule (multistart._left)
-    blowup: float = 1e3
+    blowup: float = BLOWUP  # applied to |x| and |z|
 
     @property
     def size(self) -> int:

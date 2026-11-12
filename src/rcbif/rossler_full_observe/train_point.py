@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import analysis
-from rcbif.reference_map import ReferenceMap
+from rcbif.reference_map import BLOWUP, LYAPUNOV_REACH, ReferenceMap
 from rcbif.rossler_full_observe.setup import Setup
 from rcbif.run_reservoir import drive, fit
 from rcbif.systems import integrate
@@ -16,11 +16,11 @@ from rcbif.systems import integrate
 
 def record(setup: Setup, a, c):
     """The series from ``start`` (nothing discarded): warm-up + training + check rows; None when it leaves (not finite or
-    |u| > 1e3)."""
+    beyond ``BLOWUP``)."""
     u = integrate(
         setup.system(a, c), setup.start, setup.warm + setup.rows + setup.check, setup.dt, substeps=setup.substeps
     )
-    return u if np.all(np.isfinite(u)) and float(np.max(np.abs(u))) < 1e3 else None
+    return u if np.all(np.isfinite(u)) and float(np.max(np.abs(u))) < BLOWUP else None
 
 
 def train(setup: Setup, res, u):
@@ -40,5 +40,5 @@ def measure_lambda1_gate(setup: Setup, a, c, total_tu=10000.0):
     ``total_tu`` time units, by the repository's routine (the time-dt map, its Jacobian by central differences, Benettin QR).
     lambda_1 is small here (about 0.07), so the estimate needs a long run."""
     u = record(setup, a, c)
-    ref = ReferenceMap(system=setup.system(a, c), dt=setup.dt, substeps=setup.substeps, reach=40.0)
+    ref = ReferenceMap(system=setup.system(a, c), dt=setup.dt, substeps=setup.substeps, reach=LYAPUNOV_REACH)
     return float(analysis.lyapunov_spectrum(ref, u[-1], count=3, steps=int(round(total_tu / setup.dt)))["per_time"][0])

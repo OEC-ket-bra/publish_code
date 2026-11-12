@@ -102,6 +102,9 @@ class Thresholds:
     same_origin: float = 1e-3
     # (-x, -y, z) within this fraction of the point's size: on the z axis, or a mirror pair
     mirror_fraction: float = 0.05
+    # a fixed point within this fraction of the scale of the target (Fig. 2: the reach; Fig. 3: the size of C+-) from an
+    # equilibrium of the target stands for it (the names of Figs. 2 and 3)
+    equilibrium_fraction: float = 0.05
 
     @staticmethod
     def from_config(classifier: dict, lambda1: float | None = None) -> "Thresholds":

@@ -49,29 +49,13 @@ def _init_point(G):
 def _job_point(rho):
     G = _G
     return pred_point.measure_point(
-        G["setup"],
-        G["res"],
-        G["WA"],
-        G["WB"],
-        G["rA"],
-        G["rB"],
-        float(rho),
-        G["starts"],
-        G["reach"],
-        truth_shapes=G["truth"],
-        detail=G["detail"],
-        truth_lyap=abs(rho / G["truth_step"] - round(rho / G["truth_step"])) < 1e-9,
-        truth_tu=G["truth_tu"],
-        detail_truth=G.get("detail_truth", True),
+        G["setup"], G["res"], G["WA"], G["WB"], G["rA"], G["rB"], float(rho), G["starts"], G["reach"], G["shapes"]
     )
 
 
-def sweep_one(setup, res, W, rA, rB, truth, grid, detail, truth_step, truth_tu, workers, stop, detail_truth=True):
-    """The mixture of the two models W[rA], W[rB] swept over ``grid``; ``workers`` > 1 measures the grid points in parallel."""
-    starts = even_rows(
-        np.vstack([W["states"][rA], W["states"][rB]]), setup.n_starts
-    )  # over both models' training states
-    reach = max(W["reach"][rA], W["reach"][rB])
+def sweep_one(setup, res, W, states, rA, rB, reach, shapes, grid, workers, stop):
+    """The mixture of the two models W[rA], W[rB] swept over ``grid`` from starts spread over both models' training ``states``;
+    ``workers`` > 1 measures the grid points in parallel."""
     G = dict(
         setup=setup,
         res=res,
@@ -79,13 +63,9 @@ def sweep_one(setup, res, W, rA, rB, truth, grid, detail, truth_step, truth_tu, 
         WB=W[rB],
         rA=rA,
         rB=rB,
-        starts=starts,
+        starts=even_rows(np.vstack([states[rA], states[rB]]), setup.n_starts),
         reach=reach,
-        truth=truth,
-        detail=detail,
-        truth_step=truth_step,
-        truth_tu=truth_tu,
-        detail_truth=detail_truth,
+        shapes=shapes,
     )
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers, initializer=_init_point, initargs=(G,)) as ex:
@@ -95,9 +75,16 @@ def sweep_one(setup, res, W, rA, rB, truth, grid, detail, truth_step, truth_tu, 
 
 
 def _job_truth(spec):
-    """The target at one grid point (seed-independent: the seed study computes it once for all seeds)."""
     setup, rho, lyap, total_tu = spec
-    return pred_point.truth_at(setup, float(rho), lyap=bool(lyap), total_tu=float(total_tu))
+    return pred_point.truth_at(setup, rho, lyap, total_tu)
+
+
+def target_on_grid(setup, grid, lyapunov_step, total_tu, ex):
+    """The target at every grid point (:func:`rcbif.lorenz_partial_observe.pred_point.truth_at`), with its exponents at the
+    multiples of ``lyapunov_step``, through the pool ``ex``: {rho: the target there}. It does not depend on the reservoir."""
+    rhos = [float(v) for v in grid]
+    jobs = [(setup, rho, abs(rho / lyapunov_step - round(rho / lyapunov_step)) < 1e-9, total_tu) for rho in rhos]
+    return dict(zip(rhos, ex.map(_job_truth, jobs)))
 
 
 def readout_summary(info):
@@ -255,19 +242,18 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     res = reservoir_from(cfg)
     res.save(out.raw / "net.npz")
     shape = tuple(cfg["shape_rhos"])
-    truth = {f"{rho:g}": pred_point.truth_shape(setup, rho, total_tu=truth_tu) for rho in shape}
+    shapes = {f"{rho:g}": pred_point.truth_shape(setup, rho, truth_tu) for rho in shape}
     print(
         f"pair ({rA:g}, {rB:g}): lambda_1 gate {gate:.6f}; grid {grid.min():g}..{grid.max():g} step {np.min(np.diff(grid)):g} ({grid.size} points), {workers} workers",
         flush=True,
     )
     t0 = time.time()
-    rows, W = [], {"reach": {}, "states": {}}
+    rows, W, states = [], {}, {}
     with ProcessPoolExecutor(max_workers=2) as ex:
         for row, w_out, S in ex.map(_job_model, [(cfg, res.hp["seed"], rho) for rho in (rA, rB)]):
             rows.append(row)
             W[row["rho"]] = w_out
-            W["reach"][row["rho"]] = float(row["reach"])
-            W["states"][row["rho"]] = S
+            states[row["rho"]] = S
     out.snapshot(
         cfg,
         {
@@ -282,26 +268,18 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     np.savez_compressed(
         out.raw / "models.npz",
         **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)},
-        **{f"states_{rho:g}": W["states"][rho] for rho in (rA, rB)},
+        **{f"states_{rho:g}": states[rho] for rho in (rA, rB)},
         rhos=np.array([rA, rB]),
         Q=res.Q,
         R=res.R,
         C=res.C,
     )
-    sw = sweep_one(
-        setup,
-        res,
-        W,
-        rA,
-        rB,
-        truth,
-        grid,
-        True,
-        float(cfg["truth_lyapunov_step"]),
-        truth_tu,
-        workers,
-        cfg["stop_when_all_diverged"],
-    )
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        truths = target_on_grid(setup, grid, float(cfg["truth_lyapunov_step"]), truth_tu, ex)
+    reach = max(float(r["reach"]) for r in rows)
+    sw = sweep_one(setup, res, W, states, rA, rB, reach, shapes, grid, workers, cfg["stop_when_all_diverged"])
+    for q in sw:
+        q["truth"] = truths[q["rho"]]
     judge_models(setup, rows, sw)
     for r in rows:
         print(
@@ -373,35 +351,21 @@ MODEL_KEYS = (
 
 
 def _job_seed(spec):
-    """One seed of the seed study: the two training-point models, the sweep (with the orbits and maxima of every point, for the seed's
-    figure and gif; the target is added by the caller), the events and the route."""
-    cfg, seed, truth, grid = spec
+    """One seed of the seed study: the two training-point models, the sweep (the target is added by the caller), the events and
+    the route."""
+    cfg, seed, shapes, grid = spec
     t0 = time.time()
     rA, rB = (float(v) for v in cfg["train_points"])
     setup = Setup.from_config(cfg)
     res = reservoir_from(cfg, seed)
-    rows, W = [], {"reach": {}, "states": {}}
+    rows, W, states = [], {}, {}
     for rho in (rA, rB):
         row, w_out, S = train_point.train(setup, res, rho)
         rows.append(row)
         W[rho] = w_out
-        W["reach"][rho] = float(row["reach"])
-        W["states"][rho] = S
-    sw = sweep_one(
-        setup,
-        res,
-        W,
-        rA,
-        rB,
-        truth,
-        grid,
-        True,
-        1.0,
-        setup.records["truth_tu"],
-        1,
-        cfg["stop_when_all_diverged"],
-        detail_truth=False,
-    )
+        states[rho] = S
+    reach = max(float(r["reach"]) for r in rows)
+    sw = sweep_one(setup, res, W, states, rA, rB, reach, shapes, grid, 1, cfg["stop_when_all_diverged"])
     judge_models(setup, rows, sw)
     ev = events.events(setup, sw, rA, rB, tuple(cfg["shape_rhos"]))
     cls, flags = events.route_class(ev, rA, rB, setup.end_of_chaos, setup.rho_hopf, setup.chaos_end_tol)
@@ -476,8 +440,7 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
     setup = Setup.from_config(cfg)
     truth_tu = float(setup.records["truth_tu"])
     gate = setup.lambda1_gate
-    shape = tuple(cfg["shape_rhos"])
-    truth = {f"{rho:g}": pred_point.truth_shape(setup, rho, total_tu=truth_tu) for rho in shape}
+    shapes = {f"{rho:g}": pred_point.truth_shape(setup, rho, truth_tu) for rho in cfg["shape_rhos"]}
     out.snapshot(
         cfg,
         {
@@ -492,16 +455,10 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
         flush=True,
     )
     t0 = time.time()
-    step = float(cfg["truth_lyapunov_step"])
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        truths = dict(
-            zip(
-                [float(v) for v in grid],
-                ex.map(_job_truth, [(setup, float(v), abs(v / step - round(v / step)) < 1e-9, truth_tu) for v in grid]),
-            )
-        )
+        truths = target_on_grid(setup, grid, float(cfg["truth_lyapunov_step"]), truth_tu, ex)
         print(f"the target at {len(truths)} grid points: {time.time() - t0:.0f} s", flush=True)
-        res = list(ex.map(_job_seed, [(cfg, s, truth, grid) for s in seeds]))
+        res = list(ex.map(_job_seed, [(cfg, s, shapes, grid) for s in seeds]))
     for r in res:
         write_seed_run(
             out.name,

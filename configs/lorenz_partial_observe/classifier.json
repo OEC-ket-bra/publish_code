@@ -1,5 +1,5 @@
 {
-  "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test) and the class of a route (the tolerance on the end of chaos)",
+  "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test) the class of a route (the tolerance on the end of chaos), and the limits within which a training-point model reproduces its training point",
   "windows": {
     "rollout_steps": 6000,
     "rollout_transient": 1500,
@@ -32,7 +32,8 @@
     "same_fixed_point": 0.05,
     "origin_fraction": 0.02,
     "same_origin": 0.001,
-    "mirror_fraction": 0.05
+    "mirror_fraction": 0.05,
+    "equilibrium_fraction": 0.15
   },
   "transient_check_tu": 4000.0,
   "routes": {

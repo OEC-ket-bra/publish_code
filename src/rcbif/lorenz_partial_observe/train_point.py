@@ -39,8 +39,9 @@ def vpt_from_training_start(loop, S0, truth, lambda1, dt, error_limit):
     stays within ``error_limit`` (in the record's units). Returns the valid prediction time in Lyapunov times and whether the
     prediction was still valid at the end of the record."""
     truth = np.asarray(truth, float).ravel()
-    outs, _, _ = loop.rollout_escaping(np.asarray(S0, float)[None, :], truth.size)
-    error = np.abs(outs[:, 0] - truth)
+    x = loop.rollout(np.asarray(S0, float)[None, :], truth.size)["observations"][:, 0, 0]
+    error = np.full(truth.size, np.inf)  # a loop that stops being finite is in error from there on
+    error[: x.size] = np.abs(x - truth[: x.size])
     crossed = np.flatnonzero(~(error <= error_limit))
     k = int(crossed[0]) if crossed.size else truth.size
     return k * dt * lambda1, bool(not crossed.size)
@@ -89,15 +90,7 @@ def train(setup: Setup, res, rho):
     lam = max(truth_ls[0], setup.lambda1_floor)
     lt = 1.0 / (lam * setup.dt)  # the Lyapunov time of the target at rho, in steps
     reach = reach_of(T)
-    loop = CloopMix(
-        res,
-        [w_out],
-        dt=setup.dt,
-        th=setup.thresholds(),
-        reach=reach,
-        centre=float(np.mean(T)),
-        le_steps=setup.windows.le_steps,
-    )
+    loop = CloopMix(res, [w_out], dt=setup.dt, reach=reach)
     record = x[warm : warm + rows + check]  # the training and check rows
     error_limit = limits["vpt_error"] * float(np.std(record))
     vpt, capped = vpt_from_training_start(loop, states[warm], record, lam, setup.dt, error_limit)

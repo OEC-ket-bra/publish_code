@@ -15,8 +15,13 @@ import numpy as np
 
 from rcbif import analysis
 from rcbif.classify import Thresholds, Windows
-from rcbif.reference_map import ReferenceMap
+from rcbif.reference_map import LYAPUNOV_REACH, ReferenceMap
 from rcbif.systems import Lorenz, integrate
+
+
+# an x series of the target whose last SETTLED_ROWS samples swing by less than SETTLED_SWING has settled on C+-
+SETTLED_ROWS = 1000
+SETTLED_SWING = 1e-2
 
 
 @dataclass(frozen=True)
@@ -104,13 +109,16 @@ class Setup:
         attractor."""
         if rho < self.end_of_chaos:
             return False
-        probe = self.attractor_record(rho, 2000)
-        return bool(np.ptp(probe[-1000:, 0]) >= 1e-2)
+        return self.on_attractor(self.attractor_record(rho, 2 * SETTLED_ROWS)[:, 0])
 
-    def true_lyapunov(self, rho, u0, total_tu=1000.0, reach=40.0):
+    def on_attractor(self, x):
+        """Whether an x series of the target is still moving at its end: on an attractor, not settling on C+-."""
+        return bool(np.ptp(np.asarray(x, float)[-SETTLED_ROWS:]) >= SETTLED_SWING)
+
+    def true_lyapunov(self, rho, u0, total_tu):
         """The target's Lyapunov exponents per time unit from u0 over ``total_tu`` time units (the repository's one routine:
         Benettin QR along the time-dt map, central-difference Jacobian, the first 200 steps left out)."""
-        ref = ReferenceMap(system=self.system(rho), dt=self.dt, substeps=self.substeps, reach=reach)
+        ref = ReferenceMap(system=self.system(rho), dt=self.dt, substeps=self.substeps, reach=LYAPUNOV_REACH)
         le = analysis.lyapunov_spectrum(ref, np.asarray(u0, float), count=3, steps=int(round(total_tu / self.dt)))
         return [float(v) for v in le["per_time"]]
 
@@ -118,13 +126,14 @@ class Setup:
         """The classifier's constants, the gates scaled with ``lambda1_gate``."""
         return Thresholds.from_config(self.classifier)
 
-    def which_equilibrium(self, x, rho, tol_rel=0.05):
-        """The equilibrium a physical x sits at: 'C+', 'C-', 'origin' or 'other' (x alone: C+- by x = +-sqrt(beta (rho - 1)))."""
+    def which_equilibrium(self, x, rho):
+        """The equilibrium a physical x sits at: 'C+', 'C-', 'origin' or 'other' (x alone: C+- by x = +-sqrt(beta (rho - 1))),
+        within ``equilibrium_fraction`` (classifier.json) of the size of C+-."""
         eq = self.equilibria(rho)
         x = float(np.atleast_1d(x)[0])
         scale = max(1.0, abs(eq["C+"][0]), abs(eq["C+"][2]))
         for name, e in eq.items():
-            if abs(x - e[0]) < tol_rel * scale:
+            if abs(x - e[0]) < float(self.classifier["thresholds"]["equilibrium_fraction"]) * scale:
                 return name
         return "other"
 

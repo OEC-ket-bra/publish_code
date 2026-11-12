@@ -29,7 +29,7 @@ class Setup:
     channel: int  # the coordinate whose maxima make the section
     n_starts: int  # the rollout starts of a point: evenly spaced rows of the training states (of the target's records)
     transient_steps: int  # the long-transient test of every chaotic attractor, in map steps (0: off)
-    separatrix: dict | None
+    separatrix: dict  # delta and horizon of the separatrix method
     # the pair born where the origin loses stability is judged where it reaches ``pair_judged`` of the reach, and is a mirror
     # pair when one member's mirror image lies within ``mirror_tol`` of its size of the other
     pair_judged: float
@@ -53,7 +53,7 @@ class Setup:
             channel="xyz".index(cl["section"]),
             n_starts=int(cl["n_starts"]),
             transient_steps=int(round(float(cl["transient_check_tu"]) / float(data["dt"]))),
-            separatrix=cl.get("separatrix"),
+            separatrix=cl["separatrix"],
             pair_judged=float(cl["events"]["pair_judged"]),
             mirror_tol=float(cl["events"]["mirror_tol"]),
         )

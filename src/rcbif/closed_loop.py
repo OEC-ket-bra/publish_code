@@ -12,14 +12,12 @@ on the reservoir state.
     s' = sum_k w_k tanh((A + W_in W_k) s + b),    sum_k w_k = 1,    observation  sum_k w_k W_k s,
 
 with no gain. One readout is the ordinary closed loop (the training-point models of Fig. 3); two readouts with weights (1 - s, s)
-are the line between two training points (Figs. 1 and 3), three with barycentric weights a plane (Fig. 2). It also carries the
-divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target) and
-batched rollouts.
+are the line between two training points (Figs. 1 and 3), three with barycentric weights a plane (Fig. 2).
 
 Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` shares: ``apply`` (one step), ``tangent``
 (one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``size``, ``dt`` and ``reach``. The gain of
-CloopEps and the weights of CloopMix are fixed when the model is built. The closed loops also give ``matrix``, the
-closed-loop matrix W_cl (None for a mixture of two or more readouts: no one matrix gives the map). So
+CloopEps and the weights of CloopMix are fixed when the model is built; nothing of how a model is measured (windows,
+thresholds) is in it. CloopEps also gives ``matrix``, its closed-loop matrix W_cl. So
 :func:`rcbif.analysis.lyapunov_spectrum` is one routine for the training-point model, the mixture and the target, and
 :func:`rcbif.analysis.fixed_point` one Newton for the fixed points of both closed loops.
 """
@@ -106,23 +104,11 @@ class CloopEps:
 
 class CloopMix:
     """The closed loop of K readouts ``w_outs`` with weights ``weights`` (model mixing). ``dt`` is the sampling interval,
-    ``th`` the classifier's constants, ``reach`` (the extent of the training data, physical units) the scale of the
-    divergence rule, ``le_steps`` the Lyapunov window; ``centre`` is the centre of this class's own divergence rule
-    (:meth:`escaped`), which only Fig. 3 uses."""
+    ``reach`` the extent of the training data (physical units: the scale the thresholds of a measurement are fractions of),
+    ``training_series`` the data themselves when their centre is wanted (the divergence rule of
+    :func:`rcbif.multistart.measure_point`)."""
 
-    def __init__(
-        self,
-        res,
-        w_outs,
-        weights=None,
-        *,
-        dt,
-        th,
-        reach,
-        le_steps,
-        centre=0.0,
-        training_series=None,
-    ):
+    def __init__(self, res, w_outs, weights=None, *, dt, reach, training_series=None):
         w_outs = [np.asarray(W, float) for W in w_outs]
         w = np.ones(1) if weights is None or len(w_outs) == 1 else np.asarray(weights, float)
         if len(w) != len(w_outs) or abs(float(np.sum(w)) - 1.0) > 1e-12:
@@ -136,11 +122,7 @@ class CloopMix:
         self.b = res.b
         self.dt = float(dt)
         self.size = res.n
-        self.th = th
-        self.le_steps = int(le_steps)
         self.reach = float(reach)
-        self.centre = float(centre)
-        self.blowup = np.inf
         self.training_series = (
             None if training_series is None else np.asarray(training_series, float)
         )  # the data's centre for the divergence rule of the sweep
@@ -167,11 +149,6 @@ class CloopMix:
     def readout(self, S):
         return np.asarray(S, float) @ self.w_out_t
 
-    def escaped(self, x):
-        """Outputs (physical units) that have left the target: not finite or farther than ``runaway`` reaches from the centre."""
-        x = np.asarray(x, float)
-        return ~np.isfinite(x) | (np.abs(x - self.centre) > self.th.runaway * self.reach)
-
     def rollout(self, starts, steps):
         """The contract of :meth:`CloopEps.rollout`: ``observations`` (steps x n_starts x d) =
         the readout of the state before each update, ``final_states``, ``diverged_at`` (-1 when every state stayed finite)."""
@@ -189,22 +166,3 @@ class CloopMix:
                     obs = obs[: t + 1]
                     break
         return {"observations": obs, "final_states": S, "diverged_at": diverged_at}
-
-    def rollout_escaping(self, S0, steps, keep_from=0):
-        """Batched rollout with the divergence rule applied on the way: outputs (kept rows, n_starts) from step keep_from on
-        (nan once a start has escaped), final states, escaped flags per start."""
-        S = np.atleast_2d(np.asarray(S0, float)).copy()
-        m = S.shape[0]
-        esc = np.zeros(m, bool)
-        keep = []
-        with np.errstate(all="ignore"):
-            for k in range(steps):
-                o = (S @ self.w_out_t)[:, 0]
-                bad = self.escaped(o)
-                if bad.any():
-                    esc |= bad
-                    S[bad] = 0.0
-                if k >= keep_from:
-                    keep.append(np.where(esc, np.nan, o))
-                S = self.apply(S)
-        return (np.array(keep) if keep else np.zeros((0, m))), S, esc

@@ -63,10 +63,8 @@ def _measure(setup: Setup, model, starts, seeds):
         transient_steps=setup.transient_steps,
         namer=namer(model.reach, setup.th),
     )
-    out["separatrix"] = (
-        separatrix_branches(model, out["fixed_points"], out["attractors"], setup.channel, setup.separatrix)
-        if setup.separatrix
-        else []
+    out["separatrix"] = separatrix_branches(
+        model, out["fixed_points"], out["attractors"], setup.channel, setup.separatrix
     )
     out["reach"] = float(model.reach)
     return out
@@ -91,9 +89,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
         [WA, WB],
         [1.0 - s, s],
         dt=setup.dt,
-        th=setup.th,
         reach=reach,
-        le_steps=setup.windows.le_steps,
         training_series=T,
     )
     seeds = [np.zeros(loop.size)]

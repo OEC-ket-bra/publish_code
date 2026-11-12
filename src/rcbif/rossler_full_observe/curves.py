@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.optimize import brentq
 
 from rcbif.systems import Rossler
 
@@ -20,11 +21,9 @@ def pair_real_part(a, c, which, b):
     return float(cp.real.max()) if cp.size else np.nan
 
 
-def analytic_curves(b, a_range=(0.02, 0.40), c_range=(0.1, 12.0), dc=0.01):
+def analytic_curves(b, a_range, c_range, dc):
     """The target's Hopf curves of P2 and P1 (a(c), from the zero of the real part of the complex pair, bracketed on a fine a grid and
     refined by bisection), the fold c = 2 sqrt(a b) and the Zero-Hopf point (b, 2b)."""
-    from scipy.optimize import brentq
-
     out = {
         "fold": [[float(a), float(2.0 * np.sqrt(a * b))] for a in np.linspace(a_range[0], a_range[1], 200)],
         "zero_hopf": [b, 2.0 * b],
