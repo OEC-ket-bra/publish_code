@@ -55,6 +55,18 @@
   ],
   "chaos_from": 23.8,
   "leaves_from": null,
+  "homoclinic_+": [
+    [
+      13.9,
+      14.0
+    ]
+  ],
+  "homoclinic_-": [
+    [
+      13.9,
+      14.0
+    ]
+  ],
   "homoclinic": [
     [
       13.9,
@@ -2821,5 +2833,5 @@
       "mirror pair"
     ]
   ],
-  "seconds": 1169.5
+  "seconds": 1171.0
 }

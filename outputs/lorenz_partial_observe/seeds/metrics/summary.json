@@ -60,36 +60,39 @@
       38
     ]
   },
-  "both_single_models_pass": [
+  "both_train_point_models_pass": [
     0,
     1,
     2,
     3,
     4,
+    5,
     6,
     7,
     8,
     9,
     10,
     11,
+    12,
+    13,
     14,
     15,
     16,
-    17,
     18,
     21,
     23,
     24,
     25,
     26,
-    27,
     28,
     29,
     30,
     31,
     32,
     33,
+    34,
     35,
+    36,
     37,
     39,
     40,
@@ -103,7 +106,7 @@
     48,
     49
   ],
-  "n_both_single_models_pass": 41,
+  "n_both_train_point_models_pass": 44,
   "class_A": [
     0,
     1,
@@ -134,7 +137,7 @@
     49
   ],
   "rate_all": 0.54,
-  "class_A_given_single_pass": [
+  "class_A_given_train_point_pass": [
     0,
     1,
     2,
@@ -143,13 +146,17 @@
     9,
     10,
     11,
+    12,
+    13,
     14,
     15,
     21,
     25,
     26,
     33,
+    34,
     35,
+    36,
     39,
     40,
     41,
@@ -159,7 +166,7 @@
     48,
     49
   ],
-  "rate_given_single_pass": 0.5609756097560976,
+  "rate_given_train_point_pass": 0.6136363636363636,
   "hopf_C+": {
     "found": 47,
     "median": 24.729,
@@ -178,5 +185,5 @@
     "min": 22.0,
     "max": 25.0
   },
-  "seconds": 4032.3
+  "seconds": 4026.6
 }

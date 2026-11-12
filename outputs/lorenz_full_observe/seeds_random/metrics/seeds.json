@@ -90,14 +90,22 @@
         ],
         "chaos_from": 24.8,
         "leaves_from": 36.2,
+        "homoclinic_+": [
+          [
+            13.6,
+            13.8
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.6,
+            13.8
+          ]
+        ],
         "homoclinic": [
           [
             13.6,
             13.8
-          ],
-          [
-            23.4,
-            23.6
           ]
         ],
         "labels": [
@@ -1496,7 +1504,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 177.7,
+        "seconds": 193.6,
         "moved_count": [
           7,
           10
@@ -1582,6 +1590,8 @@
         ],
         "chaos_from": 0.99,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -2131,7 +2141,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 14.9,
+        "seconds": 16.8,
         "moved_count": [
           8,
           8
@@ -2194,6 +2204,8 @@
         ],
         "chaos_from": 21.8,
         "leaves_from": 37.0,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -3515,7 +3527,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 200.9,
+        "seconds": 211.1,
         "moved_count": [
           7,
           11
@@ -3594,10 +3606,26 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.98,
+            0.985
+          ]
+        ],
         "homoclinic": [
           [
-            0.99,
-            0.995
+            0.98,
+            0.985
+          ],
+          [
+            0.985,
+            0.99
           ]
         ],
         "labels": [
@@ -4172,7 +4200,7 @@
             "other"
           ]
         ],
-        "seconds": 9.7,
+        "seconds": 11.3,
         "moved_count": [
           10,
           10
@@ -4240,14 +4268,22 @@
         ],
         "chaos_from": 22.2,
         "leaves_from": 39.8,
+        "homoclinic_+": [
+          [
+            14.0,
+            14.2
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.4,
+            14.6
+          ]
+        ],
         "homoclinic": [
           [
             14.0,
             14.2
-          ],
-          [
-            14.2,
-            14.4
           ],
           [
             14.4,
@@ -5562,7 +5598,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 228.2,
+        "seconds": 243.3,
         "moved_count": [
           7,
           9
@@ -5641,6 +5677,8 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -6214,7 +6252,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 8.2,
+        "seconds": 9.4,
         "moved_count": [
           7,
           7
@@ -6315,7 +6353,23 @@
         ],
         "chaos_from": 22.0,
         "leaves_from": 37.0,
+        "homoclinic_+": [
+          [
+            14.2,
+            14.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.4,
+            14.6
+          ]
+        ],
         "homoclinic": [
+          [
+            14.2,
+            14.4
+          ],
           [
             14.4,
             14.6
@@ -7669,7 +7723,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 222.0,
+        "seconds": 236.3,
         "moved_count": [
           6,
           11
@@ -7748,12 +7802,9 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
-        "homoclinic": [
-          [
-            0.99,
-            0.995
-          ]
-        ],
+        "homoclinic_+": [],
+        "homoclinic_-": [],
+        "homoclinic": [],
         "labels": [
           [
             0.8,
@@ -8326,7 +8377,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 8.4,
+        "seconds": 9.2,
         "moved_count": [
           6,
           6
@@ -8382,6 +8433,8 @@
         "hopf": [],
         "chaos_from": 36.2,
         "leaves_from": 37.4,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -9963,7 +10016,7 @@
             "other"
           ]
         ],
-        "seconds": 67.0,
+        "seconds": 71.2,
         "moved_count": [
           6,
           9
@@ -10030,6 +10083,8 @@
         "hopf": [],
         "chaos_from": 0.995,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -10571,7 +10626,7 @@
             "other"
           ]
         ],
-        "seconds": 16.1,
+        "seconds": 18.0,
         "moved_count": [
           6,
           6
@@ -10643,6 +10698,8 @@
         "hopf": [],
         "chaos_from": 0.8,
         "leaves_from": 37.6,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -12084,7 +12141,7 @@
             "other"
           ]
         ],
-        "seconds": 86.6,
+        "seconds": 120.7,
         "moved_count": [
           6,
           9
@@ -12155,12 +12212,9 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
-        "homoclinic": [
-          [
-            0.995,
-            1.0
-          ]
-        ],
+        "homoclinic_+": [],
+        "homoclinic_-": [],
+        "homoclinic": [],
         "labels": [
           [
             0.8,
@@ -12733,7 +12787,7 @@
             "other"
           ]
         ],
-        "seconds": 5.5,
+        "seconds": 11.5,
         "moved_count": [
           6,
           6
@@ -12796,6 +12850,8 @@
         ],
         "chaos_from": 5.4,
         "leaves_from": 39.6,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -14073,7 +14129,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 122.6,
+        "seconds": 235.3,
         "moved_count": [
           7,
           11
@@ -14159,6 +14215,8 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -14712,7 +14770,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 5.8,
+        "seconds": 13.1,
         "moved_count": [
           7,
           7
@@ -14801,7 +14859,23 @@
         ],
         "chaos_from": 21.6,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            15.2,
+            15.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            15.0,
+            15.2
+          ]
+        ],
         "homoclinic": [
+          [
+            15.0,
+            15.2
+          ],
           [
             15.2,
             15.4
@@ -16147,7 +16221,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 129.0,
+        "seconds": 248.6,
         "moved_count": [
           6,
           8
@@ -16214,6 +16288,8 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -16693,2263 +16769,6 @@
           [
             1.035,
             "other"
-          ],
-          [
-            1.04,
-            "z-axis"
-          ],
-          [
-            1.045,
-            "z-axis"
-          ],
-          [
-            1.05,
-            "z-axis"
-          ],
-          [
-            1.055,
-            "z-axis"
-          ],
-          [
-            1.06,
-            "z-axis"
-          ],
-          [
-            1.065,
-            "z-axis"
-          ],
-          [
-            1.07,
-            "z-axis"
-          ],
-          [
-            1.075,
-            "z-axis"
-          ],
-          [
-            1.08,
-            "z-axis"
-          ],
-          [
-            1.085,
-            "z-axis"
-          ],
-          [
-            1.09,
-            "z-axis"
-          ],
-          [
-            1.095,
-            "z-axis"
-          ],
-          [
-            1.1,
-            "z-axis"
-          ],
-          [
-            1.105,
-            "z-axis"
-          ],
-          [
-            1.11,
-            "z-axis"
-          ],
-          [
-            1.115,
-            "z-axis"
-          ],
-          [
-            1.12,
-            "z-axis"
-          ],
-          [
-            1.125,
-            "z-axis"
-          ],
-          [
-            1.13,
-            "z-axis"
-          ],
-          [
-            1.135,
-            "z-axis"
-          ],
-          [
-            1.14,
-            "z-axis"
-          ],
-          [
-            1.145,
-            "z-axis"
-          ],
-          [
-            1.15,
-            "z-axis"
-          ]
-        ],
-        "seconds": 4.9,
-        "moved_count": [
-          6,
-          6
-        ]
-      },
-      "hopf_C+_above": null,
-      "hopf_C-_above": null
-    },
-    {
-      "seed": 8,
-      "method": "line",
-      "fits": {
-        "10": {
-          "fit": 2.7678463023438052e-11,
-          "reach": 15.22912632528619,
-          "readout": {
-            "ridge": 0.0,
-            "rows": 2000,
-            "stacked_rows": 2300,
-            "rcond": 5.10702591327572e-13,
-            "rank": 56,
-            "sv_max": 41.17584055742767,
-            "kept_min": 5.446687360007119e-13,
-            "dropped_max": 4.559716213054236e-13,
-            "w_out_max_abs": 255.91117517942746
-          }
-        },
-        "20": {
-          "fit": 6.635273384355608e-11,
-          "reach": 35.1395235920177,
-          "readout": {
-            "ridge": 0.0,
-            "rows": 2000,
-            "stacked_rows": 2300,
-            "rcond": 5.10702591327572e-13,
-            "rank": 101,
-            "sv_max": 81.57218355884928,
-            "kept_min": 6.389574777356916e-13,
-            "dropped_max": 5.079306135078789e-13,
-            "w_out_max_abs": 828.8469966521056
-          }
-        }
-      },
-      "events": {
-        "origin_unstable": null,
-        "origin_stable": [],
-        "origin_losses": [],
-        "pitchfork": null,
-        "pitchfork_asymmetry": null,
-        "mirror_pair_from": 7.4,
-        "hopf_C+": [
-          26.9811
-        ],
-        "hopf_C-": [],
-        "hopf": [
-          26.9811
-        ],
-        "chaos_from": 31.8,
-        "leaves_from": 37.2,
-        "homoclinic": [
-          [
-            13.0,
-            13.2
-          ]
-        ],
-        "labels": [
-          [
-            0.0,
-            "fixed point"
-          ],
-          [
-            0.2,
-            "fixed point"
-          ],
-          [
-            0.4,
-            "fixed point"
-          ],
-          [
-            0.6,
-            "fixed point"
-          ],
-          [
-            0.8,
-            "fixed point"
-          ],
-          [
-            1.0,
-            "fixed point"
-          ],
-          [
-            1.2,
-            "fixed point"
-          ],
-          [
-            1.4,
-            "fixed point"
-          ],
-          [
-            1.6,
-            "fixed point"
-          ],
-          [
-            1.8,
-            "fixed point"
-          ],
-          [
-            2.0,
-            "fixed point"
-          ],
-          [
-            2.2,
-            "fixed point"
-          ],
-          [
-            2.4,
-            "fixed point"
-          ],
-          [
-            2.6,
-            "fixed point"
-          ],
-          [
-            2.8,
-            "fixed point"
-          ],
-          [
-            3.0,
-            "fixed point"
-          ],
-          [
-            3.2,
-            "fixed point"
-          ],
-          [
-            3.4,
-            "fixed point"
-          ],
-          [
-            3.6,
-            "fixed point"
-          ],
-          [
-            3.8,
-            "fixed point"
-          ],
-          [
-            4.0,
-            "fixed point"
-          ],
-          [
-            4.2,
-            "fixed point"
-          ],
-          [
-            4.4,
-            "fixed point"
-          ],
-          [
-            4.6,
-            "fixed point"
-          ],
-          [
-            4.8,
-            "fixed point"
-          ],
-          [
-            5.0,
-            "fixed point"
-          ],
-          [
-            5.2,
-            "fixed point"
-          ],
-          [
-            5.4,
-            "fixed point"
-          ],
-          [
-            5.6,
-            "fixed point"
-          ],
-          [
-            5.8,
-            "fixed point"
-          ],
-          [
-            6.0,
-            "fixed point"
-          ],
-          [
-            6.2,
-            "fixed point"
-          ],
-          [
-            6.4,
-            "fixed point"
-          ],
-          [
-            6.6,
-            "fixed point"
-          ],
-          [
-            6.8,
-            "fixed point"
-          ],
-          [
-            7.0,
-            "fixed point"
-          ],
-          [
-            7.2,
-            "fixed point"
-          ],
-          [
-            7.4,
-            "fixed point"
-          ],
-          [
-            7.6,
-            "fixed point"
-          ],
-          [
-            7.8,
-            "fixed point"
-          ],
-          [
-            8.0,
-            "fixed point"
-          ],
-          [
-            8.2,
-            "fixed point"
-          ],
-          [
-            8.4,
-            "fixed point"
-          ],
-          [
-            8.6,
-            "fixed point"
-          ],
-          [
-            8.8,
-            "fixed point"
-          ],
-          [
-            9.0,
-            "fixed point"
-          ],
-          [
-            9.2,
-            "fixed point"
-          ],
-          [
-            9.4,
-            "fixed point"
-          ],
-          [
-            9.6,
-            "fixed point"
-          ],
-          [
-            9.8,
-            "fixed point"
-          ],
-          [
-            10.0,
-            "fixed point"
-          ],
-          [
-            10.2,
-            "fixed point"
-          ],
-          [
-            10.4,
-            "fixed point"
-          ],
-          [
-            10.6,
-            "fixed point"
-          ],
-          [
-            10.8,
-            "fixed point"
-          ],
-          [
-            11.0,
-            "fixed point"
-          ],
-          [
-            11.2,
-            "fixed point"
-          ],
-          [
-            11.4,
-            "fixed point"
-          ],
-          [
-            11.6,
-            "fixed point"
-          ],
-          [
-            11.8,
-            "fixed point"
-          ],
-          [
-            12.0,
-            "fixed point"
-          ],
-          [
-            12.2,
-            "fixed point"
-          ],
-          [
-            12.4,
-            "fixed point"
-          ],
-          [
-            12.6,
-            "fixed point"
-          ],
-          [
-            12.8,
-            "fixed point"
-          ],
-          [
-            13.0,
-            "fixed point"
-          ],
-          [
-            13.2,
-            "fixed point"
-          ],
-          [
-            13.4,
-            "fixed point"
-          ],
-          [
-            13.6,
-            "fixed point"
-          ],
-          [
-            13.8,
-            "fixed point"
-          ],
-          [
-            14.0,
-            "fixed point"
-          ],
-          [
-            14.2,
-            "fixed point"
-          ],
-          [
-            14.4,
-            "fixed point"
-          ],
-          [
-            14.6,
-            "fixed point"
-          ],
-          [
-            14.8,
-            "fixed point"
-          ],
-          [
-            15.0,
-            "fixed point"
-          ],
-          [
-            15.2,
-            "fixed point"
-          ],
-          [
-            15.4,
-            "fixed point"
-          ],
-          [
-            15.6,
-            "fixed point"
-          ],
-          [
-            15.8,
-            "fixed point"
-          ],
-          [
-            16.0,
-            "fixed point"
-          ],
-          [
-            16.2,
-            "fixed point"
-          ],
-          [
-            16.4,
-            "fixed point"
-          ],
-          [
-            16.6,
-            "fixed point"
-          ],
-          [
-            16.8,
-            "fixed point"
-          ],
-          [
-            17.0,
-            "fixed point"
-          ],
-          [
-            17.2,
-            "fixed point"
-          ],
-          [
-            17.4,
-            "fixed point"
-          ],
-          [
-            17.6,
-            "fixed point"
-          ],
-          [
-            17.8,
-            "fixed point"
-          ],
-          [
-            18.0,
-            "fixed point"
-          ],
-          [
-            18.2,
-            "fixed point"
-          ],
-          [
-            18.4,
-            "fixed point"
-          ],
-          [
-            18.6,
-            "fixed point"
-          ],
-          [
-            18.8,
-            "fixed point"
-          ],
-          [
-            19.0,
-            "fixed point"
-          ],
-          [
-            19.2,
-            "fixed point"
-          ],
-          [
-            19.4,
-            "fixed point"
-          ],
-          [
-            19.6,
-            "fixed point"
-          ],
-          [
-            19.8,
-            "fixed point"
-          ],
-          [
-            20.0,
-            "fixed point"
-          ],
-          [
-            20.2,
-            "fixed point"
-          ],
-          [
-            20.4,
-            "fixed point"
-          ],
-          [
-            20.6,
-            "fixed point"
-          ],
-          [
-            20.8,
-            "fixed point"
-          ],
-          [
-            21.0,
-            "fixed point"
-          ],
-          [
-            21.2,
-            "fixed point"
-          ],
-          [
-            21.4,
-            "fixed point"
-          ],
-          [
-            21.6,
-            "fixed point"
-          ],
-          [
-            21.8,
-            "fixed point"
-          ],
-          [
-            22.0,
-            "fixed point"
-          ],
-          [
-            22.2,
-            "fixed point"
-          ],
-          [
-            22.4,
-            "fixed point"
-          ],
-          [
-            22.6,
-            "fixed point"
-          ],
-          [
-            22.8,
-            "fixed point"
-          ],
-          [
-            23.0,
-            "fixed point"
-          ],
-          [
-            23.2,
-            "fixed point"
-          ],
-          [
-            23.4,
-            "fixed point"
-          ],
-          [
-            23.6,
-            "fixed point"
-          ],
-          [
-            23.8,
-            "fixed point"
-          ],
-          [
-            24.0,
-            "fixed point"
-          ],
-          [
-            24.2,
-            "fixed point"
-          ],
-          [
-            24.4,
-            "fixed point"
-          ],
-          [
-            24.6,
-            "fixed point"
-          ],
-          [
-            24.8,
-            "fixed point"
-          ],
-          [
-            25.0,
-            "fixed point"
-          ],
-          [
-            25.2,
-            "fixed point"
-          ],
-          [
-            25.4,
-            "fixed point"
-          ],
-          [
-            25.6,
-            "fixed point"
-          ],
-          [
-            25.8,
-            "fixed point"
-          ],
-          [
-            26.0,
-            "fixed point"
-          ],
-          [
-            26.2,
-            "fixed point"
-          ],
-          [
-            26.4,
-            "fixed point"
-          ],
-          [
-            26.6,
-            "fixed point"
-          ],
-          [
-            26.8,
-            "fixed point"
-          ],
-          [
-            27.0,
-            "fixed point"
-          ],
-          [
-            27.2,
-            "fixed point"
-          ],
-          [
-            27.4,
-            "fixed point"
-          ],
-          [
-            27.6,
-            "fixed point"
-          ],
-          [
-            27.8,
-            "fixed point"
-          ],
-          [
-            28.0,
-            "fixed point"
-          ],
-          [
-            28.2,
-            "fixed point"
-          ],
-          [
-            28.4,
-            "fixed point"
-          ],
-          [
-            28.6,
-            "fixed point"
-          ],
-          [
-            28.8,
-            "fixed point"
-          ],
-          [
-            29.0,
-            "fixed point"
-          ],
-          [
-            29.2,
-            "fixed point"
-          ],
-          [
-            29.4,
-            "fixed point"
-          ],
-          [
-            29.6,
-            "fixed point"
-          ],
-          [
-            29.8,
-            "fixed point"
-          ],
-          [
-            30.0,
-            "fixed point"
-          ],
-          [
-            30.2,
-            "fixed point"
-          ],
-          [
-            30.4,
-            "fixed point"
-          ],
-          [
-            30.6,
-            "fixed point"
-          ],
-          [
-            30.8,
-            "fixed point"
-          ],
-          [
-            31.0,
-            "fixed point"
-          ],
-          [
-            31.2,
-            "fixed point"
-          ],
-          [
-            31.4,
-            "fixed point"
-          ],
-          [
-            31.6,
-            "fixed point"
-          ],
-          [
-            31.8,
-            "chaotic"
-          ],
-          [
-            32.0,
-            "chaotic"
-          ],
-          [
-            32.2,
-            "chaotic"
-          ],
-          [
-            32.4,
-            "chaotic"
-          ],
-          [
-            32.6,
-            "chaotic"
-          ],
-          [
-            32.8,
-            "chaotic"
-          ],
-          [
-            33.0,
-            "chaotic"
-          ],
-          [
-            33.2,
-            "chaotic"
-          ],
-          [
-            33.4,
-            "chaotic"
-          ],
-          [
-            33.6,
-            "chaotic"
-          ],
-          [
-            33.8,
-            "chaotic"
-          ],
-          [
-            34.0,
-            "chaotic"
-          ],
-          [
-            34.2,
-            "chaotic"
-          ],
-          [
-            34.4,
-            "chaotic"
-          ],
-          [
-            34.6,
-            "chaotic"
-          ],
-          [
-            34.8,
-            "chaotic"
-          ],
-          [
-            35.0,
-            "chaotic"
-          ],
-          [
-            35.2,
-            "period-3"
-          ],
-          [
-            35.4,
-            "period-3"
-          ],
-          [
-            35.6,
-            "chaotic"
-          ],
-          [
-            35.8,
-            "chaotic"
-          ],
-          [
-            36.0,
-            "chaotic"
-          ],
-          [
-            36.2,
-            "period-6"
-          ],
-          [
-            36.4,
-            "period-3"
-          ],
-          [
-            36.6,
-            "period-3"
-          ],
-          [
-            36.8,
-            "period-3"
-          ],
-          [
-            37.0,
-            "period-3"
-          ],
-          [
-            37.2,
-            "diverged"
-          ],
-          [
-            37.4,
-            "diverged"
-          ],
-          [
-            37.6,
-            "diverged"
-          ],
-          [
-            37.8,
-            "period-2"
-          ],
-          [
-            38.0,
-            "period-2"
-          ],
-          [
-            38.2,
-            "period-2"
-          ],
-          [
-            38.4,
-            "period-2"
-          ],
-          [
-            38.6,
-            "diverged"
-          ],
-          [
-            38.8,
-            "diverged"
-          ],
-          [
-            39.0,
-            "diverged"
-          ],
-          [
-            39.2,
-            "diverged"
-          ],
-          [
-            39.4,
-            "diverged"
-          ],
-          [
-            39.6,
-            "diverged"
-          ],
-          [
-            39.8,
-            "diverged"
-          ],
-          [
-            40.0,
-            "diverged"
-          ],
-          [
-            40.2,
-            "diverged"
-          ],
-          [
-            40.4,
-            "diverged"
-          ],
-          [
-            40.6,
-            "diverged"
-          ],
-          [
-            40.8,
-            "diverged"
-          ],
-          [
-            41.0,
-            "diverged"
-          ],
-          [
-            41.2,
-            "diverged"
-          ],
-          [
-            41.4,
-            "diverged"
-          ],
-          [
-            41.6,
-            "diverged"
-          ],
-          [
-            41.8,
-            "diverged"
-          ],
-          [
-            42.0,
-            "diverged"
-          ],
-          [
-            42.2,
-            "diverged"
-          ],
-          [
-            42.4,
-            "diverged"
-          ],
-          [
-            42.6,
-            "diverged"
-          ],
-          [
-            42.8,
-            "diverged"
-          ],
-          [
-            43.0,
-            "diverged"
-          ],
-          [
-            43.2,
-            "diverged"
-          ],
-          [
-            43.4,
-            "diverged"
-          ],
-          [
-            43.6,
-            "diverged"
-          ],
-          [
-            43.8,
-            "diverged"
-          ],
-          [
-            44.0,
-            "diverged"
-          ],
-          [
-            44.2,
-            "diverged"
-          ],
-          [
-            44.4,
-            "diverged"
-          ],
-          [
-            44.6,
-            "diverged"
-          ],
-          [
-            44.8,
-            "diverged"
-          ],
-          [
-            45.0,
-            "diverged"
-          ]
-        ],
-        "fixed_point_class": [
-          [
-            0.0,
-            "other"
-          ],
-          [
-            0.2,
-            "other"
-          ],
-          [
-            0.4,
-            "other"
-          ],
-          [
-            0.6,
-            "other"
-          ],
-          [
-            0.8,
-            "other"
-          ],
-          [
-            1.0,
-            "other"
-          ],
-          [
-            1.2,
-            "other"
-          ],
-          [
-            1.4,
-            "other"
-          ],
-          [
-            1.6,
-            "other"
-          ],
-          [
-            1.8,
-            "other"
-          ],
-          [
-            2.0,
-            "other"
-          ],
-          [
-            2.2,
-            "other"
-          ],
-          [
-            2.4,
-            "other"
-          ],
-          [
-            2.6,
-            "other"
-          ],
-          [
-            2.8,
-            "other"
-          ],
-          [
-            3.0,
-            "other"
-          ],
-          [
-            3.2,
-            "other"
-          ],
-          [
-            3.4,
-            "other"
-          ],
-          [
-            3.6,
-            "other"
-          ],
-          [
-            3.8,
-            "other"
-          ],
-          [
-            4.0,
-            "other"
-          ],
-          [
-            4.2,
-            "other"
-          ],
-          [
-            4.4,
-            "other"
-          ],
-          [
-            4.6,
-            "other"
-          ],
-          [
-            4.8,
-            "other"
-          ],
-          [
-            5.0,
-            "other"
-          ],
-          [
-            5.2,
-            "other"
-          ],
-          [
-            5.4,
-            "other"
-          ],
-          [
-            5.6,
-            "other"
-          ],
-          [
-            5.8,
-            "other"
-          ],
-          [
-            6.0,
-            "other"
-          ],
-          [
-            6.2,
-            "other"
-          ],
-          [
-            6.4,
-            "other"
-          ],
-          [
-            6.6,
-            "other"
-          ],
-          [
-            6.8,
-            "other"
-          ],
-          [
-            7.0,
-            "other"
-          ],
-          [
-            7.2,
-            "other"
-          ],
-          [
-            7.4,
-            "other"
-          ],
-          [
-            7.6,
-            "mirror pair"
-          ],
-          [
-            7.8,
-            "mirror pair"
-          ],
-          [
-            8.0,
-            "mirror pair"
-          ],
-          [
-            8.2,
-            "mirror pair"
-          ],
-          [
-            8.4,
-            "mirror pair"
-          ],
-          [
-            8.6,
-            "mirror pair"
-          ],
-          [
-            8.8,
-            "mirror pair"
-          ],
-          [
-            9.0,
-            "mirror pair"
-          ],
-          [
-            9.2,
-            "mirror pair"
-          ],
-          [
-            9.4,
-            "mirror pair"
-          ],
-          [
-            9.6,
-            "mirror pair"
-          ],
-          [
-            9.8,
-            "mirror pair"
-          ],
-          [
-            10.0,
-            "mirror pair"
-          ],
-          [
-            10.2,
-            "mirror pair"
-          ],
-          [
-            10.4,
-            "mirror pair"
-          ],
-          [
-            10.6,
-            "mirror pair"
-          ],
-          [
-            10.8,
-            "mirror pair"
-          ],
-          [
-            11.0,
-            "mirror pair"
-          ],
-          [
-            11.2,
-            "mirror pair"
-          ],
-          [
-            11.4,
-            "mirror pair"
-          ],
-          [
-            11.6,
-            "mirror pair"
-          ],
-          [
-            11.8,
-            "mirror pair"
-          ],
-          [
-            12.0,
-            "mirror pair"
-          ],
-          [
-            12.2,
-            "mirror pair"
-          ],
-          [
-            12.4,
-            "mirror pair"
-          ],
-          [
-            12.6,
-            "mirror pair"
-          ],
-          [
-            12.8,
-            "mirror pair"
-          ],
-          [
-            13.0,
-            "mirror pair"
-          ],
-          [
-            13.2,
-            "mirror pair"
-          ],
-          [
-            13.4,
-            "mirror pair"
-          ],
-          [
-            13.6,
-            "mirror pair"
-          ],
-          [
-            13.8,
-            "mirror pair"
-          ],
-          [
-            14.0,
-            "mirror pair"
-          ],
-          [
-            14.2,
-            "mirror pair"
-          ],
-          [
-            14.4,
-            "mirror pair"
-          ],
-          [
-            14.6,
-            "mirror pair"
-          ],
-          [
-            14.8,
-            "mirror pair"
-          ],
-          [
-            15.0,
-            "mirror pair"
-          ],
-          [
-            15.2,
-            "mirror pair"
-          ],
-          [
-            15.4,
-            "mirror pair"
-          ],
-          [
-            15.6,
-            "mirror pair"
-          ],
-          [
-            15.8,
-            "mirror pair"
-          ],
-          [
-            16.0,
-            "mirror pair"
-          ],
-          [
-            16.2,
-            "mirror pair"
-          ],
-          [
-            16.4,
-            "mirror pair"
-          ],
-          [
-            16.6,
-            "mirror pair"
-          ],
-          [
-            16.8,
-            "mirror pair"
-          ],
-          [
-            17.0,
-            "mirror pair"
-          ],
-          [
-            17.2,
-            "mirror pair"
-          ],
-          [
-            17.4,
-            "mirror pair"
-          ],
-          [
-            17.6,
-            "mirror pair"
-          ],
-          [
-            17.8,
-            "mirror pair"
-          ],
-          [
-            18.0,
-            "mirror pair"
-          ],
-          [
-            18.2,
-            "mirror pair"
-          ],
-          [
-            18.4,
-            "mirror pair"
-          ],
-          [
-            18.6,
-            "mirror pair"
-          ],
-          [
-            18.8,
-            "mirror pair"
-          ],
-          [
-            19.0,
-            "mirror pair"
-          ],
-          [
-            19.2,
-            "mirror pair"
-          ],
-          [
-            19.4,
-            "mirror pair"
-          ],
-          [
-            19.6,
-            "mirror pair"
-          ],
-          [
-            19.8,
-            "mirror pair"
-          ],
-          [
-            20.0,
-            "mirror pair"
-          ],
-          [
-            20.2,
-            "mirror pair"
-          ],
-          [
-            20.4,
-            "mirror pair"
-          ],
-          [
-            20.6,
-            "mirror pair"
-          ],
-          [
-            20.8,
-            "mirror pair"
-          ],
-          [
-            21.0,
-            "mirror pair"
-          ],
-          [
-            21.2,
-            "mirror pair"
-          ],
-          [
-            21.4,
-            "mirror pair"
-          ],
-          [
-            21.6,
-            "mirror pair"
-          ],
-          [
-            21.8,
-            "mirror pair"
-          ],
-          [
-            22.0,
-            "mirror pair"
-          ],
-          [
-            22.2,
-            "mirror pair"
-          ],
-          [
-            22.4,
-            "mirror pair"
-          ],
-          [
-            22.6,
-            "mirror pair"
-          ],
-          [
-            22.8,
-            "mirror pair"
-          ],
-          [
-            23.0,
-            "mirror pair"
-          ],
-          [
-            23.2,
-            "mirror pair"
-          ],
-          [
-            23.4,
-            "mirror pair"
-          ],
-          [
-            23.6,
-            "mirror pair"
-          ],
-          [
-            23.8,
-            "mirror pair"
-          ],
-          [
-            24.0,
-            "mirror pair"
-          ],
-          [
-            24.2,
-            "mirror pair"
-          ],
-          [
-            24.4,
-            "mirror pair"
-          ],
-          [
-            24.6,
-            "mirror pair"
-          ],
-          [
-            24.8,
-            "mirror pair"
-          ],
-          [
-            25.0,
-            "mirror pair"
-          ],
-          [
-            25.2,
-            "mirror pair"
-          ],
-          [
-            25.4,
-            "mirror pair"
-          ],
-          [
-            25.6,
-            "mirror pair"
-          ],
-          [
-            25.8,
-            "mirror pair"
-          ],
-          [
-            26.0,
-            "mirror pair"
-          ],
-          [
-            26.2,
-            "mirror pair"
-          ],
-          [
-            26.4,
-            "mirror pair"
-          ],
-          [
-            26.6,
-            "mirror pair"
-          ],
-          [
-            26.8,
-            "mirror pair"
-          ],
-          [
-            27.0,
-            "mirror pair"
-          ],
-          [
-            27.2,
-            "mirror pair"
-          ],
-          [
-            27.4,
-            "mirror pair"
-          ],
-          [
-            27.6,
-            "mirror pair"
-          ],
-          [
-            27.8,
-            "mirror pair"
-          ],
-          [
-            28.0,
-            "other"
-          ],
-          [
-            28.2,
-            "other"
-          ],
-          [
-            28.4,
-            "other"
-          ],
-          [
-            28.6,
-            "other"
-          ],
-          [
-            28.8,
-            "other"
-          ],
-          [
-            29.0,
-            "other"
-          ],
-          [
-            29.2,
-            "other"
-          ],
-          [
-            29.4,
-            "other"
-          ],
-          [
-            29.6,
-            "other"
-          ],
-          [
-            29.8,
-            "other"
-          ],
-          [
-            30.0,
-            "other"
-          ],
-          [
-            30.2,
-            "other"
-          ],
-          [
-            30.4,
-            "other"
-          ],
-          [
-            30.6,
-            "other"
-          ],
-          [
-            30.8,
-            "other"
-          ],
-          [
-            31.0,
-            "other"
-          ],
-          [
-            31.2,
-            "other"
-          ],
-          [
-            31.4,
-            "other"
-          ],
-          [
-            31.6,
-            "other"
-          ]
-        ],
-        "seconds": 48.4,
-        "moved_count": [
-          7,
-          9
-        ]
-      },
-      "hopf_C+_above": 26.9811,
-      "hopf_C-_above": null
-    },
-    {
-      "seed": 8,
-      "method": "gain",
-      "fits": {
-        "20": {
-          "fit": 6.635273384355608e-11,
-          "reach": 35.1395235920177,
-          "readout": {
-            "ridge": 0.0,
-            "rows": 2000,
-            "stacked_rows": 2300,
-            "rcond": 5.10702591327572e-13,
-            "rank": 101,
-            "sv_max": 81.57218355884928,
-            "kept_min": 6.389574777356916e-13,
-            "dropped_max": 5.079306135078789e-13,
-            "w_out_max_abs": 828.8469966521056
-          }
-        }
-      },
-      "events": {
-        "origin_unstable": 0.935,
-        "origin_stable": [
-          [
-            0.8,
-            0.93
-          ]
-        ],
-        "origin_losses": [
-          {
-            "between": [
-              0.93,
-              0.935
-            ],
-            "x": 0.9321,
-            "multiplier": "real positive",
-            "kind": "asymmetric pitchfork",
-            "judged_at": 0.935,
-            "pair_size": 3.1546,
-            "pair_asymmetry": 0.1963,
-            "new_fixed_points": [
-              {
-                "class": "other",
-                "stable": true,
-                "readout": [
-                  1.8836,
-                  2.5354,
-                  0.7913
-                ]
-              },
-              {
-                "class": "other",
-                "stable": true,
-                "readout": [
-                  -2.3431,
-                  -3.1546,
-                  0.6555
-                ]
-              }
-            ]
-          }
-        ],
-        "pitchfork": 0.9321,
-        "pitchfork_asymmetry": 0.1963,
-        "mirror_pair_from": 0.97,
-        "hopf_C+": [
-          0.9848,
-          0.9944
-        ],
-        "hopf_C-": [
-          0.9797,
-          0.9961
-        ],
-        "hopf": [
-          0.9797,
-          0.9848,
-          0.9944,
-          0.9961
-        ],
-        "chaos_from": 0.99,
-        "leaves_from": null,
-        "homoclinic": [],
-        "labels": [
-          [
-            0.8,
-            "fixed point"
-          ],
-          [
-            0.805,
-            "fixed point"
-          ],
-          [
-            0.81,
-            "fixed point"
-          ],
-          [
-            0.815,
-            "fixed point"
-          ],
-          [
-            0.82,
-            "fixed point"
-          ],
-          [
-            0.825,
-            "fixed point"
-          ],
-          [
-            0.83,
-            "fixed point"
-          ],
-          [
-            0.835,
-            "fixed point"
-          ],
-          [
-            0.84,
-            "fixed point"
-          ],
-          [
-            0.845,
-            "fixed point"
-          ],
-          [
-            0.85,
-            "fixed point"
-          ],
-          [
-            0.855,
-            "fixed point"
-          ],
-          [
-            0.86,
-            "fixed point"
-          ],
-          [
-            0.865,
-            "fixed point"
-          ],
-          [
-            0.87,
-            "fixed point"
-          ],
-          [
-            0.875,
-            "fixed point"
-          ],
-          [
-            0.88,
-            "fixed point"
-          ],
-          [
-            0.885,
-            "fixed point"
-          ],
-          [
-            0.89,
-            "fixed point"
-          ],
-          [
-            0.895,
-            "fixed point"
-          ],
-          [
-            0.9,
-            "fixed point"
-          ],
-          [
-            0.905,
-            "fixed point"
-          ],
-          [
-            0.91,
-            "fixed point"
-          ],
-          [
-            0.915,
-            "fixed point"
-          ],
-          [
-            0.92,
-            "fixed point"
-          ],
-          [
-            0.925,
-            "fixed point"
-          ],
-          [
-            0.93,
-            "fixed point"
-          ],
-          [
-            0.935,
-            "fixed point"
-          ],
-          [
-            0.94,
-            "fixed point"
-          ],
-          [
-            0.945,
-            "fixed point"
-          ],
-          [
-            0.95,
-            "fixed point"
-          ],
-          [
-            0.955,
-            "fixed point"
-          ],
-          [
-            0.96,
-            "fixed point"
-          ],
-          [
-            0.965,
-            "fixed point"
-          ],
-          [
-            0.97,
-            "fixed point"
-          ],
-          [
-            0.975,
-            "fixed point"
-          ],
-          [
-            0.98,
-            "period-1"
-          ],
-          [
-            0.985,
-            "period-1"
-          ],
-          [
-            0.99,
-            "chaotic"
-          ],
-          [
-            0.995,
-            "chaotic"
-          ],
-          [
-            1.0,
-            "fixed point"
-          ],
-          [
-            1.005,
-            "fixed point"
-          ],
-          [
-            1.01,
-            "fixed point"
-          ],
-          [
-            1.015,
-            "fixed point"
-          ],
-          [
-            1.02,
-            "fixed point"
-          ],
-          [
-            1.025,
-            "fixed point"
-          ],
-          [
-            1.03,
-            "fixed point"
-          ],
-          [
-            1.035,
-            "fixed point"
-          ],
-          [
-            1.04,
-            "fixed point"
-          ],
-          [
-            1.045,
-            "fixed point"
-          ],
-          [
-            1.05,
-            "fixed point"
-          ],
-          [
-            1.055,
-            "fixed point"
-          ],
-          [
-            1.06,
-            "fixed point"
-          ],
-          [
-            1.065,
-            "fixed point"
-          ],
-          [
-            1.07,
-            "fixed point"
-          ],
-          [
-            1.075,
-            "fixed point"
-          ],
-          [
-            1.08,
-            "fixed point"
-          ],
-          [
-            1.085,
-            "fixed point"
-          ],
-          [
-            1.09,
-            "fixed point"
-          ],
-          [
-            1.095,
-            "fixed point"
-          ],
-          [
-            1.1,
-            "fixed point"
-          ],
-          [
-            1.105,
-            "fixed point"
-          ],
-          [
-            1.11,
-            "fixed point"
-          ],
-          [
-            1.115,
-            "fixed point"
-          ],
-          [
-            1.12,
-            "fixed point"
-          ],
-          [
-            1.125,
-            "fixed point"
-          ],
-          [
-            1.13,
-            "fixed point"
-          ],
-          [
-            1.135,
-            "fixed point"
-          ],
-          [
-            1.14,
-            "fixed point"
-          ],
-          [
-            1.145,
-            "fixed point"
-          ],
-          [
-            1.15,
-            "fixed point"
-          ]
-        ],
-        "fixed_point_class": [
-          [
-            0.8,
-            "origin"
-          ],
-          [
-            0.805,
-            "origin"
-          ],
-          [
-            0.81,
-            "origin"
-          ],
-          [
-            0.815,
-            "origin"
-          ],
-          [
-            0.82,
-            "origin"
-          ],
-          [
-            0.825,
-            "origin"
-          ],
-          [
-            0.83,
-            "origin"
-          ],
-          [
-            0.835,
-            "origin"
-          ],
-          [
-            0.84,
-            "origin"
-          ],
-          [
-            0.845,
-            "origin"
-          ],
-          [
-            0.85,
-            "origin"
-          ],
-          [
-            0.855,
-            "origin"
-          ],
-          [
-            0.86,
-            "origin"
-          ],
-          [
-            0.865,
-            "origin"
-          ],
-          [
-            0.87,
-            "origin"
-          ],
-          [
-            0.875,
-            "origin"
-          ],
-          [
-            0.88,
-            "origin"
-          ],
-          [
-            0.885,
-            "origin"
-          ],
-          [
-            0.89,
-            "origin"
-          ],
-          [
-            0.895,
-            "origin"
-          ],
-          [
-            0.9,
-            "origin"
-          ],
-          [
-            0.905,
-            "origin"
-          ],
-          [
-            0.91,
-            "origin"
-          ],
-          [
-            0.915,
-            "origin"
-          ],
-          [
-            0.92,
-            "origin"
-          ],
-          [
-            0.925,
-            "origin"
-          ],
-          [
-            0.93,
-            "origin"
-          ],
-          [
-            0.935,
-            "other"
-          ],
-          [
-            0.94,
-            "other"
-          ],
-          [
-            0.945,
-            "other"
-          ],
-          [
-            0.95,
-            "other"
-          ],
-          [
-            0.955,
-            "other"
-          ],
-          [
-            0.96,
-            "other"
-          ],
-          [
-            0.965,
-            "other"
-          ],
-          [
-            0.97,
-            "mirror pair"
-          ],
-          [
-            0.975,
-            "mirror pair"
-          ],
-          [
-            1.0,
-            "mirror pair"
-          ],
-          [
-            1.005,
-            "mirror pair"
-          ],
-          [
-            1.01,
-            "mirror pair"
-          ],
-          [
-            1.015,
-            "z-axis"
-          ],
-          [
-            1.02,
-            "z-axis"
-          ],
-          [
-            1.025,
-            "z-axis"
-          ],
-          [
-            1.03,
-            "z-axis"
-          ],
-          [
-            1.035,
-            "z-axis"
           ],
           [
             1.04,
@@ -19046,6 +16865,2281 @@
         ],
         "seconds": 9.8,
         "moved_count": [
+          6,
+          6
+        ]
+      },
+      "hopf_C+_above": null,
+      "hopf_C-_above": null
+    },
+    {
+      "seed": 8,
+      "method": "line",
+      "fits": {
+        "10": {
+          "fit": 2.7678463023438052e-11,
+          "reach": 15.22912632528619,
+          "readout": {
+            "ridge": 0.0,
+            "rows": 2000,
+            "stacked_rows": 2300,
+            "rcond": 5.10702591327572e-13,
+            "rank": 56,
+            "sv_max": 41.17584055742767,
+            "kept_min": 5.446687360007119e-13,
+            "dropped_max": 4.559716213054236e-13,
+            "w_out_max_abs": 255.91117517942746
+          }
+        },
+        "20": {
+          "fit": 6.635273384355608e-11,
+          "reach": 35.1395235920177,
+          "readout": {
+            "ridge": 0.0,
+            "rows": 2000,
+            "stacked_rows": 2300,
+            "rcond": 5.10702591327572e-13,
+            "rank": 101,
+            "sv_max": 81.57218355884928,
+            "kept_min": 6.389574777356916e-13,
+            "dropped_max": 5.079306135078789e-13,
+            "w_out_max_abs": 828.8469966521056
+          }
+        }
+      },
+      "events": {
+        "origin_unstable": null,
+        "origin_stable": [],
+        "origin_losses": [],
+        "pitchfork": null,
+        "pitchfork_asymmetry": null,
+        "mirror_pair_from": 7.4,
+        "hopf_C+": [
+          26.9811
+        ],
+        "hopf_C-": [],
+        "hopf": [
+          26.9811
+        ],
+        "chaos_from": 31.8,
+        "leaves_from": 37.2,
+        "homoclinic_+": [
+          [
+            13.0,
+            13.2
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.2,
+            13.4
+          ]
+        ],
+        "homoclinic": [
+          [
+            13.0,
+            13.2
+          ],
+          [
+            13.2,
+            13.4
+          ]
+        ],
+        "labels": [
+          [
+            0.0,
+            "fixed point"
+          ],
+          [
+            0.2,
+            "fixed point"
+          ],
+          [
+            0.4,
+            "fixed point"
+          ],
+          [
+            0.6,
+            "fixed point"
+          ],
+          [
+            0.8,
+            "fixed point"
+          ],
+          [
+            1.0,
+            "fixed point"
+          ],
+          [
+            1.2,
+            "fixed point"
+          ],
+          [
+            1.4,
+            "fixed point"
+          ],
+          [
+            1.6,
+            "fixed point"
+          ],
+          [
+            1.8,
+            "fixed point"
+          ],
+          [
+            2.0,
+            "fixed point"
+          ],
+          [
+            2.2,
+            "fixed point"
+          ],
+          [
+            2.4,
+            "fixed point"
+          ],
+          [
+            2.6,
+            "fixed point"
+          ],
+          [
+            2.8,
+            "fixed point"
+          ],
+          [
+            3.0,
+            "fixed point"
+          ],
+          [
+            3.2,
+            "fixed point"
+          ],
+          [
+            3.4,
+            "fixed point"
+          ],
+          [
+            3.6,
+            "fixed point"
+          ],
+          [
+            3.8,
+            "fixed point"
+          ],
+          [
+            4.0,
+            "fixed point"
+          ],
+          [
+            4.2,
+            "fixed point"
+          ],
+          [
+            4.4,
+            "fixed point"
+          ],
+          [
+            4.6,
+            "fixed point"
+          ],
+          [
+            4.8,
+            "fixed point"
+          ],
+          [
+            5.0,
+            "fixed point"
+          ],
+          [
+            5.2,
+            "fixed point"
+          ],
+          [
+            5.4,
+            "fixed point"
+          ],
+          [
+            5.6,
+            "fixed point"
+          ],
+          [
+            5.8,
+            "fixed point"
+          ],
+          [
+            6.0,
+            "fixed point"
+          ],
+          [
+            6.2,
+            "fixed point"
+          ],
+          [
+            6.4,
+            "fixed point"
+          ],
+          [
+            6.6,
+            "fixed point"
+          ],
+          [
+            6.8,
+            "fixed point"
+          ],
+          [
+            7.0,
+            "fixed point"
+          ],
+          [
+            7.2,
+            "fixed point"
+          ],
+          [
+            7.4,
+            "fixed point"
+          ],
+          [
+            7.6,
+            "fixed point"
+          ],
+          [
+            7.8,
+            "fixed point"
+          ],
+          [
+            8.0,
+            "fixed point"
+          ],
+          [
+            8.2,
+            "fixed point"
+          ],
+          [
+            8.4,
+            "fixed point"
+          ],
+          [
+            8.6,
+            "fixed point"
+          ],
+          [
+            8.8,
+            "fixed point"
+          ],
+          [
+            9.0,
+            "fixed point"
+          ],
+          [
+            9.2,
+            "fixed point"
+          ],
+          [
+            9.4,
+            "fixed point"
+          ],
+          [
+            9.6,
+            "fixed point"
+          ],
+          [
+            9.8,
+            "fixed point"
+          ],
+          [
+            10.0,
+            "fixed point"
+          ],
+          [
+            10.2,
+            "fixed point"
+          ],
+          [
+            10.4,
+            "fixed point"
+          ],
+          [
+            10.6,
+            "fixed point"
+          ],
+          [
+            10.8,
+            "fixed point"
+          ],
+          [
+            11.0,
+            "fixed point"
+          ],
+          [
+            11.2,
+            "fixed point"
+          ],
+          [
+            11.4,
+            "fixed point"
+          ],
+          [
+            11.6,
+            "fixed point"
+          ],
+          [
+            11.8,
+            "fixed point"
+          ],
+          [
+            12.0,
+            "fixed point"
+          ],
+          [
+            12.2,
+            "fixed point"
+          ],
+          [
+            12.4,
+            "fixed point"
+          ],
+          [
+            12.6,
+            "fixed point"
+          ],
+          [
+            12.8,
+            "fixed point"
+          ],
+          [
+            13.0,
+            "fixed point"
+          ],
+          [
+            13.2,
+            "fixed point"
+          ],
+          [
+            13.4,
+            "fixed point"
+          ],
+          [
+            13.6,
+            "fixed point"
+          ],
+          [
+            13.8,
+            "fixed point"
+          ],
+          [
+            14.0,
+            "fixed point"
+          ],
+          [
+            14.2,
+            "fixed point"
+          ],
+          [
+            14.4,
+            "fixed point"
+          ],
+          [
+            14.6,
+            "fixed point"
+          ],
+          [
+            14.8,
+            "fixed point"
+          ],
+          [
+            15.0,
+            "fixed point"
+          ],
+          [
+            15.2,
+            "fixed point"
+          ],
+          [
+            15.4,
+            "fixed point"
+          ],
+          [
+            15.6,
+            "fixed point"
+          ],
+          [
+            15.8,
+            "fixed point"
+          ],
+          [
+            16.0,
+            "fixed point"
+          ],
+          [
+            16.2,
+            "fixed point"
+          ],
+          [
+            16.4,
+            "fixed point"
+          ],
+          [
+            16.6,
+            "fixed point"
+          ],
+          [
+            16.8,
+            "fixed point"
+          ],
+          [
+            17.0,
+            "fixed point"
+          ],
+          [
+            17.2,
+            "fixed point"
+          ],
+          [
+            17.4,
+            "fixed point"
+          ],
+          [
+            17.6,
+            "fixed point"
+          ],
+          [
+            17.8,
+            "fixed point"
+          ],
+          [
+            18.0,
+            "fixed point"
+          ],
+          [
+            18.2,
+            "fixed point"
+          ],
+          [
+            18.4,
+            "fixed point"
+          ],
+          [
+            18.6,
+            "fixed point"
+          ],
+          [
+            18.8,
+            "fixed point"
+          ],
+          [
+            19.0,
+            "fixed point"
+          ],
+          [
+            19.2,
+            "fixed point"
+          ],
+          [
+            19.4,
+            "fixed point"
+          ],
+          [
+            19.6,
+            "fixed point"
+          ],
+          [
+            19.8,
+            "fixed point"
+          ],
+          [
+            20.0,
+            "fixed point"
+          ],
+          [
+            20.2,
+            "fixed point"
+          ],
+          [
+            20.4,
+            "fixed point"
+          ],
+          [
+            20.6,
+            "fixed point"
+          ],
+          [
+            20.8,
+            "fixed point"
+          ],
+          [
+            21.0,
+            "fixed point"
+          ],
+          [
+            21.2,
+            "fixed point"
+          ],
+          [
+            21.4,
+            "fixed point"
+          ],
+          [
+            21.6,
+            "fixed point"
+          ],
+          [
+            21.8,
+            "fixed point"
+          ],
+          [
+            22.0,
+            "fixed point"
+          ],
+          [
+            22.2,
+            "fixed point"
+          ],
+          [
+            22.4,
+            "fixed point"
+          ],
+          [
+            22.6,
+            "fixed point"
+          ],
+          [
+            22.8,
+            "fixed point"
+          ],
+          [
+            23.0,
+            "fixed point"
+          ],
+          [
+            23.2,
+            "fixed point"
+          ],
+          [
+            23.4,
+            "fixed point"
+          ],
+          [
+            23.6,
+            "fixed point"
+          ],
+          [
+            23.8,
+            "fixed point"
+          ],
+          [
+            24.0,
+            "fixed point"
+          ],
+          [
+            24.2,
+            "fixed point"
+          ],
+          [
+            24.4,
+            "fixed point"
+          ],
+          [
+            24.6,
+            "fixed point"
+          ],
+          [
+            24.8,
+            "fixed point"
+          ],
+          [
+            25.0,
+            "fixed point"
+          ],
+          [
+            25.2,
+            "fixed point"
+          ],
+          [
+            25.4,
+            "fixed point"
+          ],
+          [
+            25.6,
+            "fixed point"
+          ],
+          [
+            25.8,
+            "fixed point"
+          ],
+          [
+            26.0,
+            "fixed point"
+          ],
+          [
+            26.2,
+            "fixed point"
+          ],
+          [
+            26.4,
+            "fixed point"
+          ],
+          [
+            26.6,
+            "fixed point"
+          ],
+          [
+            26.8,
+            "fixed point"
+          ],
+          [
+            27.0,
+            "fixed point"
+          ],
+          [
+            27.2,
+            "fixed point"
+          ],
+          [
+            27.4,
+            "fixed point"
+          ],
+          [
+            27.6,
+            "fixed point"
+          ],
+          [
+            27.8,
+            "fixed point"
+          ],
+          [
+            28.0,
+            "fixed point"
+          ],
+          [
+            28.2,
+            "fixed point"
+          ],
+          [
+            28.4,
+            "fixed point"
+          ],
+          [
+            28.6,
+            "fixed point"
+          ],
+          [
+            28.8,
+            "fixed point"
+          ],
+          [
+            29.0,
+            "fixed point"
+          ],
+          [
+            29.2,
+            "fixed point"
+          ],
+          [
+            29.4,
+            "fixed point"
+          ],
+          [
+            29.6,
+            "fixed point"
+          ],
+          [
+            29.8,
+            "fixed point"
+          ],
+          [
+            30.0,
+            "fixed point"
+          ],
+          [
+            30.2,
+            "fixed point"
+          ],
+          [
+            30.4,
+            "fixed point"
+          ],
+          [
+            30.6,
+            "fixed point"
+          ],
+          [
+            30.8,
+            "fixed point"
+          ],
+          [
+            31.0,
+            "fixed point"
+          ],
+          [
+            31.2,
+            "fixed point"
+          ],
+          [
+            31.4,
+            "fixed point"
+          ],
+          [
+            31.6,
+            "fixed point"
+          ],
+          [
+            31.8,
+            "chaotic"
+          ],
+          [
+            32.0,
+            "chaotic"
+          ],
+          [
+            32.2,
+            "chaotic"
+          ],
+          [
+            32.4,
+            "chaotic"
+          ],
+          [
+            32.6,
+            "chaotic"
+          ],
+          [
+            32.8,
+            "chaotic"
+          ],
+          [
+            33.0,
+            "chaotic"
+          ],
+          [
+            33.2,
+            "chaotic"
+          ],
+          [
+            33.4,
+            "chaotic"
+          ],
+          [
+            33.6,
+            "chaotic"
+          ],
+          [
+            33.8,
+            "chaotic"
+          ],
+          [
+            34.0,
+            "chaotic"
+          ],
+          [
+            34.2,
+            "chaotic"
+          ],
+          [
+            34.4,
+            "chaotic"
+          ],
+          [
+            34.6,
+            "chaotic"
+          ],
+          [
+            34.8,
+            "chaotic"
+          ],
+          [
+            35.0,
+            "chaotic"
+          ],
+          [
+            35.2,
+            "period-3"
+          ],
+          [
+            35.4,
+            "period-3"
+          ],
+          [
+            35.6,
+            "chaotic"
+          ],
+          [
+            35.8,
+            "chaotic"
+          ],
+          [
+            36.0,
+            "chaotic"
+          ],
+          [
+            36.2,
+            "period-6"
+          ],
+          [
+            36.4,
+            "period-3"
+          ],
+          [
+            36.6,
+            "period-3"
+          ],
+          [
+            36.8,
+            "period-3"
+          ],
+          [
+            37.0,
+            "period-3"
+          ],
+          [
+            37.2,
+            "diverged"
+          ],
+          [
+            37.4,
+            "diverged"
+          ],
+          [
+            37.6,
+            "diverged"
+          ],
+          [
+            37.8,
+            "period-2"
+          ],
+          [
+            38.0,
+            "period-2"
+          ],
+          [
+            38.2,
+            "period-2"
+          ],
+          [
+            38.4,
+            "period-2"
+          ],
+          [
+            38.6,
+            "diverged"
+          ],
+          [
+            38.8,
+            "diverged"
+          ],
+          [
+            39.0,
+            "diverged"
+          ],
+          [
+            39.2,
+            "diverged"
+          ],
+          [
+            39.4,
+            "diverged"
+          ],
+          [
+            39.6,
+            "diverged"
+          ],
+          [
+            39.8,
+            "diverged"
+          ],
+          [
+            40.0,
+            "diverged"
+          ],
+          [
+            40.2,
+            "diverged"
+          ],
+          [
+            40.4,
+            "diverged"
+          ],
+          [
+            40.6,
+            "diverged"
+          ],
+          [
+            40.8,
+            "diverged"
+          ],
+          [
+            41.0,
+            "diverged"
+          ],
+          [
+            41.2,
+            "diverged"
+          ],
+          [
+            41.4,
+            "diverged"
+          ],
+          [
+            41.6,
+            "diverged"
+          ],
+          [
+            41.8,
+            "diverged"
+          ],
+          [
+            42.0,
+            "diverged"
+          ],
+          [
+            42.2,
+            "diverged"
+          ],
+          [
+            42.4,
+            "diverged"
+          ],
+          [
+            42.6,
+            "diverged"
+          ],
+          [
+            42.8,
+            "diverged"
+          ],
+          [
+            43.0,
+            "diverged"
+          ],
+          [
+            43.2,
+            "diverged"
+          ],
+          [
+            43.4,
+            "diverged"
+          ],
+          [
+            43.6,
+            "diverged"
+          ],
+          [
+            43.8,
+            "diverged"
+          ],
+          [
+            44.0,
+            "diverged"
+          ],
+          [
+            44.2,
+            "diverged"
+          ],
+          [
+            44.4,
+            "diverged"
+          ],
+          [
+            44.6,
+            "diverged"
+          ],
+          [
+            44.8,
+            "diverged"
+          ],
+          [
+            45.0,
+            "diverged"
+          ]
+        ],
+        "fixed_point_class": [
+          [
+            0.0,
+            "other"
+          ],
+          [
+            0.2,
+            "other"
+          ],
+          [
+            0.4,
+            "other"
+          ],
+          [
+            0.6,
+            "other"
+          ],
+          [
+            0.8,
+            "other"
+          ],
+          [
+            1.0,
+            "other"
+          ],
+          [
+            1.2,
+            "other"
+          ],
+          [
+            1.4,
+            "other"
+          ],
+          [
+            1.6,
+            "other"
+          ],
+          [
+            1.8,
+            "other"
+          ],
+          [
+            2.0,
+            "other"
+          ],
+          [
+            2.2,
+            "other"
+          ],
+          [
+            2.4,
+            "other"
+          ],
+          [
+            2.6,
+            "other"
+          ],
+          [
+            2.8,
+            "other"
+          ],
+          [
+            3.0,
+            "other"
+          ],
+          [
+            3.2,
+            "other"
+          ],
+          [
+            3.4,
+            "other"
+          ],
+          [
+            3.6,
+            "other"
+          ],
+          [
+            3.8,
+            "other"
+          ],
+          [
+            4.0,
+            "other"
+          ],
+          [
+            4.2,
+            "other"
+          ],
+          [
+            4.4,
+            "other"
+          ],
+          [
+            4.6,
+            "other"
+          ],
+          [
+            4.8,
+            "other"
+          ],
+          [
+            5.0,
+            "other"
+          ],
+          [
+            5.2,
+            "other"
+          ],
+          [
+            5.4,
+            "other"
+          ],
+          [
+            5.6,
+            "other"
+          ],
+          [
+            5.8,
+            "other"
+          ],
+          [
+            6.0,
+            "other"
+          ],
+          [
+            6.2,
+            "other"
+          ],
+          [
+            6.4,
+            "other"
+          ],
+          [
+            6.6,
+            "other"
+          ],
+          [
+            6.8,
+            "other"
+          ],
+          [
+            7.0,
+            "other"
+          ],
+          [
+            7.2,
+            "other"
+          ],
+          [
+            7.4,
+            "other"
+          ],
+          [
+            7.6,
+            "mirror pair"
+          ],
+          [
+            7.8,
+            "mirror pair"
+          ],
+          [
+            8.0,
+            "mirror pair"
+          ],
+          [
+            8.2,
+            "mirror pair"
+          ],
+          [
+            8.4,
+            "mirror pair"
+          ],
+          [
+            8.6,
+            "mirror pair"
+          ],
+          [
+            8.8,
+            "mirror pair"
+          ],
+          [
+            9.0,
+            "mirror pair"
+          ],
+          [
+            9.2,
+            "mirror pair"
+          ],
+          [
+            9.4,
+            "mirror pair"
+          ],
+          [
+            9.6,
+            "mirror pair"
+          ],
+          [
+            9.8,
+            "mirror pair"
+          ],
+          [
+            10.0,
+            "mirror pair"
+          ],
+          [
+            10.2,
+            "mirror pair"
+          ],
+          [
+            10.4,
+            "mirror pair"
+          ],
+          [
+            10.6,
+            "mirror pair"
+          ],
+          [
+            10.8,
+            "mirror pair"
+          ],
+          [
+            11.0,
+            "mirror pair"
+          ],
+          [
+            11.2,
+            "mirror pair"
+          ],
+          [
+            11.4,
+            "mirror pair"
+          ],
+          [
+            11.6,
+            "mirror pair"
+          ],
+          [
+            11.8,
+            "mirror pair"
+          ],
+          [
+            12.0,
+            "mirror pair"
+          ],
+          [
+            12.2,
+            "mirror pair"
+          ],
+          [
+            12.4,
+            "mirror pair"
+          ],
+          [
+            12.6,
+            "mirror pair"
+          ],
+          [
+            12.8,
+            "mirror pair"
+          ],
+          [
+            13.0,
+            "mirror pair"
+          ],
+          [
+            13.2,
+            "mirror pair"
+          ],
+          [
+            13.4,
+            "mirror pair"
+          ],
+          [
+            13.6,
+            "mirror pair"
+          ],
+          [
+            13.8,
+            "mirror pair"
+          ],
+          [
+            14.0,
+            "mirror pair"
+          ],
+          [
+            14.2,
+            "mirror pair"
+          ],
+          [
+            14.4,
+            "mirror pair"
+          ],
+          [
+            14.6,
+            "mirror pair"
+          ],
+          [
+            14.8,
+            "mirror pair"
+          ],
+          [
+            15.0,
+            "mirror pair"
+          ],
+          [
+            15.2,
+            "mirror pair"
+          ],
+          [
+            15.4,
+            "mirror pair"
+          ],
+          [
+            15.6,
+            "mirror pair"
+          ],
+          [
+            15.8,
+            "mirror pair"
+          ],
+          [
+            16.0,
+            "mirror pair"
+          ],
+          [
+            16.2,
+            "mirror pair"
+          ],
+          [
+            16.4,
+            "mirror pair"
+          ],
+          [
+            16.6,
+            "mirror pair"
+          ],
+          [
+            16.8,
+            "mirror pair"
+          ],
+          [
+            17.0,
+            "mirror pair"
+          ],
+          [
+            17.2,
+            "mirror pair"
+          ],
+          [
+            17.4,
+            "mirror pair"
+          ],
+          [
+            17.6,
+            "mirror pair"
+          ],
+          [
+            17.8,
+            "mirror pair"
+          ],
+          [
+            18.0,
+            "mirror pair"
+          ],
+          [
+            18.2,
+            "mirror pair"
+          ],
+          [
+            18.4,
+            "mirror pair"
+          ],
+          [
+            18.6,
+            "mirror pair"
+          ],
+          [
+            18.8,
+            "mirror pair"
+          ],
+          [
+            19.0,
+            "mirror pair"
+          ],
+          [
+            19.2,
+            "mirror pair"
+          ],
+          [
+            19.4,
+            "mirror pair"
+          ],
+          [
+            19.6,
+            "mirror pair"
+          ],
+          [
+            19.8,
+            "mirror pair"
+          ],
+          [
+            20.0,
+            "mirror pair"
+          ],
+          [
+            20.2,
+            "mirror pair"
+          ],
+          [
+            20.4,
+            "mirror pair"
+          ],
+          [
+            20.6,
+            "mirror pair"
+          ],
+          [
+            20.8,
+            "mirror pair"
+          ],
+          [
+            21.0,
+            "mirror pair"
+          ],
+          [
+            21.2,
+            "mirror pair"
+          ],
+          [
+            21.4,
+            "mirror pair"
+          ],
+          [
+            21.6,
+            "mirror pair"
+          ],
+          [
+            21.8,
+            "mirror pair"
+          ],
+          [
+            22.0,
+            "mirror pair"
+          ],
+          [
+            22.2,
+            "mirror pair"
+          ],
+          [
+            22.4,
+            "mirror pair"
+          ],
+          [
+            22.6,
+            "mirror pair"
+          ],
+          [
+            22.8,
+            "mirror pair"
+          ],
+          [
+            23.0,
+            "mirror pair"
+          ],
+          [
+            23.2,
+            "mirror pair"
+          ],
+          [
+            23.4,
+            "mirror pair"
+          ],
+          [
+            23.6,
+            "mirror pair"
+          ],
+          [
+            23.8,
+            "mirror pair"
+          ],
+          [
+            24.0,
+            "mirror pair"
+          ],
+          [
+            24.2,
+            "mirror pair"
+          ],
+          [
+            24.4,
+            "mirror pair"
+          ],
+          [
+            24.6,
+            "mirror pair"
+          ],
+          [
+            24.8,
+            "mirror pair"
+          ],
+          [
+            25.0,
+            "mirror pair"
+          ],
+          [
+            25.2,
+            "mirror pair"
+          ],
+          [
+            25.4,
+            "mirror pair"
+          ],
+          [
+            25.6,
+            "mirror pair"
+          ],
+          [
+            25.8,
+            "mirror pair"
+          ],
+          [
+            26.0,
+            "mirror pair"
+          ],
+          [
+            26.2,
+            "mirror pair"
+          ],
+          [
+            26.4,
+            "mirror pair"
+          ],
+          [
+            26.6,
+            "mirror pair"
+          ],
+          [
+            26.8,
+            "mirror pair"
+          ],
+          [
+            27.0,
+            "mirror pair"
+          ],
+          [
+            27.2,
+            "mirror pair"
+          ],
+          [
+            27.4,
+            "mirror pair"
+          ],
+          [
+            27.6,
+            "mirror pair"
+          ],
+          [
+            27.8,
+            "mirror pair"
+          ],
+          [
+            28.0,
+            "other"
+          ],
+          [
+            28.2,
+            "other"
+          ],
+          [
+            28.4,
+            "other"
+          ],
+          [
+            28.6,
+            "other"
+          ],
+          [
+            28.8,
+            "other"
+          ],
+          [
+            29.0,
+            "other"
+          ],
+          [
+            29.2,
+            "other"
+          ],
+          [
+            29.4,
+            "other"
+          ],
+          [
+            29.6,
+            "other"
+          ],
+          [
+            29.8,
+            "other"
+          ],
+          [
+            30.0,
+            "other"
+          ],
+          [
+            30.2,
+            "other"
+          ],
+          [
+            30.4,
+            "other"
+          ],
+          [
+            30.6,
+            "other"
+          ],
+          [
+            30.8,
+            "other"
+          ],
+          [
+            31.0,
+            "other"
+          ],
+          [
+            31.2,
+            "other"
+          ],
+          [
+            31.4,
+            "other"
+          ],
+          [
+            31.6,
+            "other"
+          ]
+        ],
+        "seconds": 101.7,
+        "moved_count": [
+          7,
+          9
+        ]
+      },
+      "hopf_C+_above": 26.9811,
+      "hopf_C-_above": null
+    },
+    {
+      "seed": 8,
+      "method": "gain",
+      "fits": {
+        "20": {
+          "fit": 6.635273384355608e-11,
+          "reach": 35.1395235920177,
+          "readout": {
+            "ridge": 0.0,
+            "rows": 2000,
+            "stacked_rows": 2300,
+            "rcond": 5.10702591327572e-13,
+            "rank": 101,
+            "sv_max": 81.57218355884928,
+            "kept_min": 6.389574777356916e-13,
+            "dropped_max": 5.079306135078789e-13,
+            "w_out_max_abs": 828.8469966521056
+          }
+        }
+      },
+      "events": {
+        "origin_unstable": 0.935,
+        "origin_stable": [
+          [
+            0.8,
+            0.93
+          ]
+        ],
+        "origin_losses": [
+          {
+            "between": [
+              0.93,
+              0.935
+            ],
+            "x": 0.9321,
+            "multiplier": "real positive",
+            "kind": "asymmetric pitchfork",
+            "judged_at": 0.935,
+            "pair_size": 3.1546,
+            "pair_asymmetry": 0.1963,
+            "new_fixed_points": [
+              {
+                "class": "other",
+                "stable": true,
+                "readout": [
+                  1.8836,
+                  2.5354,
+                  0.7913
+                ]
+              },
+              {
+                "class": "other",
+                "stable": true,
+                "readout": [
+                  -2.3431,
+                  -3.1546,
+                  0.6555
+                ]
+              }
+            ]
+          }
+        ],
+        "pitchfork": 0.9321,
+        "pitchfork_asymmetry": 0.1963,
+        "mirror_pair_from": 0.97,
+        "hopf_C+": [
+          0.9848,
+          0.9944
+        ],
+        "hopf_C-": [
+          0.9797,
+          0.9961
+        ],
+        "hopf": [
+          0.9797,
+          0.9848,
+          0.9944,
+          0.9961
+        ],
+        "chaos_from": 0.99,
+        "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
+        "homoclinic": [],
+        "labels": [
+          [
+            0.8,
+            "fixed point"
+          ],
+          [
+            0.805,
+            "fixed point"
+          ],
+          [
+            0.81,
+            "fixed point"
+          ],
+          [
+            0.815,
+            "fixed point"
+          ],
+          [
+            0.82,
+            "fixed point"
+          ],
+          [
+            0.825,
+            "fixed point"
+          ],
+          [
+            0.83,
+            "fixed point"
+          ],
+          [
+            0.835,
+            "fixed point"
+          ],
+          [
+            0.84,
+            "fixed point"
+          ],
+          [
+            0.845,
+            "fixed point"
+          ],
+          [
+            0.85,
+            "fixed point"
+          ],
+          [
+            0.855,
+            "fixed point"
+          ],
+          [
+            0.86,
+            "fixed point"
+          ],
+          [
+            0.865,
+            "fixed point"
+          ],
+          [
+            0.87,
+            "fixed point"
+          ],
+          [
+            0.875,
+            "fixed point"
+          ],
+          [
+            0.88,
+            "fixed point"
+          ],
+          [
+            0.885,
+            "fixed point"
+          ],
+          [
+            0.89,
+            "fixed point"
+          ],
+          [
+            0.895,
+            "fixed point"
+          ],
+          [
+            0.9,
+            "fixed point"
+          ],
+          [
+            0.905,
+            "fixed point"
+          ],
+          [
+            0.91,
+            "fixed point"
+          ],
+          [
+            0.915,
+            "fixed point"
+          ],
+          [
+            0.92,
+            "fixed point"
+          ],
+          [
+            0.925,
+            "fixed point"
+          ],
+          [
+            0.93,
+            "fixed point"
+          ],
+          [
+            0.935,
+            "fixed point"
+          ],
+          [
+            0.94,
+            "fixed point"
+          ],
+          [
+            0.945,
+            "fixed point"
+          ],
+          [
+            0.95,
+            "fixed point"
+          ],
+          [
+            0.955,
+            "fixed point"
+          ],
+          [
+            0.96,
+            "fixed point"
+          ],
+          [
+            0.965,
+            "fixed point"
+          ],
+          [
+            0.97,
+            "fixed point"
+          ],
+          [
+            0.975,
+            "fixed point"
+          ],
+          [
+            0.98,
+            "period-1"
+          ],
+          [
+            0.985,
+            "period-1"
+          ],
+          [
+            0.99,
+            "chaotic"
+          ],
+          [
+            0.995,
+            "chaotic"
+          ],
+          [
+            1.0,
+            "fixed point"
+          ],
+          [
+            1.005,
+            "fixed point"
+          ],
+          [
+            1.01,
+            "fixed point"
+          ],
+          [
+            1.015,
+            "fixed point"
+          ],
+          [
+            1.02,
+            "fixed point"
+          ],
+          [
+            1.025,
+            "fixed point"
+          ],
+          [
+            1.03,
+            "fixed point"
+          ],
+          [
+            1.035,
+            "fixed point"
+          ],
+          [
+            1.04,
+            "fixed point"
+          ],
+          [
+            1.045,
+            "fixed point"
+          ],
+          [
+            1.05,
+            "fixed point"
+          ],
+          [
+            1.055,
+            "fixed point"
+          ],
+          [
+            1.06,
+            "fixed point"
+          ],
+          [
+            1.065,
+            "fixed point"
+          ],
+          [
+            1.07,
+            "fixed point"
+          ],
+          [
+            1.075,
+            "fixed point"
+          ],
+          [
+            1.08,
+            "fixed point"
+          ],
+          [
+            1.085,
+            "fixed point"
+          ],
+          [
+            1.09,
+            "fixed point"
+          ],
+          [
+            1.095,
+            "fixed point"
+          ],
+          [
+            1.1,
+            "fixed point"
+          ],
+          [
+            1.105,
+            "fixed point"
+          ],
+          [
+            1.11,
+            "fixed point"
+          ],
+          [
+            1.115,
+            "fixed point"
+          ],
+          [
+            1.12,
+            "fixed point"
+          ],
+          [
+            1.125,
+            "fixed point"
+          ],
+          [
+            1.13,
+            "fixed point"
+          ],
+          [
+            1.135,
+            "fixed point"
+          ],
+          [
+            1.14,
+            "fixed point"
+          ],
+          [
+            1.145,
+            "fixed point"
+          ],
+          [
+            1.15,
+            "fixed point"
+          ]
+        ],
+        "fixed_point_class": [
+          [
+            0.8,
+            "origin"
+          ],
+          [
+            0.805,
+            "origin"
+          ],
+          [
+            0.81,
+            "origin"
+          ],
+          [
+            0.815,
+            "origin"
+          ],
+          [
+            0.82,
+            "origin"
+          ],
+          [
+            0.825,
+            "origin"
+          ],
+          [
+            0.83,
+            "origin"
+          ],
+          [
+            0.835,
+            "origin"
+          ],
+          [
+            0.84,
+            "origin"
+          ],
+          [
+            0.845,
+            "origin"
+          ],
+          [
+            0.85,
+            "origin"
+          ],
+          [
+            0.855,
+            "origin"
+          ],
+          [
+            0.86,
+            "origin"
+          ],
+          [
+            0.865,
+            "origin"
+          ],
+          [
+            0.87,
+            "origin"
+          ],
+          [
+            0.875,
+            "origin"
+          ],
+          [
+            0.88,
+            "origin"
+          ],
+          [
+            0.885,
+            "origin"
+          ],
+          [
+            0.89,
+            "origin"
+          ],
+          [
+            0.895,
+            "origin"
+          ],
+          [
+            0.9,
+            "origin"
+          ],
+          [
+            0.905,
+            "origin"
+          ],
+          [
+            0.91,
+            "origin"
+          ],
+          [
+            0.915,
+            "origin"
+          ],
+          [
+            0.92,
+            "origin"
+          ],
+          [
+            0.925,
+            "origin"
+          ],
+          [
+            0.93,
+            "origin"
+          ],
+          [
+            0.935,
+            "other"
+          ],
+          [
+            0.94,
+            "other"
+          ],
+          [
+            0.945,
+            "other"
+          ],
+          [
+            0.95,
+            "other"
+          ],
+          [
+            0.955,
+            "other"
+          ],
+          [
+            0.96,
+            "other"
+          ],
+          [
+            0.965,
+            "other"
+          ],
+          [
+            0.97,
+            "mirror pair"
+          ],
+          [
+            0.975,
+            "mirror pair"
+          ],
+          [
+            1.0,
+            "mirror pair"
+          ],
+          [
+            1.005,
+            "mirror pair"
+          ],
+          [
+            1.01,
+            "mirror pair"
+          ],
+          [
+            1.015,
+            "z-axis"
+          ],
+          [
+            1.02,
+            "z-axis"
+          ],
+          [
+            1.025,
+            "z-axis"
+          ],
+          [
+            1.03,
+            "z-axis"
+          ],
+          [
+            1.035,
+            "z-axis"
+          ],
+          [
+            1.04,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
+          ],
+          [
+            1.055,
+            "z-axis"
+          ],
+          [
+            1.06,
+            "z-axis"
+          ],
+          [
+            1.065,
+            "z-axis"
+          ],
+          [
+            1.07,
+            "z-axis"
+          ],
+          [
+            1.075,
+            "z-axis"
+          ],
+          [
+            1.08,
+            "z-axis"
+          ],
+          [
+            1.085,
+            "z-axis"
+          ],
+          [
+            1.09,
+            "z-axis"
+          ],
+          [
+            1.095,
+            "z-axis"
+          ],
+          [
+            1.1,
+            "z-axis"
+          ],
+          [
+            1.105,
+            "z-axis"
+          ],
+          [
+            1.11,
+            "z-axis"
+          ],
+          [
+            1.115,
+            "z-axis"
+          ],
+          [
+            1.12,
+            "z-axis"
+          ],
+          [
+            1.125,
+            "z-axis"
+          ],
+          [
+            1.13,
+            "z-axis"
+          ],
+          [
+            1.135,
+            "z-axis"
+          ],
+          [
+            1.14,
+            "z-axis"
+          ],
+          [
+            1.145,
+            "z-axis"
+          ],
+          [
+            1.15,
+            "z-axis"
+          ]
+        ],
+        "seconds": 17.1,
+        "moved_count": [
           8,
           8
         ]
@@ -19133,7 +19227,23 @@
         ],
         "chaos_from": 21.2,
         "leaves_from": 39.2,
+        "homoclinic_+": [
+          [
+            15.2,
+            15.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            15.0,
+            15.2
+          ]
+        ],
         "homoclinic": [
+          [
+            15.0,
+            15.2
+          ],
           [
             15.2,
             15.4
@@ -20451,7 +20561,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 116.3,
+        "seconds": 225.7,
         "moved_count": [
           5,
           9
@@ -20530,12 +20640,9 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
-        "homoclinic": [
-          [
-            1.0,
-            1.005
-          ]
-        ],
+        "homoclinic_+": [],
+        "homoclinic_-": [],
+        "homoclinic": [],
         "labels": [
           [
             0.8,
@@ -21108,7 +21215,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 5.0,
+        "seconds": 10.1,
         "moved_count": [
           5,
           5
@@ -21197,10 +21304,26 @@
         ],
         "chaos_from": 22.0,
         "leaves_from": 40.6,
+        "homoclinic_+": [
+          [
+            14.2,
+            14.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.6,
+            14.8
+          ]
+        ],
         "homoclinic": [
           [
             14.2,
             14.4
+          ],
+          [
+            14.6,
+            14.8
           ]
         ],
         "labels": [
@@ -22551,7 +22674,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 130.4,
+        "seconds": 238.2,
         "moved_count": [
           6,
           8
@@ -22634,7 +22757,23 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.99,
+            0.995
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
+          [
+            0.985,
+            0.99
+          ],
           [
             0.99,
             0.995
@@ -23212,7 +23351,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 5.8,
+        "seconds": 11.9,
         "moved_count": [
           8,
           8
@@ -23268,6 +23407,8 @@
         "hopf": [],
         "chaos_from": 26.4,
         "leaves_from": 36.0,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -24645,7 +24786,7 @@
             "other"
           ]
         ],
-        "seconds": 44.7,
+        "seconds": 91.4,
         "moved_count": [
           6,
           9
@@ -24702,6 +24843,8 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -25259,7 +25402,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 6.6,
+        "seconds": 13.1,
         "moved_count": [
           7,
           7
@@ -25322,10 +25465,26 @@
         ],
         "chaos_from": 22.2,
         "leaves_from": 43.4,
+        "homoclinic_+": [
+          [
+            14.2,
+            14.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.0,
+            14.2
+          ]
+        ],
         "homoclinic": [
           [
             14.0,
             14.2
+          ],
+          [
+            14.2,
+            14.4
           ]
         ],
         "labels": [
@@ -26664,7 +26823,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 128.6,
+        "seconds": 273.9,
         "moved_count": [
           5,
           10
@@ -26731,12 +26890,9 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
-        "homoclinic": [
-          [
-            0.995,
-            1.0
-          ]
-        ],
+        "homoclinic_+": [],
+        "homoclinic_-": [],
+        "homoclinic": [],
         "labels": [
           [
             0.8,
@@ -27309,7 +27465,7 @@
             "other"
           ]
         ],
-        "seconds": 4.4,
+        "seconds": 9.1,
         "moved_count": [
           5,
           5
@@ -27388,7 +27544,23 @@
         ],
         "chaos_from": 22.0,
         "leaves_from": 37.8,
+        "homoclinic_+": [
+          [
+            14.2,
+            14.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.4,
+            14.6
+          ]
+        ],
         "homoclinic": [
+          [
+            14.2,
+            14.4
+          ],
           [
             14.4,
             14.6
@@ -28742,7 +28914,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 122.8,
+        "seconds": 255.3,
         "moved_count": [
           5,
           9
@@ -28825,12 +28997,9 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
-        "homoclinic": [
-          [
-            0.995,
-            1.0
-          ]
-        ],
+        "homoclinic_+": [],
+        "homoclinic_-": [],
+        "homoclinic": [],
         "labels": [
           [
             0.8,
@@ -29403,7 +29572,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 4.6,
+        "seconds": 9.7,
         "moved_count": [
           5,
           5
@@ -29466,7 +29635,23 @@
         ],
         "chaos_from": 0.4,
         "leaves_from": 0.6,
+        "homoclinic_+": [
+          [
+            14.8,
+            15.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            15.0,
+            15.2
+          ]
+        ],
         "homoclinic": [
+          [
+            14.8,
+            15.0
+          ],
           [
             15.0,
             15.2
@@ -30716,7 +30901,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 134.5,
+        "seconds": 283.4,
         "moved_count": [
           7,
           9
@@ -30795,6 +30980,8 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -31360,7 +31547,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 4.8,
+        "seconds": 10.2,
         "moved_count": [
           7,
           7
@@ -31416,10 +31603,26 @@
         "hopf": [],
         "chaos_from": 32.4,
         "leaves_from": 36.0,
+        "homoclinic_+": [
+          [
+            13.0,
+            13.2
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.2,
+            13.4
+          ]
+        ],
         "homoclinic": [
           [
             13.0,
             13.2
+          ],
+          [
+            13.2,
+            13.4
           ]
         ],
         "labels": [
@@ -32962,7 +33165,7 @@
             "other"
           ]
         ],
-        "seconds": 52.0,
+        "seconds": 112.3,
         "moved_count": [
           5,
           9
@@ -33041,6 +33244,8 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -33610,7 +33815,7 @@
             "other"
           ]
         ],
-        "seconds": 6.0,
+        "seconds": 13.6,
         "moved_count": [
           5,
           5
@@ -33711,7 +33916,23 @@
         ],
         "chaos_from": 21.6,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            14.8,
+            15.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.6,
+            14.8
+          ]
+        ],
         "homoclinic": [
+          [
+            14.6,
+            14.8
+          ],
           [
             14.8,
             15.0
@@ -35049,7 +35270,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 127.3,
+        "seconds": 163.4,
         "moved_count": [
           6,
           10
@@ -35132,6 +35353,8 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -35705,7 +35928,7 @@
             "other"
           ]
         ],
-        "seconds": 4.6,
+        "seconds": 5.0,
         "moved_count": [
           7,
           7
@@ -35765,6 +35988,8 @@
         ],
         "chaos_from": 23.6,
         "leaves_from": 37.0,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -37118,7 +37343,7 @@
             "other"
           ]
         ],
-        "seconds": 88.1,
+        "seconds": 92.1,
         "moved_count": [
           5,
           8
@@ -37201,6 +37426,8 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -37770,7 +37997,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 5.3,
+        "seconds": 5.5,
         "moved_count": [
           5,
           5
@@ -37838,6 +38065,18 @@
         ],
         "chaos_from": 24.2,
         "leaves_from": 37.8,
+        "homoclinic_+": [
+          [
+            13.6,
+            13.8
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.6,
+            13.8
+          ]
+        ],
         "homoclinic": [
           [
             13.6,
@@ -39220,7 +39459,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 115.8,
+        "seconds": 121.6,
         "moved_count": [
           5,
           11
@@ -39299,14 +39538,22 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
             0.99
-          ],
-          [
-            1.02,
-            1.025
           ]
         ],
         "labels": [
@@ -39881,7 +40128,7 @@
             "other"
           ]
         ],
-        "seconds": 4.7,
+        "seconds": 5.3,
         "moved_count": [
           6,
           6
@@ -39960,6 +40207,18 @@
         ],
         "chaos_from": 22.0,
         "leaves_from": 38.4,
+        "homoclinic_+": [
+          [
+            14.2,
+            14.4
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            14.2,
+            14.4
+          ]
+        ],
         "homoclinic": [
           [
             14.2,
@@ -41310,7 +41569,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 118.2,
+        "seconds": 123.1,
         "moved_count": [
           7,
           9
@@ -41389,6 +41648,8 @@
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [],
+        "homoclinic_-": [],
         "homoclinic": [],
         "labels": [
           [
@@ -41962,7 +42223,7 @@
             "other"
           ]
         ],
-        "seconds": 6.0,
+        "seconds": 6.4,
         "moved_count": [
           7,
           7

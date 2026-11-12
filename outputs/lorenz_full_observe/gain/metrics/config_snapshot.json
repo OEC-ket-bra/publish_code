@@ -5,7 +5,7 @@
     "kind": "lorenz_full",
     "description": "the model of the records at rho = 20 at feedback gain eps (method 2), read by measure_point",
     "method": "gain",
-    "samples": [
+    "train_points": [
       20.0
     ],
     "grid": {
@@ -23,7 +23,7 @@
     },
     "rc_file": "rc.json",
     "rc": {
-      "description": "the reservoir (anchored input layer) and its training: the records of each sample from four starts, warm-up + rows each; the least-squares readout",
+      "description": "the reservoir (anchored input layer) and its training: the records of each training point from four starts, warm-up + rows each; the least-squares readout",
       "reservoir": {
         "seed": 1,
         "n": 300,
@@ -99,13 +99,18 @@
         "min_crossings": 24,
         "settled_decay": 0.9,
         "curve_ratio": 10.0,
-        "closed_ratio": 3.0
+        "closed_ratio": 3.0,
+        "same_orbit": 0.05,
+        "same_fixed_point": 0.05,
+        "origin_fraction": 0.02,
+        "same_origin": 0.001,
+        "mirror_fraction": 0.05,
+        "equilibrium_fraction": 0.05
       },
       "transient_check_tu": 4000.0,
       "separatrix": {
-        "delta": 1e-08,
-        "horizon_time_units": 500.0,
-        "block_time_units": 25.0
+        "delta": 1e-06,
+        "horizon_time_units": 500.0
       },
       "events": {
         "pair_judged": 0.05,
@@ -114,11 +119,11 @@
     }
   },
   "config_file": "configs/lorenz_full_observe/gain.json",
-  "git_commit": "400401b7a83e0a47430bdf090b51a4a420a642ec",
+  "git_commit": "ae314bf4a35f09f4e63f22fac93fc888d0ab3a0c",
   "git_trees": {
-    "src": "eb26ef9849c6594cd633d165d32b9b1a03104a5c",
-    "configs": "363c53bab7bbd9bca287a0f1b19d1413d906d3a9",
-    "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
+    "src": "59bab9924554b053a5921599e0497705c9a7bef8",
+    "configs": "5dac4d2ec6c8c9c5e89bc862bad90bea780d8277",
+    "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
   },
   "environment": {
     "python": "3.13.7",

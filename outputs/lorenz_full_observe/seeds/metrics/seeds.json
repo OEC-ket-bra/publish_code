@@ -130,14 +130,22 @@
         ],
         "chaos_from": 25.8,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
             14.0
-          ],
-          [
-            23.6,
-            23.8
           ]
         ],
         "labels": [
@@ -1640,7 +1648,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 236.1
+        "seconds": 239.6
       },
       "hopf_C+_above": 24.4908,
       "hopf_C-_above": 26.6142
@@ -1722,6 +1730,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -2236,7 +2256,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 22.6
+        "seconds": 23.5
       },
       "hopf_C+_above": 1.0052,
       "hopf_C-_above": 1.0049
@@ -2333,6 +2353,18 @@
         ],
         "chaos_from": 24.2,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -3731,7 +3763,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 268.1
+        "seconds": 270.9
       },
       "hopf_C+_above": 25.0946,
       "hopf_C-_above": 24.6962
@@ -3813,6 +3845,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.085,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -4303,7 +4347,7 @@
             "other"
           ]
         ],
-        "seconds": 21.4
+        "seconds": 25.0
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -4402,6 +4446,18 @@
         ],
         "chaos_from": 26.0,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -6032,7 +6088,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 170.6
+        "seconds": 179.9
       },
       "hopf_C+_above": 25.0194,
       "hopf_C-_above": 26.6522
@@ -6114,6 +6170,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -6604,7 +6672,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 22.4
+        "seconds": 26.8
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -6701,6 +6769,18 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": 45.0,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -8103,7 +8183,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 269.1
+        "seconds": 282.0
       },
       "hopf_C+_above": 24.7779,
       "hopf_C-_above": 25.2619
@@ -8185,6 +8265,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.045,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -8643,7 +8735,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 18.7
+        "seconds": 21.4
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -8740,6 +8832,18 @@
         ],
         "chaos_from": 26.2,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -10178,7 +10282,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 261.6
+        "seconds": 270.0
       },
       "hopf_C+_above": 26.9964,
       "hopf_C-_above": 24.6897
@@ -10260,6 +10364,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.13,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -10774,7 +10890,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.2
+        "seconds": 24.8
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -10871,14 +10987,22 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
             14.0
-          ],
-          [
-            23.6,
-            24.2
           ]
         ],
         "labels": [
@@ -12277,7 +12401,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 266.9
+        "seconds": 274.8
       },
       "hopf_C+_above": 24.4422,
       "hopf_C-_above": 25.2622
@@ -12359,6 +12483,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -12905,7 +13041,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.9
+        "seconds": 26.3
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -13002,11 +13138,19 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": 40.8,
-        "homoclinic": [
+        "homoclinic_+": [
           [
-            1.2,
-            1.4
-          ],
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic": [
           [
             13.8,
             14.0
@@ -14408,7 +14552,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 237.2
+        "seconds": 241.5
       },
       "hopf_C+_above": 24.8674,
       "hopf_C-_above": 25.2175
@@ -14490,6 +14634,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.105,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -15000,7 +15156,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 19.6
+        "seconds": 22.3
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -15097,14 +15253,22 @@
         ],
         "chaos_from": 25.0,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
             14.0
-          ],
-          [
-            23.6,
-            23.8
           ]
         ],
         "labels": [
@@ -16515,7 +16679,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 263.7
+        "seconds": 270.1
       },
       "hopf_C+_above": 25.5846,
       "hopf_C-_above": 23.9997
@@ -16597,6 +16761,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.15,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -17119,7 +17295,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.4
+        "seconds": 23.5
       },
       "hopf_C+_above": 1.005,
       "hopf_C-_above": 1.0051
@@ -17218,14 +17394,22 @@
         ],
         "chaos_from": 25.6,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
             14.0
-          ],
-          [
-            23.0,
-            23.2
           ]
         ],
         "labels": [
@@ -18880,7 +19064,7 @@
             "other"
           ]
         ],
-        "seconds": 155.9
+        "seconds": 93.4
       },
       "hopf_C+_above": 26.7565,
       "hopf_C-_above": 23.8197
@@ -18962,6 +19146,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.105,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -19452,7 +19648,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.1
+        "seconds": 15.0
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -19551,6 +19747,18 @@
         ],
         "chaos_from": 24.6,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -21025,7 +21233,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 226.9
+        "seconds": 134.1
       },
       "hopf_C+_above": 25.5178,
       "hopf_C-_above": 25.5312
@@ -21107,6 +21315,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -21653,7 +21873,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 12.7
+        "seconds": 13.7
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -21752,6 +21972,18 @@
         ],
         "chaos_from": 25.4,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -23358,7 +23590,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 96.2
+        "seconds": 195.8
       },
       "hopf_C+_above": 26.4428,
       "hopf_C-_above": 24.3185
@@ -23440,6 +23672,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.115,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -23926,7 +24170,7 @@
             "other"
           ]
         ],
-        "seconds": 19.0
+        "seconds": 33.1
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.0048
@@ -24023,6 +24267,18 @@
         ],
         "chaos_from": 24.6,
         "leaves_from": 39.0,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -25429,7 +25685,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 125.2
+        "seconds": 250.0
       },
       "hopf_C+_above": 24.1717,
       "hopf_C-_above": 25.4159
@@ -25511,6 +25767,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.075,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -25985,7 +26253,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 20.2
+        "seconds": 23.4
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -26082,6 +26350,18 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": 40.6,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -27484,7 +27764,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 262.3
+        "seconds": 280.9
       },
       "hopf_C+_above": 25.1536,
       "hopf_C-_above": 24.7876
@@ -27566,6 +27846,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.095,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -28036,7 +28328,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 20.4
+        "seconds": 23.5
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0047
@@ -28135,6 +28427,18 @@
         ],
         "chaos_from": 25.2,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -29789,7 +30093,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 166.3
+        "seconds": 179.2
       },
       "hopf_C+_above": 26.2781,
       "hopf_C-_above": 24.8449
@@ -29871,6 +30175,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.05,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -30329,7 +30645,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 18.8
+        "seconds": 22.6
       },
       "hopf_C+_above": 1.005,
       "hopf_C-_above": 1.0051
@@ -30426,6 +30742,18 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -31828,7 +32156,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 285.1
+        "seconds": 302.0
       },
       "hopf_C+_above": 24.8911,
       "hopf_C-_above": 25.1146
@@ -31910,6 +32238,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.095,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -32408,7 +32748,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 19.5
+        "seconds": 23.3
       },
       "hopf_C+_above": 1.0052,
       "hopf_C-_above": 1.0049
@@ -32507,6 +32847,18 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -34057,7 +34409,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 209.6
+        "seconds": 188.5
       },
       "hopf_C+_above": 25.4564,
       "hopf_C-_above": 25.4637
@@ -34139,6 +34491,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.075,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -34605,7 +34969,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.5
+        "seconds": 18.4
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0051
@@ -34702,6 +35066,18 @@
         ],
         "chaos_from": 25.2,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
@@ -36152,7 +36528,7 @@
             "other"
           ]
         ],
-        "seconds": 280.4
+        "seconds": 218.2
       },
       "hopf_C+_above": 26.2449,
       "hopf_C-_above": 24.9876
@@ -36234,6 +36610,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -36780,7 +37168,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 21.1
+        "seconds": 19.3
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0049
@@ -36877,22 +37265,22 @@
         ],
         "chaos_from": 24.4,
         "leaves_from": 43.2,
-        "homoclinic": [
-          [
-            1.2,
-            1.4
-          ],
-          [
-            1.4,
-            1.6
-          ],
+        "homoclinic_+": [
           [
             13.8,
             14.0
-          ],
+          ]
+        ],
+        "homoclinic_-": [
           [
-            23.8,
-            24.2
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic": [
+          [
+            13.8,
+            14.0
           ]
         ],
         "labels": [
@@ -38291,7 +38679,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 247.3
+        "seconds": 213.6
       },
       "hopf_C+_above": 24.5306,
       "hopf_C-_above": 25.3238
@@ -38375,6 +38763,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": 1.1,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -38865,7 +39265,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.6
+        "seconds": 20.0
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -38959,14 +39359,22 @@
         ],
         "chaos_from": null,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.6,
+            13.8
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
-            1.4,
-            1.6
-          ],
-          [
-            1.6,
-            1.8
+            13.6,
+            13.8
           ],
           [
             13.8,
@@ -40785,7 +41193,7 @@
             "other"
           ]
         ],
-        "seconds": 45.1
+        "seconds": 52.8
       },
       "hopf_C+_above": null,
       "hopf_C-_above": 24.3912
@@ -40867,6 +41275,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -41393,7 +41813,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 15.8
+        "seconds": 17.1
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0048
@@ -41490,14 +41910,22 @@
         ],
         "chaos_from": 25.8,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            13.8,
+            14.0
+          ]
+        ],
         "homoclinic": [
           [
             13.8,
             14.0
-          ],
-          [
-            24.4,
-            24.6
           ]
         ],
         "labels": [
@@ -42924,7 +43352,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 213.8
+        "seconds": 220.0
       },
       "hopf_C+_above": 25.2939,
       "hopf_C-_above": 26.9083
@@ -43006,6 +43434,18 @@
         ],
         "chaos_from": 1.005,
         "leaves_from": null,
+        "homoclinic_+": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
+        "homoclinic_-": [
+          [
+            0.985,
+            0.99
+          ]
+        ],
         "homoclinic": [
           [
             0.985,
@@ -43504,7 +43944,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.3
+        "seconds": 20.4
       },
       "hopf_C+_above": 1.0053,
       "hopf_C-_above": 1.0049

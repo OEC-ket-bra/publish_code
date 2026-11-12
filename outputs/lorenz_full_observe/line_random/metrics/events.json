@@ -17,6 +17,8 @@
   ],
   "chaos_from": 21.7,
   "leaves_from": 37.0,
+  "homoclinic_+": [],
+  "homoclinic_-": [],
   "homoclinic": [],
   "labels": [
     [
@@ -2650,7 +2652,7 @@
       "mirror pair"
     ]
   ],
-  "seconds": 335.4,
+  "seconds": 326.1,
   "moved_count": [
     7,
     11

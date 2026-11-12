@@ -4,7 +4,7 @@
     "run": "seeds_random",
     "kind": "seeds",
     "description": "the control over the same seeds: without preshaping and with a random input layer",
-    "pair": [
+    "train_points": [
       25.0,
       30.0
     ],
@@ -53,27 +53,9 @@
           1.0
         ],
         "attractor_transient_tu": 400.0,
-        "transient_starts": [
-          [
-            1.0,
-            1.0,
-            1.0
-          ],
-          [
-            -1.0,
-            -1.0,
-            1.0
-          ]
-        ],
-        "test_starts": {
-          "n": 4,
-          "seed": 7
-        },
         "warm_attractor": 1000,
-        "warm_transient": 100,
         "rows": 2000,
         "check": 3000,
-        "rows_test": 4000,
         "truth_tu": 1000.0,
         "long_tail": 20000
       },
@@ -83,7 +65,7 @@
       }
     },
     "classifier": {
-      "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test) and the class of a route (the tolerance on the end of chaos)",
+      "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test) the class of a route (the tolerance on the end of chaos), and the limits within which a training-point model reproduces its training point",
       "windows": {
         "rollout_steps": 6000,
         "rollout_transient": 1500,
@@ -113,20 +95,42 @@
         "min_crossings": 24,
         "settled_decay": 0.9,
         "curve_ratio": 10.0,
-        "closed_ratio": 3.0
+        "closed_ratio": 3.0,
+        "same_orbit": 0.05,
+        "same_fixed_point": 0.05,
+        "origin_fraction": 0.02,
+        "same_origin": 0.001,
+        "mirror_fraction": 0.05,
+        "equilibrium_fraction": 0.15
       },
       "transient_check_tu": 4000.0,
       "routes": {
         "chaos_end_tolerance": 1.5
+      },
+      "reproduction": {
+        "absx_ratio_max": 1.25,
+        "lambda1_ratio": [
+          0.5,
+          1.6
+        ],
+        "lambda2_abs_max": 0.2,
+        "lambda3_ratio": [
+          0.4,
+          1.6
+        ],
+        "vpt_min_lyapunov_times": 2.0,
+        "vpt_error": 0.5,
+        "vpt_starts": 50,
+        "vpt_max_lyapunov_times": 20.0
       }
     }
   },
   "config_file": "configs/lorenz_partial_observe/seeds.json",
-  "git_commit": "400401b7a83e0a47430bdf090b51a4a420a642ec",
+  "git_commit": "ae314bf4a35f09f4e63f22fac93fc888d0ab3a0c",
   "git_trees": {
-    "src": "eb26ef9849c6594cd633d165d32b9b1a03104a5c",
-    "configs": "363c53bab7bbd9bca287a0f1b19d1413d906d3a9",
-    "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
+    "src": "59bab9924554b053a5921599e0497705c9a7bef8",
+    "configs": "5dac4d2ec6c8c9c5e89bc862bad90bea780d8277",
+    "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
   },
   "environment": {
     "python": "3.13.7",
