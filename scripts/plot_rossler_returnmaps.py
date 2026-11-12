@@ -1,6 +1,6 @@
 """The first-return maps of Fig. 2 at three points -- a spiral, a screw and a funnel attractor -- for the target (top) and the RC (bottom),
 from the committed section metrics (``rossler_sections`` runs of the target and of the mixture) and the sequences in raw/sections.npz:
-the section -y at x = x_P2 + ``section_offset`` (dx/dt > 0), s_n -> s_{n+1}, with the binned medians and the extrema counted. Every
+the section -y at the local minima of y, s_n -> s_{n+1}, with the binned medians and the extrema counted. Every
 panel is square, with the same range and ticks on both axes.
 The three points (the author, 2026-11-05), all on the plane's grid: the spiral (0.23, 4) and the screw (0.33, 4) on the line c = 4, and
 (0.38, 3.0).

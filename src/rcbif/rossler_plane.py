@@ -8,9 +8,9 @@ census of the two equilibria, and the long sections and extrema counts of the fi
   :func:`measure_mixture_point` reads it at (a, c) by the same procedure from states evenly spread over the vertices' training states;
 * :func:`fixed_point_summary`: the census entry standing for P1 (outer) or P2 (inner): its stability and its multipliers (the Hopf
   curves of the plane are where the complex pair crosses the unit circle);
-* the sections: -y at the crossings of the plane x = x_P2 + offset with dx/dt > 0 (offset 0 is the section of Barrio et al. 2009;
-  the orbit coming back from its excursion in z grazes that plane, which makes the first-return map jump, so the plane is taken
-  a little to the right: ``section_offset`` of plane.json), and the extrema of the binned first-return map
+* the sections: -y at the local minima of y (:func:`minima_minus_y`: the plane dy/dt = 0 through both equilibria, crossed in
+  the direction of the section of Barrio et al. 2009, whose plane x = x_P2 the orbit coming back from its excursion in z
+  grazes, which makes that first-return map jump), and the extrema of the binned first-return map
   that stand out of its thickness -- 1 = spiral, 2 = screw, >= 3 = funnel; a gappy map = banded, a map that is no curve = scattered
   (:func:`return_map_extrema`, :func:`kind_of`).
 """
@@ -226,52 +226,20 @@ class BatchRossler(System):
         return np.stack([-y - z, x + self.a * y, self.b + z * (x - self.c)], axis=-1)
 
 
-def x_p2(a, c, b):
-    """The x of the target's inner equilibrium P2 at (a, c), from which the section's plane is placed (nan before the fold
-    c^2 = 4ab)."""
-    eq = Rossler(a=a, b=b, c=c).equilibria()
-    return float(eq["inner"][0]) if "inner" in eq else np.nan
-
-
-def crossings_minus_y(series, xp):
-    """-y at the crossings of the plane x = xp with dx/dt > 0 (x from <= xp to > xp between samples), linearly interpolated."""
-    d = series[:, 0] - xp
-    idx = np.flatnonzero((d[:-1] <= 0) & (d[1:] > 0))
-    if idx.size == 0:
-        return np.zeros(0)
-    frac = -d[idx] / (d[idx + 1] - d[idx])
-    y = series[idx, 1] + frac * (series[idx + 1, 1] - series[idx, 1])
-    return -y
-
-
 def minima_minus_y(series):
     """-y at the local minima of y (the samples 1 .. n - 2 with y below both neighbours), refined by the parabola through the
-    three samples. A minimum of y lies on the plane dy/dt = x + a y = 0, which holds both equilibria, and is crossed there with
-    d^2y/dt^2 = -y - z > 0: the condition of Barrio's crossing (dx/dt > 0), on the plane through P2 that also holds P1.
+    three samples: the section of the first-return maps. A minimum of y lies on the plane dy/dt = x + a y = 0, which holds both
+    equilibria, and is crossed there with d^2y/dt^2 = -y - z > 0 -- the condition of the crossing of Barrio's section, dx/dt > 0
+    on the plane x = x_P2: this is that plane turned about P2 until it also holds P1, and it needs no offset.
 
     An orbit with more than one minimum per ``MIN_STEPS_PER_MINIMUM`` samples is not turning (one turn of the Rossler orbit takes
     about 120 samples): it flickers from sample to sample, or rests on a fixed point and its minima are rounding errors. It has
-    no section (an empty sequence, as an orbit that never reaches the plane x = x_P2)."""
+    no section (an empty sequence)."""
     w = -series[:, 1]
     j = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1
     if j.size * MIN_STEPS_PER_MINIMUM > series.shape[0]:
         return np.zeros(0)
     return w[j] - 0.125 * (w[j + 1] - w[j - 1]) ** 2 / (w[j - 1] - 2.0 * w[j] + w[j + 1])
-
-
-def section_name(section, offset):
-    """How a section is called in the logs."""
-    return f"x = x_P2 + {offset:g}" if section == "plane" else "minima of y"
-
-
-def section_points(series, a, c, b, section, offset):
-    """The section sequence of an orbit (rows: x, y, z) at (a, c): ``section`` 'plane' -- -y at the crossings of x = x_P2 +
-    ``offset`` with dx/dt > 0 -- or 'minima_of_y' -- -y at the local minima of y (``offset`` unused)."""
-    if section == "plane":
-        return crossings_minus_y(series, x_p2(a, c, b) + offset)
-    if section == "minima_of_y":
-        return minima_minus_y(series)
-    raise ValueError(f"unknown section {section!r}")
 
 
 def return_map_extrema(s):
@@ -362,22 +330,18 @@ def kind_of(count, gap, thickness):
     return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
 
 
-def truth_sections(
-    setup: R.Setup, a, c, starts, offset, section="plane", target=2000, t_max=15000.0, t_discard=500.0, chunk=4000
-):
-    """The section sequence (:func:`section_points`: ``section`` 'plane', -y at the crossings of x = x_P2 + ``offset`` with
-    dx/dt > 0, or 'minima_of_y') of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3), integrated as one batch
-    until every surviving point has ``target`` section points (``t_max`` at most) after ``t_discard`` time units. The orbit is
-    read in chunks of ``chunk`` steps, each opened by the last state of the one before (and, for the minima, preceded by the state
-    before it), so that no section point is lost or repeated between two chunks. Returns the sequences and which points
+def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_discard=500.0, chunk=4000):
+    """The section sequence (:func:`minima_minus_y`) of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3),
+    integrated as one batch until every surviving point has ``target`` section points (``t_max`` at most) after ``t_discard``
+    time units. The orbit is read in chunks of ``chunk`` steps, each opened by the last state of the one before and preceded by
+    the state before that, so that no minimum is lost or repeated between two chunks. Returns the sequences and which points
     escaped."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
     system = BatchRossler(a, c, setup.b)
     states = np.array(starts, float).reshape(-1, 3)
     k = states.shape[0]
-    xp = [x_p2(ai, ci, setup.b) + offset for ai, ci in zip(a, c)]
-    previous = None  # the state before the one that opens the chunk (for the minima)
+    previous = None  # the state before the one that opens the chunk
     sequences = [[] for _ in range(k)]
     dead = np.zeros(k, bool)
 
@@ -400,16 +364,9 @@ def truth_sections(
             states = advance(states)
             buf[j] = states
         for i in range(k):
-            if not dead[i]:
-                if section == "plane":
-                    sequences[i].append(crossings_minus_y(buf[:, i, :], xp[i]))
-                elif (
-                    section == "minima_of_y"
-                ):  # the minima at the samples 0 .. chunk - 1 (the last opens the next chunk)
-                    window = buf[:, i, :] if previous is None else np.vstack([previous[i][None, :], buf[:, i, :]])
-                    sequences[i].append(minima_minus_y(window))
-                else:
-                    raise ValueError(f"unknown section {section!r}")
+            if not dead[i]:  # the minima at the samples 0 .. chunk - 1 (the last sample opens the next chunk)
+                window = buf[:, i, :] if previous is None else np.vstack([previous[i][None, :], buf[:, i, :]])
+                sequences[i].append(minima_minus_y(window))
         previous = buf[chunk - 1].copy()
         t += chunk * setup.dt
         if min((sum(len(v) for v in sequences[i]) for i in range(k) if not dead[i]), default=target) >= target:
@@ -417,23 +374,23 @@ def truth_sections(
     return [np.concatenate(v) if v else np.zeros(0) for v in sequences], dead
 
 
-def loop_sections(loop, start, a, c, b, offset, section="plane", steps=250000, discard=10000):
-    """The section sequence (:func:`section_points`; the plane is placed by the target's P2) of a loop's orbit from ``start`` (a
-    reservoir state): ``steps`` steps, the first ``discard`` dropped. None if the orbit diverges."""
+def loop_sections(loop, start, steps=250000, discard=10000):
+    """The section sequence (:func:`minima_minus_y`) of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the
+    first ``discard`` dropped. None if the orbit diverges."""
     with np.errstate(all="ignore"):
         res = loop.rollout(1.0, np.asarray(start, float)[None, :], steps)
     obs = res["observations"][:, 0, :]
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
         return None
-    return section_points(obs[discard:], a, c, b, section, offset)
+    return minima_minus_y(obs[discard:])
 
 
 def section_row(sequence):
-    """The row of a section sequence in sections.csv: its length, the extrema count of its first-return map, the map's gap and
-    thickness, and its kind."""
+    """The row of a section sequence in sections.csv: its length (the number of minima of y), the extrema count of its
+    first-return map, the map's gap and thickness, and its kind."""
     r = return_map_extrema(sequence)
     return {
-        "n_crossings": int(sequence.size),
+        "n_points": int(sequence.size),
         "count": r["count"],
         "gap": None if r["gap"] is None else round(r["gap"], 3),
         "thickness": None if r["thickness"] is None else round(r["thickness"], 3),
