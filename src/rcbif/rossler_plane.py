@@ -563,7 +563,7 @@ def track_column(tri, a, c_window, steps):
         fold=folds[0]["c"] if folds else None,
         pair_mod_at_fold=folds[0]["pair_mod"] if folds else None,
         n_points=len(rows),
-        lowest_c=min(r["c"] for r in rows),
+        lowest_c=min((r["c"] for r in rows), default=None),
         ended=ended,
     )
     return rows, bifurcations, column
