@@ -3,7 +3,7 @@
     "experiment": "rossler_full_observe/sections_plane_mixture",
     "run": "sections_plane_mixture",
     "kind": "rossler_sections",
-    "description": "the long sections and extrema counts of the chaotic and unresolved points of plane_mixture",
+    "description": "the long sections and extrema counts of the chaotic points of plane_mixture",
     "triangle": [
       [
         0.12,
@@ -30,8 +30,6 @@
         0.1
       ]
     },
-    "section": "minima_of_y",
-    "section_offset": 0.5,
     "of": "rossler_full_observe/plane_mixture",
     "model": "mixture",
     "data": {
@@ -109,10 +107,10 @@
     }
   },
   "config_file": "configs/rossler_full_observe/plane.json",
-  "git_commit": "0b21a3f2bf60b2851634d9e498d74d036add70b5",
+  "git_commit": "3025906a082cf3504c49e0971bae873b8edab6d1",
   "git_trees": {
-    "src": "496e744979ce0ea89f0c63e8fb4f2c36c8c949ed",
-    "configs": "f5dacac71146dedb05d558f4f0e4985e5ccd4934",
+    "src": "cd08bb0fa6fd878caffcc3bd04c2778420aba194",
+    "configs": "ab8a647104cb255e795fc5900a66e34fa92e0598",
     "scripts/run.py": "2d989c25c244a6067d3e024aadb9cbf1907b800c"
   },
   "environment": {

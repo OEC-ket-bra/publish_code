@@ -1,4 +1,4 @@
-index,a,c,n_crossings,count,gap,thickness,kind
+index,a,c,n_points,count,gap,thickness,kind
 989,0.11,9.0,2005,1,0.516,0.0,banded
 990,0.11,9.1,2005,1,0.344,0.0,banded
 991,0.11,9.2,2005,1,0.703,0.0,banded
