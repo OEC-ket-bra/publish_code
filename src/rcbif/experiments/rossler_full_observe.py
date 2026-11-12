@@ -120,7 +120,8 @@ def _job_sections_loop(spec):
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
-    """The long sections of every chaotic or unresolved point of a plane run ``of``, and the extrema counts of their first-return
+    """The long sections of every chaotic point of a plane run ``of`` (the author, 2026-11-12: a section is needed only where the
+    orbit is chaotic), and the extrema counts of their first-return
     maps (``section``: 'plane', -y at the crossings of the plane x = x_P2 + ``section_offset`` with dx/dt > 0, Barrio's section
     being offset 0; or 'minima_of_y', -y at the local minima of y): spiral /
     screw / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the model
@@ -132,7 +133,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     z = np.load(src / "raw" / "attractors.npz")
     model = cfg["model"]
     _init(cfg)
-    sel = [r for r in rows if r["label"] in ("chaotic", "unresolved") and f"end_{int(r['index']):05d}" in z.files]
+    sel = [r for r in rows if r["label"] == "chaotic" and f"end_{int(r['index']):05d}" in z.files]
     if smoke:
         sel = sel[:6]
     out.snapshot(
@@ -141,12 +142,13 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
             "of": cfg["of"],
             "model": model,
             "n_points": len(sel),
+            "points": "chaotic",
             "eta": RP.ETA,
             "workers": workers,
             "smoke": smoke,
         },
     )
-    print(f"sections of {cfg['of']} ({model}): {len(sel)} chaotic / unresolved points", flush=True)
+    print(f"sections of {cfg['of']} ({model}): {len(sel)} chaotic points", flush=True)
     t0 = time.time()
     res, raws = [], {}
     if model == "truth":

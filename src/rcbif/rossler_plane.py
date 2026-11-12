@@ -32,6 +32,7 @@ MIN_COUNT = 5  # a bin with fewer points is empty
 ETA = 0.01  # an extremum counts when the oscillation it makes exceeds this fraction of the range (and the map's thickness there)
 GAP_BANDED = 0.3  # a map with more than this fraction of empty bins between its ends is banded
 THICK_SCATTERED = 0.3  # a map thicker than this fraction of the range is not a curve: scattered
+MIN_STEPS_PER_MINIMUM = 10  # an orbit with more minima of y than one per this many samples is not turning: no section
 
 
 # ------------------------------------------------------------------------------------------------------------- the census
@@ -246,9 +247,15 @@ def crossings_minus_y(series, xp):
 def minima_minus_y(series):
     """-y at the local minima of y (the samples 1 .. n - 2 with y below both neighbours), refined by the parabola through the
     three samples. A minimum of y lies on the plane dy/dt = x + a y = 0, which holds both equilibria, and is crossed there with
-    d^2y/dt^2 = -y - z > 0: the condition of Barrio's crossing (dx/dt > 0), on the plane through P2 that also holds P1."""
+    d^2y/dt^2 = -y - z > 0: the condition of Barrio's crossing (dx/dt > 0), on the plane through P2 that also holds P1.
+
+    An orbit with more than one minimum per ``MIN_STEPS_PER_MINIMUM`` samples is not turning (one turn of the Rossler orbit takes
+    about 120 samples): it flickers from sample to sample, or rests on a fixed point and its minima are rounding errors. It has
+    no section (an empty sequence, as an orbit that never reaches the plane x = x_P2)."""
     w = -series[:, 1]
     j = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1
+    if j.size * MIN_STEPS_PER_MINIMUM > series.shape[0]:
+        return np.zeros(0)
     return w[j] - 0.125 * (w[j + 1] - w[j - 1]) ** 2 / (w[j - 1] - 2.0 * w[j] + w[j + 1])
 
 
