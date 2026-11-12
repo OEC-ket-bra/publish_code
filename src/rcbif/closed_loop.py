@@ -11,8 +11,8 @@ on the reservoir state.
 
     s' = sum_k w_k tanh((A + W_in W_k) s + b),    sum_k w_k = 1,    observation  sum_k w_k W_k s,
 
-with no gain. One readout is the ordinary closed loop (the single models of Fig. 3); two readouts with weights (1 - s, s)
-are the line between two samples (Figs. 1 and 3), three with barycentric weights a plane (Fig. 2). It also carries the
+with no gain. One readout is the ordinary closed loop (the training-point models of Fig. 3); two readouts with weights (1 - s, s)
+are the line between two training points (Figs. 1 and 3), three with barycentric weights a plane (Fig. 2). It also carries the
 divergence rule of the sweeps (an output farther than ``runaway`` reaches from the data's centre has left the target) and
 batched rollouts.
 
@@ -20,7 +20,7 @@ Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` sha
 (one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``size``, ``dt`` and ``reach``. The gain of
 CloopEps and the weights of CloopMix are fixed when the model is built. The closed loops also give ``matrix``, the
 closed-loop matrix W_cl (None for a mixture of two or more readouts: no one matrix gives the map). So
-:func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target, and
+:func:`rcbif.analysis.lyapunov_spectrum` is one routine for the training-point model, the mixture and the target, and
 :func:`rcbif.analysis.fixed_point` one Newton for the fixed points of both closed loops.
 """
 
@@ -30,7 +30,6 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from rcbif import analysis
 from rcbif.run_reservoir import reach_of
 
 
@@ -146,10 +145,6 @@ class CloopMix:
             None if training_series is None else np.asarray(training_series, float)
         )  # the data's centre for the divergence rule of the sweep
 
-    @property
-    def single(self):
-        return len(self.w_cls) == 1
-
     # -- the Map interface (the module docstring) and batched helpers
     def apply(self, states):
         S = np.asarray(states, float)
@@ -168,10 +163,6 @@ class CloopMix:
             new += wk * th
             JF += wk * ((1.0 - th**2)[:, None] * (W @ F))
         return new, JF
-
-    def matrix(self):
-        """The closed-loop matrix of one readout; None for a mixture of two or more (no one matrix gives the map)."""
-        return self.w_cls[0] if self.single else None
 
     def readout(self, S):
         return np.asarray(S, float) @ self.w_out_t
@@ -217,11 +208,3 @@ class CloopMix:
                     keep.append(np.where(esc, np.nan, o))
                 S = self.apply(S)
         return (np.array(keep) if keep else np.zeros((0, m))), S, esc
-
-    def lyapunov(self, s0, steps=None, count=3):
-        """The Benettin routine along the loop's own orbit from s0 (per time unit; nan if the orbit escapes)."""
-        steps = self.le_steps if steps is None else int(steps)
-        le = analysis.lyapunov_spectrum(self, np.asarray(s0, float), count=count, steps=steps)
-        if not le["valid"] or self.escaped(float((np.asarray(le["end_state"]) @ self.w_out_t)[0])):
-            return [float("nan")] * count
-        return [float(v) for v in le["per_time"]]

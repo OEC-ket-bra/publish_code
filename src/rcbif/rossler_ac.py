@@ -90,7 +90,7 @@ def record(setup: Setup, a, c):
     return u if np.all(np.isfinite(u)) and float(np.max(np.abs(u))) < 1e3 else None
 
 
-def train_single(setup: Setup, res, u):
+def train(setup: Setup, res, u):
     """One readout from a record: teacher forcing from the zero state, the first ``warm`` rows wash it out, the next ``rows``
     (state, next sample) pairs are fitted by least squares. Returns W_out, the fit's NRMSE, the reservoir states of every row after
     the warm-up (training and check), the record's rows they predict, and what the least-squares solve kept

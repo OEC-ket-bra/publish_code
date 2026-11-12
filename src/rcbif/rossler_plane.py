@@ -141,7 +141,7 @@ class Triangle:
             u = R.record(setup, a, c)
             if u is None:
                 raise ValueError(f"the record of the vertex ({a}, {c}) leaves")
-            w_out, fit, Sv, Tv, info = R.train_single(setup, res, u)
+            w_out, fit, Sv, Tv, info = R.train(setup, res, u)
             W.append(w_out)
             S.append(Sv[:n])
             T.append(Tv[:n])

@@ -1,16 +1,12 @@
-"""The Lorenz system observed through x alone (Fig. 3): its conventions (:class:`Setup`, read from the configs) and the readings of
-an x series.
+"""The Lorenz system observed through x alone (Fig. 3): its conventions (:class:`Setup`, read from the configs), the target at a
+rho, and the return map of an x series.
 
 * the target (data.json): the Lorenz system, rho the parameter, its time-dt map (:mod:`rcbif.systems`) produces every series; the
-  attractor record starts from ``attractor_start`` after ``attractor_transient_tu`` time units, the fixed-point regime is recorded
-  from ``transient_starts`` with nothing discarded (rc.json);
+  attractor record starts from ``attractor_start`` after ``attractor_transient_tu`` time units (rc.json);
 * the target's Lyapunov exponents: :func:`rcbif.analysis.lyapunov_spectrum` on the reference map, the one routine the closed loop
   is measured with as well;
 * the classifier's gates (classifier.json) scale with ``lambda1_gate``, the target's lambda_1 at ``lambda1_gate_at``;
-* the reading of one rollout tail of a closed loop (:func:`label_tail`): diverged / saturated / fixed point (with the settling
-  rule) / the classifier's label on the maxima of x (chaotic, period-k, torus, unresolved);
-* the return map of the |x| maxima (:func:`xmax_series`) and its distance from the target's (:func:`tent_distance`), and the
-  prediction checks (:func:`vpt_in_sample`, :func:`vpt_starts`).
+* the return map of the |x| maxima (:func:`xmax_series`) and its distance from the target's (:func:`tent_distance`).
 """
 
 from __future__ import annotations
@@ -20,15 +16,14 @@ from dataclasses import dataclass
 import numpy as np
 
 from rcbif import analysis
-from rcbif.classify import Thresholds, Windows, classify_orbit
+from rcbif.classify import Thresholds, Windows
 from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import state_saturation
 from rcbif.systems import Lorenz, integrate
 
 
 @dataclass(frozen=True)
 class Setup:
-    """The conventions of a Fig. 3 run, read from its configs: the target (data.json), the records the single models are trained
+    """The conventions of a Fig. 3 run, read from its configs: the target (data.json), the record the training-point models are trained
     and checked on and the readout (rc.json), and the measurement of a point and the route's class (classifier.json)."""
 
     sigma: float
@@ -38,9 +33,7 @@ class Setup:
     end_of_chaos: float  # the target's chaotic attractor exists above this (going down)
     attractor_start: tuple
     attractor_transient_tu: float
-    transient_starts: tuple  # the training starts of a single model in the fixed-point regime
-    test_starts: dict  # its test transients: {"n", "seed"} of box_ics
-    records: dict  # warm_attractor, warm_transient, rows, check, rows_test, truth_tu, long_tail
+    records: dict  # warm_attractor, rows, check, truth_tu, long_tail
     ridge: float
     rcond: float | None
     windows: Windows
@@ -64,19 +57,12 @@ class Setup:
             end_of_chaos=float(data["end_of_chaos"]),
             attractor_start=tuple(float(v) for v in rec["attractor_start"]),
             attractor_transient_tu=float(rec["attractor_transient_tu"]),
-            transient_starts=tuple(tuple(float(v) for v in s) for s in rec["transient_starts"]),
-            test_starts=dict(rec["test_starts"]),
-            records={
-                k: rec[k]
-                for k in ("warm_attractor", "warm_transient", "rows", "check", "rows_test", "truth_tu", "long_tail")
-            },
+            records={k: rec[k] for k in ("warm_attractor", "rows", "check", "truth_tu", "long_tail")},
             ridge=float(rc["readout"]["ridge"]),
             rcond=rc["readout"]["rcond"],
             windows=Windows.from_config(cl["windows"]),
             classifier=cl,
-            channel=["x"].index(
-                cl["section"]
-            ),  # the loop observes x alone: the section is on its one output coordinate
+            channel=["x"].index(cl["section"]),  # the loop observes x alone: the section is on its one output
             n_starts=int(cl["n_starts"]),
             lambda1_gate=float(cl["lambda1_gate"]),
             lambda1_floor=float(cl["lambda1_floor"]),
@@ -106,10 +92,6 @@ class Setup:
         """The x coordinates of C+, C- and the origin: what a loop observing x alone can be seeded with."""
         return [float(e[0]) for e in self.equilibria(rho).values()]
 
-    def eq_multipliers(self, rho, which="C+"):
-        """e^{dt J} at an equilibrium: the multipliers of the time-dt map there."""
-        return np.exp(self.dt * np.linalg.eigvals(self.system(rho).jacobian(self.equilibria(rho)[which])))
-
     def trajectory(self, rho, ic, n, transient=0.0):
         """n samples dt apart of the orbit from ic after discarding ``transient`` time units."""
         return integrate(
@@ -134,11 +116,9 @@ class Setup:
         le = analysis.lyapunov_spectrum(ref, np.asarray(u0, float), count=3, steps=int(round(total_tu / self.dt)))
         return [float(v) for v in le["per_time"]]
 
-    def thresholds(self, lambda1=None):
-        """The classifier's constants, the gates scaled with ``lambda1`` (the target's lambda_1 at the point; a floor keeps them
-        positive) or, by default, with ``lambda1_gate``."""
-        lam = self.lambda1_gate if lambda1 is None else max(float(lambda1), self.lambda1_floor)
-        return Thresholds.from_config(self.classifier, lambda1=lam)
+    def thresholds(self):
+        """The classifier's constants, the gates scaled with ``lambda1_gate``."""
+        return Thresholds.from_config(self.classifier)
 
     def which_equilibrium(self, x, rho, tol_rel=0.05):
         """The equilibrium a physical x sits at: 'C+', 'C-', 'origin' or 'other' (x alone: C+- by x = +-sqrt(beta (rho - 1)))."""
@@ -156,16 +136,6 @@ class Setup:
         r = self.records
         rec = self.attractor_record(rho, r["warm_attractor"] + r["rows"] + r["check"])
         return self.true_lyapunov(rho, rec[-1], total_tu=total_tu)[0]
-
-
-def box_ics(n, seed=0, box=((-15.0, 15.0), (-20.0, 20.0), (5.0, 40.0))):
-    """n initial points in mirror pairs (x, y, z) / (-x, -y, z), uniform in a box around the rho = 28 attractor (test transients)."""
-    rng = np.random.default_rng(1000 + int(seed))
-    out = []
-    for _ in range(n // 2):
-        p = [rng.uniform(lo, hi) for lo, hi in box]
-        out += [p, [-p[0], -p[1], p[2]]]
-    return np.array(out, float)
 
 
 # ------------------------------------------------------------------------------------------------ readings of an x series
@@ -193,73 +163,3 @@ def tent_distance(zl, zt, nbins=32):
                 cov += 1
                 d.append(abs(np.median(zl[1:][ml]) - np.median(zt[1:][mt])))
     return (float(np.mean(d) / (hi - lo)) if d else float("nan")), (cov / n if n else 0.0)
-
-
-def label_tail(loop, tail, final_state, channel, exponents=None):
-    """The reading of one rollout tail (physical x, 1-D): 'diverged' / 'saturated' / 'fixed point' / the classifier's label
-    (chaotic, period-k, torus, unresolved). ``exponents``: the loop's Lyapunov exponents along the orbit (computed here if None)."""
-    tail = np.asarray(tail, float).ravel()
-    th = loop.th
-    if not np.all(np.isfinite(tail)) or np.any(loop.escaped(tail)):
-        return {"label": "diverged"}
-    if state_saturation(final_state) > th.saturation:
-        return {"label": "saturated"}
-    amplitude = float(np.ptp(tail))
-    if amplitude < th.point_fraction * loop.reach:
-        return {"label": "fixed point"}
-    # the settling rule (without the extension windows): a tail that is small or still shrinking, with a stable fixed point that
-    # Newton reaches from its end state within the tail's amplitude, is settling onto that fixed point
-    half = tail.size // 2
-    decay = float(np.ptp(tail[half:]) / np.ptp(tail[:half])) if np.ptp(tail[:half]) > 1e-14 else 1.0
-    if amplitude < th.settling_fraction * loop.reach or decay < th.settled_decay:
-        s, ok, _ = analysis.fixed_point(loop, final_state)
-        if ok:
-            mu = np.linalg.eigvals(analysis.jacobian(loop, s))
-            x_fp = float(loop.readout(s)[0])
-            if np.max(np.abs(mu)) < 1.0 and abs(x_fp - tail[-1]) <= amplitude:
-                return {"label": "fixed point", "settling": True, "decay": decay}
-    lam = loop.lyapunov(final_state) if exponents is None else list(exponents)
-    rec = classify_orbit(tail[:, None], lam, th, channel)
-    rec["exponents"] = lam
-    return rec
-
-
-def vpt_in_sample(loop, S0, truth, lambda1, dt):
-    """The reproduction check: the loop from the first training state against the record from the first training row on
-    (NRMSE > 0.5, the variance of the record); in steps, time units and Lyapunov times."""
-    truth = np.asarray(truth, float).ravel()
-    outs, _, _ = loop.rollout_escaping(np.asarray(S0, float)[None, :], truth.size)
-    pred = outs[:, 0]
-    var = float(np.var(truth))
-    nrmse = np.sqrt((pred - truth) ** 2 / var)
-    crossed = np.flatnonzero(~(nrmse <= 0.5))
-    k = int(crossed[0]) if crossed.size else truth.size
-    return {
-        "vpt_steps": k,
-        "vpt_time_units": k * dt,
-        "vpt_lyapunov_times": k * dt * lambda1,
-        "capped": bool(not crossed.size),
-    }
-
-
-def vpt_starts(loop, states, truth, starts, max_steps, lt_steps):
-    """The valid prediction time from states[start] against truth[start:], per start, in Lyapunov times (NRMSE > 0.5)."""
-    truth = np.asarray(truth, float).ravel()
-    var = float(np.var(truth))
-    var = var if var > 1e-12 else 1.0
-    S = states[starts].copy()
-    h = np.full(len(starts), np.nan)
-    act = np.ones(len(starts), bool)
-    n = int(min(max_steps, truth.size - np.max(starts)))
-    with np.errstate(all="ignore"):
-        for k in range(n):
-            o = (S @ loop.w_out_t)[:, 0]
-            e = np.sqrt((truth[starts + k] - o) ** 2 / var)
-            bad = act & ~(e <= 0.5)
-            h[bad] = (k + 1) / lt_steps
-            act &= ~bad
-            if not act.any():
-                break
-            S = loop.apply(S)
-    h[np.isnan(h)] = n / lt_steps
-    return float(np.mean(h)), float(np.min(h)), h

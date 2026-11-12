@@ -2,7 +2,7 @@
 top left   delay coordinates (x(t), x(t - tau), x(t - 2 tau)), tau = 5 dt: the target at rho(s) (grey), the RC from its 4 starts
            coloured by label, the RC's fixed points standing for C+ and C- at (x, x, x) (filled = stable, hollow = unstable)
 top right  the root locus over the whole sweep (colour = rho(s)), the present eigenvalues ringed
-middle     |x| maxima on the invariant set each start reaches, the target's (grey), the RC's C+-, the samples, the events, the cursor
+middle     |x| maxima on the invariant set each start reaches, the target's (grey), the RC's C+-, the training points, the events, the cursor
 bottom     the first three Lyapunov exponents of the 4 starts and the target's three (grey lines), the cursor; symlog axis
 python scripts/gif_partial_line.py [--experiment lorenz_partial_observe/pair] [--frames "28 23"] [--dpi 80]
     -> figures/<experiment>/sweep.gif, or one png per value of --frames
@@ -73,7 +73,7 @@ def load(experiment):
 def draw(ev, rows, i):
     import matplotlib.pyplot as plt
 
-    rA, rB = ev["pair"]
+    rA, rB = ev["train_points"]
     r = rows[i]
     grid = np.array([q["rho"] for q in rows])
     cmap = plt.get_cmap("viridis")
@@ -179,7 +179,7 @@ def draw(ev, rows, i):
     axa.set_ylabel("|x| maxima on the attractors\n(rank 1 solid, rank 2 light)")
     axa.set_ylim(0, 40)
     axa.set_title(
-        "the RC along rho(s) = rho_A + s (rho_B - rho_A): black lines = the two samples, dashed = truth's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74, thick line = rho(s) now",
+        "the RC along rho(s) = rho_A + s (rho_B - rho_A): black lines = the two training points, dashed = truth's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74, thick line = rho(s) now",
         fontsize=9,
     )
     for j, (c, mk, ls) in enumerate(LE_STYLE):

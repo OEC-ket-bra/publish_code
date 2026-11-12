@@ -4,14 +4,14 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
     (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label), the target's (grey:
         the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable;
         a stable fixed point that is neither of them nor the origin, hollow diamond),
-        the samples (black lines), the target's homoclinic explosion, chaotic attractor and Hopf (dashed), the RC's (dotted; its
+        the training points (black lines), the target's homoclinic explosion, chaotic attractor and Hopf (dashed), the RC's (dotted; its
         homoclinic explosion shaded between the grid points where the origin's unstable branch changes side)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
     (c) the eigenvalues of the closed loop A + W_in W_out along the sweep: the N - 3 that training leaves where A_0 has them (grey,
         spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle. For the control with
         a random input layer, which moves every eigenvalue: grey = the closed loop's eigenvalues inside the disc of A_0 at the
-        samples' models, colour = those outside that disc at every point, the disc drawn dashed
-    (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the samples marked
+        training points' models, colour = those outside that disc at every point, the disc drawn dashed
+    (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the training points marked
 The line's figure also carries two bands under (b): the rank-1 label at every grid point, the target's above the RC's (a fixed point
 by its name: C+-, the origin, other), so that the diverged, saturated and unresolved points are seen too.
     python scripts/plot_lorenz_full.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
@@ -96,7 +96,7 @@ def events_text(ev):
     return ", ".join(parts)
 
 
-def draw(d, truth, method, xlabel, samples, mark, args):
+def draw(d, truth, method, xlabel, train_points, mark, args):
     import matplotlib.pyplot as plt
 
     pts = d["points"]
@@ -138,7 +138,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
             axa.plot(x, r[2], "o", color="k", mfc="k" if st else "none", ms=2.0, mew=0.5)
             zs.append(r[2])
     for ax in (axa, axb):
-        for v in samples:
+        for v in train_points:
             ax.axvline(v, color="k", lw=0.8)
         if method == "line":
             for v in (RHO_HOM, RHO_ATTR, RHO_HOPF):
@@ -225,7 +225,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
         }[method],
         **LEG,
     )  # clear of the data
-    for v, lab in zip(samples, mark):
+    for v, lab in zip(train_points, mark):
         axa.text(v, 1.0, lab, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=8)
     # (b) the three Lyapunov exponents
     for j, (c, mk, ls) in enumerate(LE_STYLE):
@@ -270,7 +270,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
         keys |= label_band(
             axl, 0.0, [p["x"] for p in pts], [p["label"] for p in pts], [p["fixed_point_class"] for p in pts]
         )
-        for v in samples:
+        for v in train_points:
             axl.axvline(v, color="k", lw=0.8)
         axl.set_yticks([0.0, 1.0] if truth is not None else [0.0])
         axl.set_yticklabels(["RC", "target"] if truth is not None else ["RC"], fontsize=7)
@@ -308,7 +308,9 @@ def draw(d, truth, method, xlabel, samples, mark, args):
             s=2.5,
             color="0.4",
             linewidths=0,
-            label="inside the disc ($W_{\\rm cl}$ at the samples)" if rnd else f"{fixed.size} not moved by training",
+            label="inside the disc ($W_{\\rm cl}$ at the training points)"
+            if rnd
+            else f"{fixed.size} not moved by training",
         )
     axc.scatter(
         le.real,
@@ -327,7 +329,7 @@ def draw(d, truth, method, xlabel, samples, mark, args):
     axc.legend(loc="lower left", **LEG)
     axc.text(0.02, 0.97, "(c)", transform=axc.transAxes, va="top", fontsize=9)
     axd.scatter(le.real, le.imag, c=cmap(norm(lx)), s=4, linewidths=0)
-    for v, mk, lab in zip(samples, ("s", "D"), mark):
+    for v, mk, lab in zip(train_points, ("s", "D"), mark):
         near = grid[int(np.argmin(np.abs(grid - v)))]
         e = le[lx == near]
         axd.plot(e.real, e.imag, mk, color="k", mfc="none", ms=6, mew=0.8, label=lab)
@@ -377,7 +379,7 @@ def main() -> int:
         if d is None:
             continue
         if name == "line":
-            rA, rB = (float(v) for v in d["snap"]["config"]["samples"])
+            rA, rB = (float(v) for v in d["snap"]["config"]["train_points"])
             fig = draw(
                 d,
                 truth,

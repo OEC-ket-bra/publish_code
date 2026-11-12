@@ -1,5 +1,5 @@
 {
-  "description": "the reservoir (anchored input layer) and its training: the records of each sample from four starts, warm-up + rows each; the least-squares readout",
+  "description": "the reservoir (anchored input layer) and its training: the records of each training point from four starts, warm-up + rows each; the least-squares readout",
   "reservoir": {
     "seed": 1,
     "n": 300,

@@ -2,7 +2,7 @@
   "kind": "lorenz_full",
   "description": "the models of the records at rho = 10 and 20 mixed along rho (method 1), read by measure_point",
   "method": "line",
-  "samples": [10.0, 20.0],
+  "train_points": [10.0, 20.0],
   "grid": {"lo": 0.0, "hi": 45.0, "step": 0.1},
   "runs": {
     "line": {"rc": "rc.json"},

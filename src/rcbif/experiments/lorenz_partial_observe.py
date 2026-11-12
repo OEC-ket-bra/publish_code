@@ -1,6 +1,6 @@
 """Fig. 3 -- the Lorenz system observed through x (configs/lorenz_partial_observe/): the kinds
 
-* ``pair``  -- the two single models at the samples (rho_A, rho_B), then their mixture swept along rho(s) with every detail the
+* ``pair``  -- the two training-point models (at rho_A and rho_B), then their mixture swept along rho(s) with every detail the
   bifurcation figure draws (labels, exponents, invariant-set maxima, fixed points, root locus, the target);
 * ``seeds`` -- the pair over many reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of every seed and
   its class, each seed also laid out as a pair run in outputs/<group>/<run>/s<kk>/ (not committed).
@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from rcbif import line, routes, single
+from rcbif import line, routes, train_point
 from rcbif import lorenz_x as L
 from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OutputDir, make_grid
@@ -28,12 +28,12 @@ def reservoir_from(cfg, seed=None):
 
 
 def _job_model(spec):
-    """One single model (its own reservoir from the seed; cheap) at one rho."""
+    """One training-point model (its own reservoir from the seed; cheap) at one rho."""
     cfg, seed, rho = spec
     t0 = time.time()
     setup = L.Setup.from_config(cfg)
     res = reservoir_from(cfg, seed)
-    row, w_out, S = single.train_at(setup, res, rho)
+    row, w_out, S = train_point.train(setup, res, rho)
     row["seed"] = int(seed)
     row["seconds"] = round(time.time() - t0, 1)
     return row, w_out, S
@@ -107,45 +107,44 @@ def readout_summary(info):
 
 
 # ------------------------------------------------------------------------------------------------------------ the tables
-def model_summary(r):
-    """One single model as a row of single_models.csv: the checks, the reproduction verdict, the exponents and M = W_out Q."""
+def model_row(r):
+    """One training-point model as a row of train_point_models.csv: the verdict and what it is made of (the label, the size and
+    the exponents of its closed loop against the target's, the valid prediction times), the fit and M = W_out Q."""
     keys = (
         "rho",
-        "seed",
-        "regime",
         "success",
-        "fit",
         "label",
+        "loop_absx_max",
+        "truth_absx_max",
         "vpt_in_sample_LT",
         "vpt_mean_LT",
         "vpt_min_LT",
-        "tent_distance",
-        "tent_coverage",
-        "loop_sign_changes",
-        "truth_sign_changes",
-        "end_agree",
-        "n_settled",
-        "t_valid_median_tu",
+        "fit",
         "W_out_norm",
         "M_norm",
-        "seconds",
     )
-    out = {k: r.get(k) for k in keys}
-    if r.get("loop_absx_range") is not None:
-        out["loop_absx_max"] = r["loop_absx_range"][1]
-    if r.get("truth_absx_range") is not None:
-        out["truth_absx_max"] = r["truth_absx_range"][1]
+    out = {k: r[k] for k in keys}
     for j in range(3):
         out[f"loop_le{j + 1}"] = r["loop_ls"][j]
         out[f"truth_le{j + 1}"] = r["truth_ls"][j]
-        if j < len(r["M"][0]):  # M = W_out Q: three entries with anchoring, one with the random input layer
-            out[f"M{j + 1}"] = r["M"][0][j]
-    for eq in ("C+", "C-"):
-        mm = r["multiplier_match"].get(eq) or {}
-        out[f"{eq}_pair_mod"] = (mm.get("pair") or [None])[0]
-        out[f"{eq}_stable"] = mm.get("stable")
-    out.update(readout_summary(r.get("readout")))
+    for j, v in enumerate(r["M"][0]):  # M = W_out Q: three entries with anchoring, one with the random input layer
+        out[f"M{j + 1}"] = v
+    out.update(readout_summary(r["readout"]))
     return out
+
+
+def judge_models(setup, models, sweep):
+    """The verdict of each training-point model, from the grid point of the sweep at its rho (:func:`rcbif.train_point.judge`)."""
+    for r in models:
+        point = next(q for q in sweep if abs(q["rho"] - r["rho"]) < 1e-9)
+        train_point.judge(r, point, setup.classifier["reproduction"])
+
+
+def check_on_grid(grid, train_points):
+    """The training points have to be grid points: their models are judged by the sweep's reading there."""
+    for rho in train_points:
+        if not np.any(np.abs(np.asarray(grid, float) - rho) < 1e-9):
+            raise ValueError(f"the training point rho = {rho:g} is not a point of the grid")
 
 
 def write_sweep_tables(out: OutputDir, rows):
@@ -244,13 +243,14 @@ def save_orbits(path, rows):
 
 # ------------------------------------------------------------------------------------------------------------- pair
 def run_pair(cfg, out: OutputDir, workers, smoke):
-    rA, rB = (float(v) for v in cfg["pair"])
+    rA, rB = (float(v) for v in cfg["train_points"])
     setup = L.Setup.from_config(cfg)
     grid = make_grid(**cfg["grid"])
     truth_tu = float(setup.records["truth_tu"])
-    if smoke:  # a short horizon for the target's exponents along the sweep (the single models keep theirs)
+    if smoke:  # a short horizon for the target's exponents along the sweep (the training-point models keep theirs)
         grid = make_grid(rA - 2.0, rB + 1.0, 1.0)
         truth_tu = 100.0
+    check_on_grid(grid, (rA, rB))
     gate = setup.lambda1_gate
     res = reservoir_from(cfg)
     res.save(out.raw / "net.npz")
@@ -279,13 +279,6 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
             "smoke": smoke,
         },
     )
-    for r in rows:
-        print(
-            f"  single model at rho {r['rho']:g}: {r['regime']}, {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, readout rank {r['readout']['rank']}, {r['seconds']} s",
-            flush=True,
-        )
-    out.write_json("single_models.json", {"rows": rows})
-    out.write_csv("single_models.csv", [model_summary(r) for r in rows])
     np.savez_compressed(
         out.raw / "models.npz",
         **{f"W_out_{rho:g}": W[rho] for rho in (rA, rB)},
@@ -309,13 +302,24 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
         workers,
         cfg["stop_when_all_diverged"],
     )
+    judge_models(setup, rows, sw)
+    for r in rows:
+        print(
+            f"  training-point model at rho {r['rho']:g}: {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, "
+            f"readout rank {r['readout']['rank']}, fit {r['fit']:.2e}, in-sample VPT {r['vpt_in_sample_LT']:.1f} LT",
+            flush=True,
+        )
+    out.write_json("train_point_models.json", {"rows": rows})
+    out.write_csv(
+        "train_point_models.csv", [{"seed": r["seed"], **model_row(r), "seconds": r["seconds"]} for r in rows]
+    )
     ev = line.events(setup, sw, rA, rB, shape)
     cls, flags = routes.route_class(ev, rA, rB, setup.end_of_chaos, setup.rho_hopf, setup.chaos_end_tol)
     ev.update(
         route_class=cls,
         flags=flags,
         route=routes.route_string(routes.segments(ev["labels"])),
-        pair=[rA, rB],
+        train_points=[rA, rB],
         M_A=res.M(W[rA])[0].tolist(),
         M_B=res.M(W[rB])[0].tolist(),
         R_eigenvalues=[[float(v.real), float(v.imag)] for v in np.linalg.eigvals(res.R)],
@@ -349,39 +353,36 @@ SEED_DETAIL = (
     "tails",
     "truth",
 )  # the orbits and maxima a seed's figure and gif draw (stripped from routes.json)
-SINGLE_KEYS = (
+MODEL_KEYS = (
     "rho",
-    "regime",
     "success",
     "label",
-    "loop_absx_range",
-    "truth_absx_range",
+    "loop_absx_max",
+    "truth_absx_max",
     "loop_ls",
     "truth_ls",
     "vpt_in_sample_LT",
     "vpt_mean_LT",
+    "vpt_min_LT",
     "fit",
     "readout",
-    "tent_distance",
-    "tent_coverage",
-    "loop_sign_changes",
-    "truth_sign_changes",
     "W_out_norm",
+    "M_norm",
     "M",
-)  # what routes.json keeps of each single model: the quantities its verdict is made of, and the rest of its checks
+)  # what routes.json keeps of each training-point model: the quantities its verdict is made of, and the rest of its checks
 
 
 def _job_seed(spec):
-    """One seed of the seed study: the two single models, the sweep (with the orbits and maxima of every point, for the seed's
+    """One seed of the seed study: the two training-point models, the sweep (with the orbits and maxima of every point, for the seed's
     figure and gif; the target is added by the caller), the events and the route."""
     cfg, seed, truth, grid = spec
     t0 = time.time()
-    rA, rB = (float(v) for v in cfg["pair"])
+    rA, rB = (float(v) for v in cfg["train_points"])
     setup = L.Setup.from_config(cfg)
     res = reservoir_from(cfg, seed)
     rows, W = [], {"reach": {}, "states": {}}
     for rho in (rA, rB):
-        row, w_out, S = single.train_at(setup, res, rho)
+        row, w_out, S = train_point.train(setup, res, rho)
         rows.append(row)
         W[rho] = w_out
         W["reach"][rho] = float(row["reach"])
@@ -401,12 +402,13 @@ def _job_seed(spec):
         cfg["stop_when_all_diverged"],
         detail_truth=False,
     )
+    judge_models(setup, rows, sw)
     ev = line.events(setup, sw, rA, rB, tuple(cfg["shape_rhos"]))
     cls, flags = routes.route_class(ev, rA, rB, setup.end_of_chaos, setup.rho_hopf, setup.chaos_end_tol)
     segs = routes.segments(ev["labels"])
     return {
         "seed": int(seed),
-        "single": [{k: r.get(k) for k in SINGLE_KEYS} for r in rows],
+        "models": [{k: r.get(k) for k in MODEL_KEYS} for r in rows],
         "events": ev,
         "route_class": cls,
         "flags": flags,
@@ -439,7 +441,7 @@ def write_seed_run(base, cfg, r, truths, rA, rB, extra):
             route_class=r["route_class"],
             flags=r["flags"],
             route=r["route"],
-            pair=[rA, rB],
+            train_points=[rA, rB],
             M_A=r["M_A"],
             M_B=r["M_B"],
             seconds=r["seconds"],
@@ -447,7 +449,7 @@ def write_seed_run(base, cfg, r, truths, rA, rB, extra):
     )
     write_sweep_tables(o, sw)
     o.write_csv("spectrum.csv", r["spectrum"])
-    o.write_json("single_models.json", {"rows": r["single"]})
+    o.write_json("train_point_models.json", {"rows": r["models"]})
     save_orbits(o.raw / "sweep.npz", sw)
     r["rows"] = [{k: v for k, v in q.items() if k not in SEED_DETAIL} for q in sw]
 
@@ -463,13 +465,14 @@ def distribution(values):
 
 
 def run_seeds(cfg, out: OutputDir, workers, smoke):
-    rA, rB = (float(v) for v in cfg["pair"])
+    rA, rB = (float(v) for v in cfg["train_points"])
     grid = make_grid(**cfg["grid"])
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:  # a short horizon for the target's exponents, everywhere
         seeds = seeds[:2]
         grid = make_grid(rA - 2.0, rB + 1.0, 1.0)
         cfg = dict(cfg, rc=dict(cfg["rc"], records=dict(cfg["rc"]["records"], truth_tu=100.0)))
+    check_on_grid(grid, (rA, rB))
     setup = L.Setup.from_config(cfg)
     truth_tu = float(setup.records["truth_tu"])
     gate = setup.lambda1_gate
@@ -517,18 +520,18 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
         (out.raw / "seeds").mkdir(exist_ok=True)
         np.savez_compressed(out.raw / "seeds" / f"s{r['seed']}.npz", **net, **{f"W_out_{k}": v for k, v in W.items()})
         print(
-            f"seed {r['seed']:2d} | single {'/'.join('OK' if s['success'] else 'bad' for s in r['single'])} | Hopf C+ {r['events']['hopf_C+']} C- {r['events']['hopf_C-']}"
+            f"seed {r['seed']:2d} | training points {'/'.join('OK' if s['success'] else 'bad' for s in r['models'])} | Hopf C+ {r['events']['hopf_C+']} C- {r['events']['hopf_C-']}"
             f" | end of chaos {r['events']['end_of_chaos']} | {r['route_class']} | {r['seconds']} s\n         route: {r['route']}",
             flush=True,
         )
-    out.write_json("routes.json", {"pair": [rA, rB], "seeds": res})
+    out.write_json("routes.json", {"train_points": [rA, rB], "seeds": res})
     out.write_csv(
         "routes.csv",
         [
             {
                 "seed": r["seed"],
-                "single_A_ok": r["single"][0]["success"],
-                "single_B_ok": r["single"][1]["success"],
+                "train_point_A_ok": r["models"][0]["success"],
+                "train_point_B_ok": r["models"][1]["success"],
                 "hopf_C+": r["flags"]["hp"],
                 "hopf_C-": r["flags"]["hm"],
                 "chaos_down": r["flags"]["chaos_down"],
@@ -547,24 +550,24 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
         ],
     )
     out.write_csv(
-        "single_models.csv",
-        [{"seed": r["seed"], "model": "AB"[k], **model_row(s)} for r in res for k, s in enumerate(r["single"])],
+        "train_point_models.csv",
+        [{"seed": r["seed"], "model": "AB"[k], **model_row(s)} for r in res for k, s in enumerate(r["models"])],
     )
     classes = {}
     for r in res:
         classes.setdefault(r["route_class"].split(":")[0], []).append(r["seed"])
-    both = [r["seed"] for r in res if all(s["success"] for s in r["single"])]
+    both = [r["seed"] for r in res if all(s["success"] for s in r["models"])]
     A = [r["seed"] for r in res if r["route_class"].startswith("A")]
     A_both = [s for s in A if s in both]
     summary = {
         "n_seeds": len(res),
         "classes": dict(sorted(classes.items())),
-        "both_single_models_pass": both,
-        "n_both_single_models_pass": len(both),
+        "both_train_point_models_pass": both,
+        "n_both_train_point_models_pass": len(both),
         "class_A": A,
         "rate_all": len(A) / len(res),
-        "class_A_given_single_pass": A_both,
-        "rate_given_single_pass": (len(A_both) / len(both)) if both else None,
+        "class_A_given_train_point_pass": A_both,
+        "rate_given_train_point_pass": (len(A_both) / len(both)) if both else None,
         "hopf_C+": distribution(r["flags"]["hp"] for r in res),
         "hopf_C-": distribution(r["flags"]["hm"] for r in res),
         "end_of_chaos": distribution(r["flags"]["end_of_chaos"] for r in res),
@@ -573,26 +576,8 @@ def run_seeds(cfg, out: OutputDir, workers, smoke):
     out.write_json("summary.json", summary)
     print("== classes: " + "; ".join(f"{k}: {len(v)} ({', '.join(map(str, v))})" for k, v in sorted(classes.items())))
     print(
-        f"== A: {len(A)}/{len(res)} of all seeds; both single models pass {len(both)}/{len(res)}, of which A {len(A_both)}; {summary['seconds']} s"
+        f"== A: {len(A)}/{len(res)} of all seeds; both training-point models pass {len(both)}/{len(res)}, of which A {len(A_both)}; {summary['seconds']} s"
     )
-
-
-def model_row(s):
-    """One single model of a seed as a row of the seed study's single_models.csv: the verdict and what it is made of."""
-    ls, tl = s.get("loop_ls") or [None] * 3, s.get("truth_ls") or [None] * 3
-    return {
-        "rho": s.get("rho"),
-        "regime": s.get("regime"),
-        "success": s.get("success"),
-        "label": s.get("label"),
-        "loop_absx_max": (s.get("loop_absx_range") or [None, None])[1],
-        "truth_absx_max": (s.get("truth_absx_range") or [None, None])[1],
-        **{f"loop_le{j + 1}": ls[j] for j in range(3)},
-        **{f"truth_le{j + 1}": tl[j] for j in range(3)},
-        "vpt_in_sample_LT": s.get("vpt_in_sample_LT"),
-        "fit": s.get("fit"),
-        **readout_summary(s.get("readout")),
-    }
 
 
 KINDS = {"pair": run_pair, "seeds": run_seeds}

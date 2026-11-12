@@ -1,5 +1,5 @@
-"""The records Fig. 1's models are trained on, in (x, y, z), from records.csv of a ``lorenz_full`` run (the line holds both samples): one
-panel per sample rho, the four orbits from (+-1, +-1, 0) and (+-1, +-1, 10) (colour = start; the warm-up rows that only wash the
+"""The records Fig. 1's models are trained on, in (x, y, z), from records.csv of a ``lorenz_full`` run (the line holds both training points): one
+panel per training point rho, the four orbits from (+-1, +-1, 0) and (+-1, +-1, 10) (colour = start; the warm-up rows that only wash the
 reservoir out are drawn thin and light, the rows the readout is fitted on solid), the starts marked, and the target's equilibria (the
 origin and C+-) at that rho. Below the chaos (rho < 24.06) every record spirals onto C+- or leaves the origin: the models never see a
 chaotic orbit.

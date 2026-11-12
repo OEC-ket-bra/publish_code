@@ -5,9 +5,9 @@
     top middle   the first-return map of the z maxima (z_n -> z_{n+1}, the Lorenz map): the target grey, the RC coloured, the diagonal
     top right    the eigenvalues of the closed loop A + W_in W_out at this point: the N - 3 that training leaves where A_0 has them (grey,
                  spectrum.csv) and the three it moves (enlarged; their moduli in the legend), the unit circle; with a random input layer
-                 (which moves every eigenvalue) the disc of A_0, the closed loop at the samples inside it (grey) and this point's
+                 (which moves every eigenvalue) the disc of A_0, the closed loop at the training points inside it (grey) and this point's
                  eigenvalues outside it (enlarged), as in fig1_<run>'s (c)
-    middle       the bifurcation diagram along the sweep (z maxima; the target grey, the RC by label, its C+-), the samples, the cursor
+    middle       the bifurcation diagram along the sweep (z maxima; the target grey, the RC by label, its C+-), the training points, the cursor
     bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
     python scripts/gif_lorenz_full.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
         -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png); a seed of the seed study,
@@ -70,7 +70,7 @@ def draw(run, truth, x, ctx):
     grid = ctx["grid"]
     key = round(float(x), 6)
     method = ctx["method"]
-    samples, marks = ctx["samples"], ctx["marks"]
+    train_points, marks = ctx["train_points"], ctx["marks"]
     p = next(q for q in d["points"] if round(float(q["x"]), 6) == key)
     lab = p["label"]
     col = colour(lab)
@@ -190,7 +190,9 @@ def draw(run, truth, x, ctx):
         s=3,
         color="0.55",
         linewidths=0,
-        label="inside the disc ($W_{\\rm cl}$ at the samples)" if ctx["rnd"] else f"{fixed.size} not moved by training",
+        label="inside the disc ($W_{\\rm cl}$ at the training points)"
+        if ctx["rnd"]
+        else f"{fixed.size} not moved by training",
     )
     if me.size:
         top = ", ".join(f"{abs(v):.3f}" for v in sorted(me, key=abs, reverse=True)[:3])
@@ -228,7 +230,7 @@ def draw(run, truth, x, ctx):
     for gx in grid:
         for r, st in c_pm(d["fps"], gx):
             axa.plot(gx, r[2], "o", color="k", mfc="k" if st else "none", ms=1.8, mew=0.4)
-    for v in samples:
+    for v in train_points:
         axa.axvline(v, color="k", lw=0.9)
     if method == "line":
         for v in (RHO_HOM, RHO_ATTR, RHO_HOPF):
@@ -299,7 +301,7 @@ def draw(run, truth, x, ctx):
 
     _plt.setp(axa.get_xticklabels(), visible=False)
     axa.set_xlim(grid.min() - 3 * ctx["dx"], grid.max() + 3 * ctx["dx"])
-    for v, mk in zip(samples, marks):
+    for v, mk in zip(train_points, marks):
         axa.text(v, 1.0, mk, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=9)
     fig.suptitle(f"{ctx['title']}: {ctx['var']} = {p['x']:g}", fontsize=11)
     return fig
@@ -324,9 +326,9 @@ def main() -> int:
     else:
         raise ValueError(f"unknown method {method!r}")
     grid = np.array(sorted({float(q["x"]) for q in d["points"]}))
-    smp = [float(v) for v in d["snap"]["config"]["samples"]]
+    smp = [float(v) for v in d["snap"]["config"]["train_points"]]
     if method == "line":
-        samples, marks, xlabel, var = (
+        train_points, marks, xlabel, var = (
             smp,
             (r"$\rho_A$", r"$\rho_B$"),
             r"$\rho(s) = \rho_A + s\,(\rho_B - \rho_A)$",
@@ -334,7 +336,7 @@ def main() -> int:
         )
         title = f"the line: the models of rho = {smp[0]:g} and {smp[1]:g} mixed"
     elif method == "gain":
-        samples, marks, xlabel, var = [1.0], (r"$\varepsilon = 1$",), r"feedback gain $\varepsilon$", "eps"
+        train_points, marks, xlabel, var = [1.0], (r"$\varepsilon = 1$",), r"feedback gain $\varepsilon$", "eps"
         title = f"the gain: the model of rho = {smp[0]:g} at feedback gain eps"
     rsv = d["snap"].get("reservoir", {})
     rnd = rsv.get("input_layer") == "random"
@@ -359,7 +361,7 @@ def main() -> int:
     ctx = {
         "grid": grid,
         "method": method,
-        "samples": samples,
+        "train_points": train_points,
         "marks": marks,
         "xlabel": xlabel,
         "var": var,

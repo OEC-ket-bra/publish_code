@@ -22,7 +22,7 @@ def main() -> int:
     args = ap.parse_args()
     d = read_json(OUTPUTS / args.experiment / "metrics" / "routes.json")
     res = d["seeds"]
-    rA, rB = d["pair"]
+    rA, rB = d["train_points"]
     grid = np.array(sorted({g for r in res for g, _ in r["events"]["labels"]}))
     step = float(np.min(np.diff(grid))) if grid.size > 1 else 0.5
     import matplotlib
@@ -70,7 +70,7 @@ def main() -> int:
     ax.set_xlim(grid.min() - 3.5, grid.max() + 20)
     ax.set_xlabel("rho(s)")
     ax.set_title(
-        f"pair ({rA:g}, {rB:g}), model mixing, {len(res)} reservoir seeds (A_0 and W_in's direction only): rank-1 label along rho(s); black lines = the samples, dashed = truth's end of chaos 24.06 / Hopf 24.74",
+        f"pair ({rA:g}, {rB:g}), model mixing, {len(res)} reservoir seeds (A_0 and W_in's direction only): rank-1 label along rho(s); black lines = the training points, dashed = truth's end of chaos 24.06 / Hopf 24.74",
         fontsize=9,
     )
     out = figure_dir(Path(args.experiment).parent) / "seed_routes.png"

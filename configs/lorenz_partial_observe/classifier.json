@@ -37,5 +37,12 @@
   "transient_check_tu": 4000.0,
   "routes": {
     "chaos_end_tolerance": 1.5
+  },
+  "reproduction": {
+    "absx_ratio_max": 1.25,
+    "lambda1_ratio": [0.5, 1.6],
+    "lambda2_abs_max": 0.2,
+    "lambda3_ratio": [0.4, 1.6],
+    "vpt_min_lyapunov_times": 2.0
   }
 }

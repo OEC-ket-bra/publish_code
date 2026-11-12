@@ -30,9 +30,9 @@ def route_class(ev, rA, rB, target_end, target_hopf, chaos_end_tol):
     grid point at which a chaotic attractor still exists, rank 1 or coexisting; the target's ``target_end``, allowed within
     ``chaos_end_tol``); below = the rank-1 label at the first grid point below it. Recorded, not used by the class: the Hopf points
     of the model's C+ and C- nearest the target's ``target_hopf`` (hp, hm) and how far (in rho) the fixed-point label runs down
-    from that grid point without a break (band). Classes: A the chaos between the samples, ending within tolerance of the target's
+    from that grid point without a break (band). Classes: A the chaos between the training points, ending within tolerance of the target's
     end, and a fixed point right below it (the target's route); C the chaos ends within tolerance but hands over to something else
-    (a periodic orbit, divergence); C1 the chaos does not end within tolerance; E the chaos between the samples is lost (an
+    (a periodic orbit, divergence); C1 the chaos does not end within tolerance; E the chaos between the training points is lost (an
     interior failure)."""
     H = target_hopf
     hp = min(ev["hopf_C+"], key=lambda v: abs(v - H)) if ev["hopf_C+"] else None
@@ -65,7 +65,7 @@ def route_class(ev, rA, rB, target_end, target_hopf, chaos_end_tol):
         computed_range=ev.get("computed_range"),
     )
     if not chaos_down:
-        return "E: chaos lost between the samples", flags
+        return "E: chaos lost between the training points", flags
     if not end_ok:
         return f"C1: chaos down to {end}, not within {chaos_end_tol:g} of {target_end:g}", flags
     if below == "fixed point":

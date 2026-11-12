@@ -1,4 +1,4 @@
-"""The line between two samples: the mixture of two single models swept along rho(s) = rho_A + s (rho_B - rho_A), and its events.
+"""The line between two training points: the mixture of two training-point models swept along rho(s) = rho_A + s (rho_B - rho_A), and its events.
 
 At every grid point the loop ``(1 - s) Phi_A + s Phi_B`` is measured by the one procedure of the repository
 (:func:`rcbif.multistart.measure_point`): Newton for the fixed points from the equilibrium seeds, a batched rollout from the
@@ -8,7 +8,7 @@ is the most complex attractor reached from the data, the others coexist with it.
 label. With ``detail`` the point also carries the |x| maxima on each attractor, its representative orbit, and the target
 at that rho (its maxima and, on a coarser grid, its exponents) -- what the bifurcation figure draws.
 
-The sweep (:func:`sweep_pair`) walks away from the samples: down from rho_A and up from rho_A, and can stop a direction at
+The sweep (:func:`sweep_pair`) walks away from the training points: down from rho_A and up from rho_A, and can stop a direction at
 the first grid point outside [rho_A, rho_B] where nothing bounded is left (every orbit diverged).
 
 Events (:func:`events`), one number each so that no pair is hand-picked: the Hopf points of the loop's C+ and C- (the tracked
@@ -202,7 +202,7 @@ def measure_point(
 
 # ------------------------------------------------------------------------------------------------------------ the sweep
 def sweep_pair(grid, rA, rB, point, mapper=None, batch=1, stop=True):
-    """Measure ``point(rho)`` on the grid, walking away from the samples (down from rho_A, then up), ``batch`` points at a time
+    """Measure ``point(rho)`` on the grid, walking away from the training points (down from rho_A, then up), ``batch`` points at a time
     through ``mapper`` (``map`` when None); a walk stops at the first grid point outside [rho_A, rho_B] where every orbit
     diverged (no bounded attractor left), and the points beyond it are dropped. Returns the rows sorted by rho."""
     mapper = map if mapper is None else mapper

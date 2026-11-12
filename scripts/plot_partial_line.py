@@ -1,12 +1,12 @@
-"""The partial-observation figure of the paper (Lorenz, x observed, two samples mixed along rho(s)), from the committed metrics
+"""The partial-observation figure of the paper (Lorenz, x observed, two training points mixed along rho(s)), from the committed metrics
 of a ``pair`` run. Four panels:
     (a) the bifurcation diagram along rho(s): |x| maxima on the rank-1 attractor (colour = label; a coexisting rank-2 attractor
         lighter), the target's (grey: the attractor's maxima, or |x| of C+- below 24.06), the RC's C+ and C- (filled = stable, hollow = unstable),
-        the two samples (black lines), the target's end of chaos 24.06 and Hopf 24.74 (dashed), the RC's end of chaos and Hopf (dotted)
+        the two training points (black lines), the target's end of chaos 24.06 and Hopf 24.74 (dashed), the RC's end of chaos and Hopf (dotted)
     (b) the first three Lyapunov exponents of the rank-1 attractor (colour and marker = exponent; rank 2 lighter) and the target's three (grey lines); symlog axis
     (c) the eigenvalues of the closed loop A + W_in W_out(s) along rho(s): the N - 3 that training leaves where the preshaped A has
         them (grey, spectrum.csv) and the three it moves at every grid point (colour = rho(s)), with the unit circle
-    (d) the root locus: the three moving eigenvalues of A + W_in W_out(s) along rho(s) (colour = rho(s)), the samples marked
+    (d) the root locus: the three moving eigenvalues of A + W_in W_out(s) along rho(s) (colour = rho(s)), the training points marked
     and, under (b), two bands of the rank-1 label at every grid point, the target's above the RC's (a fixed point by its name: C+-,
     the origin, other), so that the diverged, saturated and unresolved points are seen too
     (no panel of M = W_out W~_in: the author, 2026-11-05)
@@ -48,7 +48,7 @@ def main() -> int:
     args = ap.parse_args()
     m = OUTPUTS / args.experiment / "metrics"
     ev = read_json(m / "events.json")
-    rA, rB = ev["pair"]
+    rA, rB = ev["train_points"]
     pts = read_csv(m / "points.csv")
     atts = read_csv(m / "attractors.csv")
     fps = read_csv(m / "fixed_points.csv")

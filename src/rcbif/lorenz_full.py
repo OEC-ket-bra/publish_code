@@ -4,9 +4,9 @@ events read off a sweep.
 * the target: the Lorenz system of data.json, rho the parameter, and its time-dt map (:mod:`rcbif.systems`);
 * the records: one orbit of the target from each start of rc.json, warm-up + rows samples each, nothing discarded;
 * the readout: one least-squares fit over the rows of all records, each driven from the zero state (rc.json: ridge, rcond);
-* method 1, the line: the models of two samples rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.closed_loop.CloopMix`), read at
+* method 1, the line: the models of two training points rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B (:class:`rcbif.closed_loop.CloopMix`), read at
   rho(s) = rho_A + s (rho_B - rho_A);
-* method 2, the gain: the model of one sample with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
+* method 2, the gain: the model of one training point with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
   (:class:`rcbif.closed_loop.CloopEps`);
 * every point is read by :func:`rcbif.multistart.measure_point` with the settings of classifier.json, the target by the same procedure on
   its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from states of its records;
@@ -214,7 +214,7 @@ def _measure(setup: Setup, model, starts, seeds):
 
 
 def measure_gain(setup: Setup, loop):
-    """The model of one sample at its feedback gain (``loop.eps``), from ``n_starts`` of its training states. Newton starts from
+    """The model of one training point at its feedback gain (``loop.eps``), from ``n_starts`` of its training states. Newton starts from
     the origin of state space, the linearised guess and four of the starts."""
     starts = even_rows(loop.training_states, setup.n_starts)
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.bias)]

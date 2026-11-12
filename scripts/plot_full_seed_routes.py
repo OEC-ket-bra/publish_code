@@ -153,7 +153,7 @@ def draw_run(axes, exp, d, truth):
                 ax.axvline(v, color="0.5", lw=0.6, ls="--")
             ax.set_xlabel("rho(s)")
             ax.set_title(
-                f"{who}: {what}\nline: the models at rho = 10 and 20 mixed; black = samples, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74",
+                f"{who}: {what}\nline: the models at rho = 10 and 20 mixed; black = training points, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74",
                 fontsize=8.5,
             )
         elif m == "gain":

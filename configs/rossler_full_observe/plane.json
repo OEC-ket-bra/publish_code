@@ -5,8 +5,8 @@
   "grid": {"a": [0.02, 0.4, 0.01], "c": [0.1, 10.0, 0.1]},
   "runs": {
     "plane_truth": {"model": "truth", "description": "the target at every point of the grid, read from states of its record"},
-    "plane_mixture": {"model": "mixture", "rc": "rc.json", "description": "the barycentric mixture of the single models at the triangle TA"},
-    "plane_mixture_random": {"model": "mixture", "rc": "rc_random.json", "description": "the control with a random input layer: the barycentric mixture of the single models at the triangle TA"},
+    "plane_mixture": {"model": "mixture", "rc": "rc.json", "description": "the barycentric mixture of the training-point models at the triangle TA"},
+    "plane_mixture_random": {"model": "mixture", "rc": "rc_random.json", "description": "the control with a random input layer: the barycentric mixture of the training-point models at the triangle TA"},
     "sections_plane_truth": {"kind": "rossler_sections", "of": "rossler_full_observe/plane_truth", "model": "truth", "description": "the long sections and extrema counts (spiral / screw / funnel) of the chaotic points of plane_truth"},
     "sections_plane_mixture": {"kind": "rossler_sections", "of": "rossler_full_observe/plane_mixture", "model": "mixture", "rc": "rc.json", "description": "the long sections and extrema counts of the chaotic points of plane_mixture"},
     "sections_plane_mixture_random": {"kind": "rossler_sections", "of": "rossler_full_observe/plane_mixture_random", "model": "mixture", "rc": "rc_random.json", "description": "the long sections and extrema counts of the chaotic points of plane_mixture_random"}

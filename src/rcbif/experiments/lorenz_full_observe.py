@@ -1,6 +1,6 @@
 """Fig. 1 -- the Lorenz system fully observed (configs/lorenz_full_observe/): the kinds
 
-* ``lorenz_full``       -- one sweep, ``method`` line (the models of two samples mixed along rho), gain (the first sample's model at
+* ``lorenz_full``       -- one sweep, ``method`` line (the models of two training points mixed along rho), gain (the first training point's model at
   feedback gain eps) or truth (the target along rho), every grid point read by the one procedure;
 * ``lorenz_full_seeds`` -- the line and the gain over reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in;
   nothing else), each seed laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed), and their events.
@@ -21,11 +21,11 @@ from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid
 from rcbif.run_reservoir import even_rows, reach_of
 
-_F = {}  # the reservoir and the samples' models of the current configuration, in each process
+_F = {}  # the reservoir and the training points' models of the current configuration, in each process
 
 
 def _init_full(cfg):
-    """The reservoir and the models of the samples (W_out, fit, training states, samples, solve info) for ``cfg``; the target's
+    """The reservoir and the models of the training points (W_out, fit, training states, the samples they predict, solve info) for ``cfg``; the target's
     run (method truth) holds none."""
     if _F.get("key") == cfg["experiment"]:
         return
@@ -36,7 +36,7 @@ def _init_full(cfg):
         return
     res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=3)
     _F["res"] = res
-    _F["models"] = {float(rho): LF.train(setup, res, float(rho)) for rho in cfg["samples"]}
+    _F["models"] = {float(rho): LF.train(setup, res, float(rho)) for rho in cfg["train_points"]}
 
 
 def _job_full(spec):
@@ -53,7 +53,7 @@ def _job_full(spec):
         me = []
     elif cfg["method"] == "gain":
         res = _F["res"]
-        W, _, S, T, _ = _F["models"][float(cfg["samples"][0])]
+        W, _, S, T, _ = _F["models"][float(cfg["train_points"][0])]
         loop = CloopEps(
             w_res=res.A,
             w_in=res.W_in,
@@ -68,7 +68,7 @@ def _job_full(spec):
         me = res.moving_eigs(x * W)
     elif cfg["method"] == "line":
         res = _F["res"]
-        rA, rB = (float(v) for v in cfg["samples"])
+        rA, rB = (float(v) for v in cfg["train_points"])
         WA, _, SA, TA, _ = _F["models"][rA]
         WB, _, SB, TB, _ = _F["models"][rB]
         T = np.vstack([TA, TB])
@@ -95,13 +95,13 @@ def _job_full(spec):
 
 
 def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
-    """Lorenz fully observed along one axis: ``method`` line (the two samples' models mixed along rho), gain (the first sample's
+    """Lorenz fully observed along one axis: ``method`` line (the two training points' models mixed along rho), gain (the first training point's
     model at feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv,
     fixed_points.csv, maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the line and
     the gain spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer
     root_locus.csv holds, at every point, the eigenvalues outside the disc of A_0, and events.json their fewest and most) and
     records.csv (the records
-    of the samples, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
+    of the training points, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
     xs = make_grid(**cfg["grid"])
     if smoke:
         xs = xs[:: max(1, len(xs) // 10)][:10]
@@ -127,7 +127,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         + (
             ""
             if truth
-            else f", samples {cfg['samples']}, input scale {cfg['rc']['reservoir']['input_scale']}, fits {checks}"
+            else f", training points {cfg['train_points']}, input scale {cfg['rc']['reservoir']['input_scale']}, fits {checks}"
         ),
         flush=True,
     )
@@ -184,7 +184,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
     if not truth:  # the reservoir's spectrum and the records the models were trained on
-        out.write_csv("spectrum.csv", res.spectrum_rows([_F["models"][float(rho)][0] for rho in cfg["samples"]]))
+        out.write_csv("spectrum.csv", res.spectrum_rows([_F["models"][float(rho)][0] for rho in cfg["train_points"]]))
         out.write_csv(
             "records.csv",
             [
@@ -197,7 +197,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
                     "y": float(u[i, 1]),
                     "z": float(u[i, 2]),
                 }
-                for rho in cfg["samples"]
+                for rho in cfg["train_points"]
                 for k, u in enumerate(LF.records(setup, float(rho)))
                 for i in range(u.shape[0])
             ],
@@ -248,10 +248,10 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
             c.update(spec, kind="lorenz_full", experiment=f"{out.name}/s{s:02d}/{m}")
             c["rc"] = dict(cfg["rc"], reservoir=dict(cfg["rc"]["reservoir"], seed=int(s)))
             ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
-            if spec["method"] == "gain":  # where the samples sit: eps = 1 on the gain axis
+            if spec["method"] == "gain":  # where the training points sit: eps = 1 on the gain axis
                 top = 1.0
             elif spec["method"] == "line":
-                top = max(float(v) for v in spec["samples"])
+                top = max(float(v) for v in spec["train_points"])
             else:
                 raise ValueError(f"unknown method {spec['method']!r}")
             res_rows.append(
@@ -363,7 +363,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
 
 
 def first_above(xs, x0):
-    """The first of the crossings ``xs`` above ``x0`` (the samples' end of the sweep), or None."""
+    """The first of the crossings ``xs`` above ``x0`` (the training points' end of the sweep), or None."""
     return next((x for x in sorted(xs) if x > x0), None)
 
 
