@@ -52,12 +52,10 @@ class Setup:
     n_starts: int  # the rollout starts of a point: evenly spaced rows of the training states (of the target's records)
     transient_steps: int  # the long-transient test of every chaotic attractor, in map steps (0: off)
     separatrix: dict | None
-    pair_judged: (
-        float  # the pair born where the origin loses stability is judged where it reaches this fraction of the reach
-    )
-    mirror_tol: (
-        float  # and is a mirror pair when one member's mirror image lies within this fraction of its size of the other
-    )
+    # the pair born where the origin loses stability is judged where it reaches ``pair_judged`` of the reach, and is a mirror
+    # pair when one member's mirror image lies within ``mirror_tol`` of its size of the other
+    pair_judged: float
+    mirror_tol: float
 
     @staticmethod
     def from_config(cfg: dict) -> "Setup":
@@ -171,7 +169,6 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
         if np.all(near | dead):
             break
     obs = np.concatenate(chunks)
-    radius = radius0
     here = np.asarray(origin["readout"], float)
     rows = []
     for j, branch in enumerate("+-"):
@@ -192,7 +189,7 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
         settled, tau, cut = False, float("nan"), n
         if n:
             far = np.flatnonzero(
-                np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius
+                np.min(np.linalg.norm(orbit[:, None, :] - mirror[None, :, :], axis=2), axis=1) > radius0
             )
             if far.size == 0 or far[-1] < n - block:  # within the radius for the whole last block: captured
                 settled = True
@@ -489,9 +486,8 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
             and q["pair_mod"] is not None
             and sign * q["readout"][0] > 0
         ]
-        return (
-            min(f, key=lambda q: float(np.linalg.norm(q["readout"]))) if f else None
-        )  # the nearest to the origin (not a far, spurious one)
+        # the nearest to the origin (not a far, spurious one)
+        return min(f, key=lambda q: float(np.linalg.norm(q["readout"]))) if f else None
 
     for name, sign in (("C+", 1.0), ("C-", -1.0)):
         h = [(r["x"], member(r, sign)) for r in rows]
