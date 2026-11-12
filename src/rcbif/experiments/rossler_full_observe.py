@@ -124,10 +124,11 @@ def _job_sections_loop(spec):
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     """The long sections of every chaotic point of a plane run ``of`` (a section is needed only where the orbit is chaotic), and
     the extrema counts of their first-return maps (-y at the local minima of y, :func:`rcbif.rossler_plane.minima_minus_y`):
-    spiral / screw / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the
-    model (``model``: the target, or the mixture of the run's configs) is this run's. The target is integrated from the end state
-    as one batch (2000 minima per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end
-    state (the first 10000 dropped). The sequences go to raw/sections.npz (y_<index>)."""
+    spiral / screw / funnel, or banded / scattered; ``diverged`` where the long orbit leaves and ``no section`` where it does
+    not turn. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``: the target, or the
+    mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000 minima per
+    point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000
+    dropped). The sequences go to raw/sections.npz (y_<index>)."""
     src = OUTPUTS / cfg["of"]
     rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
@@ -162,7 +163,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
             for i, sequence in enumerate(sequences):
                 k = lo + i
                 r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
-                r.update({"kind": "escaped"} if dead[i] else RP.section_row(sequence))
+                r.update({"kind": "diverged"} if dead[i] else RP.section_row(sequence))
                 res.append(r)
                 raws[f"y_{int(sel[k]['index']):05d}"] = sequence.astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)
@@ -170,7 +171,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
         with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
             jobs = [(cfg, float(r["a"]), float(r["c"]), z[f"end_{int(r['index']):05d}"]) for r in sel]
             for k, (row, sequence) in enumerate(ex.map(_job_sections_loop, jobs, chunksize=2)):
-                row["index"] = int(sel[k]["index"])
+                row = {"index": int(sel[k]["index"]), **row}
                 res.append(row)
                 if sequence is not None:
                     raws[f"y_{row['index']:05d}"] = sequence

@@ -315,10 +315,11 @@ def return_map_extrema(s):
 
 
 def kind_of(count, gap, thickness):
-    """The kind of a first-return map from :func:`return_map_extrema`: escaped (no sequence), banded (gappy), scattered (too thick
-    to be a curve), else by its extrema: 0 monotone, 1 spiral, 2 screw, 3 or more funnel."""
+    """The kind of a first-return map from :func:`return_map_extrema`: no section (the sequence is empty or too short for a map:
+    the long orbit does not turn, :func:`minima_minus_y`), banded (gappy), scattered (too thick to be a curve), else by its
+    extrema: 0 monotone, 1 spiral, 2 screw, 3 or more funnel."""
     if count is None:
-        return "escaped"
+        return "no section"
     if gap > GAP_BANDED:
         return "banded"
     if thickness > THICK_SCATTERED:
@@ -331,7 +332,7 @@ def truth_sections(setup: R.Setup, a, c, starts, target=2000, t_max=15000.0, t_d
     integrated as one batch until every surviving point has ``target`` section points (``t_max`` at most) after ``t_discard``
     time units. The orbit is read in chunks of ``chunk`` steps, each opened by the last state of the one before and preceded by
     the state before that, so that no minimum is lost or repeated between two chunks. Returns the sequences and which points
-    escaped."""
+    diverged (not finite, or beyond 1e3)."""
     a = np.asarray(a, float)
     c = np.asarray(c, float)
     system = BatchRossler(a, c, setup.b)
