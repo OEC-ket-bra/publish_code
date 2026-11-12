@@ -132,6 +132,11 @@ def separatrix_branches(model, fps: list[dict], attractors: list[dict], channel:
     at its first return (RLLL...). ``switches`` counts the changes of side along the whole orbit, ``sides`` keeps the first
     12 maxima.
 
+    The first return is decided by the second turn of the branch, a few time units after it leaves the origin. The branch is
+    followed for the whole horizon all the same: just after the pitchfork it takes more than a hundred time units to leave, and
+    a rule that stops at the second maximum would have to tell a turn from the rounding ripple of a branch at rest on C+- (which
+    gives thousands of maxima, all on the side it rests on: they change no side here).
+
     The method applies only where the model's own mirror pair C+- is there and both of it stable, and none of the point's
     attractors is chaotic: elsewhere a branch has nowhere to come to rest and its sides say nothing about the explosion, and
     the two rows say ``applies`` False and nothing more.
