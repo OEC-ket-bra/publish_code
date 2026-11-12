@@ -15,7 +15,7 @@ events read off a sweep.
   point, a rollout apart from the classification;
 * the events of a sweep (:func:`full_events`): where the origin is stable and how it loses stability (:func:`origin_losses`, the
   pitchfork), the Hopf points of C+ and C-, where the rank-1 label first becomes chaotic and first leaves the target, and the flips
-  of the side the origin's unstable branch is captured on (the homoclinic explosion).
+  of the side each of the origin's two unstable branches is captured on (the homoclinic explosion).
 """
 
 from __future__ import annotations
@@ -125,17 +125,21 @@ def namer(reach, th: Thresholds):
 def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list[dict]:
     """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
 
-    The two orbits that leave the origin along its leading unstable direction, at ``+-delta``, are followed for
-    ``horizon_time_units`` and read: the side of the first maximum of the section channel, the number of times the side
-    changes afterwards, and whether the orbit is finally captured by one of the mirror pair and on which side (the gain
-    where that side flips is the homoclinic explosion). The method applies only where the model's own mirror pair C+-
-    is there and both of it stable: elsewhere there is no side to be captured on (above the Hopf of C+- the branches
-    wander on the chaotic set), and the two rows say ``applies`` False and nothing more. ``fps`` is the census of the point
-    (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix`` entry. A branch is captured when it
-    stays within ``capture_fraction`` of the pair's distance from one of the pair for the whole last block
-    (``block_time_units``); the clock of ``tau_exit`` starts when the branch is ``exit_radius`` (readout units) from the origin; one that merely ends near it is not (in the bistable window, an orbit on the coexisting
-    chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
-    when the origin is absent or still stable.
+    The two orbits that leave the origin along its leading unstable direction, at ``+-delta`` (branch '+' is the one that
+    leaves towards larger x, '-' the other), are followed for ``horizon_time_units`` and read: the side of the first maximum
+    of the section channel, the number of times the side changes afterwards, and whether the orbit is finally captured by one
+    of the mirror pair and on which side (where that side flips along a sweep is the homoclinic explosion).
+
+    The method applies only where the model's own mirror pair C+- is there and both of it stable: elsewhere there is no side
+    to be captured on (above the Hopf of C+- the branches wander on the chaotic set), and the two rows say ``applies`` False
+    and nothing more. A branch is captured when it stays within ``capture_fraction`` of the pair's distance from one of the
+    pair for the whole last block (``block_time_units``); one that merely ends near it is not (in the bistable window, an
+    orbit on the coexisting chaotic set). The clock of ``tau_exit`` starts when the branch is ``exit_radius`` (readout units)
+    from the origin.
+
+    ``fps`` is the census of the point (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix``
+    entry. Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none when the
+    origin is absent or still stable.
     """
     origin = next((f for f in fps if f["class"] == "origin"), None)
     if origin is None:
@@ -153,7 +157,10 @@ def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list
     block = max(1, int(round(float(cfg["block_time_units"]) / dt)))
     mirror = np.array([f["readout"] for f in pair], float)
     radius0 = float(cfg["capture_fraction"]) * float(np.linalg.norm(mirror[0] - mirror[1]))
-    starts = np.stack([origin["state"] + delta * dirs[0], origin["state"] - delta * dirs[0]])
+    # '+' leaves towards larger x (the sign of an eigenvector is arbitrary). delta has to stay well above the error of the
+    # origin's position along this direction, the Newton residual over (multiplier - 1): about 1e-8 just after the pitchfork
+    towards_plus = dirs[0] if model.readout(dirs[0][None, :])[0, 0] > 0 else -dirs[0]
+    starts = np.stack([origin["state"] + delta * towards_plus, origin["state"] - delta * towards_plus])
     chunks, state, done = [], starts, 0
     while done < steps:
         k = min(block, steps - done)
@@ -437,7 +444,9 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
     """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
     leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
     pair crosses the unit circle (Hopf), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
-    saturated), scanning upward; the label and, for a fixed point, the name of the rank-1 attractor at every grid point."""
+    saturated), scanning upward; between which grid points each of the origin's two unstable branches starts to be captured on
+    the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either); the label and, for a fixed
+    point, the name of the rank-1 attractor at every grid point."""
     ev = {}
 
     def lead(r, cls):
@@ -487,23 +496,24 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
     )
     # between which grid points the origin's unstable branch starts to be captured on the other side: read within each stretch of the
     # separatrix method's domain (the model's own C+- both stable), never across a grid point outside it, so that a pair that is stable
-    # again above the chaos is not compared with the pair below it
-    flips, last = [], None  # last: (x, side) of the latest captured branch in the current stretch
-    for r in rows:
-        b = {q["branch"]: q for q in r.get("separatrix", [])}.get("+")
-        if b is None or not b.get("applies"):
-            last = None
-            continue
-        side = b.get("captured_same_side")
-        if side not in (
-            "same",
-            "opposite",
-        ):  # in the domain but not captured (a long transient, or the bistable window)
-            continue
-        if last is not None and last[1] != side:
-            flips.append([last[0], r["x"]])
-        last = (r["x"], side)
-    ev["homoclinic"] = flips
+    # again above the chaos is not compared with the pair below it. Each branch is read on its own (a model that breaks x -> -x
+    # flips them at different places); ``homoclinic`` holds the intervals of either
+    for branch in "+-":
+        flips, last = [], None  # last: (x, side) of the latest captured branch in the current stretch
+        for r in rows:
+            b = {q["branch"]: q for q in r.get("separatrix", [])}.get(branch)
+            if b is None or not b.get("applies"):
+                last = None
+                continue
+            side = b.get("captured_same_side")
+            # in the domain but not captured (a long transient, or the bistable window)
+            if side not in ("same", "opposite"):
+                continue
+            if last is not None and last[1] != side:
+                flips.append([last[0], r["x"]])
+            last = (r["x"], side)
+        ev[f"homoclinic_{branch}"] = flips
+    ev["homoclinic"] = [list(f) for f in sorted({tuple(f) for f in ev["homoclinic_+"] + ev["homoclinic_-"]})]
     ev["labels"] = [[r["x"], r["label"]] for r in rows]
     ev["fixed_point_class"] = [[r["x"], r["fixed_point_class"]] for r in rows if r["label"] == "fixed point"]
     return ev
