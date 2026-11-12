@@ -93,7 +93,7 @@ def measure_truth_point(setup: R.Setup, a, c):
         fps = ReferenceMap(system=setup.system(a, c), dt=setup.dt, substeps=setup.substeps, reach=1.0).fixed_points()
         nm = R.namer(setup, a, c, 1.0)
         for f in fps:
-            f["class"] = nm(f["readout"], [])
+            f["class"] = nm(f["readout"], [g["readout"] for g in fps if g is not f])
             f["stable"] = bool(f["max_modulus"] < 1.0)
         row = {
             "a": float(a),

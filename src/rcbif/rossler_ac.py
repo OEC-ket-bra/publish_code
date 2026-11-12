@@ -63,13 +63,18 @@ class Setup:
 
 def namer(setup: Setup, a, c, reach):
     """Names a fixed point of a model of the point (a, c) by the target's equilibrium it stands for: 'P2' (inner), 'P1' (outer),
-    or 'other' (farther than 5 % of the reach from both)."""
+    or 'other'. An equilibrium's name goes to one fixed point only: the nearest to it, if nearer than 5 % of the reach (near the
+    fold, where P1 and P2 are close, each still gets its own)."""
     eq = setup.system(a, c).equilibria()  # none before the saddle-node c^2 = 4ab
 
     def name(readout, others):
         r = np.asarray(readout, float)
         for nm, key in (("P2", "inner"), ("P1", "outer")):
-            if key in eq and float(np.linalg.norm(r - eq[key])) < 0.05 * reach:
+            if key not in eq:
+                continue
+            distance = float(np.linalg.norm(r - eq[key]))
+            nearest = all(float(np.linalg.norm(np.asarray(o, float) - eq[key])) >= distance for o in others)
+            if distance < 0.05 * reach and nearest:
                 return nm
         return "other"
 
