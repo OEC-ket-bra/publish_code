@@ -2,8 +2,7 @@
 Lyapunov exponents.
 
 The routines for fixed points and exponents take a model with the Map interface (``apply``, ``tangent``, ``readout``,
-``size``, ``dt``; see :mod:`rcbif.closed_loop`) and the gain ``eps`` its ``apply`` / ``tangent`` take (ignored by a
-mixture and the target): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`,
+``size``, ``dt``; see :mod:`rcbif.closed_loop`): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`,
 and for the Jacobian and the exponents also the target's map :class:`~rcbif.reference_map.ReferenceMap`. The routines for a
 branch take a family of maps as one function (see that section). There is one Newton (:func:`newton`, for any system of
 equations) and one Benettin routine in the repository. Where Newton starts from is the experiment's choice: each experiment
@@ -23,9 +22,9 @@ MERGE_TOL = 1e-6  # two fixed points closer than this (state space) are one (eve
 # ---------------------------------------------------------------------------
 
 
-def jacobian(model, eps: float, state: np.ndarray) -> np.ndarray:
+def jacobian(model, state: np.ndarray) -> np.ndarray:
     """The Jacobian of the map at ``state``: its tangent step applied to the identity."""
-    return model.tangent(state, np.eye(model.size), eps)[1]
+    return model.tangent(state, np.eye(model.size))[1]
 
 
 def newton(system, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200):
@@ -61,9 +60,7 @@ def newton(system, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200):
     return y, False, residual
 
 
-def fixed_point(
-    model, eps: float, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200
-):
+def fixed_point(model, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200):
     """Newton for a fixed point F(s) = s of the model's map from ``guess``: (state, converged, residual).
 
     Newton rather than iteration of the map, so unstable fixed points are found too. The system is G(s) = F(s) - s with
@@ -72,15 +69,13 @@ def fixed_point(
     eye = np.eye(model.size)
 
     def system(state):
-        image, jac = model.tangent(state, eye, eps)
+        image, jac = model.tangent(state, eye)
         return image - state, jac - eye
 
     return newton(system, guess, tol, max_iter)
 
 
-def find_fixed_points(
-    model, eps: float, seeds: list[np.ndarray], merge_tol: float = MERGE_TOL
-) -> list[dict]:
+def find_fixed_points(model, seeds: list[np.ndarray], merge_tol: float = MERGE_TOL) -> list[dict]:
     """Every distinct fixed point Newton reaches from ``seeds`` (two closer than ``merge_tol`` in state space are one).
 
     Each entry carries the reservoir state, the readout, the multipliers (all eigenvalues of the Jacobian), their largest
@@ -88,12 +83,12 @@ def find_fixed_points(
     """
     found: list[dict] = []
     for seed in seeds:
-        state, converged, _ = fixed_point(model, eps, seed)
+        state, converged, _ = fixed_point(model, seed)
         if not converged:
             continue
         if any(np.linalg.norm(state - f["state"]) < merge_tol for f in found):
             continue
-        mu = np.linalg.eigvals(jacobian(model, eps, state))
+        mu = np.linalg.eigvals(jacobian(model, state))
         found.append(
             {
                 "state": state,
@@ -354,9 +349,7 @@ def bifurcation_point(
 LE_SKIP = 200  # map steps at the start of the window left out of the average (the frame is aligning)
 
 
-def lyapunov_spectrum(
-    model, eps: float, state: np.ndarray, count: int = 3, steps: int = 4000
-) -> dict:
+def lyapunov_spectrum(model, state: np.ndarray, count: int = 3, steps: int = 4000) -> dict:
     """Benettin QR along the orbit of a map from ``state``: the leading ``count`` exponents per map step and per time unit
     (divided by ``model.dt``), with the orbit's end state. The same routine for the closed loops and the target's map.
 
@@ -380,13 +373,13 @@ def lyapunov_spectrum(
     states[0] = np.asarray(state, float)
     with np.errstate(over="ignore", invalid="ignore"):
         for t in range(steps):  # pass 1: the orbit
-            states[t + 1] = model.apply(states[t], eps)
+            states[t + 1] = model.apply(states[t])
             if not alive(states[t + 1]):
                 return nan
         frame = np.eye(n, count)
         logs = np.zeros(count)
         for t in range(steps):  # pass 2: QR along it
-            _, pushed = model.tangent(states[t], frame, eps)
+            _, pushed = model.tangent(states[t], frame)
             frame, r = np.linalg.qr(pushed)
             if t >= LE_SKIP:
                 logs += np.log(np.maximum(np.abs(np.diag(r)), 1e-300))

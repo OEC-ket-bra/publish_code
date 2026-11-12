@@ -125,7 +125,7 @@ SEPARATRIX_CAPTURE = 0.25  # of the distance between the mirror pair: nearer tha
 SEPARATRIX_EXIT = 1.0  # readout units: the clock of tau_exit starts when the branch is this far from the origin
 
 
-def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: dict) -> list[dict]:
+def separatrix_branches(model, fps: list[dict], channel: int, cfg: dict) -> list[dict]:
     """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
 
     The two orbits that leave the origin along its leading unstable direction, at ``+-delta``, are followed for
@@ -140,18 +140,15 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
     chaotic set). Nothing here feeds the classification: it is a separate rollout. Returns one row per branch, or none
     when the origin is absent or still stable.
     """
-    lo, hi = cfg.get("eps", (-np.inf, np.inf))
-    if not (float(lo) <= eps <= float(hi)):
-        return []
     origin = next((f for f in fps if f["class"] == "origin"), None)
     if origin is None:
         return []
-    dirs = multistart.unstable_directions(model, eps, origin["state"], limit=1)
+    dirs = multistart.unstable_directions(model, origin["state"], limit=1)
     if not dirs:
         return []
     pair = [f for f in fps if f["class"] == "mirror pair"]
     if len(pair) < 2 or not all(f["stable"] for f in pair):  # outside the method's domain: no stable side to land on
-        return [{"eps": eps, "branch": branch, "applies": False} for branch in "+-"]
+        return [{"branch": branch, "applies": False} for branch in "+-"]
     delta = float(cfg.get("delta", 1e-8))
     exit_radius = float(cfg.get("exit_radius", SEPARATRIX_EXIT))
     dt = float(model.dt)
@@ -163,7 +160,7 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
     chunks, state, done = [], starts, 0
     while done < steps:
         k = min(block, steps - done)
-        res = model.rollout(eps, state, k)
+        res = model.rollout(state, k)
         chunk = np.asarray(res["observations"])
         chunks.append(chunk)
         state = np.asarray(res["final_states"])
@@ -184,7 +181,6 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
         orbit = orbit[:n]
         side0 = float(np.sign(orbit[0, 0] - here[0])) if n else float("nan")
         row = {
-            "eps": eps,
             "branch": branch,
             "applies": True,
             "delta": delta,
@@ -227,16 +223,14 @@ def separatrix_branches(model, eps: float, fps: list[dict], channel: int, cfg: d
     return rows
 
 
-def measure_gain(setup: Setup, loop, eps):
-    """The model of one sample at feedback gain eps, read by the one procedure from ``n_starts`` of its training states. Newton starts
+def measure_gain(setup: Setup, loop):
+    """The model of one sample at its feedback gain (``loop.eps``), read by the one procedure from ``n_starts`` of its training states. Newton starts
     from the origin of state space, the linearised guess and four of the starts."""
-    eps = float(eps)
     starts = even_rows(loop.training_states, setup.n_starts)
-    seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(eps), loop.bias)]
+    seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.bias)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     out = multistart.measure_point(
         loop,
-        eps,
         starts,
         setup.windows,
         setup.th,
@@ -247,7 +241,7 @@ def measure_gain(setup: Setup, loop, eps):
         namer=namer(loop.reach, setup.th),
     )
     out["separatrix"] = (
-        separatrix_branches(loop, eps, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
+        separatrix_branches(loop, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
     out["reach"] = float(loop.reach)
     return out
@@ -273,7 +267,6 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
     out = multistart.measure_point(
         loop,
-        1.0,
         starts,
         setup.windows,
         setup.th,
@@ -284,7 +277,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
         namer=namer(loop.reach, setup.th),
     )
     out["separatrix"] = (
-        separatrix_branches(loop, 1.0, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
+        separatrix_branches(loop, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
     out["reach"] = float(loop.reach)
     return out
@@ -304,7 +297,6 @@ def measure_truth(setup: Setup, rho):
     )
     out = multistart.measure_point(
         ref,
-        1.0,
         even_rows(U, setup.n_starts),
         setup.windows,
         setup.th,
@@ -315,7 +307,7 @@ def measure_truth(setup: Setup, rho):
         namer=namer(reach, setup.th),
     )
     out["separatrix"] = (
-        separatrix_branches(ref, 1.0, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
+        separatrix_branches(ref, out["fixed_points"], setup.channel, setup.separatrix) if setup.separatrix else []
     )
     out["reach"] = float(reach)
     return out

@@ -1,9 +1,9 @@
 """The measurement of one point from many starts: its fixed points, the attractors its orbits reach, and their labels.
 
-The same procedure is applied to whichever model is being swept -- the closed loop of one readout at a feedback gain
+The same procedure is applied to whichever model is measured -- the closed loop of one readout at a feedback gain
 (:class:`~rcbif.closed_loop.CloopEps`), the affine mixture of several closed-loop models (:class:`~rcbif.closed_loop.CloopMix`) or the
-target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the variable handed in as ``eps`` is the gain for
-the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
+target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the gain, the mixture's weights and the target's parameters
+are fixed when the model is built:
 
 1. **fixed points** -- Newton (:func:`rcbif.analysis.fixed_point`) from the seeds the experiment hands in -- each
    experiment writes its own list --; the target's are its equilibria (:meth:`rcbif.reference_map.ReferenceMap.fixed_points`); each fixed
@@ -66,20 +66,20 @@ def _is_reference(model) -> bool:
     return isinstance(model, ReferenceMap)
 
 
-def _fixed_points(model, eps, seeds):
+def _fixed_points(model, seeds):
     """The distinct fixed points reached by Newton from ``seeds`` on a closed loop; the target's are its equilibria (no seeds)."""
     if _is_reference(model):
         return model.fixed_points(merge_tol=analysis.MERGE_TOL)
-    return analysis.find_fixed_points(model, eps, seeds, merge_tol=analysis.MERGE_TOL)
+    return analysis.find_fixed_points(model, seeds, merge_tol=analysis.MERGE_TOL)
 
 
-def unstable_directions(model, eps, state, limit: int = 3) -> list[np.ndarray]:
+def unstable_directions(model, state, limit: int = 3) -> list[np.ndarray]:
     """Unit directions along which the fixed point at ``state`` is unstable, largest multipliers first.
 
     A complex pair contributes the real and imaginary parts of its eigenvector (orthonormalised); at most ``limit``
     directions. The rollout starts are placed only along these.
     """
-    vals, vecs = np.linalg.eig(analysis.jacobian(model, eps, state))
+    vals, vecs = np.linalg.eig(analysis.jacobian(model, state))
     dirs: list[np.ndarray] = []
     for i in np.argsort(-np.abs(vals)):
         if abs(vals[i]) <= 1.0 or len(dirs) >= limit:
@@ -122,10 +122,10 @@ def _left(model, tail, final, th: Thresholds, reach: float, centre) -> str | Non
     return None
 
 
-def _newton_near(model, eps, state, end_readout, tolerance):
+def _newton_near(model, state, end_readout, tolerance):
     """The fixed point the orbit's end ``state`` is at (or None) -- by Newton from it on a closed loop, the nearest equilibrium
     for the target -- and whether it lies within ``tolerance`` of the orbit's end."""
-    found = _fixed_points(model, eps, [state])
+    found = _fixed_points(model, [state])
     if _is_reference(model) and found:
         found = [min(found, key=lambda f: float(np.linalg.norm(f["state"] - state)))]
     f = found[0] if found else None
@@ -133,10 +133,10 @@ def _newton_near(model, eps, state, end_readout, tolerance):
     return f, near
 
 
-def _window(model, eps, states, windows: Windows, th: Thresholds, reach: float, centre) -> list[tuple]:
+def _window(model, states, windows: Windows, th: Thresholds, reach: float, centre) -> list[tuple]:
     """One rollout window from a stack of states: for each orbit its tail (the window after its transient), its end state,
     and how it left the target (``diverged`` / ``saturated``) or None."""
-    res = model.rollout(eps, np.asarray(states), windows.rollout_steps)
+    res = model.rollout(np.asarray(states), windows.rollout_steps)
     obs = np.asarray(res["observations"])
     ends = np.asarray(res["final_states"])
     out = []
@@ -147,7 +147,7 @@ def _window(model, eps, states, windows: Windows, th: Thresholds, reach: float, 
     return out
 
 
-def _read(model, eps, tail, state, th: Thresholds, channel: int, reach: float):
+def _read(model, tail, state, th: Thresholds, channel: int, reach: float):
     """What an orbit's tail is, if it can be read yet. Returns ``(status, stats, fixed_point)``: ``"fixed point"`` (a point, or
     small or still shrinking, with a stable fixed point found by Newton from its end state: the third entry), ``"stationary"``
     (the amplitude and the section spread of its two halves agree: ready for its exponents), or None -- not yet: a tail still
@@ -156,7 +156,7 @@ def _read(model, eps, tail, state, th: Thresholds, channel: int, reach: float):
     amplitude = stats["amplitude"]
     at_unstable = None
     if amplitude < th.settling_fraction * reach or stats["decay"] < th.settled_decay:
-        f, near = _newton_near(model, eps, state, tail[-1], max(amplitude, th.settling_fraction * reach))
+        f, near = _newton_near(model, state, tail[-1], max(amplitude, th.settling_fraction * reach))
         if near and f["max_modulus"] < 1.0:
             return "fixed point", stats, f
         if near and amplitude < th.point_fraction * reach:
@@ -166,7 +166,7 @@ def _read(model, eps, tail, state, th: Thresholds, channel: int, reach: float):
     return None, stats, at_unstable
 
 
-def settle_orbits(model, eps, orbits: dict, windows: Windows, th: Thresholds, channel: int, reach: float, centre):
+def settle_orbits(model, orbits: dict, windows: Windows, th: Thresholds, channel: int, reach: float, centre):
     """Bring every orbit to a state that can be read, each on its own, in place (see the module docstring).
 
     ``orbits``: ``{number: {"tail", "state"}}`` after the first window. Each one gets ``status`` -- ``"fixed point"``,
@@ -180,7 +180,7 @@ def settle_orbits(model, eps, orbits: dict, windows: Windows, th: Thresholds, ch
         unread = []
         for j in waiting:
             o = orbits[j]
-            o["status"], o["stats"], o["fixed_point"] = _read(model, eps, o["tail"], o["state"], th, channel, reach)
+            o["status"], o["stats"], o["fixed_point"] = _read(model, o["tail"], o["state"], th, channel, reach)
             o["n_extensions"] = n_ext
             if o["status"] is None:
                 unread.append(j)
@@ -190,7 +190,7 @@ def settle_orbits(model, eps, orbits: dict, windows: Windows, th: Thresholds, ch
             for j in unread:
                 orbits[j]["status"] = "unresolved"
             return
-        followed = _window(model, eps, np.stack([orbits[j]["state"] for j in unread]), windows, th, reach, centre)
+        followed = _window(model, np.stack([orbits[j]["state"] for j in unread]), windows, th, reach, centre)
         waiting = []
         for j, (tail, state, left) in zip(unread, followed):
             if left is None:
@@ -237,7 +237,6 @@ def _merge_started_from(a: str, b: str) -> str:
 
 def measure_point(
     model,
-    eps: float,
     starts: np.ndarray,
     windows: Windows,
     th: Thresholds,
@@ -260,23 +259,23 @@ def measure_point(
     ``tails`` (the tails of the first ``keep_tails`` attractors, for the figures).
     """
     reach = model.reach
-    fps = _fixed_points(model, eps, seeds)
+    fps = _fixed_points(model, seeds)
     _name_fixed_points(fps, namer)
     all_starts = [np.asarray(starts, float)]
     kinds = ["train"] * len(starts)
     for i, f in enumerate(fps):
         if f["saturation"] > th.saturation:
             continue
-        for d in unstable_directions(model, eps, f["state"]):
+        for d in unstable_directions(model, f["state"]):
             all_starts.append(np.stack([f["state"] + DELTA * d, f["state"] - DELTA * d]))
             kinds += [f"fp{i}"] * 2
     all_starts = np.vstack(all_starts)
     series = getattr(model, "training_series", None)
     centre = np.mean(series, axis=0) if series is not None and np.size(series) else 0.0
-    first_window = _window(model, eps, all_starts, windows, th, reach, centre)
+    first_window = _window(model, all_starts, windows, th, reach, centre)
     gone = [left for _, _, left in first_window if left is not None]  # how each orbit that left the target left
     orbits = {j: {"tail": tail, "state": state} for j, (tail, state, left) in enumerate(first_window) if left is None}
-    settle_orbits(model, eps, orbits, windows, th, channel, reach, centre)
+    settle_orbits(model, orbits, windows, th, channel, reach, centre)
     gone += [o["status"] for o in orbits.values() if o["status"] in ("diverged", "saturated")]
     for o in orbits.values():
         if o["fixed_point"] is not None:
@@ -292,7 +291,7 @@ def measure_point(
         elif first["status"] == "unresolved":
             rec = first["stats"] | {"label": "unresolved", "lambda1": nan, "lambda2": nan, "lambda3": nan}
         elif first["status"] == "stationary":  # a settled tail: read by its exponents
-            le = analysis.lyapunov_spectrum(model, eps, first["state"], count=3, steps=windows.le_steps)
+            le = analysis.lyapunov_spectrum(model, first["state"], count=3, steps=windows.le_steps)
             end_state = le.get("end_state")
             if end_state is None or not np.all(np.isfinite(end_state)):
                 left = "diverged"
@@ -307,7 +306,6 @@ def measure_point(
             ):  # contracting in every direction: still converging
                 f, near = _newton_near(
                     model,
-                    eps,
                     end_state,
                     np.atleast_2d(model.readout(end_state))[0],
                     max(first["stats"]["amplitude"], th.settling_fraction * reach),
@@ -347,7 +345,6 @@ def measure_point(
     if transient_steps > 0:  # is each chaotic attractor an attractor, or a long transient?
         n_diverged += _check_transients(
             model,
-            eps,
             attractors,
             {j: o["state"] for j, o in orbits.items()},
             fps,
@@ -372,7 +369,6 @@ def measure_point(
     ]  # a chaos its orbits leave is not an attractor
     attractors.sort(key=lambda a: (0 if "train" in a["started_from"] else 1, -complexity(a["label"])))
     point = {
-        "eps": eps,
         "n_starts": int(all_starts.shape[0]),
         "n_diverged": n_diverged,
         "n_saturated": n_saturated,
@@ -411,7 +407,6 @@ def measure_point(
 
 def _check_transients(
     model,
-    eps,
     attractors,
     states,
     fps,
@@ -438,7 +433,7 @@ def _check_transients(
             [np.asarray(rec["end_state"], float)[None, :]]
             + [np.asarray(states[j], float)[None, :] for j in mem[1:n_orbits]]
         )
-        res = model.rollout(eps, S, steps)
+        res = model.rollout(S, steps)
         obs = np.asarray(res["observations"])
         ends = np.asarray(res["final_states"])
         landed = []
@@ -471,9 +466,7 @@ def _check_transients(
                 continue
             x_end = obs[:, i, :]
             if h[1] == "fixed point":
-                f, near = _newton_near(
-                    model, eps, h[2], np.atleast_2d(model.readout(h[2]))[0], th.settling_fraction * reach
-                )
+                f, near = _newton_near(model, h[2], np.atleast_2d(model.readout(h[2]))[0], th.settling_fraction * reach)
                 if f is None or not near:
                     continue
                 _add_to_census(fps, f, namer)
@@ -508,7 +501,7 @@ def _check_transients(
                         }
                     )
             elif h[1] == "periodic":
-                le = analysis.lyapunov_spectrum(model, eps, h[2], count=3, steps=windows.le_steps)
+                le = analysis.lyapunov_spectrum(model, h[2], count=3, steps=windows.le_steps)
                 seg = x_end[-block:]
                 new = classify_orbit(seg, le["per_time"], th, channel)
                 same = [

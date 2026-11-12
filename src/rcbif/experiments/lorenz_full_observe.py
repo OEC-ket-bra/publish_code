@@ -55,9 +55,16 @@ def _job_full(spec):
         res = _F["res"]
         W, _, S, T, _ = _F["models"][float(cfg["samples"][0])]
         loop = CloopEps(
-            w_res=res.A, w_in=res.W_in, bias=res.b, w_out=W, dt=setup.dt, training_states=S, training_series=T
+            w_res=res.A,
+            w_in=res.W_in,
+            bias=res.b,
+            w_out=W,
+            dt=setup.dt,
+            training_states=S,
+            training_series=T,
+            eps=float(x),
         )
-        out = LF.measure_gain(setup, loop, x)
+        out = LF.measure_gain(setup, loop)
         me = res.moving_eigs(x * W)
     elif cfg["method"] == "line":
         res = _F["res"]

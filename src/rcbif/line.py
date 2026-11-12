@@ -132,7 +132,6 @@ def measure_point(
     namer = lambda readout, others: setup.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
     out = multistart.measure_point(
         loop,
-        1.0,
         starts,
         setup.windows,
         th,

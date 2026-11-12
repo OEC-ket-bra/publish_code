@@ -17,9 +17,9 @@ divergence rule of the sweeps (an output farther than ``runaway`` reaches from t
 batched rollouts.
 
 Both have the Map interface, which :class:`rcbif.reference_map.ReferenceMap` shares: ``apply`` (one step), ``tangent``
-(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``size``, ``dt`` and ``reach``; a mixture and
-the target ignore the ``eps`` these take. The closed loops also give ``matrix``, the closed-loop matrix W_cl (None for a
-mixture of two or more readouts: no one matrix gives the map). So
+(one step and its Jacobian applied to a frame), ``rollout``, ``readout``, ``size``, ``dt`` and ``reach``. The gain of
+CloopEps and the weights of CloopMix are fixed when the model is built. The closed loops also give ``matrix``, the
+closed-loop matrix W_cl (None for a mixture of two or more readouts: no one matrix gives the map). So
 :func:`rcbif.analysis.lyapunov_spectrum` is one routine for the single model, the mixture and the target, and
 :func:`rcbif.analysis.fixed_point` one Newton for the fixed points of both closed loops.
 """
@@ -46,7 +46,10 @@ class CloopEps:
     dt: float  # sampling interval of the training data (time units per step)
     training_states: np.ndarray
     training_series: np.ndarray
-    _last: tuple = field(default=(None, None), init=False, repr=False, compare=False)  # (eps, W_cl(eps)) of the last call
+    eps: float = 1.0  # the feedback gain
+    _w_cl: np.ndarray | None = field(
+        default=None, init=False, repr=False, compare=False
+    )  # W_cl, built at the first call
 
     @property
     def size(self) -> int:
@@ -57,34 +60,34 @@ class CloopEps:
         """The largest per-coordinate extent of the training data: the scale of the fitted attractor."""
         return reach_of(self.training_series)
 
-    def matrix(self, eps: float) -> np.ndarray:
-        """W_cl(eps) = A + eps W_in W_out, kept for the last eps (a point's analysis takes it at every step)."""
-        if self._last[0] != float(eps):
-            self._last = (float(eps), self.w_res + float(eps) * (self.w_in @ self.w_out))
-        return self._last[1]
+    def matrix(self) -> np.ndarray:
+        """W_cl = A + eps W_in W_out, built once (a point's analysis takes it at every step)."""
+        if self._w_cl is None:
+            self._w_cl = self.w_res + float(self.eps) * (self.w_in @ self.w_out)
+        return self._w_cl
 
     def readout(self, states: np.ndarray) -> np.ndarray:
         return np.asarray(states) @ self.w_out.T
 
     # -- the Map interface (the module docstring)
-    def apply(self, states: np.ndarray, eps: float) -> np.ndarray:
-        """One step of the closed loop, s -> tanh(W_cl(eps) s + b), for a state or a stack of states."""
-        w_cl = self.matrix(eps)
+    def apply(self, states: np.ndarray) -> np.ndarray:
+        """One step of the closed loop, s -> tanh(W_cl s + b), for a state or a stack of states."""
+        w_cl = self.matrix()
         return np.tanh(np.asarray(states, float) @ w_cl.T + self.bias)
 
-    def tangent(self, state: np.ndarray, frame: np.ndarray, eps: float) -> tuple[np.ndarray, np.ndarray]:
+    def tangent(self, state: np.ndarray, frame: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(next state, Jacobian at ``state`` applied to ``frame``): the tangent step of the closed loop."""
-        w_cl = self.matrix(eps)
+        w_cl = self.matrix()
         applied = np.tanh(w_cl @ np.asarray(state, float) + self.bias)
         return applied, (1.0 - applied**2)[:, None] * (w_cl @ np.asarray(frame, float))
 
-    def rollout(self, eps: float, starts: np.ndarray, steps: int) -> dict:
+    def rollout(self, starts: np.ndarray, steps: int) -> dict:
         """Iterate the closed loop from a stack of reservoir states.
 
         Returns ``observations`` (steps x n_starts x d): the readout of the state *before* each update, so ``observations[0]``
         reads out ``starts``; ``final_states``; and ``diverged_at`` (-1 when every state stayed finite).
         """
-        w_cl_t = np.ascontiguousarray(self.matrix(eps).T)
+        w_cl_t = np.ascontiguousarray(self.matrix().T)
         w_out_t = np.ascontiguousarray(self.w_out.T)
         states = np.array(starts, float, copy=True)
         if states.ndim == 1:
@@ -147,14 +150,14 @@ class CloopMix:
         return len(self.w_cls) == 1
 
     # -- the Map interface (the module docstring) and batched helpers
-    def apply(self, states, eps=1.0):
+    def apply(self, states):
         S = np.asarray(states, float)
         out = self.weights[0] * np.tanh(S @ self.w_cls_t[0] + self.b)
         for k in range(1, len(self.w_cls)):
             out = out + self.weights[k] * np.tanh(S @ self.w_cls_t[k] + self.b)
         return out
 
-    def tangent(self, state, frame, eps=1.0):
+    def tangent(self, state, frame):
         s = np.asarray(state, float)
         F = np.asarray(frame, float)
         new = np.zeros_like(s)
@@ -165,7 +168,7 @@ class CloopMix:
             JF += wk * ((1.0 - th**2)[:, None] * (W @ F))
         return new, JF
 
-    def matrix(self, eps=1.0):
+    def matrix(self):
         """The closed-loop matrix of one readout; None for a mixture of two or more (no one matrix gives the map)."""
         return self.w_cls[0] if self.single else None
 
@@ -177,8 +180,8 @@ class CloopMix:
         x = np.asarray(x, float)
         return ~np.isfinite(x) | (np.abs(x - self.centre) > self.th.runaway * self.reach)
 
-    def rollout(self, eps, starts, steps):
-        """The contract of :meth:`CloopEps.rollout` (``eps`` ignored): ``observations`` (steps x n_starts x d) =
+    def rollout(self, starts, steps):
+        """The contract of :meth:`CloopEps.rollout`: ``observations`` (steps x n_starts x d) =
         the readout of the state before each update, ``final_states``, ``diverged_at`` (-1 when every state stayed finite)."""
         S = np.array(starts, float, copy=True)
         if S.ndim == 1:
@@ -217,7 +220,7 @@ class CloopMix:
     def lyapunov(self, s0, steps=None, count=3):
         """The Benettin routine along the loop's own orbit from s0 (per time unit; nan if the orbit escapes)."""
         steps = self.le_steps if steps is None else int(steps)
-        le = analysis.lyapunov_spectrum(self, 1.0, np.asarray(s0, float), count=count, steps=steps)
+        le = analysis.lyapunov_spectrum(self, np.asarray(s0, float), count=count, steps=steps)
         if not le["valid"] or self.escaped(float((np.asarray(le["end_state"]) @ self.w_out_t)[0])):
             return [float("nan")] * count
         return [float(v) for v in le["per_time"]]

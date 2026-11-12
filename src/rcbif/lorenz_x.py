@@ -131,7 +131,7 @@ class Setup:
         """The target's Lyapunov exponents per time unit from u0 over ``total_tu`` time units (the repository's one routine:
         Benettin QR along the time-dt map, central-difference Jacobian, the first 200 steps left out)."""
         ref = ReferenceMap(system=self.system(rho), dt=self.dt, substeps=self.substeps, reach=reach)
-        le = analysis.lyapunov_spectrum(ref, 1.0, np.asarray(u0, float), count=3, steps=int(round(total_tu / self.dt)))
+        le = analysis.lyapunov_spectrum(ref, np.asarray(u0, float), count=3, steps=int(round(total_tu / self.dt)))
         return [float(v) for v in le["per_time"]]
 
     def thresholds(self, lambda1=None):
@@ -212,9 +212,9 @@ def label_tail(loop, tail, final_state, channel, exponents=None):
     half = tail.size // 2
     decay = float(np.ptp(tail[half:]) / np.ptp(tail[:half])) if np.ptp(tail[:half]) > 1e-14 else 1.0
     if amplitude < th.settling_fraction * loop.reach or decay < th.settled_decay:
-        s, ok, _ = analysis.fixed_point(loop, 1.0, final_state)
+        s, ok, _ = analysis.fixed_point(loop, final_state)
         if ok:
-            mu = np.linalg.eigvals(analysis.jacobian(loop, 1.0, s))
+            mu = np.linalg.eigvals(analysis.jacobian(loop, s))
             x_fp = float(loop.readout(s)[0])
             if np.max(np.abs(mu)) < 1.0 and abs(x_fp - tail[-1]) <= amplitude:
                 return {"label": "fixed point", "settling": True, "decay": decay}

@@ -116,7 +116,6 @@ def measure_truth_point(setup: R.Setup, a, c):
     )
     out = multistart.measure_point(
         ref,
-        1.0,
         even_rows(train, setup.n_starts),
         setup.windows,
         setup.th,
@@ -191,7 +190,6 @@ def measure_mixture_point(tri, a, c):
     seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
     out = multistart.measure_point(
         loop,
-        1.0,
         tri.starts,
         setup.windows,
         setup.th,
@@ -376,7 +374,7 @@ def loop_sections(loop, start, steps=250000, discard=10000):
     """The section sequence (:func:`minima_minus_y`) of a loop's orbit from ``start`` (a reservoir state): ``steps`` steps, the
     first ``discard`` dropped. None if the orbit diverges."""
     with np.errstate(all="ignore"):
-        res = loop.rollout(1.0, np.asarray(start, float)[None, :], steps)
+        res = loop.rollout(np.asarray(start, float)[None, :], steps)
     obs = res["observations"][:, 0, :]
     if res["diverged_at"] >= 0 or not np.all(np.isfinite(obs)) or obs.shape[0] < steps:
         return None
@@ -526,7 +524,7 @@ def track_column(tri, a, c_window, steps):
     if "inner" not in equilibria:
         return [], [], {**column, "ended": "the target has no equilibrium at the top of the window"}
     start, converged, _ = analysis.fixed_point(
-        tri.loop(a, c_top), 1.0, listen_seed(tri.res, equilibria["inner"], setup.warm)
+        tri.loop(a, c_top), listen_seed(tri.res, equilibria["inner"], setup.warm)
     )
     if not converged:
         return [], [], {**column, "ended": "no fixed point at the top of the window"}

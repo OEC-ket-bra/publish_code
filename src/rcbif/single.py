@@ -41,7 +41,7 @@ def fixed_point_census(setup: L.Setup, loop, rho, listen_steps, extra_seeds=()):
     seeds += [listen_seed(loop.res, x, listen_steps) for x in setup.equilibrium_xs(rho)]
     seeds += [np.asarray(s, float) for s in extra_seeds]
     out = []
-    for f in analysis.find_fixed_points(loop, 1.0, seeds):
+    for f in analysis.find_fixed_points(loop, seeds):
         x = float(f["readout"][0])
         out.append(
             {
