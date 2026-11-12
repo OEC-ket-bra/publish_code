@@ -365,18 +365,14 @@ LE_SKIP = 200  # map steps at the start of the window left out of the average (t
 def lyapunov_spectrum(
     model, eps: float, state: np.ndarray, count: int = 3, steps: int = 4000, w_cl: np.ndarray | None = None
 ) -> dict:
-    """Benettin QR along the orbit of a map from ``state``: the leading ``count`` exponents.
+    """Benettin QR along the orbit of a map from ``state``: the leading ``count`` exponents per map step and per time unit
+    (divided by ``model.dt``), with the orbit's end state. The same routine for the closed loops and the target's map.
 
-    The routine is the same for the closed loops and the target's map, so the
-    predictor's exponents and the target's are one measurement.
-
-    Two passes. First the orbit: ``steps`` applications of the map from
-    ``state``, stopping (result invalid) if it blows up or leaves the model's
-    range. Then the tangent frame is carried along that stored orbit: at every
-    step the Jacobian at the stored state is applied to the frame, the result
-    is QR-factorised, and the logarithms of |R_ii| are accumulated from step
-    ``LE_SKIP`` on. The exponents are returned per map step and per time unit
-    (divided by dt), with the orbit's end state.
+    Two passes. First the orbit: ``steps`` applications of the map from ``state``; the result is invalid (nan, ``valid``
+    False) as soon as a state is not finite or exceeds ``model.blowup`` in absolute value in any component (the target's map:
+    1e3; a closed loop has no ``blowup``, so only a state that is not finite stops it). Then the tangent frame is carried
+    along the stored orbit: at every step the Jacobian at the stored state is applied to the frame, the result is
+    QR-factorised, and the logarithms of |R_ii| are accumulated from step ``LE_SKIP`` on.
     """
     n = int(model.size)
     count = int(min(count, n))
