@@ -3,8 +3,7 @@
 * ``rossler_plane``        -- the plane (``grid``), read point by point by the one procedure: the target (``model: truth``) or the
   barycentric mixture of the triangle's three vertex models (``model: mixture``);
 * ``rossler_sections``     -- the long first-return maps (-y at the minima of y) of the chaotic points of a plane run and their
-  kind
-  (spiral / screw / funnel);
+  kind (spiral / screw / funnel);
 * ``rossler_curves``       -- the target's analytic bifurcation curves and the Hopf crossings of the census of plane runs;
 * ``rossler_fixed_points`` -- the mixture's own fixed points followed along c by continuation, column by column: its Hopf curve,
   fold and Zero-Hopf point.
@@ -47,12 +46,15 @@ def spectrum_rows(tri):
             for k, W in enumerate(tri.W)
             for v in np.linalg.eigvals(res.A + res.W_in @ W)
         ]
-    a_eigs = np.linalg.eigvals(res.A)
-    r_eigs = np.linalg.eigvals(res.R)
-    return [
-        {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
-        for v in a_eigs
-    ]
+    elif res.hp["input_layer"] == "anchoring":
+        a_eigs = np.linalg.eigvals(res.A)
+        r_eigs = np.linalg.eigvals(res.R)
+        return [
+            {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
+            for v in a_eigs
+        ]
+    else:
+        raise ValueError(f"input_layer: {res.hp['input_layer']!r}")
 
 
 # ------------------------------------------------------------------------------------------------------------ the plane
@@ -120,12 +122,12 @@ def _job_sections_loop(spec):
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
-    """The long sections of every chaotic point of a plane run ``of`` (the author, 2026-11-12: a section is needed only where the
-    orbit is chaotic), and the extrema counts of their first-return maps (-y at the local minima of y,
-    :func:`rcbif.rossler_plane.minima_minus_y`): spiral / screw / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the model
-    (``model``: the target, or the mixture of the run's configs) is this run's. The target is integrated from the end state as one
-    batch (2000 minima per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state
-    (the first 10000 dropped). The sequences go to raw/sections.npz (y_<index>)."""
+    """The long sections of every chaotic point of a plane run ``of`` (a section is needed only where the orbit is chaotic), and
+    the extrema counts of their first-return maps (-y at the local minima of y, :func:`rcbif.rossler_plane.minima_minus_y`):
+    spiral / screw / funnel, or banded / scattered. The points and the rank-1 attractors' end states are read from ``of``; the
+    model (``model``: the target, or the mixture of the run's configs) is this run's. The target is integrated from the end state
+    as one batch (2000 minima per point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end
+    state (the first 10000 dropped). The sequences go to raw/sections.npz (y_<index>)."""
     src = OUTPUTS / cfg["of"]
     rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
