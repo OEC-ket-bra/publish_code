@@ -107,8 +107,9 @@ class CloopEps:
 
 class CloopMix:
     """The closed loop of K readouts ``w_outs`` with weights ``weights`` (model mixing). ``dt`` is the sampling interval,
-    ``th`` the classifier's constants, ``reach`` and ``centre`` (physical units) the divergence rule's scale, ``le_steps``
-    the default Lyapunov window."""
+    ``th`` the classifier's constants, ``reach`` (the extent of the training data, physical units) the scale of the
+    divergence rule, ``le_steps`` the Lyapunov window; ``centre`` is the centre of this class's own divergence rule
+    (:meth:`escaped`), which only Fig. 3 uses."""
 
     def __init__(
         self,
@@ -118,9 +119,9 @@ class CloopMix:
         *,
         dt,
         th,
-        reach=40.0,
+        reach,
+        le_steps,
         centre=0.0,
-        le_steps=4000,
         training_series=None,
     ):
         w_outs = [np.asarray(W, float) for W in w_outs]
