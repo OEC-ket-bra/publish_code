@@ -14,10 +14,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rcbif.classify import Thresholds
+from rcbif.classify import Thresholds, Windows
 from rcbif.run_reservoir import drive, fit
 from rcbif.systems import Rossler, integrate
-from rcbif.windows import Windows
 
 
 @dataclass(frozen=True)

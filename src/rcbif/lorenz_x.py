@@ -20,11 +20,10 @@ from dataclasses import dataclass
 import numpy as np
 
 from rcbif import analysis
-from rcbif.classify import Thresholds, classify_orbit
+from rcbif.classify import Thresholds, Windows, classify_orbit
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import state_saturation
 from rcbif.systems import Lorenz, integrate
-from rcbif.windows import Windows
 
 
 @dataclass(frozen=True)

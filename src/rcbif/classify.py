@@ -1,4 +1,5 @@
-"""Reading an orbit: the Poincare section at the maxima of one coordinate, its period, and the state label.
+"""Reading an orbit: the Poincare section at the maxima of one coordinate, its period, and the state label; and the settings of
+classifier.json it is read with (:class:`Windows`, how long an orbit is run; :class:`Thresholds`, the constants of the label).
 
 One classifier serves every sweep in this repository -- the predictor's and
 the reference map's, Lorenz and Rossler -- so that two diagrams are always the same
@@ -52,6 +53,22 @@ from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import cdist, pdist, squareform
 
 COINCIDE = 2e-3  # section points within this fraction of the amplitude coincide (period 1; the settledness floor)
+
+
+@dataclass(frozen=True)
+class Windows:
+    """How long an orbit is run to be read, in map steps (classifier.json's ``windows``). The transient and the exponents'
+    window are matched between the systems in Lyapunov times (at each figure's reference point: about 27 and 72); the rollout
+    is not (Lorenz's is twice Rossler's), so the tail read for the label is 81 Lyapunov times for Lorenz and 27 for Rossler."""
+
+    rollout_steps: int  # one rollout of the starts
+    rollout_transient: int  # its first steps, left out: the tail after them is what is read
+    le_steps: int  # the orbit the Lyapunov exponents are measured along
+    max_extensions: int = 3  # further rollout windows an orbit is followed for while its tail cannot be read
+
+    @staticmethod
+    def from_config(cfg: dict) -> "Windows":
+        return Windows(**{k: int(v) for k, v in cfg.items()})
 
 
 @dataclass(frozen=True)

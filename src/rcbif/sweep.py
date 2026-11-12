@@ -42,6 +42,7 @@ import numpy as np
 from rcbif import analysis
 from rcbif.classify import (
     Thresholds,
+    Windows,
     classify_orbit,
     complexity,
     dedupe_orbits,
@@ -53,7 +54,6 @@ from rcbif.classify import (
 )
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import state_saturation
-from rcbif.windows import Windows
 
 DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
 

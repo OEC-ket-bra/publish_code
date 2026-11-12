@@ -25,12 +25,11 @@ from dataclasses import dataclass
 import numpy as np
 
 from rcbif import analysis, sweep
-from rcbif.classify import Thresholds, fixed_point_class, section
+from rcbif.classify import Thresholds, Windows, fixed_point_class, section
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import drive, even_rows, fit, listen_seed, reach_of
 from rcbif.systems import Lorenz, integrate
-from rcbif.windows import Windows
 
 
 @dataclass(frozen=True)

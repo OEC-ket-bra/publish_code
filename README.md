@@ -47,8 +47,7 @@ src/rcbif/
   sweep.py          measure_point: the one measurement of a point (fixed points, orbits, attractors, ranking, the long-transient test)
   analysis.py       the one Newton (fixed points; fold, Hopf and Zero-Hopf points by their augmented systems), the parts of its
                     seeds, pseudo-arclength continuation of a branch of fixed points, the one Benettin routine
-  classify.py       the Poincare section at the maxima of one coordinate, the period counter, the orbit label
-  windows.py        the measurement budgets of a rollout
+  classify.py       the settings of classifier.json (windows, thresholds), the Poincare section at the maxima of one coordinate, the period counter, the orbit label
   reference_map.py  the target's time-dt map with the same interface as a loop (its exponents and fixed points)
   lorenz_full.py    Fig. 1: records, the line, the gain, the target, and the events of a sweep (origin, pitchfork, Hopf, homoclinic)
   rossler_ac.py     Fig. 2: conventions, records, the readout of one point
