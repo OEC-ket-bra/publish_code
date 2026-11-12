@@ -23,7 +23,7 @@ from rcbif import rossler_ac as R
 from rcbif import analysis, sweep
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import even_rows, reach_of
+from rcbif.run_reservoir import even_rows, listen_seed, reach_of
 from rcbif.systems import Rossler, System, flow_map
 
 # the first-return map s_n -> s_{n+1} of a section sequence (:func:`return_map_extrema`, :func:`kind_of`)
@@ -89,8 +89,7 @@ def point_row(out, a, c):
 def measure_truth_point(setup: R.Setup, a, c):
     u = R.record(setup, a, c)
     if u is None:
-        ref = ReferenceMap(systems=[setup.system(a, c)], weights=[1.0], dt=setup.dt, substeps=setup.substeps, reach=1.0)
-        fps = ref.fixed_points(1.0, ref.equilibrium_seeds(1.0))
+        fps = ReferenceMap(system=setup.system(a, c), dt=setup.dt, substeps=setup.substeps, reach=1.0).fixed_points()
         nm = R.namer(setup, a, c, 1.0)
         for f in fps:
             f["class"] = nm(f["readout"], [])
@@ -108,8 +107,7 @@ def measure_truth_point(setup: R.Setup, a, c):
     train = u[w : w + n]
     reach = reach_of(train)
     ref = ReferenceMap(
-        systems=[setup.system(a, c)],
-        weights=[1.0],
+        system=setup.system(a, c),
         dt=setup.dt,
         substeps=setup.substeps,
         reach=reach,
@@ -122,7 +120,7 @@ def measure_truth_point(setup: R.Setup, a, c):
         setup.windows,
         setup.th,
         setup.channel,
-        ref.equilibrium_seeds(1.0),
+        [],  # no seeds: the target's fixed points are its equilibria
         namer=R.namer(setup, a, c, reach),
         keep_tails=1,
     )
@@ -189,7 +187,7 @@ def measure_mixture_point(tri, a, c):
     loop = tri.loop(a, c)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
-    seeds += [analysis.listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
+    seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
     out = sweep.measure_point(
         loop,
         1.0,
@@ -526,7 +524,7 @@ def track_column(tri, a, c_window, steps):
     if "inner" not in equilibria:
         return [], [], {**column, "ended": "the target has no equilibrium at the top of the window"}
     start, converged, _ = analysis.fixed_point(
-        tri.loop(a, c_top), 1.0, analysis.listen_seed(tri.res, equilibria["inner"], setup.warm)
+        tri.loop(a, c_top), 1.0, listen_seed(tri.res, equilibria["inner"], setup.warm)
     )
     if not converged:
         return [], [], {**column, "ended": "no fixed point at the top of the window"}

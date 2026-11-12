@@ -130,7 +130,7 @@ class Setup:
     def true_lyapunov(self, rho, u0, total_tu=1000.0, reach=40.0):
         """The target's Lyapunov exponents per time unit from u0 over ``total_tu`` time units (the repository's one routine:
         Benettin QR along the time-dt map, central-difference Jacobian, the first 200 steps left out)."""
-        ref = ReferenceMap(systems=[self.system(rho)], weights=[1.0], dt=self.dt, substeps=self.substeps, reach=reach)
+        ref = ReferenceMap(system=self.system(rho), dt=self.dt, substeps=self.substeps, reach=reach)
         le = analysis.lyapunov_spectrum(ref, 1.0, np.asarray(u0, float), count=3, steps=int(round(total_tu / self.dt)))
         return [float(v) for v in le["per_time"]]
 

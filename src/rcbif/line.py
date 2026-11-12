@@ -22,9 +22,9 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import lorenz_x as L
-from rcbif import analysis, sweep
+from rcbif import sweep
 from rcbif.closed_loop import CloopMix
-from rcbif.run_reservoir import even_rows
+from rcbif.run_reservoir import even_rows, listen_seed
 
 
 # ------------------------------------------------------------------------------------------------------------- the target
@@ -52,7 +52,9 @@ def truth_at(setup: L.Setup, rho, n=6000, lyap=True, total_tu=1000.0):
             "les": setup.true_lyapunov(rho, rec[-1], total_tu=total_tu) if lyap else None,
         }
     x = setup.trajectory(rho, setup.attractor_start, n)[:, 0]
-    ev = np.linalg.eigvals(setup.system(rho).jacobian(setup.equilibria(rho)["C+"]))  # the origin at and below the pitchfork
+    ev = np.linalg.eigvals(
+        setup.system(rho).jacobian(setup.equilibria(rho)["C+"])
+    )  # the origin at and below the pitchfork
     return {
         "x": x,
         "kind": "transient",
@@ -126,7 +128,7 @@ def measure_point(
     equilibrium_xs = setup.equilibrium_xs(rho)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    seeds += [analysis.listen_seed(res, x, setup.records["warm_attractor"]) for x in equilibrium_xs]
+    seeds += [listen_seed(res, x, setup.records["warm_attractor"]) for x in equilibrium_xs]
     namer = lambda readout, others: setup.which_equilibrium(float(np.atleast_1d(readout)[0]), rho, tol_rel=0.15)  # noqa: E731
     out = sweep.measure_point(
         loop,

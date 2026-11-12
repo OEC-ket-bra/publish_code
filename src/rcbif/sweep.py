@@ -5,8 +5,8 @@ The same procedure is applied to whichever model is being swept -- the closed lo
 target's time-dt map (:class:`~rcbif.reference_map.ReferenceMap`); the sweep variable handed in as ``eps`` is the gain for
 the first and is ignored by the other two (the mixture's weights and the target's parameters are fixed when the model is built):
 
-1. **fixed points** -- Newton (:func:`rcbif.analysis.fixed_point`; for the target, fsolve on its map) from the seeds the
-   experiment hands in -- each experiment writes its own list from the parts of :mod:`rcbif.analysis` --; each fixed
+1. **fixed points** -- Newton (:func:`rcbif.analysis.fixed_point`) from the seeds the experiment hands in -- each
+   experiment writes its own list --; the target's are its equilibria (:meth:`rcbif.reference_map.ReferenceMap.fixed_points`); each fixed
    point is named (by geometry, or by the equilibrium it stands for) and its multipliers recorded.
 2. **orbits** -- one batched rollout from the training starts and from +- delta along every unstable direction of
    every unsaturated fixed point (a start next to a stable fixed point only falls back onto it), so coexisting
@@ -68,9 +68,9 @@ def _is_reference(model) -> bool:
 
 
 def _fixed_points(model, eps, seeds, w_cl):
-    """The distinct fixed points reached from ``seeds``: fsolve on the target's map, Newton on a closed loop."""
+    """The distinct fixed points reached by Newton from ``seeds`` on a closed loop; the target's are its equilibria (no seeds)."""
     if _is_reference(model):
-        return model.fixed_points(eps, seeds)
+        return model.fixed_points(merge_tol=FP_MERGE_TOL)
     return analysis.find_fixed_points(model, eps, seeds, w_cl=w_cl, merge_tol=FP_MERGE_TOL)
 
 
@@ -124,8 +124,11 @@ def _left(model, tail, final, th: Thresholds, reach: float, centre) -> str | Non
 
 
 def _newton_near(model, eps, state, end_readout, tolerance, w_cl):
-    """Newton from ``state``: the fixed point found (or None) and whether it lies within ``tolerance`` of the orbit's end."""
+    """The fixed point the orbit's end ``state`` is at (or None) -- by Newton from it on a closed loop, the nearest equilibrium
+    for the target -- and whether it lies within ``tolerance`` of the orbit's end."""
     found = _fixed_points(model, eps, [state], w_cl)
+    if _is_reference(model) and found:
+        found = [min(found, key=lambda f: float(np.linalg.norm(f["state"] - state)))]
     f = found[0] if found else None
     near = f is not None and float(np.max(np.abs(f["readout"] - end_readout))) < tolerance
     return f, near

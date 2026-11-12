@@ -21,7 +21,7 @@ import numpy as np
 from rcbif import analysis
 from rcbif import lorenz_x as L
 from rcbif.closed_loop import CloopMix
-from rcbif.run_reservoir import drive, fit, reach_of
+from rcbif.run_reservoir import drive, fit, listen_seed, reach_of
 
 _TRUTH_LS = {}
 
@@ -38,7 +38,7 @@ def fixed_point_census(setup: L.Setup, loop, rho, listen_steps, extra_seeds=()):
     guess, at each equilibrium of the target the state the reservoir reaches by listening to its x for ``listen_steps`` steps, and the
     ``extra_seeds``."""
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.b)]
-    seeds += [analysis.listen_seed(loop.res, x, listen_steps) for x in setup.equilibrium_xs(rho)]
+    seeds += [listen_seed(loop.res, x, listen_steps) for x in setup.equilibrium_xs(rho)]
     seeds += [np.asarray(s, float) for s in extra_seeds]
     out = []
     for f in analysis.find_fixed_points(loop, 1.0, seeds):

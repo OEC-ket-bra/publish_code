@@ -28,7 +28,7 @@ from rcbif import analysis, sweep
 from rcbif.classify import Thresholds, fixed_point_class, section
 from rcbif.closed_loop import CloopMix
 from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import drive, even_rows, fit, reach_of
+from rcbif.run_reservoir import drive, even_rows, fit, listen_seed, reach_of
 from rcbif.systems import Lorenz, integrate
 from rcbif.windows import Windows
 
@@ -271,7 +271,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     )
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    seeds += [analysis.listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
+    seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
     out = sweep.measure_point(
         loop,
         1.0,
@@ -297,8 +297,7 @@ def measure_truth(setup: Setup, rho):
     U = np.vstack([u[setup.warm :] for u in records(setup, rho)])
     reach = max(reach_of(U), 1e-3)
     ref = ReferenceMap(
-        systems=[setup.system(rho)],
-        weights=[1.0],
+        system=setup.system(rho),
         dt=setup.dt,
         substeps=setup.substeps,
         reach=reach,
@@ -311,7 +310,7 @@ def measure_truth(setup: Setup, rho):
         setup.windows,
         setup.th,
         setup.channel,
-        ref.equilibrium_seeds(1.0),
+        [],  # no seeds: the target's fixed points are its equilibria
         keep_tails=1,
         transient_steps=setup.transient_steps,
         namer=namer(reach),

@@ -106,7 +106,7 @@ def measure_lambda1_gate(setup: Setup, a, c, total_tu=10000.0):
     from rcbif.reference_map import ReferenceMap
 
     u = record(setup, a, c)
-    ref = ReferenceMap(systems=[setup.system(a, c)], weights=[1.0], dt=setup.dt, substeps=setup.substeps, reach=40.0)
+    ref = ReferenceMap(system=setup.system(a, c), dt=setup.dt, substeps=setup.substeps, reach=40.0)
     return float(
         analysis.lyapunov_spectrum(ref, 1.0, u[-1], count=3, steps=int(round(total_tu / setup.dt)))["per_time"][0]
     )

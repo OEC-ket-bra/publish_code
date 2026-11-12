@@ -6,8 +6,8 @@ The routines for fixed points and exponents take a model with the Map interface 
 (both ignored by a mixture): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`,
 and for the Jacobian and the exponents also the target's map :class:`~rcbif.reference_map.ReferenceMap`. The routines for a
 branch take a family of maps as one function (see that section). There is one Newton (:func:`newton`, for any system of
-equations) and one Benettin routine in the repository. Where Newton starts from is the experiment's choice: the parts of a
-list of seeds are at the end of the fixed-point section, each experiment writes its own list.
+equations) and one Benettin routine in the repository. Where Newton starts from is the experiment's choice: each experiment
+writes its own list of seeds (:func:`linear_seed` here, :func:`rcbif.run_reservoir.listen_seed`).
 """
 
 from __future__ import annotations
@@ -113,7 +113,7 @@ def leading_multipliers(multipliers: np.ndarray, count: int) -> np.ndarray:
     return mu[np.argsort(-np.abs(mu))][:count]
 
 
-# -- the parts of a list of Newton seeds (reservoir states)
+# -- a Newton seed (a reservoir state)
 
 
 def linear_seed(w_cl: np.ndarray, bias: np.ndarray) -> np.ndarray:
@@ -127,18 +127,6 @@ def linear_seed(w_cl: np.ndarray, bias: np.ndarray) -> np.ndarray:
     if not np.isfinite(peak):
         return np.zeros(n)
     return guess * (0.9 / peak) if peak >= 0.9 else guess
-
-
-def listen_seed(res, v, steps: int) -> np.ndarray:
-    """The state of the reservoir ``res`` after listening to the constant input ``v`` (an equilibrium's observation) for
-    ``steps`` steps from the zero state: the fixed point of the driven reservoir, s = tanh(A s + W_in v + b). A fixed point of
-    the closed loop whose readout is v satisfies the same equation, so this is the loop's fixed point there if the model
-    reproduces the equilibrium."""
-    s = np.zeros(res.n)
-    wu = res.W_in @ np.atleast_1d(np.asarray(v, float))
-    for _ in range(int(steps)):
-        s = np.tanh(res.A @ s + wu + res.b)
-    return s
 
 
 # ---------------------------------------------------------------------------

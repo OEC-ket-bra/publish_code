@@ -26,6 +26,14 @@ def drive(res, u):
     return states
 
 
+def listen_seed(res, v, steps: int) -> np.ndarray:
+    """The state of the reservoir ``res`` after listening to the constant input ``v`` (an equilibrium of the target) for
+    ``steps`` steps from the zero state (:func:`drive` with v repeated): the fixed point of the driven reservoir,
+    s = tanh(A s + W_in v + b). A fixed point of the closed loop whose readout is v satisfies the same equation, so this is
+    where Newton starts for the loop's fixed point that stands for the equilibrium."""
+    return drive(res, np.tile(np.atleast_1d(np.asarray(v, float)), (int(steps), 1)))[-1]
+
+
 def fit_readout(
     states: np.ndarray, targets: np.ndarray, regularization: float = 0.0, rcond: float | None = None
 ) -> tuple[np.ndarray, dict]:
