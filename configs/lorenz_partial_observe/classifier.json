@@ -43,6 +43,9 @@
     "lambda1_ratio": [0.5, 1.6],
     "lambda2_abs_max": 0.2,
     "lambda3_ratio": [0.4, 1.6],
-    "vpt_min_lyapunov_times": 2.0
+    "vpt_min_lyapunov_times": 2.0,
+    "vpt_error": 0.5,
+    "vpt_starts": 50,
+    "vpt_max_lyapunov_times": 20.0
   }
 }

@@ -116,7 +116,7 @@ def model_row(r):
         "label",
         "loop_absx_max",
         "truth_absx_max",
-        "vpt_in_sample_LT",
+        "vpt_from_start_LT",
         "vpt_mean_LT",
         "vpt_min_LT",
         "fit",
@@ -306,7 +306,7 @@ def run_pair(cfg, out: OutputDir, workers, smoke):
     for r in rows:
         print(
             f"  training-point model at rho {r['rho']:g}: {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, "
-            f"readout rank {r['readout']['rank']}, fit {r['fit']:.2e}, in-sample VPT {r['vpt_in_sample_LT']:.1f} LT",
+            f"readout rank {r['readout']['rank']}, fit {r['fit']:.2e}, VPT from the training start {r['vpt_from_start_LT']:.1f} LT",
             flush=True,
         )
     out.write_json("train_point_models.json", {"rows": rows})
@@ -361,7 +361,7 @@ MODEL_KEYS = (
     "truth_absx_max",
     "loop_ls",
     "truth_ls",
-    "vpt_in_sample_LT",
+    "vpt_from_start_LT",
     "vpt_mean_LT",
     "vpt_min_LT",
     "fit",

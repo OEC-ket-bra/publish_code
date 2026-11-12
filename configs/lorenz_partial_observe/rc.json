@@ -1,5 +1,5 @@
 {
-  "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the record of a training-point model: the attractor from its start after a transient (warm-up, training and check rows, and a long tail for the target's size and return map); the readout",
+  "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the record of a training-point model: the attractor from its start after a transient (warm-up, training and check rows); the long tail the target's return map at the shape points is read over; the readout",
   "reservoir": {
     "seed": 0,
     "n": 300,
