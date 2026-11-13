@@ -5,6 +5,7 @@ train_point  the training-point model at one rho: training, prediction checks, a
 pred_point   one prediction point: the mixture of the two models at rho(s), read by the one procedure; the walk over the grid
 return_map   the return map of the |x| maxima and its distance from the target's
 events       the events of a sweep (Hopf points, the end of chaos) and the class of its route
+tables       the tables a pair run and a seed study write
 run          what scripts/run.py runs: the pair, and the pair over reservoir seeds
 """
 

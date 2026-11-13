@@ -54,7 +54,7 @@ def main() -> int:
         for v in ev["hopf_C-"]:
             ax.plot([v], [yy - 0.25], "k^", ms=4)
         ax.text(grid.min() - 0.6, yy, f"seed {r['seed']}", ha="right", va="center", fontsize=8)
-        ax.text(grid.max() + 0.6, yy, r["route_class"], ha="left", va="center", fontsize=7)
+        ax.text(grid.max() + 0.6, yy, f"{r['route_class']}: {r['route_description']}", ha="left", va="center", fontsize=7)
     for v in (rA, rB):
         ax.axvline(v, color="k", lw=0.8)
     ax.axvline(RHO_HOPF, color="0.5", lw=0.6, ls="--")

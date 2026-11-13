@@ -5,6 +5,7 @@ train_point  the training-point model: the records at one rho and the readout fi
 pred_point   one prediction point: the line, the gain or the target, read by the one procedure
 separatrix   the two branches of the origin's unstable manifold at a point
 events       the events of a sweep (pitchfork, Hopf, homoclinic explosion, chaos)
+tables       the tables a sweep and a seed study write
 run          what scripts/run.py runs: one sweep, and the sweeps over reservoir seeds
 """
 

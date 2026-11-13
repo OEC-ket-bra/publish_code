@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from rcbif.io import unit_crossings
+
 
 def follow_pair(rows, k, pair, pair_judged, saturation):
     """Follow the two new fixed points of :func:`origin_losses` up the sweep from row ``k`` -- each to the unsaturated fixed point other
@@ -118,7 +120,7 @@ def runs_of(xs):
 def full_events(rows, pair_judged, mirror_tol, saturation):
     """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
     leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
-    pair crosses the unit circle (Hopf), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
+    pair crosses the unit circle (Hopf; :func:`rcbif.io.unit_crossings`), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
     saturated), scanning upward; between which grid points each of the origin's two unstable branches starts to go over to
     the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either) and the first grid point at
     which each of them is chaotic instead of coming to rest (``branch_chaos_+``, ``branch_chaos_-``); the label and, for a
@@ -151,14 +153,11 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
         # the nearest to the origin (not a far, spurious one)
         return min(f, key=lambda q: float(np.linalg.norm(q["readout"]))) if f else None
 
+    step = min((b["x"] - a["x"] for a, b in zip(rows[:-1], rows[1:])), default=0.0)  # the grid's step
     for name, sign in (("C+", 1.0), ("C-", -1.0)):
         h = [(r["x"], member(r, sign)) for r in rows]
         h = [(x, f["pair_mod"]) for x, f in h if f]
-        ev[f"hopf_{name}"] = [
-            round(x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0), 4)
-            for (x0, m0), (x1, m1) in zip(h[:-1], h[1:])
-            if (m0 - 1.0) * (m1 - 1.0) < 0
-        ]
+        ev[f"hopf_{name}"] = [round(x, 4) for x in unit_crossings(h, step)]
     ev["hopf"] = sorted(ev["hopf_C+"] + ev["hopf_C-"])
     ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
     ev["leaves_from"] = next(

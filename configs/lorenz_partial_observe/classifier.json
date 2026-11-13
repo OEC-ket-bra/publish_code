@@ -48,5 +48,10 @@
     "vpt_error": 0.5,
     "vpt_starts": 50,
     "vpt_max_lyapunov_times": 20.0
+  },
+  "return_map": {
+    "bins": 32,
+    "min_maxima": 10,
+    "min_per_bin": 3
   }
 }

@@ -50,6 +50,17 @@ def make_grid(lo, hi, step):
     return np.round(np.arange(lo, hi + 1e-9, step), 6)
 
 
+def unit_crossings(points, step):
+    """Where a modulus crosses 1 along a grid: ``points`` are (x, modulus) at the grid points where it is known, in increasing
+    x. A crossing is read only between two neighbouring grid points (less than 1.5 ``step`` apart), by linear interpolation --
+    never across a grid point where the modulus is not known."""
+    return [
+        x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0)
+        for (x0, m0), (x1, m1) in zip(points[:-1], points[1:])
+        if (m0 - 1.0) * (m1 - 1.0) < 0 and x1 - x0 < 1.5 * step
+    ]
+
+
 def environment() -> dict:
     """The versions and the machine the numbers were produced with (the integrator is SciPy's, the arithmetic NumPy's): Python,
     NumPy, SciPy, the platform, the CPU, the BLAS NumPy was built against and, when ``threadpoolctl`` is installed, the BLAS

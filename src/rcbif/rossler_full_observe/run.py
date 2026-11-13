@@ -93,10 +93,10 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
 def _job_sections_loop(spec):
     cfg, a, c, end = spec
     _init(cfg)
-    sequence = return_map.loop_sections(_T["tri"].loop(a, c), end)
+    sequence = return_map.loop_sections(_T["tri"].loop(a, c), end, _T["setup"].sections)
     if sequence is None:
         return {"a": a, "c": c, "kind": "diverged"}, None
-    return {"a": a, "c": c, **return_map.section_row(sequence)}, sequence.astype(np.float32)
+    return {"a": a, "c": c, **return_map.section_row(sequence, _T["setup"].return_map)}, sequence.astype(np.float32)
 
 
 def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
@@ -104,9 +104,8 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
     the extrema counts of their first-return maps (-y at the local minima of y, :func:`rcbif.rossler_full_observe.return_map.minima_minus_y`):
     spiral / screw / funnel, or banded / scattered; ``diverged`` where the long orbit leaves and ``no section`` where it does
     not turn. The points and the rank-1 attractors' end states are read from ``of``; the model (``model``: the target, or the
-    mixture of the run's configs) is this run's. The target is integrated from the end state as one batch (2000 minima per
-    point, at most 15000 tu, 500 tu discarded); the mixture's loop runs 250000 steps from its end state (the first 10000
-    dropped). The sequences go to raw/sections.npz (y_<index>)."""
+    mixture of the run's configs) is this run's. How long a section is taken is in classifier.json's ``sections``, how its
+    map is read in ``return_map``. The sequences go to raw/sections.npz (y_<index>)."""
     src = OUTPUTS / cfg["of"]
     rows = read_csv(src / "metrics" / "plane.csv")
     z = np.load(src / "raw" / "attractors.npz")
@@ -124,7 +123,6 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
             "model": model,
             "n_points": len(sel),
             "points": "chaotic",
-            "eta": return_map.ETA,
             "workers": workers,
             "smoke": smoke,
         },
@@ -143,7 +141,7 @@ def run_rossler_sections(cfg, out: OutputDir, workers, smoke):
             for i, sequence in enumerate(sequences):
                 k = lo + i
                 r = {"index": int(sel[k]["index"]), "a": float(a[k]), "c": float(c[k])}
-                r.update({"kind": "diverged"} if dead[i] else return_map.section_row(sequence))
+                r.update({"kind": "diverged"} if dead[i] else return_map.section_row(sequence, _T["setup"].return_map))
                 res.append(r)
                 raws[f"y_{int(sel[k]['index']):05d}"] = sequence.astype(np.float32)
             print(f"  {min(lo + 500, len(sel))}/{len(sel)} [{time.time() - t0:.0f} s]", flush=True)

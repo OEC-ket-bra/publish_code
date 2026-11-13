@@ -18,8 +18,9 @@ rossler_full_observe    Fig. 2: the Rossler (a, c) plane, fully observed
 lorenz_partial_observe  Fig. 3: the Lorenz system observed through x alone
                  each a package named as its configs, one module per role: setup (the conventions of a run), train_point (the
                  training-point model), pred_point (one prediction point, read by measure_point), events (the events of a sweep),
-                 the figure's own tools (separatrix; return_map, curves, continuation; return_map), run (what scripts/run.py runs)
-io               configurations and their grids, output directories and their tables, provenance
+                 the figure's own tools (separatrix; return_map, curves, continuation; return_map), tables (what a run writes), run
+                 (what scripts/run.py runs)
+io               configurations and their grids (and the crossings read between neighbouring grid points), output directories and their tables, provenance
 """
 
 __version__ = "0.1.0"

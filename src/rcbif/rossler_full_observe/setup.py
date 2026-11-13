@@ -29,6 +29,8 @@ class Setup:
     th: Thresholds
     channel: int  # the coordinate whose maxima make the section
     n_starts: int  # the rollout starts of a point: evenly spaced rows of the training states
+    return_map: dict  # how the kind of a first-return map is read (classifier.json)
+    sections: dict  # how long the section of a chaotic point is taken (classifier.json)
 
     @staticmethod
     def from_config(cfg: dict) -> "Setup":
@@ -47,6 +49,8 @@ class Setup:
             th=Thresholds.from_config(cl),
             channel="xyz".index(cl["section"]),
             n_starts=int(cl["n_starts"]),
+            return_map=dict(cl["return_map"]),
+            sections=dict(cl["sections"]),
         )
 
     def system(self, a, c):

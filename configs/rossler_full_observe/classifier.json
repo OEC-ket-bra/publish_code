@@ -33,5 +33,21 @@
     "same_origin": 0.001,
     "mirror_fraction": 0.05,
     "equilibrium_fraction": 0.05
+  },
+  "sections": {
+    "minima": 2000,
+    "max_time_units": 15000.0,
+    "discard_time_units": 500.0,
+    "loop_steps": 250000,
+    "loop_discard": 10000,
+    "min_steps_per_minimum": 10
+  },
+  "return_map": {
+    "bins": 64,
+    "min_count": 5,
+    "min_points": 50,
+    "eta": 0.01,
+    "gap_banded": 0.3,
+    "thick_scattered": 0.3
   }
 }

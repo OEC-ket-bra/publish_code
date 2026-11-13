@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_style import OUTPUTS, figure_dir, read_csv  # noqa: E402
+from plot_style import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif.rossler_full_observe.return_map import return_map_extrema  # noqa: E402
@@ -60,7 +60,8 @@ def main() -> int:
                 ax.set_axis_off()
                 continue
             s = np.asarray(z[f"y_{i:05d}"], float)
-            res = return_map_extrema(s)
+            settings = read_json(base / "metrics" / "config_snapshot.json")["config"]["classifier"]["return_map"]
+            res = return_map_extrema(s, settings)
             ax.scatter(s[:-1], s[1:], s=1.2, color=col, linewidths=0, alpha=0.6, rasterized=True)
             m = res["mask"]
             ax.plot(res["centres"][m], res["medians"][m], "-", color="k", lw=0.6)

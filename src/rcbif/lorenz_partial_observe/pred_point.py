@@ -160,7 +160,8 @@ def measure_point(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, truth_s
         if left:
             row["tent" + key] = [float("nan"), 0.0]
         else:
-            row["tent" + key] = list(tent_distance(xmax_series(x[:, 0]), np.asarray(truth_shapes[key]["xmax"], float)))
+            target_maxima = np.asarray(truth_shapes[key]["xmax"], float)
+            row["tent" + key] = list(tent_distance(xmax_series(x[:, 0]), target_maxima, setup.classifier["return_map"]))
     xm = []
     for k, a in enumerate(atts[:2]):
         fp_x = None

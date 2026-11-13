@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import brentq
 
+from rcbif.io import unit_crossings
 from rcbif.systems import Rossler
 
 
@@ -53,8 +54,5 @@ def census_crossings(rows, which):
             by_c.setdefault(round(float(r["c"]), 6), []).append((float(r["a"]), float(r[f"{which}_pair_mod"])))
     pts = []
     for c, lst in sorted(by_c.items()):
-        lst.sort()
-        for (a0, m0), (a1, m1) in zip(lst[:-1], lst[1:]):
-            if (m0 - 1.0) * (m1 - 1.0) < 0 and a1 - a0 < 1.5 * step:
-                pts.append([a0 + (1.0 - m0) * (a1 - a0) / (m1 - m0), c])
+        pts += [[a, c] for a in unit_crossings(sorted(lst), step)]
     return pts

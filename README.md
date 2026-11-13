@@ -59,6 +59,7 @@ src/rcbif/
       separatrix.py   Fig. 1: the two branches of the origin's unstable manifold
       return_map.py   Fig. 2: the section (-y at the minima of y) and the kind of the first-return map; Fig. 3: the map of the |x| maxima
       curves.py, continuation.py   Fig. 2: the target's analytic curves and the census crossings; the mixture's own fixed points followed along c
+      tables.py       Figs. 1 and 3: the tables a run writes
       run.py          what scripts/run.py runs
   io.py             the configuration of a run (load_run) and its grids, output directories and their tables, provenance (config snapshot, git commit and trees, environment)
 outputs/<group>/<run>/metrics/   committed: config_snapshot.json and the tables

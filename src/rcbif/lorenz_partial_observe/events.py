@@ -12,6 +12,7 @@ at 1 concern the fixed points' basins and existence, not the rank-1 label).
 
 from __future__ import annotations
 
+from rcbif.io import unit_crossings
 from rcbif.lorenz_partial_observe.setup import Setup
 
 
@@ -27,16 +28,13 @@ def track(setup: Setup, rows, eq):
     return out
 
 
-def hopf_points(setup: Setup, rows, max_gap=1.01):
-    """Where the tracked C+ / C- complex pair crosses |mu| = 1 (linear interpolation between neighbouring grid points)."""
-    res = {}
-    for eq in ("C+", "C-"):
-        tr = track(setup, rows, eq)
-        res[eq] = []
-        for (r0, m0, _), (r1, m1, _) in zip(tr[:-1], tr[1:]):
-            if (m0 - 1.0) * (m1 - 1.0) < 0 and r1 - r0 < max_gap:
-                res[eq].append(round(r0 + (1.0 - m0) * (r1 - r0) / (m1 - m0), 3))
-    return res
+def hopf_points(setup: Setup, rows):
+    """Where the tracked C+ / C- complex pair crosses |mu| = 1, between neighbouring grid points (:func:`rcbif.io.unit_crossings`)."""
+    step = min((b["rho"] - a["rho"] for a, b in zip(rows[:-1], rows[1:])), default=0.0)  # the grid's step
+    return {
+        eq: [round(x, 3) for x in unit_crossings([(rho, mod) for rho, mod, _ in track(setup, rows, eq)], step)]
+        for eq in ("C+", "C-")
+    }
 
 
 def end_of_chaos(rows, rA):
@@ -98,7 +96,7 @@ def route_class(ev, rA, rB, target_end, target_hopf, chaos_end_tol):
     from that grid point without a break (band). Classes: A the chaos between the training points, ending within tolerance of the target's
     end, and a fixed point right below it (the target's route); C the chaos ends within tolerance but hands over to something else
     (a periodic orbit, divergence); C1 the chaos does not end within tolerance; E the chaos between the training points is lost (an
-    interior failure)."""
+    interior failure). Returns the class, its description and the flags."""
     H = target_hopf
     hp = min(ev["hopf_C+"], key=lambda v: abs(v - H)) if ev["hopf_C+"] else None
     hm = min(ev["hopf_C-"], key=lambda v: abs(v - H)) if ev["hopf_C-"] else None
@@ -130,9 +128,9 @@ def route_class(ev, rA, rB, target_end, target_hopf, chaos_end_tol):
         computed_range=ev.get("computed_range"),
     )
     if not chaos_down:
-        return "E: chaos lost between the training points", flags
+        return "E", "chaos lost between the training points", flags
     if not end_ok:
-        return f"C1: chaos down to {end}, not within {chaos_end_tol:g} of {target_end:g}", flags
+        return "C1", f"chaos down to {end}, not within {chaos_end_tol:g} of {target_end:g}", flags
     if below == "fixed point":
-        return f"A: chaos -> fixed point (end of chaos {end:g})", flags
-    return f"C: chaos -> {below} (end of chaos {end:g})", flags
+        return "A", f"chaos -> fixed point (end of chaos {end:g})", flags
+    return "C", f"chaos -> {below} (end of chaos {end:g})", flags
