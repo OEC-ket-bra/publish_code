@@ -216,7 +216,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     ]
     print(f"origin stable on {ev['origin_stable']}; loses stability: " + "; ".join(losses), flush=True)
     print(
-        f"events: origin unstable {ev['origin_unstable']}, pitchfork {ev['pitchfork']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, Hopf {ev['hopf']},"
+        f"events: origin unstable {ev['origin_unstable']}, pitchfork {ev['pitchfork']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, the branches chaotic from {ev['branch_chaos_+']} (+) {ev['branch_chaos_-']} (-), Hopf {ev['hopf']},"
         f" chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}; {ev['seconds']} s",
         flush=True,
     )
@@ -301,6 +301,8 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
                 "mirror_pair_from": r["events"]["mirror_pair_from"],
                 "homoclinic_+": np.asarray(first(r["events"]["homoclinic_+"]) or [], float),
                 "homoclinic_-": np.asarray(first(r["events"]["homoclinic_-"]) or [], float),
+                "branch_chaos_+": r["events"]["branch_chaos_+"],
+                "branch_chaos_-": r["events"]["branch_chaos_-"],
                 "hopf_C+": np.asarray(r["events"]["hopf_C+"], float),
                 "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
                 "hopf_C+_above": r["hopf_C+_above"],
@@ -328,6 +330,8 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
         ("pitchfork_asymmetry", lambda r: r["events"]["pitchfork_asymmetry"]),
         ("homoclinic_+", lambda r: (first(r["events"]["homoclinic_+"]) or [None, None])[1]),
         ("homoclinic_-", lambda r: (first(r["events"]["homoclinic_-"]) or [None, None])[1]),
+        ("branch_chaos_+", lambda r: r["events"]["branch_chaos_+"]),
+        ("branch_chaos_-", lambda r: r["events"]["branch_chaos_-"]),
         ("hopf_C+_above", lambda r: r["hopf_C+_above"]),
         ("hopf_C-_above", lambda r: r["hopf_C-_above"]),
         ("chaos_from", lambda r: r["events"]["chaos_from"]),

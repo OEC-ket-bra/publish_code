@@ -1,7 +1,7 @@
 """Fig. 1, the events of a sweep, read off its rows (:func:`full_events`): where the origin is stable and how it loses stability
 (:func:`origin_losses`, the pitchfork), the Hopf points of C+ and C-, where the rank-1 label first becomes chaotic and first
-leaves the target, and where each of the origin's two unstable branches starts to go over to the other side (the homoclinic
-explosion).
+leaves the target, and, from the origin's two unstable branches, where each starts to go over to the other side (the homoclinic
+explosion) and where each stops coming to rest and is chaotic (the onset of the chaotic attractor).
 """
 
 from __future__ import annotations
@@ -120,8 +120,9 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
     leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
     pair crosses the unit circle (Hopf), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
     saturated), scanning upward; between which grid points each of the origin's two unstable branches starts to go over to
-    the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either); the label and, for a fixed
-    point, the name of the rank-1 attractor at every grid point."""
+    the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either) and the first grid point at
+    which each of them is chaotic instead of coming to rest (``branch_chaos_+``, ``branch_chaos_-``); the label and, for a
+    fixed point, the name of the rank-1 attractor at every grid point."""
     ev = {}
 
     def lead(r, cls):
@@ -191,6 +192,18 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
             last = (r["x"], switched)
         ev[f"homoclinic_{branch}"] = flips
     ev["homoclinic"] = [list(f) for f in sorted({tuple(f) for f in ev["homoclinic_+"] + ev["homoclinic_-"]})]
+    # the first grid point at which a branch no longer comes to rest on C+- but is chaotic (the onset of the chaotic attractor,
+    # read off the origin's unstable manifold): each branch on its own
+    for branch in "+-":
+        ev[f"branch_chaos_{branch}"] = next(
+            (
+                r["x"]
+                for r in rows
+                for q in r.get("separatrix", [])
+                if q["branch"] == branch and q["applies"] and q["chaotic"]
+            ),
+            None,
+        )
     ev["labels"] = [[r["x"], r["label"]] for r in rows]
     ev["fixed_point_class"] = [[r["x"], r["fixed_point_class"]] for r in rows if r["label"] == "fixed point"]
     return ev

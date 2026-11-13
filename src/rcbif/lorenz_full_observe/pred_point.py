@@ -64,7 +64,7 @@ def _measure(setup: Setup, model, starts, seeds):
         namer=namer(model.reach, setup.th),
     )
     out["separatrix"] = separatrix_branches(
-        model, out["fixed_points"], out["attractors"], setup.channel, setup.separatrix
+        model, out["fixed_points"], setup.channel, setup.separatrix, setup.windows, setup.th
     )
     out["reach"] = float(model.reach)
     return out
