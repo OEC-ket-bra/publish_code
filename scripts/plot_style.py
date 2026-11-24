@@ -96,11 +96,11 @@ def label_band(ax, y, xs, labels, classes=None, step=None, height=0.8):
 
 
 def band_legend(ax, keys, **kw):
-    """The legend of the bands: one entry per colour class drawn, in BAND_ORDER."""
+    """The legend of the bands: one entry per colour class drawn, in BAND_ORDER (a class outside it after them, by name)."""
     from matplotlib.patches import Patch
 
     handles, names = [], []
-    for k in sorted(keys, key=lambda v: BAND_ORDER.index(v) if v in BAND_ORDER else len(BAND_ORDER)):
+    for k in sorted(keys, key=lambda v: (BAND_ORDER.index(v) if v in BAND_ORDER else len(BAND_ORDER), v)):
         c, h = band_style(k)
         handles.append(Patch(facecolor=c, hatch=h, edgecolor="white" if h else c))
         names.append(FIXED_NAMES.get(k, k))

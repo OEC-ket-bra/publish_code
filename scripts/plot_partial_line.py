@@ -110,9 +110,10 @@ def main() -> int:
             ax.axvline(v, color="k", lw=0.8)
         for v in (RHO_ATTR, RHO_HOPF):
             ax.axvline(v, color="0.45", lw=0.6, ls="--")
-    order = ("chaotic", "fixed point", "unresolved")
+    order = ("chaotic", "fixed point", "unresolved")  # these first, the other labels after them by name
     for lab in sorted(
-        {a["label"] for a in atts if int(a["rank"]) == 1}, key=lambda v: order.index(v) if v in order else 9
+        {a["label"] for a in atts if int(a["rank"]) == 1},
+        key=lambda v: (order.index(v) if v in order else len(order), v),
     ):
         axa.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {lab}")
     if any(int(a["rank"]) > 1 for a in atts):
