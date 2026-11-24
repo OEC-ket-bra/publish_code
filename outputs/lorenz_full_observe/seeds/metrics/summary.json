@@ -21,7 +21,7 @@
     18,
     19
   ],
-  "seconds": 4871.1,
+  "seconds": 5007.7,
   "line": {
     "origin_never_stable": 0,
     "first_origin_loss_kind": {
@@ -189,6 +189,64 @@
         "17": 14.0,
         "18": 14.0,
         "19": 14.0
+      }
+    },
+    "branch_chaos_+": {
+      "found": 9,
+      "of": 20,
+      "median": 24.2,
+      "min": 23.6,
+      "max": 24.8,
+      "by_seed": {
+        "0": null,
+        "1": 24.2,
+        "2": null,
+        "3": null,
+        "4": 24.2,
+        "5": null,
+        "6": 24.8,
+        "7": 23.6,
+        "8": null,
+        "9": 24.8,
+        "10": null,
+        "11": null,
+        "12": 24.2,
+        "13": 24.2,
+        "14": 24.6,
+        "15": 24.8,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null
+      }
+    },
+    "branch_chaos_-": {
+      "found": 13,
+      "of": 20,
+      "median": 24.4,
+      "min": 23.8,
+      "max": 24.8,
+      "by_seed": {
+        "0": 24.4,
+        "1": 24.6,
+        "2": 24.2,
+        "3": 24.2,
+        "4": null,
+        "5": 23.8,
+        "6": 24.4,
+        "7": null,
+        "8": null,
+        "9": 24.8,
+        "10": null,
+        "11": 23.8,
+        "12": 24.6,
+        "13": null,
+        "14": 24.4,
+        "15": 24.8,
+        "16": null,
+        "17": 24.0,
+        "18": null,
+        "19": 24.6
       }
     },
     "hopf_C+_above": {
@@ -475,6 +533,64 @@
         "17": 0.99,
         "18": 0.99,
         "19": 0.99
+      }
+    },
+    "branch_chaos_+": {
+      "found": 1,
+      "of": 20,
+      "median": 1.005,
+      "min": 1.005,
+      "max": 1.005,
+      "by_seed": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": 1.005,
+        "14": null,
+        "15": null,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null
+      }
+    },
+    "branch_chaos_-": {
+      "found": 1,
+      "of": 20,
+      "median": 1.005,
+      "min": 1.005,
+      "max": 1.005,
+      "by_seed": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": 1.005,
+        "14": null,
+        "15": null,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null
       }
     },
     "hopf_C+_above": {

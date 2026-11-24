@@ -274,7 +274,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -4081,7 +4082,7 @@
           ]
         }
       ],
-      "seconds": 949.7
+      "seconds": 945.3
     },
     {
       "seed": 1,
@@ -4472,7 +4473,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -11821,7 +11823,7 @@
           ]
         }
       ],
-      "seconds": 1343.6
+      "seconds": 1316.4
     },
     {
       "seed": 2,
@@ -12089,7 +12091,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -16294,7 +16297,7 @@
           ]
         }
       ],
-      "seconds": 899.9
+      "seconds": 879.9
     },
     {
       "seed": 3,
@@ -16539,7 +16542,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -20050,7 +20054,7 @@
           ]
         }
       ],
-      "seconds": 1387.6
+      "seconds": 1389.0
     },
     {
       "seed": 4,
@@ -20297,7 +20301,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-4 (end of chaos 25)",
+      "route_class": "C",
+      "route_description": "chaos -> period-4 (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -23296,7 +23301,7 @@
           ]
         }
       ],
-      "seconds": 972.4
+      "seconds": 967.8
     },
     {
       "seed": 5,
@@ -23513,7 +23518,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -25942,7 +25948,7 @@
           ]
         }
       ],
-      "seconds": 835.1
+      "seconds": 845.8
     },
     {
       "seed": 6,
@@ -26291,7 +26297,8 @@
           ]
         ]
       },
-      "route_class": "C1: chaos down to 22.0, not within 1.5 of 24.06",
+      "route_class": "C1",
+      "route_description": "chaos down to 22.0, not within 1.5 of 24.06",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 22.0,
@@ -31782,7 +31789,7 @@
           ]
         }
       ],
-      "seconds": 1551.9
+      "seconds": 1524.4
     },
     {
       "seed": 7,
@@ -32049,7 +32056,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -35875,7 +35883,7 @@
           ]
         }
       ],
-      "seconds": 1063.7
+      "seconds": 1063.1
     },
     {
       "seed": 8,
@@ -36276,7 +36284,8 @@
           ]
         ]
       },
-      "route_class": "C1: chaos down to 22.0, not within 1.5 of 24.06",
+      "route_class": "C1",
+      "route_description": "chaos down to 22.0, not within 1.5 of 24.06",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 22.0,
@@ -43587,7 +43596,7 @@
           ]
         }
       ],
-      "seconds": 1167.9
+      "seconds": 1128.1
     },
     {
       "seed": 9,
@@ -43944,7 +43953,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -49817,7 +49827,7 @@
           ]
         }
       ],
-      "seconds": 1361.7
+      "seconds": 1354.0
     },
     {
       "seed": 10,
@@ -50216,7 +50226,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -57692,7 +57703,7 @@
           ]
         }
       ],
-      "seconds": 1160.1
+      "seconds": 1166.2
     },
     {
       "seed": 11,
@@ -58067,7 +58078,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -65127,7 +65139,7 @@
           ]
         }
       ],
-      "seconds": 992.8
+      "seconds": 997.1
     },
     {
       "seed": 12,
@@ -65435,7 +65447,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -69953,7 +69966,7 @@
           ]
         }
       ],
-      "seconds": 1396.4
+      "seconds": 1424.5
     },
     {
       "seed": 13,
@@ -70258,7 +70271,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -75097,7 +75111,7 @@
           ]
         }
       ],
-      "seconds": 1333.1
+      "seconds": 1304.3
     },
     {
       "seed": 14,
@@ -75430,7 +75444,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -81729,7 +81744,7 @@
           ]
         }
       ],
-      "seconds": 1033.2
+      "seconds": 1034.2
     },
     {
       "seed": 15,
@@ -82002,7 +82017,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -85702,7 +85718,7 @@
           ]
         }
       ],
-      "seconds": 1187.3
+      "seconds": 1169.4
     },
     {
       "seed": 16,
@@ -85941,7 +85957,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 25)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -88763,7 +88780,7 @@
           ]
         }
       ],
-      "seconds": 858.7
+      "seconds": 842.0
     },
     {
       "seed": 17,
@@ -89034,7 +89051,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -93125,7 +93143,7 @@
           ]
         }
       ],
-      "seconds": 835.5
+      "seconds": 854.6
     },
     {
       "seed": 18,
@@ -93427,7 +93445,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-2 (end of chaos 23.5)",
+      "route_class": "C",
+      "route_description": "chaos -> period-2 (end of chaos 23.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 23.5,
@@ -97858,7 +97877,7 @@
           ]
         }
       ],
-      "seconds": 900.9
+      "seconds": 895.9
     },
     {
       "seed": 19,
@@ -98176,7 +98195,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 24.5,
@@ -103581,7 +103601,7 @@
           ]
         }
       ],
-      "seconds": 1125.2
+      "seconds": 1121.6
     },
     {
       "seed": 20,
@@ -103980,7 +104000,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -111684,7 +111705,7 @@
           ]
         }
       ],
-      "seconds": 1458.3
+      "seconds": 1399.0
     },
     {
       "seed": 21,
@@ -112083,7 +112104,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -119122,7 +119144,7 @@
           ]
         }
       ],
-      "seconds": 1119.5
+      "seconds": 1125.2
     },
     {
       "seed": 22,
@@ -119275,7 +119297,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -120262,7 +120285,7 @@
           ]
         }
       ],
-      "seconds": 144.0
+      "seconds": 131.1
     },
     {
       "seed": 23,
@@ -120643,7 +120666,8 @@
           ]
         ]
       },
-      "route_class": "C1: chaos down to 22.5, not within 1.5 of 24.06",
+      "route_class": "C1",
+      "route_description": "chaos down to 22.5, not within 1.5 of 24.06",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 22.5,
@@ -128256,7 +128280,7 @@
           ]
         }
       ],
-      "seconds": 970.7
+      "seconds": 981.8
     },
     {
       "seed": 24,
@@ -128503,7 +128527,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 24.5)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -131538,7 +131563,7 @@
           ]
         }
       ],
-      "seconds": 675.8
+      "seconds": 680.7
     },
     {
       "seed": 25,
@@ -131901,7 +131926,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -138012,7 +138038,7 @@
           ]
         }
       ],
-      "seconds": 1138.3
+      "seconds": 1126.1
     },
     {
       "seed": 26,
@@ -138307,7 +138333,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -142810,7 +142837,7 @@
           ]
         }
       ],
-      "seconds": 987.7
+      "seconds": 994.6
     },
     {
       "seed": 27,
@@ -143035,7 +143062,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -146085,7 +146113,7 @@
           ]
         }
       ],
-      "seconds": 604.0
+      "seconds": 618.1
     },
     {
       "seed": 28,
@@ -146400,7 +146428,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 24)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -151607,7 +151636,7 @@
           ]
         }
       ],
-      "seconds": 948.7
+      "seconds": 935.3
     },
     {
       "seed": 29,
@@ -152006,7 +152035,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-3 (end of chaos 24)",
+      "route_class": "C",
+      "route_description": "chaos -> period-3 (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -160052,7 +160082,7 @@
           ]
         }
       ],
-      "seconds": 1255.4
+      "seconds": 1276.5
     },
     {
       "seed": 30,
@@ -160347,7 +160377,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 24.5)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -165055,7 +165086,7 @@
           ]
         }
       ],
-      "seconds": 856.0
+      "seconds": 834.5
     },
     {
       "seed": 31,
@@ -165374,7 +165405,8 @@
           ]
         ]
       },
-      "route_class": "C1: chaos down to 22.5, not within 1.5 of 24.06",
+      "route_class": "C1",
+      "route_description": "chaos down to 22.5, not within 1.5 of 24.06",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 22.5,
@@ -170193,7 +170225,7 @@
           ]
         }
       ],
-      "seconds": 1224.7
+      "seconds": 1173.9
     },
     {
       "seed": 32,
@@ -170492,7 +170524,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 25)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -174650,7 +174683,7 @@
           ]
         }
       ],
-      "seconds": 1320.7
+      "seconds": 1298.1
     },
     {
       "seed": 33,
@@ -174981,7 +175014,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -179780,7 +179814,7 @@
           ]
         }
       ],
-      "seconds": 1542.5
+      "seconds": 1563.0
     },
     {
       "seed": 34,
@@ -180059,7 +180093,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -184481,7 +184516,7 @@
           ]
         }
       ],
-      "seconds": 1188.5
+      "seconds": 1183.8
     },
     {
       "seed": 35,
@@ -184830,7 +184865,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -190297,7 +190333,7 @@
           ]
         }
       ],
-      "seconds": 1451.8
+      "seconds": 1419.9
     },
     {
       "seed": 36,
@@ -190664,7 +190700,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -197655,7 +197692,7 @@
           ]
         }
       ],
-      "seconds": 973.5
+      "seconds": 972.7
     },
     {
       "seed": 37,
@@ -197929,7 +197966,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -202120,7 +202158,7 @@
           ]
         }
       ],
-      "seconds": 1150.2
+      "seconds": 1155.5
     },
     {
       "seed": 38,
@@ -202499,7 +202537,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 22.0,
@@ -209545,7 +209584,7 @@
           ]
         }
       ],
-      "seconds": 1337.2
+      "seconds": 1328.5
     },
     {
       "seed": 39,
@@ -209836,7 +209875,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -214197,7 +214237,7 @@
           ]
         }
       ],
-      "seconds": 1034.6
+      "seconds": 1041.0
     },
     {
       "seed": 40,
@@ -214596,7 +214636,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -221727,7 +221768,7 @@
           ]
         }
       ],
-      "seconds": 1571.8
+      "seconds": 1586.7
     },
     {
       "seed": 41,
@@ -222128,7 +222169,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -229837,7 +229879,7 @@
           ]
         }
       ],
-      "seconds": 985.5
+      "seconds": 981.4
     },
     {
       "seed": 42,
@@ -230208,7 +230250,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-7 (end of chaos 24)",
+      "route_class": "C",
+      "route_description": "chaos -> period-7 (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -237033,7 +237076,7 @@
           ]
         }
       ],
-      "seconds": 1192.5
+      "seconds": 1194.3
     },
     {
       "seed": 43,
@@ -237292,7 +237335,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -240743,7 +240787,7 @@
           ]
         }
       ],
-      "seconds": 1194.3
+      "seconds": 1225.1
     },
     {
       "seed": 44,
@@ -241022,7 +241066,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 24)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -244946,7 +244991,7 @@
           ]
         }
       ],
-      "seconds": 1006.4
+      "seconds": 1006.5
     },
     {
       "seed": 45,
@@ -245346,7 +245391,8 @@
           ]
         ]
       },
-      "route_class": "C: chaos -> period-1 (end of chaos 24)",
+      "route_class": "C",
+      "route_description": "chaos -> period-1 (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -252693,7 +252739,7 @@
           ]
         }
       ],
-      "seconds": 1143.5
+      "seconds": 1140.2
     },
     {
       "seed": 46,
@@ -253040,7 +253086,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.0,
@@ -258495,7 +258542,7 @@
           ]
         }
       ],
-      "seconds": 1292.1
+      "seconds": 1322.2
     },
     {
       "seed": 47,
@@ -258798,7 +258845,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 24.5)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 24.5,
@@ -263678,7 +263726,7 @@
           ]
         }
       ],
-      "seconds": 938.0
+      "seconds": 927.4
     },
     {
       "seed": 48,
@@ -263987,7 +264035,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -268617,7 +268666,7 @@
           ]
         }
       ],
-      "seconds": 826.6
+      "seconds": 814.8
     },
     {
       "seed": 49,
@@ -268932,7 +268981,8 @@
           ]
         ]
       },
-      "route_class": "A: chaos -> fixed point (end of chaos 25)",
+      "route_class": "A",
+      "route_description": "chaos -> fixed point (end of chaos 25)",
       "flags": {
         "chaos_down": true,
         "end_of_chaos": 25.0,
@@ -274201,7 +274251,7 @@
           ]
         }
       ],
-      "seconds": 826.6
+      "seconds": 855.5
     }
   ]
 }

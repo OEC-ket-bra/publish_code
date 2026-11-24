@@ -388,7 +388,8 @@
       "period-4"
     ]
   ],
-  "route_class": "E: chaos lost between the training points",
+  "route_class": "E",
+  "route_description": "chaos lost between the training points",
   "flags": {
     "chaos_down": false,
     "end_of_chaos": 25.0,
@@ -421,5 +422,5 @@
     ]
   ],
   "invariant_residual": 0.239670565174246,
-  "seconds": 349.8
+  "seconds": 371.7
 }

@@ -33,7 +33,7 @@
       "M_norm": 5.470329433682168,
       "W_out_norm": 5812.799268067218,
       "seed": 0,
-      "seconds": 30.8,
+      "seconds": 31.5,
       "label": "chaotic",
       "loop_ls": [
         0.8191762539725598,
@@ -76,7 +76,7 @@
       "M_norm": 5.458412802596494,
       "W_out_norm": 8420.048730905053,
       "seed": 0,
-      "seconds": 30.3,
+      "seconds": 32.0,
       "label": "chaotic",
       "loop_ls": [
         0.8912333166229228,

@@ -108,14 +108,30 @@
         "same_origin": 0.001,
         "mirror_fraction": 0.05,
         "equilibrium_fraction": 0.05
+      },
+      "sections": {
+        "minima": 2000,
+        "max_time_units": 15000.0,
+        "discard_time_units": 500.0,
+        "loop_steps": 250000,
+        "loop_discard": 10000,
+        "min_steps_per_minimum": 10
+      },
+      "return_map": {
+        "bins": 64,
+        "min_count": 5,
+        "min_points": 50,
+        "eta": 0.01,
+        "gap_banded": 0.3,
+        "thick_scattered": 0.3
       }
     }
   },
   "config_file": "configs/rossler_full_observe/zero_hopf.json",
-  "git_commit": "ae314bf4a35f09f4e63f22fac93fc888d0ab3a0c",
+  "git_commit": "ad2de35c7b6426154a97ca5608dd5501a13ccfe9",
   "git_trees": {
-    "src": "59bab9924554b053a5921599e0497705c9a7bef8",
-    "configs": "5dac4d2ec6c8c9c5e89bc862bad90bea780d8277",
+    "src": "5a0b322d0f07cc4ccfdde10c90b372429c2f04f4",
+    "configs": "47ce59b55e0b5a8716955deff8d46d7aa0a684af",
     "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
   },
   "environment": {

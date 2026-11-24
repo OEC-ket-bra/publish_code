@@ -20,6 +20,8 @@
   "homoclinic_+": [],
   "homoclinic_-": [],
   "homoclinic": [],
+  "branch_chaos_+": 21.6,
+  "branch_chaos_-": null,
   "labels": [
     [
       0.0,
@@ -2652,7 +2654,7 @@
       "mirror pair"
     ]
   ],
-  "seconds": 326.1,
+  "seconds": 336.5,
   "moved_count": [
     7,
     11

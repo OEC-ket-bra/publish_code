@@ -183,7 +183,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -2287,7 +2288,7 @@
           ]
         }
       ],
-      "seconds": 672.6
+      "seconds": 719.2
     },
     {
       "seed": 1,
@@ -2467,7 +2468,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -4478,7 +4480,7 @@
           ]
         }
       ],
-      "seconds": 691.0
+      "seconds": 687.2
     },
     {
       "seed": 2,
@@ -4639,7 +4641,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 24.5,
@@ -6454,7 +6457,7 @@
           ]
         }
       ],
-      "seconds": 529.4
+      "seconds": 513.8
     },
     {
       "seed": 3,
@@ -6605,7 +6608,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -7968,7 +7972,7 @@
           ]
         }
       ],
-      "seconds": 559.0
+      "seconds": 578.1
     },
     {
       "seed": 4,
@@ -8145,7 +8149,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -10069,7 +10074,7 @@
           ]
         }
       ],
-      "seconds": 632.5
+      "seconds": 672.1
     },
     {
       "seed": 5,
@@ -10270,7 +10275,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -13074,7 +13080,7 @@
           ]
         }
       ],
-      "seconds": 617.4
+      "seconds": 639.8
     },
     {
       "seed": 6,
@@ -13223,7 +13229,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -14417,7 +14424,7 @@
           ]
         }
       ],
-      "seconds": 239.9
+      "seconds": 238.6
     },
     {
       "seed": 7,
@@ -14572,7 +14579,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -16083,7 +16091,7 @@
           ]
         }
       ],
-      "seconds": 440.4
+      "seconds": 487.7
     },
     {
       "seed": 8,
@@ -16237,7 +16245,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -17487,7 +17496,7 @@
           ]
         }
       ],
-      "seconds": 433.0
+      "seconds": 440.3
     },
     {
       "seed": 9,
@@ -17756,7 +17765,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -22051,7 +22061,7 @@
           ]
         }
       ],
-      "seconds": 1287.7
+      "seconds": 1268.6
     },
     {
       "seed": 10,
@@ -22246,7 +22256,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -24640,7 +24651,7 @@
           ]
         }
       ],
-      "seconds": 971.4
+      "seconds": 1039.1
     },
     {
       "seed": 11,
@@ -24795,7 +24806,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -26165,7 +26177,7 @@
           ]
         }
       ],
-      "seconds": 430.4
+      "seconds": 454.7
     },
     {
       "seed": 12,
@@ -26386,7 +26398,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -29642,7 +29655,7 @@
           ]
         }
       ],
-      "seconds": 624.4
+      "seconds": 632.2
     },
     {
       "seed": 13,
@@ -29807,7 +29820,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -31409,7 +31423,7 @@
           ]
         }
       ],
-      "seconds": 352.2
+      "seconds": 325.0
     },
     {
       "seed": 14,
@@ -31570,7 +31584,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -33045,7 +33060,7 @@
           ]
         }
       ],
-      "seconds": 304.5
+      "seconds": 307.6
     },
     {
       "seed": 15,
@@ -33221,7 +33236,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 24.5,
@@ -35028,7 +35044,7 @@
           ]
         }
       ],
-      "seconds": 622.6
+      "seconds": 649.8
     },
     {
       "seed": 16,
@@ -35203,7 +35219,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -37098,7 +37115,7 @@
           ]
         }
       ],
-      "seconds": 788.6
+      "seconds": 797.1
     },
     {
       "seed": 17,
@@ -37271,7 +37288,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -39112,7 +39130,7 @@
           ]
         }
       ],
-      "seconds": 638.6
+      "seconds": 638.8
     },
     {
       "seed": 18,
@@ -39281,7 +39299,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -41207,7 +41226,7 @@
           ]
         }
       ],
-      "seconds": 540.5
+      "seconds": 541.9
     },
     {
       "seed": 19,
@@ -41431,7 +41450,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -44267,7 +44287,7 @@
           ]
         }
       ],
-      "seconds": 662.8
+      "seconds": 740.5
     },
     {
       "seed": 20,
@@ -44484,7 +44504,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -47504,7 +47525,7 @@
           ]
         }
       ],
-      "seconds": 609.9
+      "seconds": 573.5
     },
     {
       "seed": 21,
@@ -47659,7 +47680,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -49001,7 +49023,7 @@
           ]
         }
       ],
-      "seconds": 577.0
+      "seconds": 565.0
     },
     {
       "seed": 22,
@@ -49170,7 +49192,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -50823,7 +50846,7 @@
           ]
         }
       ],
-      "seconds": 375.4
+      "seconds": 357.5
     },
     {
       "seed": 23,
@@ -51034,7 +51057,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -54103,7 +54127,7 @@
           ]
         }
       ],
-      "seconds": 492.3
+      "seconds": 530.0
     },
     {
       "seed": 24,
@@ -54284,7 +54308,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -56390,7 +56415,7 @@
           ]
         }
       ],
-      "seconds": 552.1
+      "seconds": 564.2
     },
     {
       "seed": 25,
@@ -56580,7 +56605,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -58871,7 +58897,7 @@
           ]
         }
       ],
-      "seconds": 565.6
+      "seconds": 611.0
     },
     {
       "seed": 26,
@@ -58959,13 +58985,11 @@
         "hopf_C+": [
           24.124,
           28.072,
-          29.865,
           30.127
         ],
         "hopf_C-": [
           24.316,
           28.338,
-          29.786,
           30.1
         ],
         "upper_limit": 30.5,
@@ -59034,7 +59058,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -60334,7 +60359,7 @@
           ]
         }
       ],
-      "seconds": 516.5
+      "seconds": 478.7
     },
     {
       "seed": 27,
@@ -60495,7 +60520,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -62095,7 +62121,7 @@
           ]
         }
       ],
-      "seconds": 397.8
+      "seconds": 426.6
     },
     {
       "seed": 28,
@@ -62284,7 +62310,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -64560,7 +64587,7 @@
           ]
         }
       ],
-      "seconds": 573.4
+      "seconds": 607.1
     },
     {
       "seed": 29,
@@ -64804,7 +64831,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -68660,7 +68688,7 @@
           ]
         }
       ],
-      "seconds": 748.1
+      "seconds": 803.6
     },
     {
       "seed": 30,
@@ -68838,7 +68866,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -70746,7 +70775,7 @@
           ]
         }
       ],
-      "seconds": 555.1
+      "seconds": 557.0
     },
     {
       "seed": 31,
@@ -70904,7 +70933,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -72551,7 +72581,7 @@
           ]
         }
       ],
-      "seconds": 360.6
+      "seconds": 346.3
     },
     {
       "seed": 32,
@@ -72712,7 +72742,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -74180,7 +74211,7 @@
           ]
         }
       ],
-      "seconds": 392.0
+      "seconds": 426.9
     },
     {
       "seed": 33,
@@ -74333,7 +74364,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -75742,7 +75774,7 @@
           ]
         }
       ],
-      "seconds": 488.4
+      "seconds": 501.1
     },
     {
       "seed": 34,
@@ -75900,7 +75932,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -77286,7 +77319,7 @@
           ]
         }
       ],
-      "seconds": 441.5
+      "seconds": 409.7
     },
     {
       "seed": 35,
@@ -77512,7 +77545,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -80901,7 +80935,7 @@
           ]
         }
       ],
-      "seconds": 737.1
+      "seconds": 783.0
     },
     {
       "seed": 36,
@@ -81062,7 +81096,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -82679,7 +82714,7 @@
           ]
         }
       ],
-      "seconds": 249.1
+      "seconds": 258.9
     },
     {
       "seed": 37,
@@ -82876,7 +82911,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -85647,7 +85683,7 @@
           ]
         }
       ],
-      "seconds": 732.0
+      "seconds": 760.8
     },
     {
       "seed": 38,
@@ -85861,7 +85897,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -89197,7 +89234,7 @@
           ]
         }
       ],
-      "seconds": 783.5
+      "seconds": 876.8
     },
     {
       "seed": 39,
@@ -89471,7 +89508,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -94605,7 +94643,7 @@
           ]
         }
       ],
-      "seconds": 882.5
+      "seconds": 988.6
     },
     {
       "seed": 40,
@@ -94762,7 +94800,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -96187,7 +96226,7 @@
           ]
         }
       ],
-      "seconds": 290.8
+      "seconds": 325.9
     },
     {
       "seed": 41,
@@ -96406,7 +96445,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -99533,7 +99573,7 @@
           ]
         }
       ],
-      "seconds": 943.7
+      "seconds": 1038.9
     },
     {
       "seed": 42,
@@ -99696,7 +99736,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -101479,7 +101520,7 @@
           ]
         }
       ],
-      "seconds": 487.0
+      "seconds": 496.5
     },
     {
       "seed": 43,
@@ -101722,7 +101763,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -105791,7 +105833,7 @@
           ]
         }
       ],
-      "seconds": 852.7
+      "seconds": 998.8
     },
     {
       "seed": 44,
@@ -106132,7 +106174,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -114425,7 +114468,7 @@
           ]
         }
       ],
-      "seconds": 917.4
+      "seconds": 1057.2
     },
     {
       "seed": 45,
@@ -114611,7 +114654,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -116759,7 +116803,7 @@
           ]
         }
       ],
-      "seconds": 646.7
+      "seconds": 778.1
     },
     {
       "seed": 46,
@@ -116957,7 +117001,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -119572,7 +119617,7 @@
           ]
         }
       ],
-      "seconds": 1252.4
+      "seconds": 1508.8
     },
     {
       "seed": 47,
@@ -119783,7 +119828,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -122848,7 +122894,7 @@
           ]
         }
       ],
-      "seconds": 760.2
+      "seconds": 873.4
     },
     {
       "seed": 48,
@@ -123037,7 +123083,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": null,
@@ -125144,7 +125191,7 @@
           ]
         }
       ],
-      "seconds": 703.4
+      "seconds": 829.2
     },
     {
       "seed": 49,
@@ -125337,7 +125384,8 @@
           ]
         ]
       },
-      "route_class": "E: chaos lost between the training points",
+      "route_class": "E",
+      "route_description": "chaos lost between the training points",
       "flags": {
         "chaos_down": false,
         "end_of_chaos": 25.0,
@@ -127818,7 +127866,7 @@
           ]
         }
       ],
-      "seconds": 588.6
+      "seconds": 689.5
     }
   ]
 }

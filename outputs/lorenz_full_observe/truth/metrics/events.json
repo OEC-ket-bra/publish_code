@@ -73,6 +73,8 @@
       14.0
     ]
   ],
+  "branch_chaos_+": 24.1,
+  "branch_chaos_-": 24.1,
   "labels": [
     [
       0.0,
@@ -2833,5 +2835,5 @@
       "mirror pair"
     ]
   ],
-  "seconds": 1171.0
+  "seconds": 1188.3
 }

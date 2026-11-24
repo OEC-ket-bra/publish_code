@@ -398,7 +398,8 @@
       "chaotic"
     ]
   ],
-  "route_class": "A: chaos -> fixed point (end of chaos 24.5)",
+  "route_class": "A",
+  "route_description": "chaos -> fixed point (end of chaos 24.5)",
   "flags": {
     "chaos_down": true,
     "end_of_chaos": 24.5,
@@ -443,5 +444,5 @@
     ]
   ],
   "invariant_residual": 1.6812966992284253e-15,
-  "seconds": 309.7
+  "seconds": 304.4
 }
