@@ -9,11 +9,11 @@ and check rows -- of the record's, in Lyapunov times of the target's lambda_1 at
 rows, and from ``vpt_starts`` starts in the check rows, for at most ``vpt_max_lyapunov_times`` each.
 
 The verdict (:func:`judge`): the closed loop of a training-point model is the mixture at its own training point, which the sweep
-measures as a grid point like any other (:func:`rcbif.lorenz_partial_observe.pred_point.measure_point`). The model reproduces
-its training point when the rank-1 attractor there is chaotic, its |x| stays below ``absx_ratio_max`` times the target's largest
-|x| (both read over one window of the sweep), its three Lyapunov exponents match the target's (lambda_1 and lambda_3 within
-``lambda1_ratio`` and ``lambda3_ratio`` times the target's, |lambda_2| below ``lambda2_abs_max``) and it predicts the record from
-the first training state for at least ``vpt_min_lyapunov_times``. Every limit is in classifier.json's ``reproduction``.
+reads as a grid point like any other. The model reproduces its training point when the rank-1 attractor there is chaotic, its |x|
+stays below ``absx_ratio_max`` times the target's largest |x| (both read over one window of the sweep), its three Lyapunov exponents
+match the target's (lambda_1 and lambda_3 within ``lambda1_ratio`` and ``lambda3_ratio`` times the target's, |lambda_2| below
+``lambda2_abs_max``) and it predicts the record from the first training state for at least ``vpt_min_lyapunov_times``. Every limit is
+in classifier.json's ``reproduction``.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from rcbif.closed_loop import CloopMix
 from rcbif.lorenz_partial_observe.setup import Setup
 from rcbif.run_reservoir import drive, fit, reach_of
 
-_TRUTH_LS = {}  # the target's exponents at a rho, computed once in a process
+_TRUTH_LS = {}  # the target's exponents at a rho, computed once in a process (they do not depend on the reservoir)
 
 
 def truth_ls_cached(setup: Setup, rho, u0, total_tu):
@@ -70,15 +70,14 @@ def vpt_from_check_starts(loop, states, truth, starts, max_steps, lt_steps, erro
 
 def train(setup: Setup, res, rho):
     """The training-point model at rho: its row (the fit, the valid prediction times, the target's exponents and largest |x| at
-    rho, M = W_out Q), W_out and the training states."""
-    limits = setup.classifier["reproduction"]
+    rho, M = W_out Q), W_out, the training states and the samples they predict."""
+    limits = setup.reproduction
     if not setup.attractor_regime(rho):
         raise ValueError(
             f"training point rho = {rho:g}: the target settles on a fixed point there; "
             "a training-point model of Fig. 3 is trained on the chaotic attractor"
         )
-    rec = setup.records
-    warm, rows, check = rec["warm_attractor"], rec["rows"], rec["check"]
+    warm, rows, check = setup.warm, setup.rows, setup.check
     window = setup.windows.rollout_steps - setup.windows.rollout_transient  # the tail the sweep reads an attractor over
     traj = setup.attractor_record(rho, warm + rows + check + window)
     x = traj[:, 0]
@@ -86,7 +85,7 @@ def train(setup: Setup, res, rho):
     w_out, fit_err, S, T, info = fit(
         [(states[warm : warm + rows], x[warm : warm + rows, None])], setup.ridge, setup.rcond
     )
-    truth_ls = truth_ls_cached(setup, rho, traj[warm + rows + check - 1], rec["truth_tu"])
+    truth_ls = truth_ls_cached(setup, rho, traj[warm + rows + check - 1], setup.truth_tu)
     lam = max(truth_ls[0], setup.lambda1_floor)
     lt = 1.0 / (lam * setup.dt)  # the Lyapunov time of the target at rho, in steps
     reach = reach_of(T)
@@ -113,19 +112,16 @@ def train(setup: Setup, res, rho):
         "M_norm": float(np.linalg.norm(Mq)),
         "W_out_norm": float(np.linalg.norm(w_out)),
     }
-    return row, w_out, S
+    return row, w_out, S, T
 
 
-def judge(row, point, limits):
-    """Complete the row of a training-point model with the reading of its closed loop -- ``point``, the grid point of the sweep
-    at its rho, with the |x| maxima of its attractors -- and with the verdict ``success`` (the limits of ``reproduction``)."""
-    rank1 = point["attractors"][0] if point["attractors"] else {}
-    xmax = point["xmax"][0] if point["xmax"] else []
+def judge(row, point, tail, limits):
+    """Complete the row of a training-point model with the reading of its closed loop -- ``point``, the row of the sweep's grid
+    point at its rho, and ``tail``, the orbit of the rank-1 attractor there (None when there is none) -- and with the verdict
+    ``success`` (the limits of ``reproduction``)."""
     row["label"] = point["label"]
-    row["loop_ls"] = [
-        float("nan") if rank1.get(k) is None else float(rank1[k]) for k in ("lambda1", "lambda2", "lambda3")
-    ]
-    row["loop_absx_max"] = float(np.max(xmax)) if len(xmax) else None
+    row["loop_ls"] = [float("nan") if point[k] is None else float(point[k]) for k in ("lambda1", "lambda2", "lambda3")]
+    row["loop_absx_max"] = None if tail is None else float(np.max(np.abs(np.asarray(tail, float)[:, 0])))
     row["success"] = reproduces(row, limits)
     return row
 

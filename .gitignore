@@ -15,9 +15,8 @@ outputs/**/raw/
 # figures are drawn from the committed metrics (the paper keeps its own copies)
 figures/
 
-# smoke runs (scripts/run.py --smoke), inspection runs (--seed / --strength) and explorations are never committed
+# smoke runs (scripts/run.py --smoke) and explorations are never committed
 outputs/smoke/
-outputs/inspect/
 outputs/explore/
 
 # the per-seed layouts of the seed studies (outputs/<group>/<run>/s<kk>/) are not committed; the studies' tables are

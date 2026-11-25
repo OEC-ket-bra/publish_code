@@ -1,16 +1,16 @@
 """Run one experiment from a configuration file: the DATA side only (no figure is drawn here).
 
-    python scripts/run.py configs/<group>/<experiment>.json [<run>] [--smoke] [--workers N] [--seed S] [--input-scale G]
+    python scripts/run.py configs/<group>/<experiment>.json [<run>] [--smoke] [--workers N]
 
 An experiment's JSON lists its runs; the run (which may be left out when there is one) is read together with data.json,
 classifier.json and the RC file it names (rc.json unless it says otherwise) of the same directory (:func:`rcbif.io.load_run`). The
-``kind`` names what runs it (the ``run`` module of the figure's package in src/rcbif/): ``lorenz_full`` and ``lorenz_full_seeds`` (Fig. 1), ``rossler_plane``,
-``rossler_sections``, ``rossler_curves`` and ``rossler_fixed_points`` (Fig. 2), ``pair`` and ``seeds`` (Fig. 3). Outputs go to
-outputs/<group>/<run>/metrics/ (committed: the numbers the paper quotes) and outputs/<group>/<run>/raw/ (not tracked: reservoir,
-readouts, orbits); a seed study lays each seed out under outputs/<group>/<run>/s<kk>/ (not tracked). ``--smoke`` runs a handful of
-grid points / seeds into outputs/smoke/<group>/<run>/; ``--seed`` and ``--input-scale`` (the reservoir seed, the reservoir's
-input_scale) into outputs/inspect/. ``--workers`` is the number of processes (default: the machine's CPUs; the tables do not depend
-on it). BLAS runs single-threaded (set here, before NumPy is imported): bit-for-bit reproduction needs it.
+``kind`` names what runs it (the ``run`` module of the figure's package in src/rcbif/): ``lorenz_full`` and ``lorenz_full_seeds``
+(Fig. 1), ``rossler_plane``, ``rossler_sections``, ``rossler_curves`` and ``rossler_fixed_points`` (Fig. 2), ``lorenz_partial`` and
+``lorenz_partial_seeds`` (Fig. 3). Outputs go to outputs/<group>/<run>/metrics/ (committed: the numbers the paper quotes) and
+outputs/<group>/<run>/raw/ (not tracked: orbits); a seed study lays each seed out under outputs/<group>/<run>/s<kk>/ (not tracked).
+``--smoke`` runs a handful of grid points / seeds into outputs/smoke/<group>/<run>/. ``--workers`` is the number of processes
+(default: the machine's CPUs; the tables do not depend on it). BLAS runs single-threaded (set here, before NumPy is imported):
+bit-for-bit reproduction needs it.
 """
 
 from __future__ import annotations
@@ -36,32 +36,12 @@ def main() -> int:
     ap.add_argument("run", nargs="?", default=None)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--workers", type=int, default=0)
-    ap.add_argument(
-        "--seed",
-        type=int,
-        default=None,
-        help="override the reservoir seed (output: inspect/<group>/<run>_s<kk>; for inspecting one seed)",
-    )
-    ap.add_argument(
-        "--input-scale",
-        type=float,
-        default=None,
-        help="override the reservoir's input_scale (output: inspect/<group>/<run>_in<scale>)",
-    )
     args = ap.parse_args()
     cfg = load_run(args.config, args.run)
-    reservoir = cfg.get("rc", {}).get("reservoir")
     workers = args.workers or os.cpu_count() or 1
-    name = cfg["experiment"]
-    if args.seed is not None:
-        reservoir["seed"] = int(args.seed)
-        name += f"_s{args.seed:02d}"
-    if args.input_scale is not None:
-        reservoir["input_scale"] = float(args.input_scale)
-        name += f"_in{args.input_scale:g}"
-    name = (
-        "smoke/" if args.smoke else "inspect/" if (args.seed is not None or args.input_scale is not None) else ""
-    ) + name
+    if cfg["kind"] not in KINDS:
+        raise SystemExit(f"{args.config}: unknown kind {cfg['kind']!r}; the kinds are {', '.join(sorted(KINDS))}")
+    name = ("smoke/" if args.smoke else "") + cfg["experiment"]
     out = OutputDir(name)
     print(f"experiment {name} ({cfg['kind']}) -> {out.root}", flush=True)
     KINDS[cfg["kind"]](cfg, out, max(1, workers), args.smoke)

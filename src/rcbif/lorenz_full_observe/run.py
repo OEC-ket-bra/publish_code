@@ -25,6 +25,9 @@ from rcbif.lorenz_route import tables as route_tables
 from rcbif.lorenz_route.point import point_row
 from rcbif.run_reservoir import even_rows, reach_of
 
+# the Hopf point of C+ / C- a seed study reports of every seed: the first crossing above the training points
+HOPF_KEYS = ("hopf_C+_above", "hopf_C-_above")
+
 _F = {}  # the reservoir and the training points' models of the current configuration, in each process
 
 
@@ -213,8 +216,8 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
                     "method": m,
                     "fits": checks,
                     "events": ev,
-                    "hopf_C+_above": first_above(ev["hopf_C+"], top),
-                    "hopf_C-_above": first_above(ev["hopf_C-"], top),
+                    HOPF_KEYS[0]: first_above(ev["hopf_C+"], top),
+                    HOPF_KEYS[1]: first_above(ev["hopf_C-"], top),
                 }
             )
             print(
@@ -231,11 +234,11 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
         },
     )
 
-    out.write_csv("seeds.csv", [route_tables.seed_row(r) for r in res_rows])
+    out.write_csv("seeds.csv", [route_tables.seed_row(r, HOPF_KEYS) for r in res_rows])
     summ = {"seeds": seeds, "seconds": round(time.time() - t0, 1)}
     for m in cfg["methods"]:
         rr = [r for r in res_rows if r["method"] == m]
-        summ[m] = route_tables.method_summary(rr)
+        summ[m] = route_tables.method_summary(rr, HOPF_KEYS)
         print(
             f"== {m}: origin never stable {summ[m]['origin_never_stable']}/{len(rr)}; "
             + "; ".join(

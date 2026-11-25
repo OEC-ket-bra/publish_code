@@ -1,14 +1,13 @@
 {
-  "kind": "seeds",
-  "description": "the pair (25, 30) over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
-  "train_points": [25.0, 30.0],
+  "kind": "lorenz_partial_seeds",
+  "description": "Fig. 3 over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the line on a grid coarser than Fig. 3's, the events, the verdicts of the two training-point models and the route of every seed",
   "seeds": [0, 49],
-  "grid": {"lo": 1.0, "hi": 36.0, "step": 0.5},
-  "truth_lyapunov_step": 0.5,
-  "shape_rhos": [26.0, 28.0],
-  "stop_when_all_diverged": true,
+  "truth": "lorenz_partial_observe/truth",
+  "methods": {
+    "line": {"method": "line", "train_points": [25.0, 30.0], "grid": {"lo": 0.0, "hi": 45.0, "step": 0.5}}
+  },
   "runs": {
     "seeds": {"rc": "rc.json"},
-    "seeds_random": {"rc": "rc_random.json", "description": "the control over the same seeds: without preshaping and with a random input layer"}
+    "seeds_random": {"rc": "rc_random.json", "description": "the control of the seed study: without preshaping and with a random input layer, from the same seeds"}
   }
 }

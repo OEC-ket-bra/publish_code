@@ -56,8 +56,9 @@ def first(intervals):  # the lowest interval where a branch starts to go over to
     return intervals[0] if intervals else None
 
 
-def seed_row(r):
-    """One seed and method of a seed study as a row of seeds.csv: its fit and its events."""
+def seed_row(r, hopf_keys):
+    """One seed and method of a seed study as a row of seeds.csv: its fit and its events. ``hopf_keys`` name the two entries of the
+    seed that hold the Hopf point of C+ and of C- the study follows (the figure's choice among the crossings)."""
     return {
         "seed": r["seed"],
         "method": r["method"],
@@ -75,8 +76,8 @@ def seed_row(r):
         "branch_chaos_-": r["events"]["branch_chaos_-"],
         "hopf_C+": np.asarray(r["events"]["hopf_C+"], float),
         "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
-        "hopf_C+_above": r["hopf_C+_above"],
-        "hopf_C-_above": r["hopf_C-_above"],
+        hopf_keys[0]: r[hopf_keys[0]],
+        hopf_keys[1]: r[hopf_keys[1]],
         "chaos_from": r["events"]["chaos_from"],
         "leaves_from": r["events"]["leaves_from"],
         "n_chaotic": count(r["events"], "chaotic"),
@@ -88,30 +89,31 @@ def seed_row(r):
     }
 
 
-# what summary.json reports of every seed, for each method
-GETTERS = (
-    ("origin_unstable", lambda r: r["events"]["origin_unstable"]),
-    ("pitchfork", lambda r: r["events"]["pitchfork"]),
-    ("pitchfork_asymmetry", lambda r: r["events"]["pitchfork_asymmetry"]),
-    ("homoclinic_+", lambda r: (first(r["events"]["homoclinic_+"]) or [None, None])[1]),
-    ("homoclinic_-", lambda r: (first(r["events"]["homoclinic_-"]) or [None, None])[1]),
-    ("branch_chaos_+", lambda r: r["events"]["branch_chaos_+"]),
-    ("branch_chaos_-", lambda r: r["events"]["branch_chaos_-"]),
-    ("hopf_C+_above", lambda r: r["hopf_C+_above"]),
-    ("hopf_C-_above", lambda r: r["hopf_C-_above"]),
-    ("chaos_from", lambda r: r["events"]["chaos_from"]),
-    ("leaves_from", lambda r: r["events"]["leaves_from"]),
-)
+def getters(hopf_keys):
+    """What summary.json reports of every seed, for each method: (name, how it is read off a seed)."""
+    return (
+        ("origin_unstable", lambda r: r["events"]["origin_unstable"]),
+        ("pitchfork", lambda r: r["events"]["pitchfork"]),
+        ("pitchfork_asymmetry", lambda r: r["events"]["pitchfork_asymmetry"]),
+        ("homoclinic_+", lambda r: (first(r["events"]["homoclinic_+"]) or [None, None])[1]),
+        ("homoclinic_-", lambda r: (first(r["events"]["homoclinic_-"]) or [None, None])[1]),
+        ("branch_chaos_+", lambda r: r["events"]["branch_chaos_+"]),
+        ("branch_chaos_-", lambda r: r["events"]["branch_chaos_-"]),
+        (hopf_keys[0], lambda r: r[hopf_keys[0]]),
+        (hopf_keys[1], lambda r: r[hopf_keys[1]]),
+        ("chaos_from", lambda r: r["events"]["chaos_from"]),
+        ("leaves_from", lambda r: r["events"]["leaves_from"]),
+    )
 
 
-def method_summary(rr):
+def method_summary(rr, hopf_keys):
     """One method of a seed study in summary.json: over its seeds ``rr``, how many never have a stable origin, how the origin
-    first loses stability, and each quantity of ``GETTERS`` (how many seeds have it, its median and range, its value by seed)."""
+    first loses stability, and each quantity of :func:`getters` (how many seeds have it, its median and range, its value by seed)."""
     summary = {"origin_never_stable": sum(1 for r in rr if not r["events"]["origin_stable"])}
     summary["first_origin_loss_kind"] = {
         r["seed"]: (r["events"]["origin_losses"][0]["kind"] if r["events"]["origin_losses"] else None) for r in rr
     }
-    for key, get in GETTERS:
+    for key, get in getters(hopf_keys):
         v = {r["seed"]: get(r) for r in rr}
         f = [x for x in v.values() if x is not None]
         summary[key] = {

@@ -1,10 +1,6 @@
-"""Fig. 3, the conventions: what a run reads from its configs (:class:`Setup`), and the target at a rho.
-
-* the target (data.json): the Lorenz system, rho the parameter, its time-dt map (:mod:`rcbif.systems`) produces every series; the
-  attractor record starts from ``attractor_start`` after ``attractor_transient_tu`` time units (rc.json);
-* the target's Lyapunov exponents: :func:`rcbif.analysis.lyapunov_spectrum` on the reference map, the one routine the closed loop
-  is measured with as well;
-* the classifier's gates (classifier.json) scale with ``lambda1_gate``, the target's lambda_1 at ``lambda1_gate_at``.
+"""Fig. 3, the conventions: what a run reads from its configs (:class:`Setup`) -- the target and its sampling (data.json), the record
+a training-point model is trained and checked on and the readout (rc.json), the measurement of a point, the events and the class of
+a route (classifier.json) -- and the target's own records and exponents.
 """
 
 from __future__ import annotations
@@ -19,39 +15,55 @@ from rcbif.reference_map import LYAPUNOV_REACH, ReferenceMap
 from rcbif.systems import Lorenz, integrate
 
 
-# an x series of the target whose last SETTLED_ROWS samples swing by less than SETTLED_SWING has settled on C+-
-SETTLED_ROWS = 1000
-SETTLED_SWING = 1e-2
-
-
 @dataclass(frozen=True)
 class Setup:
-    """The conventions of a Fig. 3 run, read from its configs: the target (data.json), the record the training-point models are trained
-    and checked on and the readout (rc.json), and the measurement of a point and the route's class (classifier.json)."""
+    """The conventions of a Fig. 3 run, read from its configs: the target and its sampling (data.json), the record the training-point
+    models are trained and checked on and the readout (rc.json), and the measurement of a point, the events and the class of a route
+    (classifier.json)."""
 
     sigma: float
     beta: float
     dt: float
     substeps: int
-    end_of_chaos: float  # the target's chaotic attractor exists above this (going down)
-    attractor_start: tuple
-    attractor_transient_tu: float
-    records: dict  # warm_attractor, rows, check, truth_tu, long_tail
+    end_of_chaos: (
+        float  # r_A, from the literature: the target's chaotic attractor exists above it (the route's reference)
+    )
+    attractor_start: tuple  # the start of the target's record
+    attractor_transient_tu: float  # the time units dropped before a record on the attractor
+    warm: int  # the rows of a record that wash the reservoir out
+    rows: int  # the training rows
+    check: int  # the rows after them, on which the prediction is checked
+    truth_tu: float  # the time units the target's exponents at a training point are read over
     ridge: float
     rcond: float | None
     windows: Windows
-    classifier: dict
-    channel: int
-    n_starts: int
-    lambda1_gate: float
-    lambda1_floor: float
-    transient_steps: int
-    chaos_end_tol: float
+    th: Thresholds
+    channel: int  # the coordinate whose maxima make the section: the loop reads out x alone
+    n_starts: int  # the rollout starts of a point: evenly spaced rows of the training states (of the target's record)
+    transient_steps: int  # the long-transient test of every chaotic attractor, in map steps (0: off)
+    separatrix: dict  # delta and horizon of the separatrix method
+    pair_judged: (
+        float  # the pair born where the origin loses stability is judged where it reaches this fraction of the reach
+    )
+    mirror_tol: (
+        float  # and is a mirror pair when one member's mirror image lies within this fraction of its size of the other
+    )
+    lambda1_gate: float  # the target's lambda_1 at lambda1_gate_at: what the classifier's exponent gates scale with
+    lambda1_floor: float  # a Lyapunov time is taken from a lambda_1 no smaller than this
+    gate_time_units: float  # the time units the gate is recomputed over (scripts/check_gates.py)
+    settled_rows: (
+        int  # an x series of the target whose last settled_rows samples swing by less than settled_swing has settled
+    )
+    settled_swing: float
+    reproduction: dict  # the limits within which a training-point model reproduces its training point
+    chaos_end_tol: float  # the route's class: how far from end_of_chaos the model's chaos may end
 
     @staticmethod
     def from_config(cfg: dict) -> "Setup":
         data, rc, cl = cfg["data"], cfg["rc"], cfg["classifier"]
         rec = rc["records"]
+        if cl["section"] != "x":
+            raise ValueError(f"section {cl['section']!r}: a Fig. 3 loop reads out x alone, so the section is on x")
         return Setup(
             sigma=float(data["sigma"]),
             beta=float(data["beta"]),
@@ -60,16 +72,26 @@ class Setup:
             end_of_chaos=float(data["end_of_chaos"]),
             attractor_start=tuple(float(v) for v in rec["attractor_start"]),
             attractor_transient_tu=float(rec["attractor_transient_tu"]),
-            records={k: rec[k] for k in ("warm_attractor", "rows", "check", "truth_tu", "long_tail")},
+            warm=int(rec["warm"]),
+            rows=int(rec["rows"]),
+            check=int(rec["check"]),
+            truth_tu=float(rec["truth_tu"]),
             ridge=float(rc["readout"]["ridge"]),
             rcond=rc["readout"]["rcond"],
             windows=Windows.from_config(cl["windows"]),
-            classifier=cl,
-            channel=["x"].index(cl["section"]),  # the loop observes x alone: the section is on its one output
+            th=Thresholds.from_config(cl),
+            channel=0,
             n_starts=int(cl["n_starts"]),
+            transient_steps=int(round(float(cl["transient_check_tu"]) / float(data["dt"]))),
+            separatrix=cl["separatrix"],
+            pair_judged=float(cl["events"]["pair_judged"]),
+            mirror_tol=float(cl["events"]["mirror_tol"]),
             lambda1_gate=float(cl["lambda1_gate"]),
             lambda1_floor=float(cl["lambda1_floor"]),
-            transient_steps=int(round(float(cl["transient_check_tu"]) / float(data["dt"]))),
+            gate_time_units=float(cl["lambda1_gate_at"]["time_units"]),
+            settled_rows=int(cl["settled"]["rows"]),
+            settled_swing=float(cl["settled"]["swing"]),
+            reproduction=cl["reproduction"],
             chaos_end_tol=float(cl["routes"]["chaos_end_tolerance"]),
         )
 
@@ -83,63 +105,40 @@ class Setup:
     def system(self, rho):
         return Lorenz(sigma=self.sigma, rho=float(rho), beta=self.beta)
 
-    def equilibria(self, rho):
-        """C+, C- and the origin of the target at rho, in this order (:meth:`rcbif.systems.Lorenz.equilibria`); at and below the
-        pitchfork (rho <= 1), where C+- are born, they are taken at the origin."""
-        eq = self.system(rho).equilibria()
-        if "C+" not in eq:
-            eq["C+"] = eq["C-"] = eq["origin"]
-        return {"C+": eq["C+"], "C-": eq["C-"], "origin": eq["origin"]}
-
-    def equilibrium_xs(self, rho):
-        """The x coordinates of C+, C- and the origin: what a loop observing x alone can be seeded with."""
-        return [float(e[0]) for e in self.equilibria(rho).values()]
-
-    def trajectory(self, rho, ic, n, transient=0.0):
-        """n samples dt apart of the orbit from ic after discarding ``transient`` time units."""
+    def record(self, rho, n, transient=0.0):
+        """n samples dt apart of the target's orbit from ``attractor_start`` after discarding ``transient`` time units."""
         return integrate(
-            self.system(rho), np.asarray(ic, float), int(n), self.dt, transient=float(transient), substeps=self.substeps
+            self.system(rho),
+            np.asarray(self.attractor_start, float),
+            int(n),
+            self.dt,
+            transient=float(transient),
+            substeps=self.substeps,
         )
 
     def attractor_record(self, rho, n):
-        return self.trajectory(rho, self.attractor_start, n, transient=self.attractor_transient_tu)
-
-    def attractor_regime(self, rho):
-        """True when the orbit from the attractor start (after the transient) has not settled on C+-: the record is the
-        attractor."""
-        if rho < self.end_of_chaos:
-            return False
-        return self.on_attractor(self.attractor_record(rho, 2 * SETTLED_ROWS)[:, 0])
+        """n samples of the target after its transient: on the attractor, where there is one."""
+        return self.record(rho, n, transient=self.attractor_transient_tu)
 
     def on_attractor(self, x):
         """Whether an x series of the target is still moving at its end: on an attractor, not settling on C+-."""
-        return bool(np.ptp(np.asarray(x, float)[-SETTLED_ROWS:]) >= SETTLED_SWING)
+        return bool(np.ptp(np.asarray(x, float)[-self.settled_rows :]) >= self.settled_swing)
+
+    def attractor_regime(self, rho):
+        """True when the target has a chaotic attractor at rho (rho not below ``end_of_chaos``) and its record is on it."""
+        if rho < self.end_of_chaos:
+            return False
+        return self.on_attractor(self.attractor_record(rho, 2 * self.settled_rows)[:, 0])
 
     def true_lyapunov(self, rho, u0, total_tu):
-        """The target's Lyapunov exponents per time unit from u0 over ``total_tu`` time units (the repository's one routine:
-        Benettin QR along the time-dt map, central-difference Jacobian, the first 200 steps left out)."""
+        """The target's three Lyapunov exponents per time unit from u0 over ``total_tu`` time units
+        (:func:`rcbif.analysis.lyapunov_spectrum` on its time-dt map)."""
         ref = ReferenceMap(system=self.system(rho), dt=self.dt, substeps=self.substeps, reach=LYAPUNOV_REACH)
         le = analysis.lyapunov_spectrum(ref, np.asarray(u0, float), count=3, steps=int(round(total_tu / self.dt)))
         return [float(v) for v in le["per_time"]]
 
-    def thresholds(self):
-        """The classifier's constants, the gates scaled with ``lambda1_gate``."""
-        return Thresholds.from_config(self.classifier)
-
-    def which_equilibrium(self, x, rho):
-        """The equilibrium a physical x sits at: 'C+', 'C-', 'origin' or 'other' (x alone: C+- by x = +-sqrt(beta (rho - 1))),
-        within ``equilibrium_fraction`` (classifier.json) of the size of C+-."""
-        eq = self.equilibria(rho)
-        x = float(np.atleast_1d(x)[0])
-        scale = max(1.0, abs(eq["C+"][0]), abs(eq["C+"][2]))
-        for name, e in eq.items():
-            if abs(x - e[0]) < float(self.classifier["thresholds"]["equilibrium_fraction"]) * scale:
-                return name
-        return "other"
-
-    def measure_lambda1_gate(self, rho, total_tu=1000.0):
-        """Recompute the gate: the target's lambda_1 at rho from the end of the attractor record (transient, warm-up + training +
-        check rows) over ``total_tu`` time units, by the repository's routine."""
-        r = self.records
-        rec = self.attractor_record(rho, r["warm_attractor"] + r["rows"] + r["check"])
-        return self.true_lyapunov(rho, rec[-1], total_tu=total_tu)[0]
+    def measure_lambda1_gate(self, rho):
+        """Recompute the gate: the target's lambda_1 at rho from the end of the attractor record (warm-up, training and check
+        rows) over ``gate_time_units``."""
+        rec = self.attractor_record(rho, self.warm + self.rows + self.check)
+        return self.true_lyapunov(rho, rec[-1], total_tu=self.gate_time_units)[0]
