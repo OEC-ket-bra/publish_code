@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import brentq
 
-from rcbif.io import unit_crossings
+from rcbif.analysis import unit_crossings
 from rcbif.systems import Rossler
 
 

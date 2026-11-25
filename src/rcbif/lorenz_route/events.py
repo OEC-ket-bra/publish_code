@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif.io import unit_crossings
+from rcbif.analysis import unit_crossings
 from rcbif.lorenz_route.names import mirror_image
 
 
@@ -121,7 +121,7 @@ def runs_of(xs):
 def full_events(rows, pair_judged, mirror_tol, saturation):
     """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
     leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
-    pair crosses the unit circle (Hopf; :func:`rcbif.io.unit_crossings`), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
+    pair crosses the unit circle (Hopf; :func:`rcbif.analysis.unit_crossings`), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
     saturated), scanning upward; between which grid points each of the origin's two unstable branches starts to go over to
     the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either) and the first grid point at
     which each of them is chaotic instead of coming to rest (``branch_chaos_+``, ``branch_chaos_-``); the label and, for a

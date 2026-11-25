@@ -1,10 +1,11 @@
-"""Configuration files and their grids, output directories and their tables, and provenance (config snapshot + git commit)."""
+"""What goes into a run and what comes out of it: the configuration files and their grids, the output directories and their
+tables (how a cell is written and read back), the snapshot of the configuration a run was made with."""
 
 from __future__ import annotations
 
 import csv
 import json
-import subprocess
+import math
 from pathlib import Path
 
 import numpy as np
@@ -50,88 +51,12 @@ def make_grid(lo, hi, step):
     return np.round(np.arange(lo, hi + 1e-9, step), 6)
 
 
-def unit_crossings(points, step):
-    """Where a modulus crosses 1 along a grid: ``points`` are (x, modulus) at the grid points where it is known, in increasing
-    x. A crossing is read only between two neighbouring grid points (less than 1.5 ``step`` apart), by linear interpolation --
-    never across a grid point where the modulus is not known."""
-    return [
-        x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0)
-        for (x0, m0), (x1, m1) in zip(points[:-1], points[1:])
-        if (m0 - 1.0) * (m1 - 1.0) < 0 and x1 - x0 < 1.5 * step
-    ]
-
-
-def environment() -> dict:
-    """The versions and the machine the numbers were produced with (the integrator is SciPy's, the arithmetic NumPy's): Python,
-    NumPy, SciPy, the platform, the CPU, the BLAS NumPy was built against and, when ``threadpoolctl`` is installed, the BLAS
-    kernel and the number of threads actually in use. Bit-for-bit agreement needs the same BLAS kernel and one thread."""
-    import platform
-
-    import scipy
-
-    env = {
-        "python": platform.python_version(),
-        "numpy": np.__version__,
-        "scipy": scipy.__version__,
-        "platform": platform.platform(),
-        "cpu": platform.processor(),
-    }
-    try:
-        blas = np.show_config(mode="dicts")["Build Dependencies"]["blas"]
-        env["blas"] = f"{blas.get('name')} {blas.get('version')}"
-    except Exception:  # noqa: BLE001
-        env["blas"] = "unknown"
-    try:
-        from threadpoolctl import threadpool_info
-
-        env["blas_runtime"] = [
-            {k: d.get(k) for k in ("internal_api", "version", "architecture", "num_threads")}
-            for d in threadpool_info()
-            if d.get("user_api") == "blas"
-        ]
-    except Exception:  # noqa: BLE001
-        pass
-    return env
-
-
-def git_commit_hash() -> str:
-    """HEAD, with ``-dirty`` if the code or the configs differ from it. ``outputs/`` is left out of the check:
-    it holds what the runs produce, not what produces them (a queue of experiments rewrites it as it goes)."""
-    try:
-        h = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True
-        ).stdout.strip()
-        dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--", ".", ":(exclude)outputs"], cwd=REPO, capture_output=True, text=True
-        ).stdout.strip()
-        return h + ("-dirty" if dirty else "")
-    except Exception:  # noqa: BLE001
-        return "unknown"
-
-
-def git_trees() -> dict:
-    """The git hashes, at HEAD, of what produces the tables: the trees of ``src`` and ``configs`` and the blob of ``scripts/run.py``
-    (the figure scripts are left out). They name the code by its content, so a copy of the repository with another history (the
-    same files, other commits) can still be checked against the tables."""
-    out = {}
-    for d in ("src", "configs", "scripts/run.py"):
-        try:
-            out[d] = subprocess.run(
-                ["git", "rev-parse", f"HEAD:{d}"], cwd=REPO, capture_output=True, text=True, check=True
-            ).stdout.strip()
-        except Exception:  # noqa: BLE001
-            out[d] = "unknown"
-    return out
-
-
 class OutputDir:
     """``outputs/<group>/<run>/`` with ``metrics/`` (committed) and ``raw/`` (not tracked); ``experiment`` is the relative
-    path ``<group>/<run>`` (``smoke/...``, ``inspect/...`` and the seeds of a seed study, ``<group>/<run>/s<kk>/...``, are not committed). The commit is read
-    when the directory is opened -- at the start of the run, before anything is written or edited meanwhile."""
+    path ``<group>/<run>`` (``smoke/...``, ``inspect/...`` and the seeds of a seed study, ``<group>/<run>/s<kk>/...``, are not
+    committed)."""
 
     def __init__(self, experiment: str):
-        self.commit = git_commit_hash()
-        self.trees = git_trees()
         self.name = str(experiment).strip("/")
         self.root = OUTPUTS / self.name
         self.metrics = self.root / "metrics"
@@ -157,14 +82,14 @@ class OutputDir:
         return path
 
     def write_json(self, name: str, payload: dict, raw: bool = False) -> Path:
-        """Into ``metrics/`` (indented), or with ``raw=True`` into ``raw/`` (compact: the heavy detail that is not tracked)."""
+        """Into ``metrics/`` (indented), or with ``raw=True`` into ``raw/`` (compact: the heavy detail that is not tracked). A number
+        that is not finite is written as null (JSON has no NaN)."""
         path = (self.raw if raw else self.metrics) / name
-        path.write_text(json.dumps(payload, indent=None if raw else 2, default=_jsonable), encoding="utf-8")
+        path.write_text(json.dumps(_json_value(payload), indent=None if raw else 2, allow_nan=False), encoding="utf-8")
         return path
 
     def snapshot(self, config: dict, extra: dict | None = None) -> Path:
-        """``config_snapshot.json``: the configuration, its file (relative to the repository), the git commit and trees the run
-        started at, the environment, and what the run adds (``extra``)."""
+        """``config_snapshot.json``: the configuration, its file (relative to the repository) and what the run adds (``extra``)."""
         path = config.get("_path")
         if path is not None:
             try:
@@ -174,9 +99,6 @@ class OutputDir:
         payload = {
             "config": {k: v for k, v in config.items() if not k.startswith("_")},
             "config_file": path,
-            "git_commit": self.commit,
-            "git_trees": self.trees,
-            "environment": environment(),
         }
         payload.update(extra or {})
         return self.write_json("config_snapshot.json", payload)
@@ -199,7 +121,7 @@ def _cell(v):
     if isinstance(v, (np.floating, np.integer)):
         return v.item()
     if isinstance(v, complex):
-        return f"{v.real:.10g}{v.imag:+.10g}j"
+        return repr(complex(v)).strip("()")
     return v
 
 
@@ -211,11 +133,14 @@ def _parse(v):
         return v == "True"
     if "|" in v:
         parts = v.split("|")
-        return (
-            np.array([complex(x) for x in parts])
-            if any(x.endswith("j") for x in parts)
-            else np.array([float(x) for x in parts])
-        )
+        try:
+            return (
+                np.array([complex(x) for x in parts])
+                if any(x.endswith("j") for x in parts)
+                else np.array([float(x) for x in parts])
+            )
+        except ValueError:  # a list of words
+            return parts
     try:
         return float(v)
     except ValueError:
@@ -225,11 +150,23 @@ def _parse(v):
             return v
 
 
-def _jsonable(v):
+def _json_value(v):
+    """A payload as JSON can hold it: arrays as lists, NumPy numbers as Python's, complex numbers as {"re", "im"}, a number that
+    is not finite as None, anything else that is not a number, a string, a list or a dict as its string."""
+    if isinstance(v, dict):
+        return {str(k): _json_value(w) for k, w in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_json_value(w) for w in v]
     if isinstance(v, np.ndarray):
-        return v.tolist()
-    if isinstance(v, (np.floating, np.integer)):
-        return v.item()
+        return _json_value(v.tolist())
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    if isinstance(v, (int, np.integer)):
+        return int(v)
+    if isinstance(v, (float, np.floating)):
+        return float(v) if math.isfinite(v) else None
     if isinstance(v, complex):
-        return {"re": v.real, "im": v.imag}
+        return {"re": _json_value(v.real), "im": _json_value(v.imag)}
+    if v is None or isinstance(v, str):
+        return v
     return str(v)

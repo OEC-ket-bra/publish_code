@@ -1,5 +1,5 @@
-"""Nonlinear analysis of a map: fixed points by Newton, their branches along a parameter with the fold and Hopf points, and
-Lyapunov exponents.
+"""Nonlinear analysis of a map: fixed points by Newton, where a multiplier crosses the unit circle along a grid, the branches of
+fixed points along a parameter with their fold and Hopf points, and Lyapunov exponents.
 
 The routines for fixed points and exponents take a model with the Map interface (``apply``, ``tangent``, ``readout``,
 ``size``, ``dt``; see :mod:`rcbif.closed_loop`): the closed loops :class:`~rcbif.closed_loop.CloopEps` and :class:`~rcbif.closed_loop.CloopMix`,
@@ -121,6 +121,22 @@ def linear_seed(w_cl: np.ndarray, bias: np.ndarray) -> np.ndarray:
     if not np.isfinite(peak):
         return np.zeros(n)
     return guess * (0.9 / peak) if peak >= 0.9 else guess
+
+
+# ---------------------------------------------------------------------------
+# a multiplier through the unit circle, read off a grid
+# ---------------------------------------------------------------------------
+
+
+def unit_crossings(points, step):
+    """Where a modulus crosses 1 along a grid: ``points`` are (x, modulus) at the grid points where it is known, in increasing
+    x. A crossing is read only between two neighbouring grid points (less than 1.5 ``step`` apart), by linear interpolation --
+    never across a grid point where the modulus is not known."""
+    return [
+        x0 + (1.0 - m0) * (x1 - x0) / (m1 - m0)
+        for (x0, m0), (x1, m1) in zip(points[:-1], points[1:])
+        if (m0 - 1.0) * (m1 - 1.0) < 0 and x1 - x0 < 1.5 * step
+    ]
 
 
 # ---------------------------------------------------------------------------

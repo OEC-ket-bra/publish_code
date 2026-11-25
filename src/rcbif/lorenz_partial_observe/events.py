@@ -12,7 +12,7 @@ at 1 concern the fixed points' basins and existence, not the rank-1 label).
 
 from __future__ import annotations
 
-from rcbif.io import unit_crossings
+from rcbif.analysis import unit_crossings
 from rcbif.lorenz_partial_observe.setup import Setup
 
 
@@ -29,7 +29,7 @@ def track(setup: Setup, rows, eq):
 
 
 def hopf_points(setup: Setup, rows):
-    """Where the tracked C+ / C- complex pair crosses |mu| = 1, between neighbouring grid points (:func:`rcbif.io.unit_crossings`)."""
+    """Where the tracked C+ / C- complex pair crosses |mu| = 1, between neighbouring grid points (:func:`rcbif.analysis.unit_crossings`)."""
     step = min((b["rho"] - a["rho"] for a, b in zip(rows[:-1], rows[1:])), default=0.0)  # the grid's step
     return {
         eq: [round(x, 3) for x in unit_crossings([(rho, mod) for rho, mod, _ in track(setup, rows, eq)], step)]

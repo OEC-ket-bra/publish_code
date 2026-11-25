@@ -21,6 +21,8 @@ from rcbif.io import OUTPUTS, OutputDir, make_grid
 from rcbif.lorenz_full_observe import pred_point, tables, train_point
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_route import events
+from rcbif.lorenz_route import tables as route_tables
+from rcbif.lorenz_route.point import point_row
 from rcbif.run_reservoir import even_rows, reach_of
 
 _F = {}  # the reservoir and the training points' models of the current configuration, in each process
@@ -89,7 +91,7 @@ def _job_full(spec):
         )
         s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
-    row, sec, tail = pred_point.point_row(out, x)
+    row, sec, tail = point_row(out, x)
     row["moving_eigs"] = [complex(v) for v in me]
     row["seconds"] = round(time.time() - t0, 1)
     row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
@@ -147,7 +149,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     if random_layer:  # how many eigenvalues training puts outside the disc of A_0
         n_moved = [len(r["moving_eigs"]) for r in rows]
         ev["moved_count"] = [min(n_moved), max(n_moved)]
-    tables.write_sweep_tables(out, rows, secs)
+    route_tables.write_sweep_tables(out, rows, secs)
     out.write_json("events.json", ev)
     np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     if not truth:  # the reservoir's spectrum and the records the models were trained on
@@ -229,11 +231,11 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
         },
     )
 
-    out.write_csv("seeds.csv", [tables.seed_row(r) for r in res_rows])
+    out.write_csv("seeds.csv", [route_tables.seed_row(r) for r in res_rows])
     summ = {"seeds": seeds, "seconds": round(time.time() - t0, 1)}
     for m in cfg["methods"]:
         rr = [r for r in res_rows if r["method"] == m]
-        summ[m] = tables.method_summary(rr)
+        summ[m] = route_tables.method_summary(rr)
         print(
             f"== {m}: origin never stable {summ[m]['origin_never_stable']}/{len(rr)}; "
             + "; ".join(

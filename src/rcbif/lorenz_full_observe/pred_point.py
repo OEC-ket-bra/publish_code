@@ -1,54 +1,24 @@
-"""Fig. 1, one prediction point: a model at one value of the sweep variable, read by the one procedure
-(:func:`rcbif.multistart.measure_point`, the settings of classifier.json).
+"""Fig. 1, one prediction point: a model at one value of the sweep variable, read by the one procedure of the Lorenz route
+(:func:`rcbif.lorenz_route.point.read_point`: the fixed points and their names, the attractors, the two branches of the origin's
+unstable manifold).
 
 * the line (:func:`measure_line`): the models of two training points rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B
   (:class:`rcbif.closed_loop.CloopMix`), read at rho(s) = rho_A + s (rho_B - rho_A);
 * the gain (:func:`measure_gain`): the model of one training point with its feedback scaled, s -> tanh((A + eps W_in W_out) s + b)
   (:class:`rcbif.closed_loop.CloopEps`);
-* the target (:func:`measure_truth`): the same procedure on its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from
-  states of its records;
-* the fixed points are named by :func:`rcbif.lorenz_route.names.namer` (the geometric names, with one origin), for the model and
-  the target alike;
-* every reading carries the two branches of the origin's unstable manifold (:mod:`rcbif.lorenz_route.separatrix`).
+* the target (:func:`measure_truth`): the same procedure on its time-dt map, from states of its records.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from rcbif import analysis, multistart
+from rcbif import analysis
 from rcbif.closed_loop import CloopMix
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_full_observe.train_point import records
-from rcbif.lorenz_route.names import namer
-from rcbif.lorenz_route.separatrix import separatrix_branches
-from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import even_rows, listen_seed, reach_of
-
-
-# the reach of a target that rests on the origin (rho < 1) is 0; the thresholds are fractions of the reach and need a positive one
-REACH_FLOOR = 1e-3
-
-
-def _measure(setup: Setup, model, starts, seeds):
-    """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
-    with the two branches of the origin's unstable manifold (:func:`separatrix_branches`) and the model's reach."""
-    out = multistart.measure_point(
-        model,
-        starts,
-        setup.windows,
-        setup.th,
-        setup.channel,
-        seeds,
-        keep_tails=1,
-        transient_steps=setup.transient_steps,
-        namer=namer(model.reach, setup.th),
-    )
-    out["separatrix"] = separatrix_branches(
-        model, out["fixed_points"], setup.channel, setup.separatrix, setup.windows, setup.th
-    )
-    out["reach"] = float(model.reach)
-    return out
+from rcbif.lorenz_route.point import read_point, read_target
+from rcbif.run_reservoir import even_rows, listen_seed
 
 
 def measure_gain(setup: Setup, loop):
@@ -57,7 +27,7 @@ def measure_gain(setup: Setup, loop):
     starts = even_rows(loop.training_states, setup.n_starts)
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.bias)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    return _measure(setup, loop, starts, seeds)
+    return read_point(setup, loop, starts, seeds)
 
 
 def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
@@ -76,56 +46,10 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
-    return _measure(setup, loop, starts, seeds)
+    return read_point(setup, loop, starts, seeds)
 
 
 def measure_truth(setup: Setup, rho):
-    """The target at rho, from ``n_starts`` states of its records. No Newton seeds: its fixed points are its equilibria."""
+    """The target at rho, from ``n_starts`` states of its records (the rows after the warm-up, of every record)."""
     U = np.vstack([u[setup.warm :] for u in records(setup, rho)])
-    ref = ReferenceMap(
-        system=setup.system(rho),
-        dt=setup.dt,
-        substeps=setup.substeps,
-        reach=max(reach_of(U), REACH_FLOOR),
-        training_series=U,
-    )
-    return _measure(setup, ref, even_rows(U, setup.n_starts), [])
-
-
-def point_row(out, x):
-    """One measured point: the rank-1 / rank-2 reading (for a fixed point, its name), the counts, the reach, the fixed points (class,
-    stability, the moduli of the three leading multipliers and the leading one itself). Returns the row, the z maxima of the rank-1
-    attractor and its tail."""
-    p = out["point"]
-    fps = []
-    for f in out["fixed_points"]:
-        mu = np.asarray(f["multipliers"])
-        mu = mu[np.argsort(-np.abs(mu))][:3]
-        fps.append(
-            {
-                "class": f["class"],
-                "readout": [float(v) for v in np.atleast_1d(f["readout"])],
-                "stable": bool(f["stable"]),
-                "saturation": float(f["saturation"]),
-                "mods": [float(v) for v in np.abs(mu)],
-                "pair_mod": float(np.abs(mu[np.abs(mu.imag) > 1e-9][0])) if np.any(np.abs(mu.imag) > 1e-9) else None,
-                "mu1": [float(mu[0].real), float(mu[0].imag)],
-            }
-        )
-    row = {
-        "x": float(x),
-        "label": p["rank1_label"],
-        "fixed_point_class": p.get("rank1_fixed_point_class") if p["rank1_label"] == "fixed point" else None,
-        "period": p.get("rank1_period"),
-        "lambda1": p.get("rank1_lambda1"),
-        "lambda2": p.get("rank1_lambda2"),
-        "lambda3": p.get("rank1_lambda3"),
-        "rank2_label": p.get("rank2_label"),
-        "n_attractors": p["n_attractors"],
-        "n_starts": p["n_starts"],
-        "n_diverged": p["n_diverged"],
-        "n_saturated": p["n_saturated"],
-        "reach": float(out["reach"]),
-        "fixed_points": fps,
-    }
-    return row, out["section"], (out["tails"][0] if out["tails"] else None)
+    return read_target(setup, setup.system(rho), U)
