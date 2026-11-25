@@ -4,8 +4,8 @@
   "seeds": [0, 19],
   "truth": "lorenz_full_observe/truth",
   "methods": {
-    "line": {"method": "line", "train_points": [10.0, 20.0], "grid": {"lo": 0.0, "hi": 45.0, "step": 0.2}},
-    "gain": {"method": "gain", "train_points": [20.0], "grid": {"lo": 0.8, "hi": 1.15, "step": 0.005}}
+    "line": {"method": "line", "train_points": [10.0, 20.0], "grid": {"lo": 0.0, "hi": 60.0, "step": 0.2}},
+    "gain": {"method": "gain", "train_points": [20.0], "grid": {"lo": 0.8, "hi": 1.05, "step": 0.005}}
   },
   "runs": {
     "seeds": {"rc": "rc.json"},

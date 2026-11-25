@@ -255,7 +255,7 @@ def main() -> int:
         buf.seek(0)
         frames.append(Image.open(buf).convert("P", palette=Image.ADAPTIVE))
     fn = out / "sweep.gif"
-    frames[0].save(fn, save_all=True, append_images=frames[1:], duration=180, loop=0)
+    frames[0].save(fn, save_all=True, append_images=frames[1:], duration=60, loop=0)
     print("saved", fn, len(frames), "frames")
     return 0
 
