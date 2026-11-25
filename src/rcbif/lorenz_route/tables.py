@@ -82,6 +82,8 @@ def seed_row(r, hopf_keys):
         "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
         "hopf_C+_kind": "|".join(r["events"]["hopf_C+_kind"]),
         "hopf_C-_kind": "|".join(r["events"]["hopf_C-_kind"]),
+        "hopf_C+_kind_x": np.asarray([np.nan if v is None else v for v in r["events"]["hopf_C+_kind_x"]], float),
+        "hopf_C-_kind_x": np.asarray([np.nan if v is None else v for v in r["events"]["hopf_C-_kind_x"]], float),
         hopf_keys[0]: r[hopf_keys[0]],
         hopf_keys[1]: r[hopf_keys[1]],
         "chaos_from": r["events"]["chaos_from"],

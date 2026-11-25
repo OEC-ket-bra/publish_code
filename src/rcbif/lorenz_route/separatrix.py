@@ -36,6 +36,12 @@ def separatrix_branches(
     The method applies only where the model's own mirror pair C+- is there and both of it stable: elsewhere a branch has
     nowhere to come to rest, and the two rows say ``applies`` False and nothing more.
 
+    A branch is read only while it stays with the target. From its first sample that the sweep's divergence rule puts
+    outside (:func:`rcbif.multistart.outside`: not finite, or farther than ``runaway`` times the reach from the data's
+    centre) it has ``diverged``: its changes of side are counted up to there, it is never ``chaotic``, and the events of a
+    sweep read nothing off it. (A model can throw the branch far out and take it back; what it does out there is not the
+    target's route.)
+
     ``fps`` is the census of the point (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix``
     entry, ``windows`` and ``th`` the windows and thresholds of the classifier. Nothing here feeds the classification: it is
     a separate rollout. Returns one row per branch, or none when the origin is absent or still stable.
@@ -59,11 +65,12 @@ def separatrix_branches(
     rolled = model.rollout(starts, steps)
     obs = np.asarray(rolled["observations"])
     x_origin = float(origin["readout"][0])
+    centre = multistart.data_centre(model)
     rows = []
     for j, (branch, own_side) in enumerate((("+", 1.0), ("-", -1.0))):
         orbit = obs[:, j, :]
-        finite = np.all(np.isfinite(orbit), axis=1)
-        n = orbit.shape[0] if finite.all() else int(np.argmin(finite))  # the samples before the orbit diverges
+        gone = multistart.outside(orbit, th, model.reach, centre)
+        n = int(np.argmax(gone)) if gone.any() else orbit.shape[0]  # the samples before the branch diverges
         _, points = section(orbit[:n], channel)
         sides = np.sign(points[:, 0] - x_origin) if points.size else np.zeros(0)
         row = {

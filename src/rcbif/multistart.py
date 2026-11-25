@@ -112,10 +112,24 @@ def _add_to_census(fps: list[dict], found: dict, namer) -> None:
         _name_fixed_points(fps, namer)
 
 
+def data_centre(model):
+    """The centre of the data a model was trained on (the mean of its training samples; 0 for a model without any): what
+    the divergence rule measures from."""
+    series = getattr(model, "training_series", None)
+    return np.mean(series, axis=0) if series is not None and np.size(series) else 0.0
+
+
+def outside(observations, th: Thresholds, reach: float, centre) -> np.ndarray:
+    """The divergence rule, sample by sample: an observation of an orbit is outside when it is not finite or lies farther
+    than ``runaway`` times the reach from the data's centre (in its largest coordinate)."""
+    x = np.asarray(observations, float)
+    return ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - centre), axis=1) > th.runaway * reach)
+
+
 def left_target(model, tail, final, th: Thresholds, reach: float, centre) -> str | None:
-    """How an orbit left the target -- ``diverged`` (not finite, or farther than ``runaway`` times the reach from the
-    data's centre) or ``saturated`` (the reservoir at the rails) -- or None."""
-    if not np.all(np.isfinite(tail)) or float(np.max(np.abs(tail - centre))) > th.runaway * reach:
+    """How an orbit left the target -- ``diverged`` (a sample of its tail is :func:`outside`) or ``saturated`` (the
+    reservoir at the rails) -- or None."""
+    if outside(tail, th, reach, centre).any():
         return "diverged"
     if not _is_reference(model) and state_saturation(final) > th.saturation:
         return "saturated"
@@ -270,8 +284,7 @@ def measure_point(
             all_starts.append(np.stack([f["state"] + DELTA * d, f["state"] - DELTA * d]))
             kinds += [f"fp{i}"] * 2
     all_starts = np.vstack(all_starts)
-    series = getattr(model, "training_series", None)
-    centre = np.mean(series, axis=0) if series is not None and np.size(series) else 0.0
+    centre = data_centre(model)
     first_window = _window(model, all_starts, windows, th, reach, centre)
     gone = [left for _, _, left in first_window if left is not None]  # how each orbit that left the target left
     orbits = {j: {"tail": tail, "state": state} for j, (tail, state, left) in enumerate(first_window) if left is None}
@@ -439,7 +452,7 @@ def _check_transients(
         landed = []
         for i in range(S.shape[0]):
             x = obs[:, i, :]
-            bad = ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - centre), axis=1) > th.runaway * reach)
+            bad = outside(x, th, reach, centre)
             if bad.any() or x.shape[0] < steps:
                 landed.append((int(np.argmax(bad)) if bad.any() else x.shape[0], "diverged", None))
                 continue

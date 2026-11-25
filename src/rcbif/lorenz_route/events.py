@@ -104,12 +104,11 @@ def origin_losses(rows, lead, pair_judged, mirror_tol, saturation):
     return out
 
 
-def hopf_kind(fixed_point):
-    """The kind of a Hopf crossing, read at the grid point on its unstable side from where the orbits that leave the fixed point
-    go (:func:`rcbif.lorenz_route.point.leads_to`): 'supercritical' when they settle on a periodic orbit around it, 'undetermined'
+def kind_from_orbits(fixed_point):
+    """What the orbits that leave an unstable fixed point say about its Hopf crossing
+    (:func:`rcbif.lorenz_route.point.leads_to`): 'supercritical' when they settle on a periodic orbit around it, 'undetermined'
     when one of them has not settled ('unresolved'), 'subcritical' otherwise -- they go to a chaotic attractor, to another fixed
-    point, to a periodic orbit that visits both sides, or leave the target. No criticality is computed: this is what the orbits
-    do one grid step past the crossing."""
+    point, to a periodic orbit that visits both sides, or leave the target. No criticality is computed."""
     reached = (fixed_point["leads_to"] or "").split("|")
     if fixed_point["cycle_around"]:
         return "supercritical"
@@ -117,6 +116,25 @@ def hopf_kind(fixed_point):
         return "undetermined"
     else:  # chaos, another fixed point, a cycle over both sides, or every orbit left
         return "subcritical"
+
+
+def hopf_kind(members, k, away, step):
+    """The kind of a Hopf crossing and the grid point it is read at. ``members`` are (x, fixed point) at the grid points where
+    the fixed point is known, ``k`` the one next to the crossing on its unstable side, ``away`` (+1 or -1) the way from the
+    crossing into that side. Next to the crossing the fixed point is so weakly unstable that an orbit hardly leaves it while
+    it is followed; the kind is therefore read at the first grid point, from ``k`` on, at which the orbits have settled
+    (:func:`kind_from_orbits` is not 'undetermined'), as long as the fixed point stays unstable and the grid points are
+    neighbours. Returns ('undetermined', None) when there is no such grid point."""
+    j = k
+    while 0 <= j < len(members) and members[j][1]["pair_mod"] > 1.0:
+        kind = kind_from_orbits(members[j][1])
+        if kind != "undetermined":
+            return kind, members[j][0]
+        nxt = j + away
+        if not 0 <= nxt < len(members) or abs(members[nxt][0] - members[j][0]) > 1.5 * step:
+            break
+        j = nxt
+    return "undetermined", None
 
 
 def runs_of(xs):
@@ -173,16 +191,24 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
     for name, sign in (("C+", 1.0), ("C-", -1.0)):
         h = [(r["x"], member(r, sign)) for r in rows]
         h = [(x, f) for x, f in h if f]
-        crossings, kinds = [], []
-        for (x0, f0), (x1, f1) in zip(
-            h[:-1], h[1:]
-        ):  # one pair of grid points at a time: which of the two is the unstable side
+        crossings, kinds, kind_xs = [], [], []
+        for i, ((x0, f0), (x1, f1)) in enumerate(zip(h[:-1], h[1:])):  # one pair of grid points at a time
             at = unit_crossings([(x0, f0["pair_mod"]), (x1, f1["pair_mod"])], step)
-            if at:
-                crossings.append(round(at[0], 4))
-                kinds.append(hopf_kind(f1 if f1["pair_mod"] > 1.0 else f0))
+            if not at:
+                continue
+            if f1["pair_mod"] > 1.0:  # unstable above the crossing
+                k, away = i + 1, 1
+            elif f0["pair_mod"] > 1.0:  # unstable below it
+                k, away = i, -1
+            else:
+                raise ValueError(f"a crossing between {x0:g} and {x1:g} with no unstable side")
+            kind, kind_x = hopf_kind(h, k, away, step)
+            crossings.append(round(at[0], 4))
+            kinds.append(kind)
+            kind_xs.append(kind_x)
         ev[f"hopf_{name}"] = crossings
         ev[f"hopf_{name}_kind"] = kinds
+        ev[f"hopf_{name}_kind_x"] = kind_xs  # the grid point each kind was read at (None: undetermined)
     ev["hopf"] = sorted(ev["hopf_C+"] + ev["hopf_C-"])
     ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
     ev["leaves_from"] = next(
