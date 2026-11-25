@@ -27,6 +27,14 @@ LE_STYLE = (
     ("#2e7d32", "s", "--"),
     ("#6d4c41", "^", ":"),
 )  # lambda_1, lambda_2, lambda_3: colour, RC marker, truth line style
+# whether the figures of a run show the separatrix method's reading (where the origin's unstable branch starts to go over to
+# the other side: the homoclinic explosion), by the kind of the run. The tables of every Lorenz run hold it
+SHOWS_SEPARATRIX = {
+    "lorenz_full": True,
+    "lorenz_full_seeds": True,
+    "lorenz_partial": False,
+    "lorenz_partial_seeds": False,
+}
 LEG = dict(
     frameon=True, framealpha=0.5, edgecolor="none", fancybox=False, handletextpad=0.4, columnspacing=1.0, borderpad=0.3
 )

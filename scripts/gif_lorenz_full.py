@@ -27,7 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_lorenz_full import HOPF_BLUE, ORDINATE, RHO_ATTR, RHO_HOM, RHO_HOPF, c_pm, events_text, height, load  # noqa: E402
-from plot_style import LE_STYLE, OUTPUTS, colour, figure_dir  # noqa: E402
+from plot_style import LE_STYLE, OUTPUTS, SHOWS_SEPARATRIX, colour, figure_dir  # noqa: E402
 
 VIEW = (22.0, -58.0)
 TAU = 5  # the delay, in samples, of the delay coordinates a loop that reads out x alone is drawn in
@@ -268,7 +268,8 @@ def draw(run, truth, x, ctx):
             ls="--",
             label=f"target: homoclinic {RHO_HOM:.2f}, chaos from {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}",
         )
-    axa.plot([], [], color=HOPF_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'])}")
+    separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
+    axa.plot([], [], color=HOPF_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'], separatrix)}")
     ytop = ctx["zlim"][1]
     far = sorted(
         {

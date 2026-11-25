@@ -7,7 +7,8 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
         the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable;
         a stable fixed point that is neither of them nor the origin, hollow diamond),
         the training points (black lines), the target's homoclinic explosion, chaotic attractor and Hopf (dashed), the RC's (dotted; its
-        homoclinic explosion shaded between the grid points where the origin's unstable branch changes side)
+        homoclinic explosion shaded between the grid points where the origin's unstable branch changes side -- Fig. 1 only: the
+        figures of Fig. 3 do not show the separatrix method's reading, plot_style.SHOWS_SEPARATRIX)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
     (c) the eigenvalues of the closed loop A + W_in W_out along the sweep: the N - 3 that training leaves where A_0 has them (grey,
         spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle. For the control with
@@ -32,7 +33,18 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_style import LE_STYLE, LEG, OUTPUTS, band_legend, colour, figure_dir, label_band, read_csv, read_json  # noqa: E402
+from plot_style import (  # noqa: E402
+    LE_STYLE,
+    LEG,
+    OUTPUTS,
+    SHOWS_SEPARATRIX,
+    band_legend,
+    colour,
+    figure_dir,
+    label_band,
+    read_csv,
+    read_json,
+)
 
 HOPF_BLUE = "#1f4e9c"
 ORDINATE = {"z": "$z$", "x": "$|x|$"}  # the ordinate of the bifurcation diagram, by the section of the run
@@ -99,9 +111,10 @@ def other_stable(d, ylim, section):
     ]
 
 
-def events_text(ev):
+def events_text(ev, separatrix):
+    """The RC's events as one legend entry; the homoclinic explosion (the separatrix method's reading) when ``separatrix``."""
     hop = ev.get("hopf") or []
-    hom = ev.get("homoclinic") or []
+    hom = (ev.get("homoclinic") or []) if separatrix else []
     parts = []
     if hom:
         parts.append(f"homoclinic {0.5 * (hom[0][0] + hom[0][1]):.2f}")
@@ -121,6 +134,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
     ev = d["events"]
     section = d["snap"]["config"]["classifier"]["section"]
     ordinate = ORDINATE[section]
+    separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
     bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     fig = plt.figure(figsize=(args.width, args.height + (0.55 if bands else 0.0)))
     outer = fig.add_gridspec(2, 1, height_ratios=[3.45 if bands else 2.9, 2.0], hspace=0.33 if bands else 0.2)
@@ -166,8 +180,9 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
             ax.axvline(v, color=HOPF_BLUE, lw=0.6, ls=":")
         if ev.get("chaos_from") is not None:
             ax.axvline(ev["chaos_from"], color=HOPF_BLUE, lw=0.6, ls=":")
-        for x0, x1 in ev.get("homoclinic") or []:
-            ax.axvspan(x0, x1, color=HOPF_BLUE, alpha=0.18, lw=0)
+        if separatrix:
+            for x0, x1 in ev.get("homoclinic") or []:
+                ax.axvspan(x0, x1, color=HOPF_BLUE, alpha=0.18, lw=0)
     order = ("chaotic", "fixed point", "unresolved", "diverged", "saturated")
     shown = []
     for lab in sorted(labs, key=lambda v: order.index(v) if v in order else 1.5):
@@ -188,7 +203,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
             ls="--",
             label=f"target: homoclinic {RHO_HOM:.2f}, chaos from {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}",
         )
-    axa.plot([], [], color=HOPF_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(ev)}")
+    axa.plot([], [], color=HOPF_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(ev, separatrix)}")
     axa.set_ylabel(f"{ordinate} maxima")
     axa.text(0.005, 0.97, "(a)", transform=axa.transAxes, va="top", fontsize=9)
     sets = [
@@ -416,7 +431,8 @@ def main() -> int:
                 out / f"{args.prefix}_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight"
             )
         plt.close(fig)
-        print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", events_text(d["events"]))
+        shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]])
+        print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", shown)
     return 0
 
 

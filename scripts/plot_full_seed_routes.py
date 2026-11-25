@@ -5,7 +5,8 @@ rank-1 label along the sweep, the target's strip on top of the line's; a fixed p
 pair C+-, other -- off the z axis with no mirror image, the C+- of a model that breaks x -> -x -- or on the z axis); marked on each
 strip the pitchfork of the origin (diamond; hollow when its pair is not a mirror pair), the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
-read as the homoclinic explosion). A run without committed tables is skipped.
+read as the homoclinic explosion; Fig. 1 only -- the figures of Fig. 3 do not show the separatrix method's reading,
+plot_style.SHOWS_SEPARATRIX). A run without committed tables is skipped.
     python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
         [--truth lorenz_full_observe/truth]        (Fig. 3: the two runs and the truth of lorenz_partial_observe)
         ->  figures/<group>/seed_routes.png
@@ -20,13 +21,23 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_style import FIXED_NAMES, FIXED_STYLE, LABEL_COLOURS, LEG, OUTPUTS, colour, figure_dir, read_json  # noqa: E402
+from plot_style import (  # noqa: E402
+    FIXED_NAMES,
+    FIXED_STYLE,
+    LABEL_COLOURS,
+    LEG,
+    OUTPUTS,
+    SHOWS_SEPARATRIX,
+    colour,
+    figure_dir,
+    read_json,
+)
 
 FIXED = FIXED_STYLE  # a fixed point by its name: colour, hatch (shared with the bands of the line figures)
 RHO_EVENTS = (13.926, 24.06, 24.7368)  # the target: homoclinic explosion, end of chaos, Hopf of C+-
 
 
-def strip(ax, y, ev, step, hopf=True):
+def strip(ax, y, ev, step, separatrix, hopf=True):
     names = {round(float(x), 6): c for x, c in ev.get("fixed_point_class", [])}
     for x, lab in ev["labels"]:
         c, h = colour(lab), None  # a label by its colour; a fixed point by its name, where the table has one
@@ -49,7 +60,7 @@ def strip(ax, y, ev, step, hopf=True):
             ax.plot([v], [y + 0.25], "kv", ms=4)
         for v in ev.get("hopf_C-", []):
             ax.plot([v], [y - 0.25], "k^", ms=4)
-    fl = ev.get("homoclinic") or []
+    fl = (ev.get("homoclinic") or []) if separatrix else []
     blip = one_point_blips(fl)
     first = next((i for i in range(len(fl)) if i not in blip), None)
     for i, (x0, x1) in enumerate(fl):  # every flip of the origin's branch: the first lasting one thick, the rest thin
@@ -82,7 +93,9 @@ def main() -> int:
     import matplotlib.pyplot as plt
 
     hs = [0.3 * (len(d["seeds"]) + 2) + 0.6 for _, d in runs]
-    methods = list(read_json(OUTPUTS / runs[0][0] / "metrics" / "config_snapshot.json")["config"]["methods"])
+    first = read_json(OUTPUTS / runs[0][0] / "metrics" / "config_snapshot.json")["config"]
+    methods = list(first["methods"])
+    separatrix = SHOWS_SEPARATRIX[first["kind"]]
     fig, axs = plt.subplots(
         len(runs),
         len(methods),
@@ -104,10 +117,11 @@ def main() -> int:
     axs[0, 0].plot([], [], "s", color="#e67e22", label="period-k")
     axs[0, 0].plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin (hollow: not a mirror pair)")
     axs[0, 0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)")
-    axs[0, 0].plot(
-        [], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)"
-    )
-    axs[0, 0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
+    if separatrix:
+        axs[0, 0].plot(
+            [], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)"
+        )
+        axs[0, 0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
     h, l = axs[0, 0].get_legend_handles_labels()
     fig.legend([p for p, _ in hl] + h, [n for _, n in hl] + l, fontsize=7.5, ncol=6, loc="lower center", **LEG)
     fig.suptitle(
@@ -125,6 +139,7 @@ def main() -> int:
 def draw_run(axes, exp, d, truth):
     seeds = d["seeds"]
     snap = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")
+    separatrix = SHOWS_SEPARATRIX[snap["config"]["kind"]]
     rnd = snap["config"]["rc"]["reservoir"]["input_layer"] == "random"
     who = "random input layer (control)" if rnd else "analytic input layer"
     what = (
@@ -141,12 +156,12 @@ def draw_run(axes, exp, d, truth):
         if m == "line":  # the target along the same axis (its own, finer grid)
             tx = np.array([x for x, _ in truth["labels"]])
             tstep = float(np.min(np.diff(tx))) if tx.size > 1 else step
-            strip(ax, y, truth, tstep)
+            strip(ax, y, truth, tstep, separatrix)
             ax.text(xs.min() - 0.02 * np.ptp(xs), y, "target", ha="right", va="center", fontsize=8)
         for i, s in enumerate(seeds):
             if s in rows:
                 yy = len(seeds) - 1 - i
-                strip(ax, yy, rows[s]["events"], step)
+                strip(ax, yy, rows[s]["events"], step, separatrix)
                 cls = (
                     f" ({rows[s]['route']['class']})" if rows[s].get("route") else ""
                 )  # Fig. 3: the class of the route
