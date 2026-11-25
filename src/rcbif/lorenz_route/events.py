@@ -1,4 +1,4 @@
-"""Fig. 1, the events of a sweep, read off its rows (:func:`full_events`): where the origin is stable and how it loses stability
+"""The Lorenz route, the events of a sweep, read off its rows (:func:`full_events`): where the origin is stable and how it loses stability
 (:func:`origin_losses`, the pitchfork), the Hopf points of C+ and C-, where the rank-1 label first becomes chaotic and first
 leaves the target, and, from the origin's two unstable branches, where each starts to go over to the other side (the homoclinic
 explosion) and where each stops coming to rest and is chaotic (the onset of the chaotic attractor).
@@ -9,6 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif.io import unit_crossings
+from rcbif.lorenz_route.names import mirror_image
 
 
 def follow_pair(rows, k, pair, pair_judged, saturation):
@@ -82,7 +83,7 @@ def origin_losses(rows, lead, pair_judged, mirror_tol, saturation):
                 rows, i + 1, [np.asarray(q["readout"], float) for q in new], pair_judged, saturation
             )
             size = max(float(np.max(np.abs(a))), float(np.max(np.abs(b))))
-            asym = float(np.max(np.abs(a - np.array([-b[0], -b[1], b[2]])))) / size
+            asym = float(np.max(np.abs(a - mirror_image(b)))) / size
             kind = "pitchfork" if asym < mirror_tol else "asymmetric pitchfork"
             judged = {"judged_at": at, "pair_size": round(size, 4), "pair_asymmetry": round(asym, 4)}
         else:  # a real multiplier through +1 without a mirror pair, one on each side

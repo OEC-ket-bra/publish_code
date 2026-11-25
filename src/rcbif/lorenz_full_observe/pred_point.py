@@ -7,8 +7,9 @@
   (:class:`rcbif.closed_loop.CloopEps`);
 * the target (:func:`measure_truth`): the same procedure on its time-dt map (:class:`rcbif.reference_map.ReferenceMap`) from
   states of its records;
-* the fixed points are named by :func:`namer` (the geometric names, with one origin), for the model and the target alike;
-* every reading carries the two branches of the origin's unstable manifold (:mod:`rcbif.lorenz_full_observe.separatrix`).
+* the fixed points are named by :func:`rcbif.lorenz_route.names.namer` (the geometric names, with one origin), for the model and
+  the target alike;
+* every reading carries the two branches of the origin's unstable manifold (:mod:`rcbif.lorenz_route.separatrix`).
 """
 
 from __future__ import annotations
@@ -16,33 +17,13 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import analysis, multistart
-from rcbif.classify import Thresholds, fixed_point_class
 from rcbif.closed_loop import CloopMix
-from rcbif.lorenz_full_observe.separatrix import separatrix_branches
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_full_observe.train_point import records
+from rcbif.lorenz_route.names import namer
+from rcbif.lorenz_route.separatrix import separatrix_branches
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import even_rows, listen_seed, reach_of
-
-
-def namer(reach, th: Thresholds):
-    """The names of the fixed points in Fig. 1: those of :func:`rcbif.classify.fixed_point_class` (the origin, on the z axis, a mirror
-    pair, other), except that only the fixed point nearest the origin (and any within ``th.same_origin`` x reach of it: the same
-    point found twice) is the origin. The pair born at the pitchfork stays within the geometric tolerance of the origin (``th.origin_fraction`` x
-    reach) for a while after it and is named by the rest of the rules -- a mirror pair, or 'other' when the model breaks the symmetry."""
-
-    def name(readout, others):
-        r = np.asarray(readout, float)
-        pts = [r] + [np.asarray(o, float) for o in others]
-        nearest = min(pts, key=lambda q: float(np.max(np.abs(q))))
-        if (
-            float(np.max(np.abs(r))) < th.origin_fraction * reach
-            and float(np.max(np.abs(r - nearest))) < th.same_origin * reach
-        ):
-            return "origin"
-        return fixed_point_class(r, reach, others, 0.0, th.mirror_fraction)
-
-    return name
 
 
 # the reach of a target that rests on the origin (rho < 1) is 0; the thresholds are fractions of the reach and need a positive one

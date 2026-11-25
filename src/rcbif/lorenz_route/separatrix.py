@@ -1,5 +1,6 @@
-"""Fig. 1, Sparrow's separatrix method: the two branches of the origin's unstable manifold followed at a point, a rollout apart
-from the classification (:func:`separatrix_branches`).
+"""The Lorenz route, Sparrow's separatrix method: the two branches of the origin's unstable manifold followed at a point, a rollout
+apart from the classification (:func:`separatrix_branches`). The branches are followed in the model's own state space, so the
+method is the same whatever the model reads out.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ def separatrix_branches(
 
     The two orbits that leave the origin along its leading unstable direction, at ``+-delta`` (branch '+' is the one that
     leaves towards larger x, '-' the other), are followed for ``horizon_time_units`` and read at the maxima of the section
-    channel (z): on which side of the origin each maximum lies, 'R' (x above the origin's) or 'L'.
+    channel (z; x for a readout of x alone): on which side of the origin each maximum lies, 'R' (x above the origin's) or 'L'.
 
     * The homoclinic explosion. Below it a branch stays on its own side (the '+' branch reads RRRR...); above it the branch
       goes over to the other side at its first return (RLLL...). ``switches`` counts the changes of side along the whole

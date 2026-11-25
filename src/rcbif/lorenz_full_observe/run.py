@@ -18,8 +18,9 @@ import numpy as np
 from rcbif.closed_loop import CloopEps
 from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid
-from rcbif.lorenz_full_observe import events, pred_point, tables, train_point
+from rcbif.lorenz_full_observe import pred_point, tables, train_point
 from rcbif.lorenz_full_observe.setup import Setup
+from rcbif.lorenz_route import events
 from rcbif.run_reservoir import even_rows, reach_of
 
 _F = {}  # the reservoir and the training points' models of the current configuration, in each process

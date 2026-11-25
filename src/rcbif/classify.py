@@ -335,24 +335,6 @@ def classify_orbit(tail: np.ndarray, exponents, th: Thresholds, channel: int) ->
     return rec
 
 
-def fixed_point_class(
-    readout: np.ndarray, reach: float, others: list[np.ndarray], origin_fraction: float, mirror_fraction: float
-) -> str:
-    """Name a fixed point by geometry: the origin, on the z axis, a mirror pair (Lorenz C+-: its mirror image
-    (-x, -y, z) is another fixed point of ``others``), or other. The z axis is tested before the mirror pair:
-    a point on it is its own mirror image."""
-    r = np.asarray(readout, float)
-    if float(np.max(np.abs(r))) < origin_fraction * reach:
-        return "origin"
-    scale = max(float(np.max(np.abs(r))), 1e-12)
-    if abs(r[0]) < mirror_fraction * scale and abs(r[1]) < mirror_fraction * scale:
-        return "z-axis"
-    for o in others:
-        if np.max(np.abs(np.asarray(o) - np.array([-r[0], -r[1], r[2]]))) < mirror_fraction * scale:
-            return "mirror pair"
-    return "other"
-
-
 def chamfer_distance(a: np.ndarray, b: np.ndarray, n_sub: int = 1000) -> float:
     """Symmetric median nearest-neighbour distance between two orbit tails (subsampled)."""
     a = a[np.linspace(0, a.shape[0] - 1, min(n_sub, a.shape[0])).astype(int)]
