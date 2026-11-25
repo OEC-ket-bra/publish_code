@@ -53,8 +53,7 @@ def make_grid(lo, hi, step):
 
 class OutputDir:
     """``outputs/<group>/<run>/`` with ``metrics/`` (committed) and ``raw/`` (not tracked); ``experiment`` is the relative
-    path ``<group>/<run>`` (``smoke/...``, ``inspect/...`` and the seeds of a seed study, ``<group>/<run>/s<kk>/...``, are not
-    committed)."""
+    path ``<group>/<run>`` (``smoke/...`` and the seeds of a seed study, ``<group>/<run>/s<kk>/...``, are not committed)."""
 
     def __init__(self, experiment: str):
         self.name = str(experiment).strip("/")
