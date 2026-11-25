@@ -59,10 +59,15 @@ def readout(f):
     return np.atleast_1d(f["readout"]).astype(float) if f["readout"] is not None else np.full(3, np.nan)
 
 
-def height(r):
-    """Where a fixed point is drawn in the bifurcation diagram: at its z, or at |x| for a readout of x alone."""
+def height(r, section):
+    """Where a fixed point is drawn in the bifurcation diagram of a run whose section is on ``section``: at its z, or at |x|."""
     r = np.atleast_1d(r).astype(float)
-    return float(r[2]) if r.size == 3 else float(abs(r[0]))
+    if section == "z":
+        return float(r[2])
+    elif section == "x":
+        return float(abs(r[0]))
+    else:
+        raise ValueError(f"unknown section {section!r}")
 
 
 def c_pm(fps, x):
@@ -81,16 +86,16 @@ def c_pm(fps, x):
     return out
 
 
-def other_stable(d, ylim):
+def other_stable(d, ylim, section):
     """The RC's stable, unsaturated fixed points that are neither the origin nor of the mirror pair (e.g. the members of a pair the
     census does not name C+-, being too asymmetric), within the axis. [(x, z)]."""
     return [
-        (f["x"], height(readout(f)))
+        (f["x"], height(readout(f), section))
         for f in d["fps"]
         if f["stable"]
         and f["saturation"] < 0.5
         and f["class"] not in ("origin", "mirror pair")
-        and ylim[0] <= height(readout(f)) <= ylim[1]
+        and ylim[0] <= height(readout(f), section) <= ylim[1]
     ]
 
 
@@ -114,7 +119,8 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
     pts = d["points"]
     grid = np.array(sorted({p["x"] for p in pts}))
     ev = d["events"]
-    ordinate = ORDINATE[d["snap"]["config"]["classifier"]["section"]]
+    section = d["snap"]["config"]["classifier"]["section"]
+    ordinate = ORDINATE[section]
     bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     fig = plt.figure(figsize=(args.width, args.height + (0.55 if bands else 0.0)))
     outer = fig.add_gridspec(2, 1, height_ratios=[3.45 if bands else 2.9, 2.0], hspace=0.33 if bands else 0.2)
@@ -135,7 +141,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
                 axa.scatter(np.full(v.size, q["x"]), v, s=1.0, color="0.72", linewidths=0, rasterized=True)
         for f in truth["fps"]:
             if f["class"] == "mirror pair" and f["stable"]:
-                axa.plot(f["x"], height(readout(f)), ".", color="0.72", ms=2.5)
+                axa.plot(f["x"], height(readout(f), section), ".", color="0.72", ms=2.5)
     labs = []
     for q in d["maxima"]:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
@@ -148,8 +154,8 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
     zs = []
     for x in grid:
         for r, st in c_pm(d["fps"], x):
-            axa.plot(x, height(r), "o", color="k", mfc="k" if st else "none", ms=2.0, mew=0.5)
-            zs.append(height(r))
+            axa.plot(x, height(r, section), "o", color="k", mfc="k" if st else "none", ms=2.0, mew=0.5)
+            zs.append(height(r, section))
     for ax in (axa, axb):
         for v in train_points:
             ax.axvline(v, color="k", lw=0.8)
@@ -207,7 +213,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
         and np.size(q["values"])
         and float(np.max(np.atleast_1d(q["values"]))) > ytop
     ]
-    far += [(x, height(r)) for x in grid for r, _ in c_pm(d["fps"], x) if height(r) > ytop]
+    far += [(x, height(r, section)) for x in grid for r, _ in c_pm(d["fps"], x) if height(r, section) > ytop]
     if far:  # a far attractor or fixed point of the RC: marked at the top edge, not allowed to set the scale
         fx = sorted({x for x, _ in far})
         fz = [z for _, z in far]
@@ -219,7 +225,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
             ms=3,
             label=f"RC: attractor above the axis ({ordinate} {min(fz):.0f}-{max(fz):.0f})",
         )
-    other = other_stable(d, axa.get_ylim())
+    other = other_stable(d, axa.get_ylim(), section)
     if other:  # stable fixed points that are neither C+- nor the origin (e.g. the members of an asymmetric pair)
         axa.plot(
             [x for x, _ in other],
@@ -243,14 +249,14 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
     # (b) the three Lyapunov exponents
     for j, (c, mk, ls) in enumerate(LE_STYLE):
         if truth is not None:
-            tl = np.array(
+            tl = np.array(  # NaN where the target has no exponent (a fixed point): the line breaks there
                 [
-                    (p["x"], p[f"lambda{j + 1}"])
-                    for p in truth["points"]
-                    if p[f"lambda{j + 1}"] is not None and np.isfinite(p[f"lambda{j + 1}"])
-                ]
+                    (p["x"], np.nan if p[f"lambda{j + 1}"] is None else p[f"lambda{j + 1}"])
+                    for p in sorted(truth["points"], key=lambda p: p["x"])
+                ],
+                float,
             )
-            if tl.size:
+            if np.isfinite(tl[:, 1]).any():
                 axb.plot(tl[:, 0], tl[:, 1], ls, color="0.55", lw=1.0, label=f"target $\\lambda_{j + 1}$")
         ml = np.array(
             [

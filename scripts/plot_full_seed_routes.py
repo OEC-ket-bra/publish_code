@@ -29,11 +29,9 @@ RHO_EVENTS = (13.926, 24.06, 24.7368)  # the target: homoclinic explosion, end o
 def strip(ax, y, ev, step, hopf=True):
     names = {round(float(x), 6): c for x, c in ev.get("fixed_point_class", [])}
     for x, lab in ev["labels"]:
-        c, h = (
-            FIXED.get(names.get(round(float(x), 6)), (colour(lab), None))
-            if lab == "fixed point"
-            else (colour(lab), None)
-        )
+        c, h = colour(lab), None  # a label by its colour; a fixed point by its name, where the table has one
+        if lab == "fixed point":
+            c, h = FIXED.get(names.get(round(float(x), 6)), (c, h))
         ax.barh(y, step, left=x - step / 2, height=0.8, color=c, linewidth=0, hatch=h, edgecolor="white" if h else None)
     for d in ev.get("origin_losses", []):  # the pitchfork of the origin (hollow: its pair is not a mirror pair)
         if d["kind"] in ("pitchfork", "asymmetric pitchfork"):

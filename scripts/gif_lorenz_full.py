@@ -238,14 +238,14 @@ def draw(run, truth, x, ctx):
                 axa.scatter(np.full(lv[1].size, kx), lv[1], s=0.8, color="0.75", linewidths=0, rasterized=True)
         for f in truth["fps"]:
             if f["class"] == "mirror pair" and f["stable"]:
-                axa.plot(f["x"], height(f["readout"]), ".", color="0.75", ms=2.0)
+                axa.plot(f["x"], height(f["readout"], ctx["section"]), ".", color="0.75", ms=2.0)
     for kx, mx in ctx["max"].items():
         for src, (lb, v) in mx.items():
             if v.size and lb != "fixed point":
                 axa.scatter(np.full(v.size, kx), v, s=1.0, color=colour(lb), linewidths=0, rasterized=True)
     for gx in grid:
         for r, st in c_pm(d["fps"], gx):
-            axa.plot(gx, height(r), "o", color="k", mfc="k" if st else "none", ms=1.8, mew=0.4)
+            axa.plot(gx, height(r, ctx["section"]), "o", color="k", mfc="k" if st else "none", ms=1.8, mew=0.4)
     for v in train_points:
         axa.axvline(v, color="k", lw=0.9)
     if method == "line":
@@ -286,14 +286,14 @@ def draw(run, truth, x, ctx):
     # the exponents
     for j, (c, mk, ls) in enumerate(LE_STYLE):
         if truth is not None:
-            tl = np.array(
+            tl = np.array(  # NaN where the target has no exponent (a fixed point): the line breaks there
                 [
-                    (q["x"], q[f"lambda{j + 1}"])
-                    for q in truth["points"]
-                    if q[f"lambda{j + 1}"] is not None and np.isfinite(q[f"lambda{j + 1}"])
-                ]
+                    (q["x"], np.nan if q[f"lambda{j + 1}"] is None else q[f"lambda{j + 1}"])
+                    for q in sorted(truth["points"], key=lambda q: q["x"])
+                ],
+                float,
             )
-            if tl.size:
+            if np.isfinite(tl[:, 1]).any():
                 axb.plot(tl[:, 0], tl[:, 1], ls, color="0.6", lw=1.1, label=f"target $\\lambda_{j + 1}$")
         ml = np.array(
             [
@@ -392,6 +392,7 @@ def main() -> int:
         "tails": tails,
         "truth_tails": ttails,
         "axes3": axes3,
+        "section": d["snap"]["config"]["classifier"]["section"],
         "ordinate": ORDINATE[d["snap"]["config"]["classifier"]["section"]],
         "max": maxima_of(d),
         "truth_max": maxima_of(truth) if truth is not None else {},
