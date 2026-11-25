@@ -10,7 +10,7 @@
     ],
     "grid": {
       "lo": 0.8,
-      "hi": 1.15,
+      "hi": 1.05,
       "step": 0.0025
     },
     "data": {
@@ -119,10 +119,10 @@
     }
   },
   "config_file": "configs/lorenz_full_observe/gain.json",
-  "git_commit": "ad2de35c7b6426154a97ca5608dd5501a13ccfe9",
+  "git_commit": "5060b6335bfe4f7b2a1d1f36b519eeda21569f46",
   "git_trees": {
     "src": "5a0b322d0f07cc4ccfdde10c90b372429c2f04f4",
-    "configs": "47ce59b55e0b5a8716955deff8d46d7aa0a684af",
+    "configs": "8e53f39147dea721f395cc3f9bebd16412cbc3fb",
     "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
   },
   "environment": {
@@ -148,7 +148,7 @@
     ]
   },
   "transient_steps": 200000,
-  "n_points": 141,
+  "n_points": 101,
   "workers": 16,
   "smoke": false,
   "reservoir": {
