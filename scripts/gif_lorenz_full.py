@@ -1,4 +1,6 @@
-"""The animated sweep of a Fig. 1 run (``lorenz_full``: the line, with the target laid under it, or the gain), one frame per grid point
+"""The animated sweep of a run of the Lorenz route (``lorenz_full``, Fig. 1: the line, with the target laid under it, or the gain;
+``lorenz_partial``, Fig. 3: the line of a loop that reads out x alone -- its orbits and the target's are then drawn in delay
+coordinates (x(t), x(t - tau), x(t - 2 tau)), the maxima are those of |x|), one frame per grid point
 (every ``--every``-th), from the committed metrics and the orbit tails in raw/tails.npz:
     top left     the orbits in (x, y, z): the target's (grey; the line only) and the RC's rank-1 attractor (coloured by its label) overlaid,
                  the RC's C+ and C- (filled = stable, hollow = unstable)
@@ -24,10 +26,23 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_lorenz_full import HOPF_BLUE, RHO_ATTR, RHO_HOM, RHO_HOPF, c_pm, events_text, load  # noqa: E402
+from plot_lorenz_full import HOPF_BLUE, ORDINATE, RHO_ATTR, RHO_HOM, RHO_HOPF, c_pm, events_text, height, load  # noqa: E402
 from plot_style import LE_STYLE, OUTPUTS, colour, figure_dir  # noqa: E402
 
 VIEW = (22.0, -58.0)
+TAU = 5  # the delay, in samples, of the delay coordinates a loop that reads out x alone is drawn in
+
+
+def delay(x):
+    """An x series in delay coordinates: the columns x(t), x(t - TAU), x(t - 2 TAU)."""
+    x = np.asarray(x, float).ravel()
+    return np.column_stack([x[2 * TAU :], x[TAU:-TAU], x[: -2 * TAU]])
+
+
+def point3(r):
+    """A fixed point in the orbit panel: its (x, y, z), or (x, x, x) in delay coordinates."""
+    r = np.atleast_1d(r).astype(float)
+    return r if r.size == 3 else np.full(3, r[0])
 
 
 def tails_of(name):
@@ -117,7 +132,8 @@ def draw(run, truth, x, ctx):
     else:
         ax3.text2D(0.5, 0.5, f"RC: {lab}", transform=ax3.transAxes, ha="center", fontsize=11, color="0.4")
     for r, st in c_pm(d["fps"], p["x"]):
-        ax3.plot([r[0]], [r[1]], [r[2]], "o", color="k", mfc="k" if st else "none", mew=1.4, ms=7)
+        q3 = point3(r)
+        ax3.plot([q3[0]], [q3[1]], [q3[2]], "o", color="k", mfc="k" if st else "none", mew=1.4, ms=7)
     ax3.plot([], [], "ko", mfc="k", ms=6, label="RC's $C_\\pm$: stable")
     ax3.plot([], [], "ko", mfc="none", mew=1.4, ms=6, label="RC's $C_\\pm$: unstable")
     ax3.set_xlim(*xl)
@@ -125,9 +141,9 @@ def draw(run, truth, x, ctx):
     ax3.set_zlim(*zl)
     ax3.view_init(elev=VIEW[0], azim=VIEW[1])
     ax3.set_box_aspect((1.0, 1.0, 1.0), zoom=1.15)
-    ax3.set_xlabel("$x$", labelpad=1)
-    ax3.set_ylabel("$y$", labelpad=1)
-    ax3.set_zlabel("$z$", labelpad=1)
+    ax3.set_xlabel(ctx["axes3"][0], labelpad=1)
+    ax3.set_ylabel(ctx["axes3"][1], labelpad=1)
+    ax3.set_zlabel(ctx["axes3"][2], labelpad=1)
     ax3.tick_params(labelsize=7, pad=0)
     leg = ax3.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 1.0))
     for h in leg.get_lines():
@@ -167,9 +183,9 @@ def draw(run, truth, x, ctx):
             color="0.45",
         )
     axr.set_aspect("equal", adjustable="box")
-    axr.set_xlabel("$z_n$ (maxima)")
-    axr.set_ylabel("$z_{n+1}$")
-    axr.set_title("the Lorenz map of the $z$ maxima", fontsize=9.5)
+    axr.set_xlabel(f"{ctx['ordinate']} maxima, $n$")
+    axr.set_ylabel(f"{ctx['ordinate']} maxima, $n + 1$")
+    axr.set_title(f"the Lorenz map of the {ctx['ordinate']} maxima", fontsize=9.5)
     # the closed loop's spectrum at this point
     me = np.array([complex(q["re"], q["im"]) for q in d["locus"] if round(float(q["x"]), 6) == key])
     fixed = ctx["fixed"]
@@ -222,14 +238,14 @@ def draw(run, truth, x, ctx):
                 axa.scatter(np.full(lv[1].size, kx), lv[1], s=0.8, color="0.75", linewidths=0, rasterized=True)
         for f in truth["fps"]:
             if f["class"] == "mirror pair" and f["stable"]:
-                axa.plot(f["x"], np.atleast_1d(f["readout"])[2], ".", color="0.75", ms=2.0)
+                axa.plot(f["x"], height(f["readout"]), ".", color="0.75", ms=2.0)
     for kx, mx in ctx["max"].items():
         for src, (lb, v) in mx.items():
             if v.size and lb != "fixed point":
                 axa.scatter(np.full(v.size, kx), v, s=1.0, color=colour(lb), linewidths=0, rasterized=True)
     for gx in grid:
         for r, st in c_pm(d["fps"], gx):
-            axa.plot(gx, r[2], "o", color="k", mfc="k" if st else "none", ms=1.8, mew=0.4)
+            axa.plot(gx, height(r), "o", color="k", mfc="k" if st else "none", ms=1.8, mew=0.4)
     for v in train_points:
         axa.axvline(v, color="k", lw=0.9)
     if method == "line":
@@ -265,7 +281,7 @@ def draw(run, truth, x, ctx):
     if far:  # a far attractor of the RC: marked at the top edge, not allowed to set the scale
         axa.plot(far, np.full(len(far), 0.985 * ytop), "^", color="k", ms=3, label="RC: attractor above the axis")
     axa.legend(fontsize=7, ncol=5, loc="upper left")
-    axa.set_ylabel("$z$ maxima")
+    axa.set_ylabel(f"{ctx['ordinate']} maxima")
     axa.set_ylim(*ctx["zlim"])
     # the exponents
     for j, (c, mk, ls) in enumerate(LE_STYLE):
@@ -347,6 +363,13 @@ def main() -> int:
         )
     tails = tails_of(args.run)
     ttails = tails_of(args.truth) if truth is not None else {}
+    axes3 = ("$x$", "$y$", "$z$")
+    if (
+        tails and next(iter(tails.values())).shape[1] == 1
+    ):  # a loop that reads out x alone: delay coordinates, the target's from its x
+        tails = {k: delay(t[:, 0]) for k, t in tails.items()}
+        ttails = {k: delay(t[:, 0]) for k, t in ttails.items()}
+        axes3 = ("$x(t)$", f"$x(t - {TAU}\\,\\Delta t)$", f"$x(t - {2 * TAU}\\,\\Delta t)$")
     sets = [v for mx in maxima_of(d).values() for lb, v in mx.values() if lb != "fixed point" and v.size] + (
         [v for mx in maxima_of(truth).values() for lb, v in mx.values() if lb != "fixed point" and v.size]
         if truth is not None
@@ -368,6 +391,8 @@ def main() -> int:
         "title": title,
         "tails": tails,
         "truth_tails": ttails,
+        "axes3": axes3,
+        "ordinate": ORDINATE[d["snap"]["config"]["classifier"]["section"]],
         "max": maxima_of(d),
         "truth_max": maxima_of(truth) if truth is not None else {},
         "lims": limits([t for t in list(tails.values()) + list(ttails.values()) if np.all(np.isfinite(t))]),

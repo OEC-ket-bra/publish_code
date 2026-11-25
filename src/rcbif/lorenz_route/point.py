@@ -2,8 +2,9 @@
 (:func:`rcbif.multistart.measure_point`, the settings of classifier.json), and the reading as a row.
 
 * :func:`read_point` -- a model (a closed loop, or the target's map) from its starts: the census of fixed points with their
-  geometric names (:func:`rcbif.lorenz_route.names.namer`), the attractors and their labels, and the two branches of the origin's
-  unstable manifold (:mod:`rcbif.lorenz_route.separatrix`);
+  geometric names (:func:`rcbif.lorenz_route.names.namer`), the attractors and their labels, where the orbits that leave each
+  unstable fixed point go (:func:`leads_to`), and the two branches of the origin's unstable manifold
+  (:mod:`rcbif.lorenz_route.separatrix`);
 * :func:`read_target` -- the same for the target at a rho, from states of a record of it;
 * :func:`point_row` -- a reading as the row the events are read off and the tables are written from.
 
@@ -25,9 +26,30 @@ from rcbif.run_reservoir import even_rows, reach_of
 REACH_FLOOR = 1e-3
 
 
+def leads_to(k, fixed_point, attractors, tails, x_origin):
+    """Where the orbits started along the unstable directions of the census's fixed point number ``k`` ended
+    (:func:`rcbif.multistart.measure_point` starts two orbits along each): the labels of the attractors they reached, and
+    whether one of those is a periodic orbit around that fixed point -- one whose x stays on the fixed point's side of the
+    origin's (``x_origin``). Nothing for a stable fixed point; no label when every such orbit left the target.
+    Returns (labels joined by '|', or None; whether a cycle surrounds it, or None)."""
+    if fixed_point["stable"]:
+        return None, None
+    side = np.sign(float(np.atleast_1d(fixed_point["readout"])[0]) - x_origin)
+    labels, cycle = [], False
+    for a, tail in zip(attractors, tails):
+        if f"fp{k}" not in a["started_from"].split(","):
+            continue
+        labels.append(a["label"])
+        x = np.asarray(tail, float)[:, 0] - x_origin
+        if a["label"].startswith("period-") and side != 0 and np.all(np.sign(x) == side):
+            cycle = True
+    return "|".join(sorted(set(labels))), cycle
+
+
 def read_point(setup, model, starts, seeds):
     """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
-    with the two branches of the origin's unstable manifold (:func:`separatrix_branches`) and the model's reach."""
+    with, for every unstable fixed point, where the orbits that leave it go (:func:`leads_to`), the two branches of the origin's
+    unstable manifold (:func:`separatrix_branches`) and the model's reach."""
     out = multistart.measure_point(
         model,
         starts,
@@ -35,10 +57,15 @@ def read_point(setup, model, starts, seeds):
         setup.th,
         setup.channel,
         seeds,
-        keep_tails=1,
+        keep_tails=None,  # the tail of every attractor: where the orbits from the fixed points went is read off them
         transient_steps=setup.transient_steps,
         namer=namer(model.reach, setup.th),
     )
+    origin = next((f for f in out["fixed_points"] if f["class"] == "origin"), None)
+    x_origin = 0.0 if origin is None else float(np.atleast_1d(origin["readout"])[0])
+    for k, f in enumerate(out["fixed_points"]):
+        f["leads_to"], f["cycle_around"] = leads_to(k, f, out["attractors"], out["tails"], x_origin)
+    out["tails"] = out["tails"][:1]  # the rank-1 attractor's is what the figures draw
     out["separatrix"] = separatrix_branches(
         model, out["fixed_points"], setup.channel, setup.separatrix, setup.windows, setup.th
     )
@@ -61,9 +88,10 @@ def read_target(setup, system, record):
 
 
 def point_row(out, x):
-    """One measured point: the rank-1 / rank-2 reading (for a fixed point, its name), the counts, the reach, the fixed points (class,
-    stability, the moduli of the three leading multipliers and the leading one itself). Returns the row, the maxima of the section
-    channel on the rank-1 attractor and its tail."""
+    """One measured point: the rank-1 / rank-2 reading (for a fixed point, its name), the labels of all its attractors in rank order,
+    the counts, the reach, the fixed points (class, stability, the moduli of the three leading multipliers and the leading one
+    itself, where the orbits that leave it go). Returns the row, the maxima of the section channel on the rank-1 attractor and its
+    tail."""
     p = out["point"]
     fps = []
     for f in out["fixed_points"]:
@@ -78,6 +106,8 @@ def point_row(out, x):
                 "mods": [float(v) for v in np.abs(mu)],
                 "pair_mod": float(np.abs(mu[np.abs(mu.imag) > 1e-9][0])) if np.any(np.abs(mu.imag) > 1e-9) else None,
                 "mu1": [float(mu[0].real), float(mu[0].imag)],
+                "leads_to": f["leads_to"],
+                "cycle_around": f["cycle_around"],
             }
         )
     row = {
@@ -89,6 +119,7 @@ def point_row(out, x):
         "lambda2": p.get("rank1_lambda2"),
         "lambda3": p.get("rank1_lambda3"),
         "rank2_label": p.get("rank2_label"),
+        "labels": "|".join(a["label"] for a in out["attractors"]),
         "n_attractors": p["n_attractors"],
         "n_starts": p["n_starts"],
         "n_diverged": p["n_diverged"],

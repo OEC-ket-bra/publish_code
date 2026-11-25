@@ -243,7 +243,7 @@ def measure_point(
     channel: int,
     seeds,
     namer,
-    keep_tails: int = 2,
+    keep_tails: int | None = 2,
     transient_steps: int = 0,
     transient_orbits: int = 8,
 ) -> dict:
@@ -256,7 +256,7 @@ def measure_point(
 
     Returns ``point`` (the counts and the reading of the first two attractors in rank order), ``attractors`` (every
     attractor's record), ``fixed_points`` (the census), ``section`` (the section values of the rank-1 attractor's tail) and
-    ``tails`` (the tails of the first ``keep_tails`` attractors, for the figures).
+    ``tails`` (the tails of the first ``keep_tails`` attractors, all of them when None).
     """
     reach = model.reach
     fps = _fixed_points(model, seeds)
@@ -401,7 +401,7 @@ def measure_point(
         "attractors": attractors,
         "fixed_points": fps,
         "section": section(rep_tails[0], channel)[0].astype(np.float32) if attractors else np.zeros(0, np.float32),
-        "tails": rep_tails[:keep_tails],
+        "tails": rep_tails if keep_tails is None else rep_tails[:keep_tails],
     }
 
 

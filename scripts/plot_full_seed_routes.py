@@ -1,11 +1,13 @@
-"""The routes of the ``lorenz_full_seeds`` runs (Fig. 1 over reservoir seeds), one row of panels per run -- the analytic input layer
-(seeds) above its control with a random input layer (seeds_random): for the line (rho) and the gain (eps), one strip per seed of the
+"""The routes of the ``lorenz_full_seeds`` runs (Fig. 1 over reservoir seeds) or of the ``lorenz_partial_seeds`` runs (Fig. 3: the
+line alone, the class of each seed's route beside its number), one row of panels per run -- the analytic input layer (seeds) above
+its control with a random input layer (seeds_random): for each method of the study (the line along rho, the gain along eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; a fixed point is painted by its name (the origin, the mirror
 pair C+-, other -- off the z axis with no mirror image, the C+- of a model that breaks x -> -x -- or on the z axis); marked on each
 strip the pitchfork of the origin (diamond; hollow when its pair is not a mirror pair), the RC's Hopf points (C+ down-triangle, C- up-
 triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
 read as the homoclinic explosion). A run without committed tables is skipped.
     python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
+        [--truth lorenz_full_observe/truth]        (Fig. 3: the two runs and the truth of lorenz_partial_observe)
         ->  figures/<group>/seed_routes.png
 """
 
@@ -82,11 +84,12 @@ def main() -> int:
     import matplotlib.pyplot as plt
 
     hs = [0.3 * (len(d["seeds"]) + 2) + 0.6 for _, d in runs]
+    methods = list(read_json(OUTPUTS / runs[0][0] / "metrics" / "config_snapshot.json")["config"]["methods"])
     fig, axs = plt.subplots(
         len(runs),
-        2,
-        figsize=(15, sum(hs) + 0.8),
-        gridspec_kw={"width_ratios": [1.6, 1.0], "height_ratios": hs},
+        len(methods),
+        figsize=(15 if len(methods) > 1 else 10, sum(hs) + 0.8),
+        gridspec_kw={"width_ratios": [1.6, 1.0][: len(methods)], "height_ratios": hs},
         squeeze=False,
     )
     for (exp, d), axes in zip(runs, axs):
@@ -110,7 +113,7 @@ def main() -> int:
     h, l = axs[0, 0].get_legend_handles_labels()
     fig.legend([p for p, _ in hl] + h, [n for _, n in hl] + l, fontsize=7.5, ncol=6, loc="lower center", **LEG)
     fig.suptitle(
-        f"Fig. 1 over {len(runs[0][1]['seeds'])} reservoir seeds: rank-1 label of measure_point along the sweep",
+        f"{len(runs[0][1]['seeds'])} reservoir seeds: rank-1 label of measure_point along the sweep",
         fontsize=9.5,
     )
     fig.tight_layout(rect=(0, 0.6 / (sum(hs) + 0.8), 1, 0.985))
@@ -127,11 +130,12 @@ def draw_run(axes, exp, d, truth):
     rnd = snap["config"]["rc"]["reservoir"]["input_layer"] == "random"
     who = "random input layer (control)" if rnd else "analytic input layer"
     what = (
-        "A_0 of the seed, W_in dense random from the same seed (column norm 0.1)"
+        "A_0 of the seed, W_in dense random from the same seed"
         if rnd
-        else "A_0 of the seed, W_in its three eigenvectors (nothing else changes)"
+        else "A_0 of the seed, W_in from its eigenvectors"
     )
-    for ax, m in zip(axes, ("line", "gain")):
+    for ax, m in zip(axes, snap["config"]["methods"]):
+        train_points = [float(v) for v in snap["config"]["methods"][m]["train_points"]]
         rows = {r["seed"]: r for r in d["rows"] if r["method"] == m}
         xs = np.array(sorted({x for r in rows.values() for x, _ in r["events"]["labels"]}))
         step = float(np.min(np.diff(xs))) if xs.size > 1 else 1.0
@@ -145,21 +149,26 @@ def draw_run(axes, exp, d, truth):
             if s in rows:
                 yy = len(seeds) - 1 - i
                 strip(ax, yy, rows[s]["events"], step)
-                ax.text(xs.min() - 0.02 * np.ptp(xs), yy, f"seed {s}", ha="right", va="center", fontsize=8)
+                cls = (
+                    f" ({rows[s]['route']['class']})" if rows[s].get("route") else ""
+                )  # Fig. 3: the class of the route
+                ax.text(xs.min() - 0.02 * np.ptp(xs), yy, f"seed {s}{cls}", ha="right", va="center", fontsize=8)
         if m == "line":
-            for v in (10.0, 20.0):
+            for v in train_points:
                 ax.axvline(v, color="k", lw=0.8)
             for v in RHO_EVENTS:
                 ax.axvline(v, color="0.5", lw=0.6, ls="--")
             ax.set_xlabel("rho(s)")
             ax.set_title(
-                f"{who}: {what}\nline: the models at rho = 10 and 20 mixed; black = training points, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74",
+                f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74",
                 fontsize=8.5,
             )
         elif m == "gain":
             ax.axvline(1.0, color="k", lw=0.8)
             ax.set_xlabel("eps")
-            ax.set_title(f"{who}\ngain: the rho = 20 model at feedback gain eps; black = eps 1", fontsize=8.5)
+            ax.set_title(
+                f"{who}\ngain: the rho = {train_points[0]:g} model at feedback gain eps; black = eps 1", fontsize=8.5
+            )
         ax.set_yticks([])
         ax.set_xlim(xs.min() - 0.12 * np.ptp(xs), xs.max() + 0.01 * np.ptp(xs))
         ax.set_ylim(-0.8, len(seeds) + 0.8)

@@ -73,7 +73,6 @@ def _job(x):
         s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
     row, _, tail = point_row(out, x)
-    row["labels"] = "|".join(a["label"] for a in out["attractors"])  # every attractor's label, in rank order
     row["moving_eigs"] = [complex(v) for v in me]
     row["seconds"] = round(time.time() - t0, 1)
     row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]

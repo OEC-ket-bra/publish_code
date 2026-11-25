@@ -1,4 +1,6 @@
-"""Fig. 1 from the committed metrics of the ``lorenz_full`` runs, one figure per method in the layout of the partial-observation figure:
+"""The Lorenz route from the committed metrics of the ``lorenz_full`` runs (Fig. 1) or of the ``lorenz_partial`` runs (Fig. 3: the
+loop reads out x alone, the ordinate of the bifurcation diagram is then the maxima of |x| and a fixed point is drawn at its |x|), one
+figure per method:
 the line (the models of two record sets mixed along rho(s), the target laid under it) -> fig1_line, and the gain (the model of one record
 set at feedback gain eps) -> fig1_gain. Four panels each:
     (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label), the target's (grey:
@@ -15,7 +17,10 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
 The line's figure also carries two bands under (b): the rank-1 label at every grid point, the target's above the RC's (a fixed point
 by its name: C+-, the origin, other), so that the diverged, saturated and unresolved points are seen too.
     python scripts/plot_lorenz_full.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
-        [--out lorenz_full_observe]  ->  figures/<out>/fig1_<run>.png and .pdf (<run> = the run's name: line, gain, line_random, ...)
+        [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf (<run> = the run's name: line, gain,
+        line_random, ...)
+    python scripts/plot_lorenz_full.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth
+        --out lorenz_partial_observe --prefix fig3        (Fig. 3)
 """
 
 from __future__ import annotations
@@ -30,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plot_style import LE_STYLE, LEG, OUTPUTS, band_legend, colour, figure_dir, label_band, read_csv, read_json  # noqa: E402
 
 HOPF_BLUE = "#1f4e9c"
+ORDINATE = {"z": "$z$", "x": "$|x|$"}  # the ordinate of the bifurcation diagram, by the section of the run
 RHO_HOM, RHO_ATTR, RHO_HOPF = 13.926, 24.06, 24.7368
 
 
@@ -53,6 +59,12 @@ def readout(f):
     return np.atleast_1d(f["readout"]).astype(float) if f["readout"] is not None else np.full(3, np.nan)
 
 
+def height(r):
+    """Where a fixed point is drawn in the bifurcation diagram: at its z, or at |x| for a readout of x alone."""
+    r = np.atleast_1d(r).astype(float)
+    return float(r[2]) if r.size == 3 else float(abs(r[0]))
+
+
 def c_pm(fps, x):
     """The RC's fixed points standing for C+ and C- at x: of the mirror pair (not saturated), on each side of x = 0 the nearest to the
     origin (not a far, spurious one). [(readout, stable)]."""
@@ -73,12 +85,12 @@ def other_stable(d, ylim):
     """The RC's stable, unsaturated fixed points that are neither the origin nor of the mirror pair (e.g. the members of a pair the
     census does not name C+-, being too asymmetric), within the axis. [(x, z)]."""
     return [
-        (f["x"], float(readout(f)[2]))
+        (f["x"], height(readout(f)))
         for f in d["fps"]
         if f["stable"]
         and f["saturation"] < 0.5
         and f["class"] not in ("origin", "mirror pair")
-        and ylim[0] <= float(readout(f)[2]) <= ylim[1]
+        and ylim[0] <= height(readout(f)) <= ylim[1]
     ]
 
 
@@ -102,6 +114,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
     pts = d["points"]
     grid = np.array(sorted({p["x"] for p in pts}))
     ev = d["events"]
+    ordinate = ORDINATE[d["snap"]["config"]["classifier"]["section"]]
     bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     fig = plt.figure(figsize=(args.width, args.height + (0.55 if bands else 0.0)))
     outer = fig.add_gridspec(2, 1, height_ratios=[3.45 if bands else 2.9, 2.0], hspace=0.33 if bands else 0.2)
@@ -122,7 +135,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
                 axa.scatter(np.full(v.size, q["x"]), v, s=1.0, color="0.72", linewidths=0, rasterized=True)
         for f in truth["fps"]:
             if f["class"] == "mirror pair" and f["stable"]:
-                axa.plot(f["x"], readout(f)[2], ".", color="0.72", ms=2.5)
+                axa.plot(f["x"], height(readout(f)), ".", color="0.72", ms=2.5)
     labs = []
     for q in d["maxima"]:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
@@ -135,8 +148,8 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
     zs = []
     for x in grid:
         for r, st in c_pm(d["fps"], x):
-            axa.plot(x, r[2], "o", color="k", mfc="k" if st else "none", ms=2.0, mew=0.5)
-            zs.append(r[2])
+            axa.plot(x, height(r), "o", color="k", mfc="k" if st else "none", ms=2.0, mew=0.5)
+            zs.append(height(r))
     for ax in (axa, axb):
         for v in train_points:
             ax.axvline(v, color="k", lw=0.8)
@@ -170,7 +183,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
             label=f"target: homoclinic {RHO_HOM:.2f}, chaos from {RHO_ATTR:.2f}, Hopf {RHO_HOPF:.2f}",
         )
     axa.plot([], [], color=HOPF_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(ev)}")
-    axa.set_ylabel("$z$ maxima")
+    axa.set_ylabel(f"{ordinate} maxima")
     axa.text(0.005, 0.97, "(a)", transform=axa.transAxes, va="top", fontsize=9)
     sets = [
         np.atleast_1d(q["values"])
@@ -194,7 +207,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
         and np.size(q["values"])
         and float(np.max(np.atleast_1d(q["values"]))) > ytop
     ]
-    far += [(x, float(r[2])) for x in grid for r, _ in c_pm(d["fps"], x) if r[2] > ytop]
+    far += [(x, height(r)) for x in grid for r, _ in c_pm(d["fps"], x) if height(r) > ytop]
     if far:  # a far attractor or fixed point of the RC: marked at the top edge, not allowed to set the scale
         fx = sorted({x for x, _ in far})
         fz = [z for _, z in far]
@@ -204,7 +217,7 @@ def draw(d, truth, method, xlabel, train_points, mark, args):
             "^",
             color="k",
             ms=3,
-            label=f"RC: attractor above the axis ($z$ {min(fz):.0f}-{max(fz):.0f})",
+            label=f"RC: attractor above the axis ({ordinate} {min(fz):.0f}-{max(fz):.0f})",
         )
     other = other_stable(d, axa.get_ylim())
     if other:  # stable fixed points that are neither C+- nor the origin (e.g. the members of an asymmetric pair)
@@ -362,6 +375,7 @@ def main() -> int:
     ap.add_argument("--gain", default="lorenz_full_observe/gain")
     ap.add_argument("--truth", default="lorenz_full_observe/truth")
     ap.add_argument("--out", default="lorenz_full_observe")
+    ap.add_argument("--prefix", default="fig1", help="the figure's name starts with this (fig3 for the runs of Fig. 3)")
     ap.add_argument("--width", type=float, default=7.0)
     ap.add_argument("--height", type=float, default=7.0)
     args = ap.parse_args()
@@ -392,9 +406,11 @@ def main() -> int:
         elif name == "gain":
             fig = draw(d, None, "gain", r"feedback gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",), args)
         for ext in ("png", "pdf"):
-            fig.savefig(out / f"fig1_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
+            fig.savefig(
+                out / f"{args.prefix}_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight"
+            )
         plt.close(fig)
-        print("saved", out / f"fig1_{Path(run).name}.png", "| RC:", events_text(d["events"]))
+        print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", events_text(d["events"]))
     return 0
 
 

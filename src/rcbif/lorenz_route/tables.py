@@ -4,6 +4,8 @@ runner has measured. Nothing is computed here.
 
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 
 
@@ -29,6 +31,8 @@ def write_sweep_tables(out, rows, secs):
                 "pair_mod": f["pair_mod"],
                 "mu1_re": f["mu1"][0],
                 "mu1_im": f["mu1"][1],
+                "leads_to": f["leads_to"],
+                "cycle_around": f["cycle_around"],
             }
             for r in rows
             for f in r["fixed_points"]
@@ -76,6 +80,8 @@ def seed_row(r, hopf_keys):
         "branch_chaos_-": r["events"]["branch_chaos_-"],
         "hopf_C+": np.asarray(r["events"]["hopf_C+"], float),
         "hopf_C-": np.asarray(r["events"]["hopf_C-"], float),
+        "hopf_C+_kind": "|".join(r["events"]["hopf_C+_kind"]),
+        "hopf_C-_kind": "|".join(r["events"]["hopf_C-_kind"]),
         hopf_keys[0]: r[hopf_keys[0]],
         hopf_keys[1]: r[hopf_keys[1]],
         "chaos_from": r["events"]["chaos_from"],
@@ -106,6 +112,13 @@ def getters(hopf_keys):
     )
 
 
+def kind_at(ev, name, crossing):
+    """The kind of the Hopf crossing of ``name`` (C+ or C-) at ``crossing`` (one of the event's crossings, or None)."""
+    if crossing is None:
+        return None
+    return ev[f"hopf_{name}_kind"][ev[f"hopf_{name}"].index(crossing)]
+
+
 def method_summary(rr, hopf_keys):
     """One method of a seed study in summary.json: over its seeds ``rr``, how many never have a stable origin, how the origin
     first loses stability, and each quantity of :func:`getters` (how many seeds have it, its median and range, its value by seed)."""
@@ -113,6 +126,12 @@ def method_summary(rr, hopf_keys):
     summary["first_origin_loss_kind"] = {
         r["seed"]: (r["events"]["origin_losses"][0]["kind"] if r["events"]["origin_losses"] else None) for r in rr
     }
+    for name, key in zip(("C+", "C-"), hopf_keys):  # the kind of the Hopf point the study follows, by seed
+        kinds = {r["seed"]: kind_at(r["events"], name, r[key]) for r in rr}
+        summary[f"{key}_kind"] = {
+            "counts": dict(sorted(Counter(v for v in kinds.values() if v is not None).items())),
+            "by_seed": kinds,
+        }
     for key, get in getters(hopf_keys):
         v = {r["seed"]: get(r) for r in rr}
         f = [x for x in v.values() if x is not None]

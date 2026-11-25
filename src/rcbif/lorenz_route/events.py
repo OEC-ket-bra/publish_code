@@ -104,6 +104,21 @@ def origin_losses(rows, lead, pair_judged, mirror_tol, saturation):
     return out
 
 
+def hopf_kind(fixed_point):
+    """The kind of a Hopf crossing, read at the grid point on its unstable side from where the orbits that leave the fixed point
+    go (:func:`rcbif.lorenz_route.point.leads_to`): 'supercritical' when they settle on a periodic orbit around it, 'undetermined'
+    when one of them has not settled ('unresolved'), 'subcritical' otherwise -- they go to a chaotic attractor, to another fixed
+    point, to a periodic orbit that visits both sides, or leave the target. No criticality is computed: this is what the orbits
+    do one grid step past the crossing."""
+    reached = (fixed_point["leads_to"] or "").split("|")
+    if fixed_point["cycle_around"]:
+        return "supercritical"
+    elif "unresolved" in reached:
+        return "undetermined"
+    else:  # chaos, another fixed point, a cycle over both sides, or every orbit left
+        return "subcritical"
+
+
 def runs_of(xs):
     """Consecutive grid points (the grid's own spacing) as [first, last] runs."""
     if not xs:
@@ -121,7 +136,7 @@ def runs_of(xs):
 def full_events(rows, pair_judged, mirror_tol, saturation):
     """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
     leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
-    pair crosses the unit circle (Hopf; :func:`rcbif.analysis.unit_crossings`), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
+    pair crosses the unit circle (Hopf; :func:`rcbif.analysis.unit_crossings`; its kind, :func:`hopf_kind`), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
     saturated), scanning upward; between which grid points each of the origin's two unstable branches starts to go over to
     the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either) and the first grid point at
     which each of them is chaotic instead of coming to rest (``branch_chaos_+``, ``branch_chaos_-``); the label and, for a
@@ -157,8 +172,17 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
     step = min((b["x"] - a["x"] for a, b in zip(rows[:-1], rows[1:])), default=0.0)  # the grid's step
     for name, sign in (("C+", 1.0), ("C-", -1.0)):
         h = [(r["x"], member(r, sign)) for r in rows]
-        h = [(x, f["pair_mod"]) for x, f in h if f]
-        ev[f"hopf_{name}"] = [round(x, 4) for x in unit_crossings(h, step)]
+        h = [(x, f) for x, f in h if f]
+        crossings, kinds = [], []
+        for (x0, f0), (x1, f1) in zip(
+            h[:-1], h[1:]
+        ):  # one pair of grid points at a time: which of the two is the unstable side
+            at = unit_crossings([(x0, f0["pair_mod"]), (x1, f1["pair_mod"])], step)
+            if at:
+                crossings.append(round(at[0], 4))
+                kinds.append(hopf_kind(f1 if f1["pair_mod"] > 1.0 else f0))
+        ev[f"hopf_{name}"] = crossings
+        ev[f"hopf_{name}_kind"] = kinds
     ev["hopf"] = sorted(ev["hopf_C+"] + ev["hopf_C-"])
     ev["chaos_from"] = next((r["x"] for r in rows if r["label"] == "chaotic"), None)
     ev["leaves_from"] = next(
