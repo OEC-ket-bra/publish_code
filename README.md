@@ -2,84 +2,202 @@
 
 Code and data behind the paper *"How far can reservoir computing predict routes to chaos?"* (working title).
 
-A reservoir computer is trained on a few time series of a parametrised dynamical system, each at one parameter value, and run as a closed loop. The closed-loop models of these training points are combined as an affine mixture -- two training points give a line, three a plane -- or one model's feedback is scaled by a gain, and the result is swept along its parameter; the bifurcations of the target appear along the sweep although no parameter of the target was given to the model. Every number quoted in the paper is produced by the scripts in this repository and stored under `outputs/<experiment>/metrics/`.
+A reservoir computer is trained on a few time series of a parametrised dynamical system, each at one parameter value (a training point), and run as a closed loop. The closed-loop models of the training points are combined -- two give a line, three a plane -- or one model's feedback is scaled by a gain, and the result is swept along its parameter. The bifurcations of the target appear along the sweep, although no parameter of the target was given to the model. Every number quoted in the paper is produced by the scripts here and stored under `outputs/<group>/<run>/metrics/`.
 
-| figure | system | observed | models swept |
-| --- | --- | --- | --- |
-| Fig. 1 | Lorenz (sigma = 10, beta = 8/3), rho | x, y, z | the records at rho = 10 and 20 mixed along rho (line); the rho = 20 model at feedback gain eps; both over 20 reservoir seeds; the baseline with a random input layer, the same runs |
-| Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle TA = (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (plane); the baseline with a random input layer (its readout has a ridge of 1e-14: without one the baseline's training-point models leave two of the three training orbits in closed loop; the anchored reservoir has none) |
-| Fig. 3 | Lorenz, rho | x only | the models at rho = 25 and 30 mixed along rho (line); the same over 50 reservoir seeds; the baseline with a random input layer and no preshaping, the same runs |
+| figure | system | observed | what is swept | baseline |
+| --- | --- | --- | --- | --- |
+| Fig. 1 | Lorenz (sigma = 10, beta = 8/3) along rho | x, y, z | the models of the records at rho = 10 and 20 mixed along rho (the line); the rho = 20 model at feedback gain eps (the gain); both over 20 reservoir seeds | the same runs with a random input layer |
+| Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (the plane) | the same with a random input layer (its readout has a ridge of 1e-14) |
+| Fig. 3 | Lorenz along rho | x only | the models of the records at rho = 25 and 30 mixed along rho (the line); the same over 50 reservoir seeds | the same runs with a random input layer and no preshaping |
 
-## Quick start
+## Reproducing the figures
 
 ```sh
 pip install -e ".[plot]"
-python scripts/run.py configs/lorenz_full_observe/line.json truth       # Fig. 1: the target  (about 20 min with 12 processes)
-python scripts/run.py configs/lorenz_full_observe/line.json line        # Fig. 1: the line    (about 10 min)
-python scripts/plot_lorenz_route.py                                      # figures/lorenz_full_observe/fig1_line.png
-python scripts/run.py configs/lorenz_partial_observe/line.json truth    # Fig. 3: the target  (about 5 min with 28 processes)
-python scripts/run.py configs/lorenz_partial_observe/line.json line     # Fig. 3: the line    (about 4 min)
-python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth --out lorenz_partial_observe --prefix fig3    # figures/lorenz_partial_observe/fig3_line.png
+python scripts/run.py configs/lorenz_full_observe/line.json line --smoke    # a few grid points, into outputs/smoke/ (a few minutes)
 ```
 
-Each command rewrites the tables of its run under `outputs/`; compare them with the committed ones (`git diff outputs/`). Fig. 2 is the longest (the target's plane takes about 2 h); every run is listed below. `--workers N` sets the number of processes (by default the machine's CPUs; the tables do not depend on it).
+`python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`.
+
+The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster.
+
+### Fig. 1: Lorenz, fully observed
+
+| run | command | CPU hours |
+| --- | --- | --- |
+| the target | `python scripts/run.py configs/lorenz_full_observe/line.json truth` | 10.7 |
+| the line | `python scripts/run.py configs/lorenz_full_observe/line.json line` | 3.2 |
+| the line, baseline | `python scripts/run.py configs/lorenz_full_observe/line.json line_random` | 1.9 |
+| the gain | `python scripts/run.py configs/lorenz_full_observe/gain.json gain` | 0.2 |
+| the gain, baseline | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_random` | < 0.1 |
+| 20 seeds | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds` | 22.8 |
+| 20 seeds, baseline | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds_random` | 18.1 |
+
+| figure | command |
+| --- | --- |
+| `fig1_line.png`, `fig1_gain.png` | `python scripts/plot_lorenz_route.py` |
+| `fig1_line_random.png`, `fig1_gain_random.png` | `python scripts/plot_lorenz_route.py --line lorenz_full_observe/line_random --gain lorenz_full_observe/gain_random` |
+| `line.gif` (one frame per grid point) | `python scripts/gif_lorenz_route.py --run lorenz_full_observe/line` |
+| `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py` |
+| `records.png` (the training records) | `python scripts/plot_lorenz_records.py` |
+
+### Fig. 2: Rossler, the (a, c) plane
+
+A sections run reads the orbits of its plane run, and the curves read every plane and corner: run them after those.
+
+| run | command | CPU hours |
+| --- | --- | --- |
+| the target's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_truth` | 28.3 |
+| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 13.7 |
+| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 12.0 |
+| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 0.9 (and 6.3, 3.7) |
+| the target's corner at its Zero-Hopf point | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_truth` | 9.2 |
+| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 4.6 |
+| the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.1 |
+| the bifurcation curves | `python scripts/run.py configs/rossler_full_observe/bifurcation_curves.json` | < 0.1 (one process) |
+
+| figure | command |
+| --- | --- |
+| `planes.png` | `python scripts/plot_rossler_plane.py` |
+| `planes_random.png` | `python scripts/plot_rossler_plane.py --mixture rossler_full_observe/plane_mixture_random --sections-mixture rossler_full_observe/sections_plane_mixture_random --zh-truth none --zh-mixture none --name planes_random` |
+| `return_maps.png` | `python scripts/plot_rossler_returnmaps.py` |
+| `c_lines.png`, `a_lines.png` (diagrams along lines of the plane) | `python scripts/plot_rossler_clines.py`, `python scripts/plot_rossler_clines.py --along a --at 3` |
+
+### Fig. 3: Lorenz, x observed
+
+| run | command | CPU hours |
+| --- | --- | --- |
+| the target | `python scripts/run.py configs/lorenz_partial_observe/line.json truth` | 2.7 |
+| the line | `python scripts/run.py configs/lorenz_partial_observe/line.json line` | 1.1 |
+| the line, baseline | `python scripts/run.py configs/lorenz_partial_observe/line.json line_random` | 0.8 |
+| 50 seeds | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds` | 36.8 |
+| 50 seeds, baseline | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds_random` | 29.7 |
+
+| figure | command |
+| --- | --- |
+| `fig3_line.png` | `python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth --out lorenz_partial_observe --prefix fig3` |
+| `fig3_line_random.png` | the same with `--line lorenz_partial_observe/line_random` |
+| `line.gif` | `python scripts/gif_lorenz_route.py --run lorenz_partial_observe/line --truth lorenz_partial_observe/truth` |
+| `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py --experiments "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random" --truth lorenz_partial_observe/truth` |
 
 ## What is where
 
-The configurations are grouped by figure. Each `configs/<group>/` holds the settings its experiments share -- `data.json` (the target and its sampling), `rc.json` (the reservoir's hyperparameters, the records it is trained on and the readout; `rc_random.json` the baseline with a random input layer), `classifier.json` (the measurement of a point: windows, section, the classifier's thresholds and gates) -- and one JSON per experiment, whose `runs` name what is run and with which RC file. `python scripts/run.py configs/<group>/<experiment>.json <run>` writes `outputs/<group>/<run>/`; the figures go to `figures/<group>/`.
-
-| group | experiment: runs | committed |
-| --- | --- | --- |
-| `lorenz_full_observe` (Fig. 1) | `line`: `line`, `line_random`, `truth`; `gain`: `gain`, `gain_random`; `seeds`: `seeds`, `seeds_random` (over reservoir seeds, each seed laid out as Fig. 1 runs in `<run>/s<kk>/<line or gain>/`) | `metrics/` (not the seeds' `s<kk>/`) |
-| `rossler_full_observe` (Fig. 2) | `plane`: `plane_truth`, `plane_mixture`, `plane_mixture_random`, `sections_plane_truth`, `sections_plane_mixture`, `sections_plane_mixture_random`; `zero_hopf`: `zh_truth`, `zh_rc`, `zh_rc_fixed_points`; `bifurcation_curves` | `metrics/` |
-| `lorenz_partial_observe` (Fig. 3) | `line`: `line`, `line_random`, `truth`; `seeds`: `seeds`, `seeds_random` (over reservoir seeds, each seed laid out as a Fig. 3 run in `<run>/s<kk>/line/`) | `metrics/` (not the seeds' `s<kk>/`) |
-
-`outputs/smoke/` (`--smoke`) and `outputs/explore/` are never committed. The figures of a group go to `figures/<group>/`.
-
 ```text
-configs/<group>/    data.json, rc.json (rc_random.json), classifier.json, and one JSON per experiment with its runs
-scripts/run.py      runs an experiment from a config (data only)
-scripts/plot_*.py, gif_*.py   the figures, from the committed metrics (and raw/ for the orbits of the animations): one script per figure
-scripts/plotting/             what the figure scripts share: files.py (where the tables and the figures are, the readers), style.py (how a
-                              label looks), lorenz.py (what the figures of Figs. 1 and 3 read off a run, the target's reference values),
-                              rossler.py (the labels of Fig. 2)
-scripts/check_gates.py        recomputes the two lambda_1 gates
+configs/<group>/        one directory per figure: lorenz_full_observe (Fig. 1), rossler_full_observe (Fig. 2), lorenz_partial_observe (Fig. 3)
+  data.json             the target and its sampling
+  rc.json               the reservoir, the records it is trained on, the readout (rc_random.json: the baseline)
+  classifier.json       the measurement of a point: rollout windows, section, thresholds
+  <experiment>.json     one per experiment; its "runs" name what is run, with which rc file
+scripts/
+  run.py                runs one run from a config (data only)
+  plot_*.py, gif_*.py   the figures, one script per figure, from the committed tables
+  plotting/             what the figure scripts share: files.py (where the tables are, the readers), style.py (how a label
+                        looks), lorenz.py (what the figures of Figs. 1 and 3 read off a run), rossler.py (the labels of Fig. 2)
+  check_gates.py        recomputes the two lambda_1 constants the classifier's gates scale with
 src/rcbif/
-  systems.py        Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
-  configuration_reservoir.py  the reservoir from the hyperparameters of a config: A_0, slow-spectrum preshaping, the anchored or random input layer
-  run_reservoir.py  driving the reservoir with a series, the least-squares readout; the reach and the starts read off the training rows
-  closed_loop.py    the trained reservoir on its own output: one readout at a gain eps (CloopEps), the affine combination of readouts (CloopMix)
-  multistart.py     measure_point: the one measurement of a point from many starts (fixed points, orbits, attractors, ranking, the long-transient test)
-  analysis.py       the one Newton (fixed points; fold, Hopf and Zero-Hopf points by their augmented systems), the parts of its
-                    seeds, pseudo-arclength continuation of a branch of fixed points, the one Benettin routine, where a multiplier crosses the unit circle along a sweep
-  classify.py       the settings of classifier.json (windows, thresholds), the Poincare section at the maxima of one coordinate, the period counter, the orbit label
-  reference_map.py  the target's time-dt map with the same interface as a loop (its exponents and fixed points)
-  lorenz_route/     the Lorenz route as Figs. 1 and 3 read it, whatever is observed --
-      names.py        the names of the fixed points from their readouts: the origin, on the z axis, the mirror pair C+- (a mirror pair
-                      within the range of the target's own C+- at the same rho), other
-      separatrix.py   the two branches of the origin's unstable manifold
-      point.py        one point of a sweep read by measure_point, with where the orbits that leave each unstable fixed point go; the reading as a row
-      events.py       the events of a sweep: where the origin is stable and how it loses stability (pitchfork), the homoclinic explosion, the
-                      Hopf points and their kind, the onset of chaos
-      tables.py       the tables of a sweep, the rows and the summary of a seed study
-  lorenz_full_observe/     Fig. 1, rossler_full_observe/  Fig. 2, lorenz_partial_observe/  Fig. 3: one package per figure, named as its
-                    configs, one module per role --
-      setup.py        the conventions of a run, read from its configs
-      train_point.py  the training-point model: the record(s) at one parameter value and the readout fitted on them (Fig. 3: its
-                      prediction checks and whether it reproduces its training point)
-      pred_point.py   one prediction point: the model there (the line, the gain, the triangle's mixture, or the target), read by measure_point
-      routes.py       Fig. 3: the class of a sweep's route (where the chaos ends below the training points, what follows it, how far up it is carried)
-      return_map.py   Fig. 2: the section (-y at the minima of y) and the kind of the first-return map
-      curves.py, continuation.py   Fig. 2: the target's analytic curves and the census crossings; the mixture's own fixed points followed along c
-      tables.py       Figs. 1 and 3: the tables only that figure writes (the training records; the training-point models, the routes of a seed study)
-      run.py          what scripts/run.py runs
-  io.py             the configuration of a run (load_run) and its grids, output directories and their tables, the configuration snapshot
-outputs/<group>/<run>/metrics/   committed: config_snapshot.json and the tables
-outputs/<group>/<run>/raw/       not tracked: orbits (the rank-1 attractor at every grid point; Fig. 2: the ends of the orbits, the sections)
+  systems.py            Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
+  configuration_reservoir.py   the reservoir: A_0, slow-spectrum preshaping, the anchored or random input layer
+  run_reservoir.py      driving the reservoir with a series; the least-squares readout; the reach and the starts of a model
+  closed_loop.py        the trained reservoir on its own output: one readout at a gain (CloopEps), a mixture of readouts (CloopMix)
+  reference_map.py      the target's time-dt map with the same interface as a closed loop
+  analysis.py           Newton (fixed points; fold, Hopf and Zero-Hopf points), continuation, Lyapunov exponents, unit-circle crossings
+  classify.py           the settings of classifier.json, the section at the maxima of a coordinate, the period, the orbit label
+  multistart.py         measure_point: one point read from many starts (fixed points, orbits, attractors, their ranking)
+  io.py                 the configuration of a run, its grid, its output directory and tables
+  lorenz_route/         the Lorenz route as Figs. 1 and 3 read it --
+    names.py              the names of the fixed points from their readouts: the origin, on the z axis, C+-, other
+    point.py              one point of a sweep, with where the orbits that leave each unstable fixed point go
+    separatrix.py         the two branches of the origin's unstable manifold (Sparrow's separatrix method)
+    events.py             the events of a sweep: the origin's loss of stability, the homoclinic explosion, the Hopf points, chaos
+    tables.py             the tables of a sweep and of a seed study
+  lorenz_full_observe/, rossler_full_observe/, lorenz_partial_observe/   one package per figure, one module per role --
+    setup.py              the conventions of a run, read from its configs
+    train_point.py        the model of a training point (Fig. 3: whether it reproduces its training point)
+    pred_point.py         one point of the sweep: the line, the gain, the triangle's mixture, or the target
+    routes.py             Fig. 3: the class of a sweep's route
+    return_map.py, curves.py, continuation.py   Fig. 2: the section and its first-return map; the target's curves; the RC's own
+                          fixed points followed along c
+    tables.py             the tables only that figure writes
+    run.py                what scripts/run.py runs
+outputs/<group>/<run>/metrics/   committed: the tables and config_snapshot.json (the configuration the run used)
+outputs/<group>/<run>/raw/       not tracked: the orbits
+outputs/<group>/<run>/s<kk>/     not tracked: each seed of a seed study, laid out as a run
+figures/<group>/                 not tracked: the figures
 ```
 
-Every `metrics/` directory holds `config_snapshot.json`: the configuration and what the run derived (the conventions, the readouts' solves). The committed tables were made with Python 3.13.7, NumPy 2.4.1 and SciPy 1.17.0 (OpenBLAS 0.3.30), one BLAS thread per process. The tables:
+The committed tables were made with Python 3.13.7, NumPy 2.4.1 and SciPy 1.17.0 (OpenBLAS 0.3.30), one BLAS thread per process.
 
-* `lorenz_full` runs (Fig. 1): `points.csv` (one row per grid point: the rank-1 label and its exponents, `fixed_point_class` -- the name of the rank-1 fixed point --, `labels` -- the labels of all its attractors in rank order --, the counts, `reach`), `fixed_points.csv` (every fixed point: name -- `origin`, `z-axis`, `mirror pair` (C+-: one whose mirror image, (-x, -y, z), is another fixed point and, along rho, whose every coordinate lies within `target_pair_fraction` = 0.5 of the same coordinate of the target's own C+- there; a model can have other mirror pairs), `other` --, stability, readout, the leading multipliers `mu1_re`, `mu1_im`; for an unstable one `leads_to`, the labels of the attractors reached by the orbits started along its unstable directions, and `cycle_around`, whether one of them is a periodic orbit around it), `maxima.csv` (the z maxima of the rank-1 attractor), `root_locus.csv` (the moving eigenvalues), `separatrix.csv`, `events.json` (`origin_stable`, the runs of grid points where the origin is stable; `origin_losses`, every loss of its stability and how -- for a pitchfork, where the pair was judged, its size and its asymmetry --; `pitchfork` and `pitchfork_asymmetry`; the Hopf points `hopf_C+`, `hopf_C-` and the kind of each, `hopf_C+_kind`, `hopf_C-_kind` (read on the unstable side of the crossing from `leads_to`, at the first grid point at which the orbits that leave the fixed point have settled -- `hopf_C+_kind_x`, `hopf_C-_kind_x`; next to the crossing the fixed point is so weakly unstable that they hardly move while they are followed --: `supercritical` when they settle on a periodic orbit around it, `subcritical` otherwise, `undetermined` when there is no such grid point; no criticality is computed); `homoclinic_+`, `homoclinic_-` (between which grid points the origin's unstable branch towards larger / smaller x starts to go over to the other side: no change of side at the maxima of z below, at least one above; a branch is read only while it stays with the target -- from the first sample the sweep's divergence rule puts outside it has diverged and is read nowhere) and `homoclinic` (the intervals of either); `branch_chaos_+`, `branch_chaos_-` (the first grid point at which that branch no longer comes to rest on C+- but keeps changing side with a positive largest Lyapunov exponent: the onset of the chaotic attractor read off the origin's unstable manifold); the label and `fixed_point_class` at every grid point); for the line and the gain also `spectrum.csv` (the reservoir's eigenvalues, flagged where the closed loop moves them; for the random baseline, the closed loop's eigenvalues at each training point's model, flagged outside the disc of A_0, and `root_locus.csv` the eigenvalues outside that disc at every point) and `records.csv` (the records the models are trained on, the warm-up rows flagged). Of a `seeds` run of `lorenz_full_observe`: `seeds.csv` (one row per seed and sweep: the events, with where the origin is stable, how it loses stability, the pitchfork and its pair's asymmetry, the Hopf points and their kinds, the readouts' ranks), `seeds.json` (the same with the label of every grid point and the readouts' solves), `summary.json` (each event over the seeds).
-* `rossler_plane` runs (Fig. 2): `plane.csv` (one row per point: label, exponents, counts, the census of P1 and P2, for the mixture the weights and the moving eigenvalues); for the mixture `spectrum.csv` (the reservoir's eigenvalues flagged where the closed loop moves them; for the random baseline, the closed loop's eigenvalues at each vertex model, flagged outside the disc of A_0). `rossler_sections`: `sections.csv` (the section of every chaotic point -- -y at the local minima of y, that is on the plane dy/dt = x + a y = 0 through both equilibria, crossed in the direction of Barrio's section; Barrio's own plane x = x_P2 is grazed by the orbit coming back from its excursion in z, so that its first-return map jumps; an orbit with more than one minimum per 10 steps is not turning and has none --: the number of minima, the extrema count of the first-return map -- the turning points of its bin medians that stand out of the map's thickness and of 1 % of its range --, the map's gap and thickness, and its kind: 1 extremum spiral, 2 screw, 3 or more funnel; banded when gappy, scattered when too thick to be a curve). `rossler_curves`: `curves.json`. `rossler_fixed_points`: `fixed_points.csv` (the mixture's branch of fixed points along c in every column a, one row per point of the continuation), `bifurcations.csv` (its fold and Hopf points, each solved by Newton on its augmented system: the point, the multipliers there, the residual), `events.json` (per column the Hopf points, the fold and why the branch ended; the Zero-Hopf point, solved the same way in (a, c)).
-* `lorenz_partial` runs (Fig. 3): the tables of a `lorenz_full` run but `records.csv`, read the same way (`maxima.csv` holds the |x| maxima of the rank-1 attractor; a fixed point is named from the x it reads out: the origin, the mirror pair C+-, other); for the line also `train_point_models.csv/json` (the two training-point models: whether each reproduces its training point, and the quantities the verdict is made of -- the label, size and exponents of its closed loop, read at the sweep's grid point there, against the target's, and the valid prediction times) and, in `events.json`, the route: `route` (the rank-1 labels along decreasing rho), `route_class`, `route_description` and `route_flags` (the class, and what it is made of: whether the chaos holds between the training points, where it ends below them, the label right below, how far up it is carried). Of a `seeds` run of `lorenz_partial_observe`: `seeds.csv` (one row per seed: the events as in Fig. 1's, the verdicts of its two training-point models, the flags, the class and the route), `seeds.json` (the same with the label of every grid point), `train_point_models.csv` (every seed's two training-point models: the verdict and the quantities it is made of), `summary.json` (each event over the seeds; the seeds of each class; the seeds whose two training-point models both reproduce their training points; the share of class A over all seeds and over those).
+## The tables
+
+A list in a cell is joined by `|`. The grid point of a sweep is `x` (rho along a line, eps along the gain).
+
+### Figs. 1 and 3: a sweep (`lorenz_full`, `lorenz_partial` runs)
+
+`points.csv`, one row per grid point:
+
+* `label`: the rank-1 attractor's label -- `fixed point`, `period-k`, `torus`, `chaotic`, `unresolved`; `diverged` or `saturated` when every orbit left the target. Attractors are ranked by whether the training starts reach them, then by complexity.
+* `fixed_point_class`: for a fixed point, its name (below).
+* `period`, `lambda1`, `lambda2`, `lambda3`: its period and Lyapunov exponents (per time unit).
+* `rank2_label`, `labels` (the labels of all its attractors, in rank order), `n_attractors`.
+* `n_starts`, `n_diverged`, `n_saturated`: the orbits started (from states of the training records, and on both sides of every unsaturated fixed point along its unstable directions), and how many of them left the target -- diverged (farther than 10 reaches from the data) or saturated.
+* `reach`: the scale the thresholds are fractions of. `seconds`.
+
+`fixed_points.csv`, one row per fixed point and grid point:
+
+* `class`: the name, from its readout -- `origin` (the one fixed point nearest 0, within 2 % of the reach), `z-axis` (its own mirror image), `mirror pair` (C+-: its mirror image -- (-x, -y, z), or -x of x alone -- is another fixed point, and along rho every coordinate lies within 50 % of that of the target's own C+-), `other`.
+* `stable`, `saturation` (the fraction of reservoir units at the rails), `readout`.
+* `mod1`, `mod2`, `mod3`: the moduli of the three leading multipliers; `pair_mod`: of the leading complex pair; `mu1_re`, `mu1_im`: the leading multiplier.
+* `leads_to`: for an unstable fixed point, the labels of the attractors reached by the orbits started along its unstable directions (empty when none reached one); `cycle_around`: whether one of them is a periodic orbit around it.
+
+`maxima.csv`: the maxima of z (Fig. 3: of |x|) along the rank-1 attractor at every grid point (`values`); `source` names the attractor (`rank1`).
+
+`root_locus.csv`: the eigenvalues of the closed loop that training moves, at every grid point (`re`, `im`). For the baseline, which moves every eigenvalue: those outside the disc of A_0.
+
+`spectrum.csv` (the RC's runs): the reservoir's eigenvalues, `moved_by_training` where the closed loop moves them; for the baseline, the closed loop's eigenvalues at each training point's model, flagged outside the disc of A_0.
+
+`separatrix.csv`, one row per branch of the origin's unstable manifold and grid point, where the origin is unstable and C+- stable (`applies`): the two orbits that leave the origin at `delta` along its leading unstable direction, followed for `horizon` time units -- `diverged`, `sides` (the side of each maximum of the section's coordinate, R or L), `switches` (changes of side), `late_switches` (those in the last window, the tail a sweep reads), `lambda1`, `chaotic` (not at rest, changing side in that window, and lambda1 above the chaos gate). A branch that leaves the target has `diverged` and is read no further.
+
+`records.csv` (Fig. 1, the RC's runs): the records the models are trained on (`rho`, `start`, `step`, `warm` -- a warm-up row --, `x`, `y`, `z`).
+
+`train_point_models.csv` and `.json` (Fig. 3, the RC's runs): the two training-point models -- `success`, whether it reproduces its training point, and what that verdict is made of: the label, size (`loop_absx_max`) and exponents (`loop_le1..3`) of its closed loop at the sweep's grid point there, against the target's (`truth_*`), and the valid prediction times (`vpt_*`, in Lyapunov times); the fit, `W_out_norm`, `M = W_out Q` (`M1..`, `M_norm`), the readout's least-squares solve (`readout_*`).
+
+`events.json`, the events along the sweep, scanning upward:
+
+* `origin_stable`: the runs of grid points where the origin is stable; `origin_unstable`: the first grid point at which it is not.
+* `origin_losses`: every loss of the origin's stability -- `between` (the grid points), `x` (interpolated), `multiplier` (real positive, real negative, complex), `kind` (`pitchfork`, `asymmetric pitchfork`, `real, one-sided`, `flip`, `Hopf`), the new fixed points next to it; for a pitchfork, where its pair was judged (`judged_at`), its size and its asymmetry. `pitchfork`, `pitchfork_asymmetry`: the first one.
+* `mirror_pair_from`: the first grid point with a C+-.
+* `hopf_C+`, `hopf_C-` (`hopf`, both): where the complex pair of C+ / C- crosses the unit circle (interpolated); `hopf_C+_kind`, `hopf_C-_kind`: `supercritical` when the orbits that leave the fixed point on its unstable side settle on a periodic orbit around it, `subcritical` otherwise, `undetermined` when they never settle -- read at the first grid point at which they have settled (`hopf_C+_kind_x`, `hopf_C-_kind_x`).
+* `chaos_from`: the first grid point whose rank-1 label is chaotic; `leaves_from`: the first one above it whose every orbit left the target.
+* `homoclinic_+`, `homoclinic_-` (`homoclinic`, either): between which grid points the origin's unstable branch towards larger / smaller x starts to go over to the other side (none below, at least one change of side above), read where `separatrix.csv` applies and the branch has not diverged; `branch_chaos_+`, `branch_chaos_-`: the first grid point at which that branch is chaotic instead of coming to rest on C+-.
+* `labels`, `fixed_point_class`: the rank-1 label and the fixed point's name at every grid point.
+* Fig. 1's baseline: `moved_count`, the fewest and the most eigenvalues outside the disc of A_0. Fig. 3's line: `route` (the rank-1 labels along decreasing rho), `route_class` and `route_description` -- `A` the chaos holds between the training points, ends within 1.5 of the target's end of chaos (r_A = 24.06) and is followed by C+- right below it; `C` it ends there but is followed by something else; `C1` it does not end within 1.5 of it; `E` it is lost between the training points --, `route_flags` (what the class is made of: `chaos_down`, `end_of_chaos`, `chaos_free_below`, `below`, `below_fixed_point`, `band`, `upper_limit`).
+
+### Figs. 1 and 3: a seed study (`seeds`, `seeds_random`)
+
+Each seed is laid out as a run in `outputs/<group>/<run>/s<kk>/<method>/` (not committed).
+
+* `seeds.csv`, one row per seed and method: the fit (`fit_max`) and the readouts' ranks, and the events of `events.json` -- of the homoclinic explosion the lowest interval of each branch; the Hopf point of C+ and of C- the study follows (Fig. 1: the first above the training points, `hopf_C+_above`; Fig. 3: the one nearest the target's 24.74, `hopf_C+_nearest`); the number of grid points of each label. Fig. 3 adds whether each training-point model reproduces its training point (`train_point_A_ok`, `train_point_B_ok`), the route's flags, `route_class` and `route`.
+* `seeds.json`: the same, with the label at every grid point and the readouts' solves.
+* `summary.json`, per method: each event over the seeds (how many seeds have it, median, range, by seed); how many seeds never have a stable origin; how the origin first loses stability; the kind of the Hopf point the study follows. Fig. 3 adds the seeds of each class, those whose two training-point models both reproduce their training points, and the share of class A over all seeds (`rate_all`) and over those (`rate_given_train_point_pass`).
+* `train_point_models.csv` (Fig. 3): the two training-point models of every seed.
+
+### Fig. 2: the plane
+
+`plane.csv` (`rossler_plane` runs), one row per point (a, c):
+
+* `label`, `period`, `lambda1..3`, `rank2_label`, `n_attractors`, `n_starts`, `n_diverged`, `n_saturated`, `n_extensions` (how many times the rollout window was extended before the orbit could be read), as in `points.csv`.
+* The census of the two equilibria, P2 (inner) and P1 (outer): `P2_found`, `P2_stable`, `P2_pair_mod` and `P2_pair_arg` (the modulus and argument of its leading complex pair), `P2_real` (its leading real multiplier), `P2_x`, `P2_y`, `P2_z`; the same for P1.
+* The mixture: the barycentric weights `w0`, `w1`, `w2`, `sum_abs_w`, `inside` (whether the point lies in the triangle), `moving_eigs` (the eigenvalues training moves). The target: `record` (`leaves` where the target's own orbit from its start diverges: the point is labelled diverged).
+* `index`: the point's entry in `raw/attractors.npz`. `seconds`.
+
+`spectrum.csv` (the mixture): as in Figs. 1 and 3.
+
+`sections.csv` (`rossler_sections` runs), one row per chaotic point of a plane run: the first-return map of the section -y at the local minima of y -- `n_points`, `count` (its extrema), `gap`, `thickness`, `kind` (`spiral` 1 extremum, `screw` 2, `funnel` 3 or more; `banded` when gappy, `scattered` when too thick to be a curve; `diverged`, `no section`).
+
+`curves.json` (`rossler_curves`): the target's Hopf curves of P2 and P1 (`hopf_P2`, `hopf_P1`), its fold and its Zero-Hopf point (analytic); for every plane and corner run, the Hopf crossings of P2 and P1 in its census.
+
+`zh_rc_fixed_points` (`rossler_fixed_points`), the mixture's own fixed points on its corner, every column a followed along c by continuation:
+
+* `fixed_points.csv`, one row per point of a branch: `side` (the equilibrium it stands for, P2 or P1 past the fold), `a`, `c`, `x`, `y`, `z`, `pair_mod`, `pair_arg`, `real`, `rails` (the fraction of units at the rails), `stable`, `heading` (the branch's direction in c).
+* `bifurcations.csv`, one row per fold or Hopf point, solved by Newton on its augmented system: `kind`, `side`, the point (`a`, `c`, `x`, `y`, `z`), its multipliers (`pair_mod`, `pair_arg`, `real`), `rails`, `c_start` (where Newton started), `converged`, `residual`.
+* `events.json`: per column the Hopf points, the fold, the complex pair's modulus there and why the branch ended (`columns`); the Zero-Hopf point (`zero_hopf`), solved by Newton on the fold's and the Hopf point's conditions together.
