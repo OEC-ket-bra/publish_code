@@ -10,8 +10,8 @@ import numpy as np
 
 
 def write_sweep_tables(out, rows, secs):
-    """points.csv, fixed_points.csv, maxima.csv (the maxima of the section channel on the rank-1 attractor, ``secs``),
-    root_locus.csv and separatrix.csv of a sweep."""
+    """points.csv, fixed_points.csv, maxima.csv (the maxima the diagram is drawn over, on the rank-1 attractor, ``secs``: of the
+    section channel, or of |x| for a readout of x alone), root_locus.csv and separatrix.csv of a sweep."""
     out.write_csv(
         "points.csv",
         [{k: v for k, v in r.items() if k not in ("fixed_points", "moving_eigs", "separatrix")} for r in rows],
@@ -98,7 +98,8 @@ def seed_row(r, hopf_keys):
 
 
 def getters(hopf_keys):
-    """What summary.json reports of every seed, for each method: (name, how it is read off a seed)."""
+    """What summary.json reports of every seed, for each method: (name, how it is read off a seed). ``homoclinic_+`` and
+    ``homoclinic_-`` are the upper end of the lowest interval over which the branch starts to go over to the other side."""
     return (
         ("origin_unstable", lambda r: r["events"]["origin_unstable"]),
         ("pitchfork", lambda r: r["events"]["pitchfork"]),
