@@ -1,6 +1,6 @@
 """The routes of the ``lorenz_full_seeds`` runs (Fig. 1 over reservoir seeds) or of the ``lorenz_partial_seeds`` runs (Fig. 3: the
 line alone, the class of each seed's route beside its number), one row of panels per run -- the analytic input layer (seeds) above
-its control with a random input layer (seeds_random): for each method of the study (the line along rho, the gain along eps), one strip per seed of the
+its baseline with a random input layer (seeds_random): for each method of the study (the line along rho, the gain along eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; a fixed point is painted by its name (the origin, the mirror
 pair C+-, other -- off the z axis and not the target's pair: no mirror image (a model that breaks x -> -x) or a mirror pair away from
 the target's C+- -- or on the z axis); marked on each strip the pitchfork of the origin (diamond; hollow when its pair is not a
@@ -67,7 +67,7 @@ def draw_run(axes, exp, d, truth):
     config = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")["config"]
     separatrix = SHOWS_SEPARATRIX[config["kind"]]
     random_layer = config["rc"]["reservoir"]["input_layer"] == "random"
-    who = "random input layer (control)" if random_layer else "analytic input layer"
+    who = "random input layer (baseline)" if random_layer else "analytic input layer"
     what = (
         "A_0 of the seed, W_in dense random from the same seed"
         if random_layer

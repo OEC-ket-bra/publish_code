@@ -8,6 +8,6 @@
   },
   "runs": {
     "seeds": {"rc": "rc.json"},
-    "seeds_random": {"rc": "rc_random.json", "description": "the control of the seed study: the random input layer from the same seeds (A_0 as in seeds)"}
+    "seeds_random": {"rc": "rc_random.json", "description": "the baseline of the seed study: the random input layer from the same seeds (A_0 as in seeds)"}
   }
 }

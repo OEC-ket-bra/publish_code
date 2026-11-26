@@ -5,7 +5,7 @@ coloured by the kind of their first-return map (spiral / screw / funnel; banded,
 target's panels carry its Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the RC's panels
 carry only what is the RC's own: the Hopf crossings of P2 in the mixture's census, its tracked fold, Hopf curve and Zero-Hopf point, and
 the triangle (its vertices -- the three records -- emphasised). Nothing of the target is drawn on the RC. Without the corners (``--zh-truth
-none --zh-mixture none``, as for the control with a random input layer) the figure has the two planes only.
+none --zh-mixture none``, as for the baseline with a random input layer) the figure has the two planes only.
     python scripts/plot_rossler_plane.py [--mixture rossler_full_observe/plane_mixture] [--name planes]
         ->  figures/rossler_full_observe/<name>.png and .pdf
     python scripts/plot_rossler_plane.py --mixture rossler_full_observe/plane_mixture_random --sections-mixture

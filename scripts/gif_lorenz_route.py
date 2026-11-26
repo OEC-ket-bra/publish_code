@@ -96,7 +96,7 @@ def sweep_context(d, truth, run, truth_run):
     random_layer = random_input_layer(d)
     if random_layer:
         title = (
-            f"control, random input layer (seed {rsv.get('seed')}, W_in dense uniform, column norm {rsv.get('input_scale'):g}); "
+            f"baseline, random input layer (seed {rsv.get('seed')}, W_in dense uniform, column norm {rsv.get('input_scale'):g}); "
             + title
         )
     tails = tails_of(run)

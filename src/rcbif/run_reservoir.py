@@ -46,7 +46,7 @@ def fit_readout(
     """The least-squares readout W_out (dim_out x N), ``targets ~ states @ W_out.T``, and what the solve kept.
 
     The system solved is the ridge system with ``sqrt(regularization) I`` stacked under the design matrix (and zeros under the
-    targets); the paper's runs use regularization 0 (all but the control of Fig. 2, rossler_full_observe/rc_random.json), so the N
+    targets); the paper's runs use regularization 0 (all but the baseline of Fig. 2, rossler_full_observe/rc_random.json), so the N
     stacked rows are zero and the solution is the minimum-norm least-squares one. ``numpy.linalg.lstsq`` drops the singular
     values below ``rcond`` times the largest; with ``rcond=None`` (the paper's runs) NumPy's default, eps * max(rows + N, N)
     for the stacked system of rows + N rows. The design matrix of a short

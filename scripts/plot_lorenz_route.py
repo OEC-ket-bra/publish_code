@@ -11,7 +11,7 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
         figures of Fig. 3 do not show the separatrix method's reading, plotting.lorenz.SHOWS_SEPARATRIX)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
     (c) the eigenvalues of the closed loop A + W_in W_out along the sweep: the N - 3 that training leaves where A_0 has them (grey,
-        spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle. For the control with
+        spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle. For the baseline with
         a random input layer, which moves every eigenvalue: grey = the closed loop's eigenvalues inside the disc of A_0 at the
         training points' models, colour = those outside that disc at every point, the disc drawn dashed
     (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the training points marked
@@ -414,7 +414,7 @@ def draw(d, truth, method, args):
     root_locus(fig, axd, d, grid, train_points, marks, xlabel)
     if random_input_layer(d):
         axa.set_title(
-            f"control: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
+            f"baseline: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
             fontsize=8.5,
             pad=13,
         )

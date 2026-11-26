@@ -1,5 +1,5 @@
 {
-  "description": "the control: the reservoir of rc.json with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed), trained the same way",
+  "description": "the baseline: the reservoir of rc.json with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed; nothing else changed), trained the same way",
   "reservoir": {
     "seed": 1,
     "n": 300,

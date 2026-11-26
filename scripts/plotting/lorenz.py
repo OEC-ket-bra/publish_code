@@ -55,7 +55,7 @@ def sweep_axis(d, method):
 
 
 def random_input_layer(d):
-    """Whether the run is a control with a random input layer (which moves every eigenvalue of the closed loop)."""
+    """Whether the run is a baseline with a random input layer (which moves every eigenvalue of the closed loop)."""
     return d["snap"].get("reservoir", {}).get("input_layer") == "random"
 
 
