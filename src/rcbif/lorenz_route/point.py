@@ -32,8 +32,9 @@ def leads_to(k, fixed_point, attractors, tails, x_origin):
     """Where the orbits started along the unstable directions of the census's fixed point number ``k`` ended
     (:func:`rcbif.multistart.measure_point` starts two orbits along each): the labels of the attractors they reached, and
     whether one of those is a periodic orbit around that fixed point -- one whose x stays on the fixed point's side of the
-    origin's (``x_origin``). Nothing for a stable fixed point; no label when every such orbit left the target.
-    Returns (labels joined by '|', or None; whether a cycle surrounds it, or None)."""
+    origin's (``x_origin``). Returns (the labels joined by '|', whether a cycle surrounds it): (None, None) for a stable
+    fixed point; ('', False) for an unstable one from which no orbit reached an attractor -- every one of them left the
+    target, or none was started (a saturated fixed point, or one found from an orbit's end)."""
     if fixed_point["stable"]:
         return None, None
     side = np.sign(float(np.atleast_1d(fixed_point["readout"])[0]) - x_origin)
