@@ -12,23 +12,28 @@ def readout_summary(info):
     return {f"readout_{k}": info.get(k) for k in ("rows", "rcond", "rank", "kept_min", "dropped_max", "w_out_max_abs")}
 
 
+# the single values of a training-point model: its verdict, what the verdict is made of, the fit and the sizes
+MODEL_VALUES = (
+    "rho",
+    "success",
+    "label",
+    "loop_absx_max",
+    "truth_absx_max",
+    "vpt_from_start_LT",
+    "vpt_mean_LT",
+    "vpt_min_LT",
+    "fit",
+    "W_out_norm",
+    "M_norm",
+)
+# what seeds.json keeps of each training-point model: those, the exponents, the record of the readout's solve and M
+MODEL_KEYS = MODEL_VALUES + ("loop_ls", "truth_ls", "readout", "M")
+
+
 def model_row(r):
     """One training-point model as a row of train_point_models.csv: the verdict and what it is made of (the label, the size and
     the exponents of its closed loop against the target's, the valid prediction times), the fit and M = W_out Q."""
-    keys = (
-        "rho",
-        "success",
-        "label",
-        "loop_absx_max",
-        "truth_absx_max",
-        "vpt_from_start_LT",
-        "vpt_mean_LT",
-        "vpt_min_LT",
-        "fit",
-        "W_out_norm",
-        "M_norm",
-    )
-    out = {k: r[k] for k in keys}
+    out = {k: r[k] for k in MODEL_VALUES}
     for j in range(3):
         out[f"loop_le{j + 1}"] = r["loop_ls"][j]
         out[f"truth_le{j + 1}"] = r["truth_ls"][j]
@@ -36,26 +41,6 @@ def model_row(r):
         out[f"M{j + 1}"] = v
     out.update(readout_summary(r["readout"]))
     return out
-
-
-# what seeds.json keeps of each training-point model: the quantities its verdict is made of, and the rest of its checks
-MODEL_KEYS = (
-    "rho",
-    "success",
-    "label",
-    "loop_absx_max",
-    "truth_absx_max",
-    "loop_ls",
-    "truth_ls",
-    "vpt_from_start_LT",
-    "vpt_mean_LT",
-    "vpt_min_LT",
-    "fit",
-    "readout",
-    "W_out_norm",
-    "M_norm",
-    "M",
-)
 
 
 def route_columns(models, route):
