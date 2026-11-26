@@ -43,6 +43,7 @@ def segments(rows):
 
 
 def route_string(segs):
+    """The segments as one line of text: 'chaotic 37.5-24.5 -> fixed point 24.25-21.75 -> ...'."""
     return " -> ".join(f"{m} {hi:g}" + (f"-{lo:g}" if lo != hi else "") for m, hi, lo in segs)
 
 
@@ -51,19 +52,21 @@ def route_class(rows, rA, rB, target_end, chaos_end_tol):
     happens above rho_B (the upward extrapolation) is reported separately as the upper limit. Flags: chaos_down = the rank-1 label
     is chaotic at every grid point of [rho_A, rho_B] (no interior failure); end_of_chaos = the end of chaos going down
     (:func:`end_of_chaos`; the target's ``target_end``, allowed within ``chaos_end_tol``); below = the rank-1 label at the first
-    grid point below it; band = how far (in rho) the fixed-point label runs down from that grid point without a break. Classes:
-    A the chaos between the training points, ending within tolerance of the target's end, and a fixed point right below it (the
-    target's route); C the chaos ends within tolerance but hands over to something else (a periodic orbit, divergence); C1 the
-    chaos does not end within tolerance; E the chaos between the training points is lost (an interior failure). Returns the class,
-    its description and the flags."""
+    grid point below it, and below_fixed_point = the name of that attractor when it is a fixed point; band = how far (in rho) the
+    fixed-point label runs down from that grid point without a break. Classes: A the chaos between the training points, ending
+    within tolerance of the target's end, and a fixed point of the mirror pair (the target's C+-) right below it (the target's
+    route); C the chaos ends within tolerance but hands over to something else (a periodic orbit, divergence, a fixed point that is
+    not C+-); C1 the chaos does not end within tolerance; E the chaos between the training points is lost (an interior failure).
+    Returns the class, its description and the flags."""
     down = sorted(rows, key=lambda r: -r["x"])
     step = down[0]["x"] - down[1]["x"] if len(down) > 1 else 0.0
     chaos_down = all(r["label"] == "chaotic" for r in down if rA - 1e-9 <= r["x"] <= rB + 1e-9)
     end, free = end_of_chaos(rows, rA)
-    below, band = None, 0.0
+    below, below_fixed_point, band = None, None, 0.0
     if free is not None:
         rest = [r for r in down if r["x"] <= free + 1e-9]
         below = rest[0]["label"]
+        below_fixed_point = rest[0]["fixed_point_class"]
         n = 0
         while n < len(rest) and rest[n]["label"] == "fixed point":
             n += 1
@@ -74,6 +77,7 @@ def route_class(rows, rA, rB, target_end, chaos_end_tol):
         end_of_chaos=end,
         chaos_free_below=free,
         below=below,
+        below_fixed_point=below_fixed_point,
         band=band,
         upper_limit=upper_limit(rows, rB),
     )
@@ -81,6 +85,8 @@ def route_class(rows, rA, rB, target_end, chaos_end_tol):
         return "E", "chaos lost between the training points", flags
     if not end_ok:
         return "C1", f"chaos down to {end}, not within {chaos_end_tol:g} of {target_end:g}", flags
-    if below == "fixed point":
+    if below == "fixed point" and below_fixed_point == "mirror pair":
         return "A", f"chaos -> fixed point (end of chaos {end:g})", flags
+    if below == "fixed point":
+        return "C", f"chaos -> fixed point that is not C+-: {below_fixed_point} (end of chaos {end:g})", flags
     return "C", f"chaos -> {below} (end of chaos {end:g})", flags
