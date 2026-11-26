@@ -6,7 +6,7 @@ pair C+-, other -- off the z axis and not the target's pair: no mirror image (a 
 the target's C+- -- or on the z axis); marked on each strip the pitchfork of the origin (diamond; hollow when its pair is not a
 mirror pair), the RC's Hopf points (C+ down-triangle, C- up-triangle), and where the origin's unstable branch starts or stops going
 over to the other side (the homoclinic explosion; Fig. 1 only -- the figures of Fig. 3 do not show the separatrix method's reading,
-plot_style.SHOWS_SEPARATRIX). A run without committed tables is skipped.
+plotting.lorenz.SHOWS_SEPARATRIX). A run without committed tables is skipped.
     python scripts/plot_lorenz_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
         [--truth lorenz_full_observe/truth]        (Fig. 3: the two runs and the truth of lorenz_partial_observe)
         ->  figures/<group>/seed_routes.png
@@ -21,28 +21,22 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_style import (  # noqa: E402
-    FIXED_NAMES,
-    FIXED_STYLE,
-    LABEL_COLOURS,
-    LEG,
-    OUTPUTS,
-    SHOWS_SEPARATRIX,
-    colour,
-    figure_dir,
-    read_json,
-)
+from plotting.files import OUTPUTS, figure_dir, read_json  # noqa: E402
+from plotting.lorenz import RHO_CHAOS, RHO_HOMOCLINIC, RHO_HOPF, SHOWS_SEPARATRIX  # noqa: E402
+from plotting.style import FIXED_NAMES, FIXED_STYLE, LABEL_COLOURS, LEG, PERIOD_COLOUR, colour  # noqa: E402
 
-FIXED = FIXED_STYLE  # a fixed point by its name: colour, hatch (shared with the bands of the line figures)
-RHO_EVENTS = (13.926, 24.06, 24.7368)  # the target: homoclinic explosion, the chaotic attractor from, Hopf of C+-
+HOMOCLINIC_YELLOW = "#f1c40f"  # where the origin's unstable branch starts or stops going over to the other side
 
 
-def strip(ax, y, ev, step, separatrix, hopf=True):
+def strip(ax, y, ev, step, separatrix):
+    """One strip at height ``y``: the rank-1 label at every grid point of a sweep (its events ``ev``; a fixed point painted by its
+    name where the table has one), with the pitchfork of the origin, the Hopf points of C+ and C- and, when ``separatrix``, the
+    homoclinic explosion marked on it."""
     names = {round(float(x), 6): c for x, c in ev.get("fixed_point_class", [])}
     for x, lab in ev["labels"]:
         c, h = colour(lab), None  # a label by its colour; a fixed point by its name, where the table has one
         if lab == "fixed point":
-            c, h = FIXED.get(names.get(round(float(x), 6)), (c, h))
+            c, h = FIXED_STYLE.get(names.get(round(float(x), 6)), (c, h))
         ax.barh(y, step, left=x - step / 2, height=0.8, color=c, linewidth=0, hatch=h, edgecolor="white" if h else None)
     for d in ev.get("origin_losses", []):  # the pitchfork of the origin (hollow: its pair is not a mirror pair)
         if d["kind"] in ("pitchfork", "asymmetric pitchfork"):
@@ -55,94 +49,32 @@ def strip(ax, y, ev, step, separatrix, hopf=True):
                 mew=0.9,
                 mfc={"pitchfork": "k", "asymmetric pitchfork": "white"}[d["kind"]],
             )
-    if hopf:
-        for v in ev.get("hopf_C+", []):
-            ax.plot([v], [y + 0.25], "kv", ms=4)
-        for v in ev.get("hopf_C-", []):
-            ax.plot([v], [y - 0.25], "k^", ms=4)
+    for v in ev.get("hopf_C+", []):
+        ax.plot([v], [y + 0.25], "kv", ms=4)
+    for v in ev.get("hopf_C-", []):
+        ax.plot([v], [y - 0.25], "k^", ms=4)
     if (
         separatrix
     ):  # between which grid points the origin's unstable branch starts or stops going over to the other side
         for x0, x1 in ev.get("homoclinic") or []:
-            ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color="#f1c40f", lw=2.4)
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--experiments", default="lorenz_full_observe/seeds lorenz_full_observe/seeds_random")
-    ap.add_argument("--truth", default="lorenz_full_observe/truth")
-    args = ap.parse_args()
-    runs = [
-        (e, read_json(OUTPUTS / e / "metrics" / "seeds.json"))
-        for e in args.experiments.split()
-        if (OUTPUTS / e / "metrics" / "seeds.json").exists()
-    ]
-    truth = read_json(OUTPUTS / args.truth / "metrics" / "events.json")
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    hs = [0.3 * (len(d["seeds"]) + 2) + 0.6 for _, d in runs]
-    first = read_json(OUTPUTS / runs[0][0] / "metrics" / "config_snapshot.json")["config"]
-    methods = list(first["methods"])
-    separatrix = SHOWS_SEPARATRIX[first["kind"]]
-    fig, axs = plt.subplots(
-        len(runs),
-        len(methods),
-        figsize=(15 if len(methods) > 1 else 10, sum(hs) + 0.8),
-        gridspec_kw={"width_ratios": [1.6, 1.0][: len(methods)], "height_ratios": hs},
-        squeeze=False,
-    )
-    for (exp, d), axes in zip(runs, axs):
-        draw_run(axes, exp, d, truth)
-    from matplotlib.patches import Patch
-
-    hl = [
-        (Patch(facecolor=c, hatch=h, edgecolor="white" if h else c), FIXED_NAMES[name])
-        for name, (c, h) in FIXED.items()
-    ]
-    for lab, c in LABEL_COLOURS.items():
-        if lab != "fixed point":
-            axs[0, 0].plot([], [], "s", color=c, label=lab)
-    axs[0, 0].plot([], [], "s", color="#e67e22", label="period-k")
-    axs[0, 0].plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin (hollow: not a mirror pair)")
-    axs[0, 0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)")
-    if separatrix:
-        axs[0, 0].plot(
-            [],
-            [],
-            color="#f1c40f",
-            lw=2.4,
-            label="the origin's unstable branch starts to go over to the other side (homoclinic explosion)",
-        )
-    h, l = axs[0, 0].get_legend_handles_labels()
-    fig.legend([p for p, _ in hl] + h, [n for _, n in hl] + l, fontsize=7.5, ncol=6, loc="lower center", **LEG)
-    fig.suptitle(
-        f"{len(runs[0][1]['seeds'])} reservoir seeds: rank-1 label of measure_point along the sweep",
-        fontsize=9.5,
-    )
-    fig.tight_layout(rect=(0, 0.6 / (sum(hs) + 0.8), 1, 0.985))
-    out = figure_dir(Path(runs[0][0]).parent) / "seed_routes.png"
-    fig.savefig(out, dpi=110)
-    plt.close(fig)
-    print("saved", out)
-    return 0
+            ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color=HOMOCLINIC_YELLOW, lw=2.4)
 
 
 def draw_run(axes, exp, d, truth):
+    """One row of panels: the seed study ``exp`` (its seeds.json, ``d``), one panel per method with a strip per seed; ``truth``,
+    the target's events, is the strip on top of the line's panel."""
     seeds = d["seeds"]
-    snap = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")
-    separatrix = SHOWS_SEPARATRIX[snap["config"]["kind"]]
-    rnd = snap["config"]["rc"]["reservoir"]["input_layer"] == "random"
-    who = "random input layer (control)" if rnd else "analytic input layer"
+    config = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")["config"]
+    separatrix = SHOWS_SEPARATRIX[config["kind"]]
+    random_layer = config["rc"]["reservoir"]["input_layer"] == "random"
+    who = "random input layer (control)" if random_layer else "analytic input layer"
     what = (
         "A_0 of the seed, W_in dense random from the same seed"
-        if rnd
+        if random_layer
         else "A_0 of the seed, W_in from its eigenvectors"
     )
-    for ax, m in zip(axes, snap["config"]["methods"]):
-        train_points = [float(v) for v in snap["config"]["methods"][m]["train_points"]]
+    for ax, m in zip(axes, config["methods"]):
+        train_points = [float(v) for v in config["methods"][m]["train_points"]]
         rows = {r["seed"]: r for r in d["rows"] if r["method"] == m}
         xs = np.array(sorted({x for r in rows.values() for x, _ in r["events"]["labels"]}))
         step = float(np.min(np.diff(xs))) if xs.size > 1 else 1.0
@@ -163,11 +95,12 @@ def draw_run(axes, exp, d, truth):
         if m == "line":
             for v in train_points:
                 ax.axvline(v, color="k", lw=0.8)
-            for v in RHO_EVENTS:
+            for v in (RHO_HOMOCLINIC, RHO_CHAOS, RHO_HOPF):
                 ax.axvline(v, color="0.5", lw=0.6, ls="--")
             ax.set_xlabel("rho(s)")
             ax.set_title(
-                f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, dashed = target's homoclinic 13.93 / chaos from 24.06 / Hopf 24.74",
+                f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, "
+                f"dashed = target's homoclinic {RHO_HOMOCLINIC:.2f} / chaos from {RHO_CHAOS:.2f} / Hopf {RHO_HOPF:.2f}",
                 fontsize=8.5,
             )
         elif m == "gain":
@@ -176,9 +109,86 @@ def draw_run(axes, exp, d, truth):
             ax.set_title(
                 f"{who}\ngain: the rho = {train_points[0]:g} model at feedback gain eps; black = eps 1", fontsize=8.5
             )
+        else:
+            raise ValueError(f"unknown method {m!r}")
         ax.set_yticks([])
         ax.set_xlim(xs.min() - 0.12 * np.ptp(xs), xs.max() + 0.01 * np.ptp(xs))
         ax.set_ylim(-0.8, len(seeds) + 0.8)
+
+
+def figure_legend(fig, ax, separatrix):
+    """The legend under the panels: the names of the fixed points, the other labels, and the marks of the strips (their handles
+    are made on ``ax``, the first panel)."""
+    from matplotlib.patches import Patch
+
+    fixed = [
+        (Patch(facecolor=c, hatch=h, edgecolor="white" if h else c), FIXED_NAMES[name])
+        for name, (c, h) in FIXED_STYLE.items()
+    ]
+    for lab, c in LABEL_COLOURS.items():
+        if lab != "fixed point":
+            ax.plot([], [], "s", color=c, label=lab)
+    ax.plot([], [], "s", color=PERIOD_COLOUR, label="period-k")
+    ax.plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin (hollow: not a mirror pair)")
+    ax.plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)")
+    if separatrix:
+        ax.plot(
+            [],
+            [],
+            color=HOMOCLINIC_YELLOW,
+            lw=2.4,
+            label="the origin's unstable branch starts to go over to the other side (homoclinic explosion)",
+        )
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(
+        [p for p, _ in fixed] + handles,
+        [n for _, n in fixed] + labels,
+        fontsize=7.5,
+        ncol=6,
+        loc="lower center",
+        **LEG,
+    )
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--experiments", default="lorenz_full_observe/seeds lorenz_full_observe/seeds_random")
+    ap.add_argument("--truth", default="lorenz_full_observe/truth")
+    args = ap.parse_args()
+    runs = [
+        (e, read_json(OUTPUTS / e / "metrics" / "seeds.json"))
+        for e in args.experiments.split()
+        if (OUTPUTS / e / "metrics" / "seeds.json").exists()
+    ]
+    truth = read_json(OUTPUTS / args.truth / "metrics" / "events.json")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    heights = [0.3 * (len(d["seeds"]) + 2) + 0.6 for _, d in runs]
+    first = read_json(OUTPUTS / runs[0][0] / "metrics" / "config_snapshot.json")["config"]
+    methods = list(first["methods"])
+    fig, axs = plt.subplots(
+        len(runs),
+        len(methods),
+        figsize=(15 if len(methods) > 1 else 10, sum(heights) + 0.8),
+        gridspec_kw={"width_ratios": [1.6, 1.0][: len(methods)], "height_ratios": heights},
+        squeeze=False,
+    )
+    for (exp, d), axes in zip(runs, axs):
+        draw_run(axes, exp, d, truth)
+    figure_legend(fig, axs[0, 0], SHOWS_SEPARATRIX[first["kind"]])
+    fig.suptitle(
+        f"{len(runs[0][1]['seeds'])} reservoir seeds: rank-1 label of measure_point along the sweep",
+        fontsize=9.5,
+    )
+    fig.tight_layout(rect=(0, 0.6 / (sum(heights) + 0.8), 1, 0.985))
+    out = figure_dir(Path(runs[0][0]).parent) / "seed_routes.png"
+    fig.savefig(out, dpi=110)
+    plt.close(fig)
+    print("saved", out)
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,18 +1,9 @@
-"""What every figure script shares: the colours of the orbit labels, the styles of the three exponents, the legend box, and the
-readers of the committed tables."""
+"""How a label looks in every figure: the colours of the orbit labels, the styles of the three Lyapunov exponents, the legend box,
+and the bands that paint the rank-1 label along a sweep (a fixed point by its name)."""
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import numpy as np
-
-from rcbif.io import read_csv  # noqa: F401  (the tables' reader; the figure scripts take it from here)
-
-REPO = Path(__file__).resolve().parents[1]
-OUTPUTS = REPO / "outputs"
-FIGURES = REPO / "figures"
 
 LABEL_COLOURS = {
     "chaotic": "#c0392b",
@@ -22,23 +13,15 @@ LABEL_COLOURS = {
     "unresolved": "#8e44ad",
     "torus": "#16a085",
 }
+PERIOD_COLOUR = "#e67e22"  # the periodic orbits, whatever their period
 LE_STYLE = (
     ("#d81b60", "o", "-"),
     ("#2e7d32", "s", "--"),
     ("#6d4c41", "^", ":"),
-)  # lambda_1, lambda_2, lambda_3: colour, RC marker, truth line style
-# whether the figures of a run show the separatrix method's reading (where the origin's unstable branch starts to go over to
-# the other side: the homoclinic explosion), by the kind of the run. The tables of every Lorenz run hold it
-SHOWS_SEPARATRIX = {
-    "lorenz_full": True,
-    "lorenz_full_seeds": True,
-    "lorenz_partial": False,
-    "lorenz_partial_seeds": False,
-}
+)  # lambda_1, lambda_2, lambda_3: colour, the RC's marker, the target's line style
 LEG = dict(
     frameon=True, framealpha=0.5, edgecolor="none", fancybox=False, handletextpad=0.4, columnspacing=1.0, borderpad=0.3
 )
-
 
 FIXED_STYLE = {
     "origin": ("#9ecae1", None),
@@ -68,7 +51,13 @@ BAND_ORDER = (
 
 
 def colour(label):
-    return LABEL_COLOURS.get(label, "#e67e22" if str(label).startswith("period") else "k")
+    """The colour of an orbit label: its own, the periodic orbits' for any period, black for a label without one."""
+    if label in LABEL_COLOURS:
+        return LABEL_COLOURS[label]
+    elif str(label).startswith("period"):
+        return PERIOD_COLOUR
+    else:  # a label the figures have no colour for
+        return "k"
 
 
 def band_key(label, fixed_class=None):
@@ -76,13 +65,17 @@ def band_key(label, fixed_class=None):
     together, the rest by their label."""
     if label == "fixed point" and fixed_class in FIXED_STYLE:
         return fixed_class
-    return "period-k" if str(label).startswith("period") else label
+    elif str(label).startswith("period"):
+        return "period-k"
+    else:  # every other label is its own class
+        return label
 
 
 def band_style(key):
+    """The colour and the hatch of a colour class of the bands."""
     if key in FIXED_STYLE:
         return FIXED_STYLE[key]
-    return ("#e67e22" if key == "period-k" else colour(key)), None
+    return colour(key), None
 
 
 def label_band(ax, y, xs, labels, classes=None, step=None, height=0.8):
@@ -113,13 +106,3 @@ def band_legend(ax, keys, **kw):
         handles.append(Patch(facecolor=c, hatch=h, edgecolor="white" if h else c))
         names.append(FIXED_NAMES.get(k, k))
     return ax.legend(handles, names, **kw)
-
-
-def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-def figure_dir(experiment):
-    d = FIGURES / experiment
-    d.mkdir(parents=True, exist_ok=True)
-    return d

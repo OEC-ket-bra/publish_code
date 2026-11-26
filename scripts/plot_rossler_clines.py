@@ -16,12 +16,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_rossler_plane import COLOURS, ORDER  # noqa: E402
-from plot_style import OUTPUTS, figure_dir, read_csv  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv  # noqa: E402
+from plotting.rossler import ORDER, colour  # noqa: E402
 
-
-def colour(lab):
-    return COLOURS.get(lab, "#ff7f0e" if str(lab).startswith("period") else "k")
+OUTSIDE_GREY = "0.93"  # the shade of the stretches of a line that lie outside the triangle
 
 
 def spans(cs, outside, half):
@@ -37,6 +35,54 @@ def spans(cs, outside, half):
         else:
             k += 1
     return out
+
+
+def draw_line(ax, rows, maxima, var, inside):
+    """One diagram: the x maxima of the rank-1 attractor at the grid points of a line (``rows``, in the order of ``var``, the
+    coordinate that varies), coloured by the label, shaded where the line is outside the triangle (``inside``: (a, c) -> whether
+    the RC's plane has the point inside it). Returns the labels drawn."""
+    xs = np.array([float(r[var]) for r in rows])
+    half = 0.5 * float(np.min(np.diff(xs))) if xs.size > 1 else 0.05
+    present = set()
+    for r in rows:
+        key = f"sec_{int(r['index']):05d}"
+        v = np.asarray(maxima[key], float) if key in maxima.files else np.zeros(0)
+        if v.size:
+            ax.scatter(
+                np.full(v.size, float(r[var])), v, s=1.6, color=colour(r["label"]), linewidths=0, rasterized=True
+            )
+            present.add(r["label"])
+    outside = np.array([inside.get((round(float(r["a"]), 6), round(float(r["c"]), 6))) is not True for r in rows])
+    for lo, hi in spans(xs, outside, half):
+        ax.axvspan(lo, hi, color=OUTSIDE_GREY, lw=0, zorder=0)
+    return present
+
+
+def line_of(rows, var, fixed, value, cmax):
+    """The rows of a plane.csv on the line where the coordinate ``fixed`` has ``value``, in the order of ``var``, the coordinate
+    that varies (a line along c ends at ``cmax``)."""
+    return sorted(
+        (r for r in rows if abs(float(r[fixed]) - value) < 1e-6 and (var == "a" or float(r["c"]) <= cmax + 1e-9)),
+        key=lambda r: float(r[var]),
+    )
+
+
+def figure_legend(fig, present):
+    """The legend above the panels: the labels drawn (a diverged point has no maxima), and the shade of 'outside the triangle'."""
+    import matplotlib.pyplot as plt
+
+    labels = [lab for lab in ORDER if lab in present and lab != "diverged"]
+    handles = [plt.Line2D([], [], marker="s", ls="", color=colour(lab), ms=5, label=lab) for lab in labels] + [
+        plt.Rectangle((0, 0), 1, 1, color=OUTSIDE_GREY, label="outside the triangle")
+    ]
+    fig.legend(
+        handles=handles,
+        loc="upper center",
+        ncol=min(len(handles), 7),
+        bbox_to_anchor=(0.5, 1.0),
+        frameon=False,
+        fontsize=6.5,
+    )
 
 
 def main() -> int:
@@ -73,51 +119,18 @@ def main() -> int:
     fig, axes = plt.subplots(n, 2, figsize=(7.4, 1.55 * n + 0.7), sharex=True, sharey="row", squeeze=False)
     present = set()
     for i, v0 in enumerate(at):
-        for j, k in enumerate(("target", "RC")):
+        for j, who in enumerate(("target", "RC")):
             ax = axes[i, j]
-            rows, z = runs[k]
-            sel = sorted(
-                (
-                    r
-                    for r in rows
-                    if abs(float(r[fixed]) - v0) < 1e-6 and (var == "a" or float(r["c"]) <= args.cmax + 1e-9)
-                ),
-                key=lambda r: float(r[var]),
-            )
-            xs = np.array([float(r[var]) for r in sel])
-            half = 0.5 * float(np.min(np.diff(xs))) if xs.size > 1 else 0.05
-            for r in sel:
-                key = f"sec_{int(r['index']):05d}"
-                v = np.asarray(z[key], float) if key in z.files else np.zeros(0)
-                if v.size:
-                    ax.scatter(
-                        np.full(v.size, float(r[var])),
-                        v,
-                        s=1.6,
-                        color=colour(r["label"]),
-                        linewidths=0,
-                        rasterized=True,
-                    )
-                    present.add(r["label"])
-            outside = np.array(
-                [inside.get((round(float(r["a"]), 6), round(float(r["c"]), 6))) is not True for r in sel]
-            )
-            for lo, hi in spans(xs, outside, half):
-                ax.axvspan(lo, hi, color="0.93", lw=0, zorder=0)
+            rows, maxima = runs[who]
+            present |= draw_line(ax, line_of(rows, var, fixed, v0, args.cmax), maxima, var, inside)
             ax.text(0.01, 0.95, f"${fixed}$ = {v0:g}", transform=ax.transAxes, va="top", fontsize=8)
             if i == 0:
-                ax.set_title({"target": "target", "RC": "RC: three records mixed"}[k], fontsize=8.5)
+                ax.set_title({"target": "target", "RC": "RC: three records mixed"}[who], fontsize=8.5)
             if j == 0:
                 ax.set_ylabel("$x$ maxima")
             if i == n - 1:
                 ax.set_xlabel(f"${var}$")
-    labs = [lab for lab in ORDER if lab in present and lab != "diverged"]
-    hs = [plt.Line2D([], [], marker="s", ls="", color=colour(lab), ms=5, label=lab) for lab in labs] + [
-        plt.Rectangle((0, 0), 1, 1, color="0.93", label="outside the triangle")
-    ]
-    fig.legend(
-        handles=hs, loc="upper center", ncol=min(len(hs), 7), bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=6.5
-    )
+    figure_legend(fig, present)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     out = figure_dir(args.out) / f"{var}_lines.png"
     fig.savefig(out, dpi=200)

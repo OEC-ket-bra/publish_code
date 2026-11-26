@@ -39,7 +39,10 @@ The configurations are grouped by figure. Each `configs/<group>/` holds the sett
 ```text
 configs/<group>/    data.json, rc.json (rc_random.json), classifier.json, and one JSON per experiment with its runs
 scripts/run.py      runs an experiment from a config (data only)
-scripts/plot_*.py, gif_*.py   the figures, from the committed metrics (and raw/ for the orbits of the animations)
+scripts/plot_*.py, gif_*.py   the figures, from the committed metrics (and raw/ for the orbits of the animations): one script per figure
+scripts/plotting/             what the figure scripts share: files.py (where the tables and the figures are, the readers), style.py (how a
+                              label looks), lorenz.py (what the figures of Figs. 1 and 3 read off a run, the target's reference values),
+                              rossler.py (the labels of Fig. 2)
 scripts/check_gates.py        recomputes the two lambda_1 gates
 src/rcbif/
   systems.py        Lorenz and Rossler: vector fields, Jacobians, equilibria; the time-dt map (fixed-step DOP853)
