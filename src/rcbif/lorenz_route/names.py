@@ -52,20 +52,17 @@ def within_target_pair(readout, target_plus, fraction) -> bool:
 
 def namer(reach, th: Thresholds, in_target_range=None):
     """The names of the fixed points of a point of the sweep: those of :func:`fixed_point_class` (on the z axis, a mirror pair, other),
-    and the origin -- only the fixed point nearest the origin (and any within ``th.same_origin`` x reach of it: the same point found
-    twice), when it lies within ``th.origin_fraction`` x reach of it. The pair born at the pitchfork stays within that tolerance for a
-    while after it and is named by the rest of the rules -- a mirror pair, or 'other' when the model breaks the symmetry.
-    ``in_target_range`` (a readout -> bool, :func:`within_target_pair` at the point's rho; None along a sweep that is not in rho)
-    says whether a fixed point is where the target's own C+- is: a mirror pair elsewhere is 'other'."""
+    and the origin -- the one fixed point nearest 0 (by its largest coordinate; none where two are equally near), when it lies within
+    ``th.origin_fraction`` x reach of it: a point of the sweep has at most one origin. The pair born at the pitchfork stays within
+    that tolerance for a while after it and is named by the rest of the rules -- a mirror pair, or 'other' when the model breaks the
+    symmetry. ``in_target_range`` (a readout -> bool, :func:`within_target_pair` at the point's rho; None along a sweep that is not
+    in rho) says whether a fixed point is where the target's own C+- is: a mirror pair elsewhere is 'other'."""
 
     def name(readout, others):
         r = np.asarray(readout, float).ravel()
-        pts = [r] + [np.asarray(o, float).ravel() for o in others]
-        nearest = min(pts, key=lambda q: float(np.max(np.abs(q))))
-        if (
-            float(np.max(np.abs(r))) < th.origin_fraction * reach
-            and float(np.max(np.abs(r - nearest))) < th.same_origin * reach
-        ):
+        size = float(np.max(np.abs(r)))
+        other_sizes = [float(np.max(np.abs(np.asarray(o, float)))) for o in others]
+        if size < th.origin_fraction * reach and all(size < s for s in other_sizes):
             return "origin"
         cls = fixed_point_class(r, others, th.mirror_fraction)
         if cls == "mirror pair" and in_target_range is not None and not in_target_range(r):

@@ -97,9 +97,8 @@ class Thresholds:
     same_orbit: float = 0.05
     # two point-like tails whose ends are nearer than this fraction of the reach: one fixed point
     same_fixed_point: float = 0.05
-    origin_fraction: float = 0.02  # a fixed point within this fraction of the reach of 0: the origin (Lorenz's names)
-    # two fixed points near the origin within this fraction of the reach of each other: the origin found twice (Fig. 1's names)
-    same_origin: float = 1e-3
+    # the fixed point nearest 0, when within this fraction of the reach of it: the origin (the Lorenz route's names)
+    origin_fraction: float = 0.02
     # (-x, -y, z) within this fraction of the point's size: on the z axis, or a mirror pair
     mirror_fraction: float = 0.05
     # a mirror pair is the target's C+- only when every coordinate of its members lies within this fraction of the same

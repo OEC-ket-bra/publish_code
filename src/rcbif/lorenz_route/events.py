@@ -56,7 +56,7 @@ def origin_losses(rows, lead, pair_judged, mirror_tol, saturation):
             (
                 (float(np.max(np.abs(np.asarray(q["readout"], float) - o))), i, q)
                 for i, q in enumerate(r["fixed_points"])
-                if q is not origin and q["class"] != "origin" and q["saturation"] <= saturation
+                if q is not origin and q["saturation"] <= saturation
             ),
             key=lambda v: v[:2],
         )
