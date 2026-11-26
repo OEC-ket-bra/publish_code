@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-import json
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -17,7 +16,7 @@ import numpy as np
 
 from rcbif.closed_loop import CloopEps
 from rcbif.configuration_reservoir import build_reservoir
-from rcbif.io import OUTPUTS, OutputDir, make_grid
+from rcbif.io import OutputDir, make_grid
 from rcbif.lorenz_full_observe import pred_point, tables, train_point
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_route import events
@@ -188,7 +187,6 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
     if smoke:
         seeds = seeds[:2]
-    truth = json.loads((OUTPUTS / cfg["truth"] / "metrics" / "events.json").read_text(encoding="utf-8"))
     out.snapshot(cfg, {"seeds": seeds, "workers": workers, "smoke": smoke})
     print(
         f"Fig. 1 over {len(seeds)} seeds: "
@@ -200,7 +198,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     res_rows = []
     for s in seeds:
         for m, spec in cfg["methods"].items():
-            c = {k: v for k, v in cfg.items() if k not in ("methods", "seeds", "truth")}
+            c = {k: v for k, v in cfg.items() if k not in ("methods", "seeds")}
             c.update(spec, kind="lorenz_full", experiment=f"{out.name}/s{s:02d}/{m}")
             c["rc"] = dict(cfg["rc"], reservoir=dict(cfg["rc"]["reservoir"], seed=int(s)))
             ev, checks = run_lorenz_full(c, OutputDir(c["experiment"]), workers, smoke)
@@ -225,15 +223,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
                 f" homoclinic + {ev['homoclinic_+'][:1]} - {ev['homoclinic_-'][:1]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}",
                 flush=True,
             )
-    out.write_json(
-        "seeds.json",
-        {
-            "seeds": seeds,
-            "truth_line": {k: truth.get(k) for k in ("origin_unstable", "homoclinic", "hopf", "chaos_from")},
-            "rows": res_rows,
-        },
-    )
-
+    out.write_json("seeds.json", {"seeds": seeds, "rows": res_rows})
     out.write_csv("seeds.csv", [route_tables.seed_row(r, HOPF_KEYS) for r in res_rows])
     summ = {"seeds": seeds, "seconds": round(time.time() - t0, 1)}
     for m in cfg["methods"]:
