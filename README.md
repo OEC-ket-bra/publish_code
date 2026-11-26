@@ -37,7 +37,7 @@ The time of a run is given in CPU hours: its wall-clock time times its processes
 | --- | --- |
 | `fig1_line.png`, `fig1_gain.png` | `python scripts/plot_lorenz_route.py` |
 | `fig1_line_random.png`, `fig1_gain_random.png` | `python scripts/plot_lorenz_route.py --line lorenz_full_observe/line_random --gain lorenz_full_observe/gain_random` |
-| `line.gif` (one frame per grid point) | `python scripts/gif_lorenz_route.py --run lorenz_full_observe/line` |
+| `line.gif` (one frame per second grid point, 60 ms each; `--every 1` for every one) | `python scripts/gif_lorenz_route.py --run lorenz_full_observe/line` |
 | `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py` |
 | `records.png` (the training records) | `python scripts/plot_lorenz_records.py` |
 
