@@ -21,7 +21,7 @@
     18,
     19
   ],
-  "seconds": 5564.7,
+  "seconds": 20561.9,
   "line": {
     "origin_never_stable": 0,
     "first_origin_loss_kind": {
@@ -45,6 +45,60 @@
       "17": "pitchfork",
       "18": "pitchfork",
       "19": "pitchfork"
+    },
+    "hopf_C+_above_kind": {
+      "counts": {
+        "subcritical": 19
+      },
+      "by_seed": {
+        "0": "subcritical",
+        "1": "subcritical",
+        "2": "subcritical",
+        "3": "subcritical",
+        "4": "subcritical",
+        "5": "subcritical",
+        "6": "subcritical",
+        "7": "subcritical",
+        "8": "subcritical",
+        "9": "subcritical",
+        "10": "subcritical",
+        "11": "subcritical",
+        "12": "subcritical",
+        "13": "subcritical",
+        "14": "subcritical",
+        "15": "subcritical",
+        "16": "subcritical",
+        "17": "subcritical",
+        "18": null,
+        "19": "subcritical"
+      }
+    },
+    "hopf_C-_above_kind": {
+      "counts": {
+        "subcritical": 20
+      },
+      "by_seed": {
+        "0": "subcritical",
+        "1": "subcritical",
+        "2": "subcritical",
+        "3": "subcritical",
+        "4": "subcritical",
+        "5": "subcritical",
+        "6": "subcritical",
+        "7": "subcritical",
+        "8": "subcritical",
+        "9": "subcritical",
+        "10": "subcritical",
+        "11": "subcritical",
+        "12": "subcritical",
+        "13": "subcritical",
+        "14": "subcritical",
+        "15": "subcritical",
+        "16": "subcritical",
+        "17": "subcritical",
+        "18": "subcritical",
+        "19": "subcritical"
+      }
     },
     "origin_unstable": {
       "found": 20,
@@ -389,6 +443,60 @@
       "17": "pitchfork",
       "18": "pitchfork",
       "19": "pitchfork"
+    },
+    "hopf_C+_above_kind": {
+      "counts": {
+        "subcritical": 20
+      },
+      "by_seed": {
+        "0": "subcritical",
+        "1": "subcritical",
+        "2": "subcritical",
+        "3": "subcritical",
+        "4": "subcritical",
+        "5": "subcritical",
+        "6": "subcritical",
+        "7": "subcritical",
+        "8": "subcritical",
+        "9": "subcritical",
+        "10": "subcritical",
+        "11": "subcritical",
+        "12": "subcritical",
+        "13": "subcritical",
+        "14": "subcritical",
+        "15": "subcritical",
+        "16": "subcritical",
+        "17": "subcritical",
+        "18": "subcritical",
+        "19": "subcritical"
+      }
+    },
+    "hopf_C-_above_kind": {
+      "counts": {
+        "subcritical": 20
+      },
+      "by_seed": {
+        "0": "subcritical",
+        "1": "subcritical",
+        "2": "subcritical",
+        "3": "subcritical",
+        "4": "subcritical",
+        "5": "subcritical",
+        "6": "subcritical",
+        "7": "subcritical",
+        "8": "subcritical",
+        "9": "subcritical",
+        "10": "subcritical",
+        "11": "subcritical",
+        "12": "subcritical",
+        "13": "subcritical",
+        "14": "subcritical",
+        "15": "subcritical",
+        "16": "subcritical",
+        "17": "subcritical",
+        "18": "subcritical",
+        "19": "subcritical"
+      }
     },
     "origin_unstable": {
       "found": 20,

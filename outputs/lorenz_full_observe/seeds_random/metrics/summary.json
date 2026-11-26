@@ -21,7 +21,7 @@
     18,
     19
   ],
-  "seconds": 4540.8,
+  "seconds": 16294.4,
   "line": {
     "origin_never_stable": 10,
     "first_origin_loss_kind": {
@@ -45,6 +45,60 @@
       "17": null,
       "18": null,
       "19": "real, one-sided"
+    },
+    "hopf_C+_above_kind": {
+      "counts": {
+        "subcritical": 15
+      },
+      "by_seed": {
+        "0": "subcritical",
+        "1": "subcritical",
+        "2": "subcritical",
+        "3": "subcritical",
+        "4": null,
+        "5": null,
+        "6": "subcritical",
+        "7": "subcritical",
+        "8": "subcritical",
+        "9": "subcritical",
+        "10": "subcritical",
+        "11": null,
+        "12": "subcritical",
+        "13": "subcritical",
+        "14": "subcritical",
+        "15": null,
+        "16": "subcritical",
+        "17": null,
+        "18": "subcritical",
+        "19": "subcritical"
+      }
+    },
+    "hopf_C-_above_kind": {
+      "counts": {
+        "subcritical": 15
+      },
+      "by_seed": {
+        "0": "subcritical",
+        "1": "subcritical",
+        "2": "subcritical",
+        "3": "subcritical",
+        "4": null,
+        "5": null,
+        "6": "subcritical",
+        "7": "subcritical",
+        "8": null,
+        "9": "subcritical",
+        "10": "subcritical",
+        "11": null,
+        "12": "subcritical",
+        "13": "subcritical",
+        "14": "subcritical",
+        "15": null,
+        "16": "subcritical",
+        "17": "subcritical",
+        "18": "subcritical",
+        "19": "subcritical"
+      }
     },
     "origin_unstable": {
       "found": 10,
@@ -389,6 +443,58 @@
       "17": "asymmetric pitchfork",
       "18": "asymmetric pitchfork",
       "19": "asymmetric pitchfork"
+    },
+    "hopf_C+_above_kind": {
+      "counts": {
+        "undetermined": 1
+      },
+      "by_seed": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": "undetermined",
+        "11": null,
+        "12": null,
+        "13": null,
+        "14": null,
+        "15": null,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null
+      }
+    },
+    "hopf_C-_above_kind": {
+      "counts": {},
+      "by_seed": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null,
+        "5": null,
+        "6": null,
+        "7": null,
+        "8": null,
+        "9": null,
+        "10": null,
+        "11": null,
+        "12": null,
+        "13": null,
+        "14": null,
+        "15": null,
+        "16": null,
+        "17": null,
+        "18": null,
+        "19": null
+      }
     },
     "origin_unstable": {
       "found": 20,

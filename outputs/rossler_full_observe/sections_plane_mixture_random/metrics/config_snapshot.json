@@ -41,7 +41,7 @@
     },
     "rc_file": "rc_random.json",
     "rc": {
-      "description": "the control: the reservoir of rc.json (the same A and bias) with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed), trained on the same records; its readout has a ridge (1e-14: W_out minimises |S W^T - T|^2 + ridge |W|^2), because without one its training-point models at (0.35, 2) and (0.12, 7) leave their own training orbits in closed loop; the anchored reservoir of rc.json is fitted without a ridge",
+      "description": "the baseline: the reservoir of rc.json (the same A and bias) with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed), trained on the same records; its readout has a ridge (1e-14: W_out minimises |S W^T - T|^2 + ridge |W|^2), because without one its training-point models at (0.35, 2) and (0.12, 7) leave their own training orbits in closed loop; the anchored reservoir of rc.json is fitted without a ridge",
       "reservoir": {
         "seed": 1,
         "n": 300,
@@ -103,7 +103,6 @@
         "same_orbit": 0.05,
         "same_fixed_point": 0.05,
         "origin_fraction": 0.02,
-        "same_origin": 0.001,
         "mirror_fraction": 0.05,
         "equilibrium_fraction": 0.05
       },
@@ -126,38 +125,10 @@
     }
   },
   "config_file": "configs/rossler_full_observe/plane.json",
-  "git_commit": "ad2de35c7b6426154a97ca5608dd5501a13ccfe9",
-  "git_trees": {
-    "src": "5a0b322d0f07cc4ccfdde10c90b372429c2f04f4",
-    "configs": "47ce59b55e0b5a8716955deff8d46d7aa0a684af",
-    "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
-  },
-  "environment": {
-    "python": "3.13.7",
-    "numpy": "2.4.1",
-    "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0",
-    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
-    "blas": "scipy-openblas 0.3.30",
-    "blas_runtime": [
-      {
-        "internal_api": "openblas",
-        "version": "0.3.30",
-        "architecture": "SkylakeX",
-        "num_threads": 1
-      },
-      {
-        "internal_api": "openblas",
-        "version": "0.3.30",
-        "architecture": "SkylakeX",
-        "num_threads": 1
-      }
-    ]
-  },
   "of": "rossler_full_observe/plane_mixture_random",
   "model": "mixture",
   "n_points": 935,
   "points": "chaotic",
-  "workers": 16,
+  "workers": 6,
   "smoke": false
 }

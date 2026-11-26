@@ -44,7 +44,11 @@
   "pitchfork_asymmetry": 0.0227,
   "mirror_pair_from": 0.94,
   "hopf_C+": [],
+  "hopf_C+_kind": [],
+  "hopf_C+_kind_x": [],
   "hopf_C-": [],
+  "hopf_C-_kind": [],
+  "hopf_C-_kind_x": [],
   "hopf": [],
   "chaos_from": null,
   "leaves_from": null,
@@ -884,7 +888,7 @@
       "z-axis"
     ]
   ],
-  "seconds": 11.8,
+  "seconds": 61.3,
   "moved_count": [
     10,
     10

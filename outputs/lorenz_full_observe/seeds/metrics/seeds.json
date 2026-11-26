@@ -21,20 +21,6 @@
     18,
     19
   ],
-  "truth_line": {
-    "origin_unstable": 1.1,
-    "homoclinic": [
-      [
-        13.9,
-        14.0
-      ]
-    ],
-    "hopf": [
-      24.7369,
-      24.7369
-    ],
-    "chaos_from": 23.8
-  },
   "rows": [
     {
       "seed": 0,
@@ -119,9 +105,23 @@
         "hopf_C+": [
           24.4908
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          24.6
+        ],
         "hopf_C-": [
           26.6142,
           40.6107
+        ],
+        "hopf_C-_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          26.8,
+          40.4
         ],
         "hopf": [
           24.4908,
@@ -2250,7 +2250,7 @@
             "other"
           ]
         ],
-        "seconds": 230.4
+        "seconds": 876.5
       },
       "hopf_C+_above": 24.4908,
       "hopf_C-_above": 26.6142
@@ -2323,8 +2323,20 @@
         "hopf_C+": [
           1.0052
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0049,
@@ -2728,7 +2740,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.3
+        "seconds": 72.6
       },
       "hopf_C+_above": 1.0052,
       "hopf_C-_above": 1.0049
@@ -2816,8 +2828,20 @@
         "hopf_C+": [
           25.0946
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.2
+        ],
         "hopf_C-": [
           24.6962
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          24.8
         ],
         "hopf": [
           24.6962,
@@ -4537,7 +4561,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 376.3
+        "seconds": 1385.2
       },
       "hopf_C+_above": 25.0946,
       "hopf_C-_above": 24.6962
@@ -4610,8 +4634,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -5019,7 +5055,7 @@
             "other"
           ]
         ],
-        "seconds": 24.6
+        "seconds": 88.4
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -5107,9 +5143,23 @@
         "hopf_C+": [
           25.0194
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.2
+        ],
         "hopf_C-": [
           26.6522,
           34.8699
+        ],
+        "hopf_C-_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          27.0,
+          34.6
         ],
         "hopf": [
           25.0194,
@@ -7354,7 +7404,7 @@
             "other"
           ]
         ],
-        "seconds": 187.3
+        "seconds": 758.5
       },
       "hopf_C+_above": 25.0194,
       "hopf_C-_above": 26.6522
@@ -7427,8 +7477,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -7836,7 +7898,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 24.6
+        "seconds": 73.6
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -7924,8 +7986,20 @@
         "hopf_C+": [
           24.7779
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.0
+        ],
         "hopf_C-": [
           25.2619
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.4
         ],
         "hopf": [
           24.7779,
@@ -9649,7 +9723,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 299.7
+        "seconds": 1121.0
       },
       "hopf_C+_above": 24.7779,
       "hopf_C-_above": 25.2619
@@ -9722,8 +9796,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.005
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -10123,7 +10209,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 23.2
+        "seconds": 51.9
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -10211,8 +10297,20 @@
         "hopf_C+": [
           26.9964
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          27.2
+        ],
         "hopf_C-": [
           24.6897
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          24.8
         ],
         "hopf": [
           24.6897,
@@ -11972,7 +12070,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 378.9
+        "seconds": 1435.6
       },
       "hopf_C+_above": 26.9964,
       "hopf_C-_above": 24.6897
@@ -12045,8 +12143,20 @@
         "hopf_C+": [
           1.0049
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.005
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0049,
@@ -12450,7 +12560,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 24.8
+        "seconds": 95.1
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -12538,8 +12648,20 @@
         "hopf_C+": [
           24.4422
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          24.6
+        ],
         "hopf_C-": [
           25.2622
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.4
         ],
         "hopf": [
           24.4422,
@@ -14263,7 +14385,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 396.7
+        "seconds": 1508.0
       },
       "hopf_C+_above": 24.4422,
       "hopf_C-_above": 25.2622
@@ -14336,8 +14458,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -14745,7 +14879,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 25.5
+        "seconds": 70.3
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -14833,8 +14967,20 @@
         "hopf_C+": [
           24.8674
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.0
+        ],
         "hopf_C-": [
           25.2175
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.4
         ],
         "hopf": [
           24.8674,
@@ -16558,7 +16704,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 260.9
+        "seconds": 990.6
       },
       "hopf_C+_above": 24.8674,
       "hopf_C-_above": 25.2175
@@ -16631,8 +16777,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0047,
@@ -17044,7 +17202,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 24.0
+        "seconds": 77.2
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0049
@@ -17132,8 +17290,20 @@
         "hopf_C+": [
           25.5846
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.8
+        ],
         "hopf_C-": [
           23.9997
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          24.2
         ],
         "hopf": [
           23.9997,
@@ -18869,7 +19039,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 372.1
+        "seconds": 1289.4
       },
       "hopf_C+_above": 25.5846,
       "hopf_C-_above": 23.9997
@@ -18942,8 +19112,20 @@
         "hopf_C+": [
           1.005
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0051
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.005,
@@ -19355,7 +19537,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 40.6
+        "seconds": 88.7
       },
       "hopf_C+_above": 1.005,
       "hopf_C-_above": 1.0051
@@ -19444,8 +19626,22 @@
           26.7565,
           32.7255
         ],
+        "hopf_C+_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          27.0,
+          32.4
+        ],
         "hopf_C-": [
           23.8197
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          24.0
         ],
         "hopf": [
           23.8197,
@@ -21726,7 +21922,7 @@
             "other"
           ]
         ],
-        "seconds": 214.0
+        "seconds": 750.2
       },
       "hopf_C+_above": 26.7565,
       "hopf_C-_above": 23.8197
@@ -21799,8 +21995,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.005
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -22208,7 +22416,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 39.0
+        "seconds": 54.2
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -22297,8 +22505,22 @@
           25.5178,
           41.6707
         ],
+        "hopf_C+_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.8,
+          41.6
+        ],
         "hopf_C-": [
           25.5312
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.8
         ],
         "hopf": [
           25.5178,
@@ -24359,7 +24581,7 @@
             "other"
           ]
         ],
-        "seconds": 305.4
+        "seconds": 998.7
       },
       "hopf_C+_above": 25.5178,
       "hopf_C-_above": 25.5312
@@ -24432,8 +24654,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.005
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -24841,7 +25075,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 26.4
+        "seconds": 82.5
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.005
@@ -24930,8 +25164,22 @@
           26.4428,
           35.3096
         ],
+        "hopf_C+_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          26.6,
+          35.0
+        ],
         "hopf_C-": [
           24.3185
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          24.4
         ],
         "hopf": [
           24.3185,
@@ -27160,7 +27408,7 @@
             "other"
           ]
         ],
-        "seconds": 187.3
+        "seconds": 762.0
       },
       "hopf_C+_above": 26.4428,
       "hopf_C-_above": 24.3185
@@ -27233,8 +27481,20 @@
         "hopf_C+": [
           1.0049
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0048
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0048,
@@ -27642,7 +27902,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 32.1
+        "seconds": 74.1
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.0048
@@ -27730,8 +27990,20 @@
         "hopf_C+": [
           24.1717
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          24.4
+        ],
         "hopf_C-": [
           25.4159
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.6
         ],
         "hopf": [
           24.1717,
@@ -29459,7 +29731,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 238.3
+        "seconds": 946.8
       },
       "hopf_C+_above": 24.1717,
       "hopf_C-_above": 25.4159
@@ -29532,8 +29804,20 @@
         "hopf_C+": [
           1.0049
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.005
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0049,
@@ -29945,7 +30229,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 24.9
+        "seconds": 69.9
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -30033,8 +30317,20 @@
         "hopf_C+": [
           25.1536
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.4
+        ],
         "hopf_C-": [
           24.7876
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.0
         ],
         "hopf": [
           24.7876,
@@ -31758,7 +32054,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 265.5
+        "seconds": 976.2
       },
       "hopf_C+_above": 25.1536,
       "hopf_C-_above": 24.7876
@@ -31831,8 +32127,20 @@
         "hopf_C+": [
           1.0051
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0047
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0047,
@@ -32240,7 +32548,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 24.7
+        "seconds": 55.1
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0047
@@ -32329,8 +32637,22 @@
           26.2781,
           33.0234
         ],
+        "hopf_C+_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          26.6,
+          32.8
+        ],
         "hopf_C-": [
           24.8449
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.0
         ],
         "hopf": [
           24.8449,
@@ -34607,7 +34929,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 177.7
+        "seconds": 659.6
       },
       "hopf_C+_above": 26.2781,
       "hopf_C-_above": 24.8449
@@ -34680,8 +35002,20 @@
         "hopf_C+": [
           1.005
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0051
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.005,
@@ -35081,7 +35415,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 21.4
+        "seconds": 79.2
       },
       "hopf_C+_above": 1.005,
       "hopf_C-_above": 1.0051
@@ -35169,8 +35503,20 @@
         "hopf_C+": [
           24.8911
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.0
+        ],
         "hopf_C-": [
           25.1146
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.4
         ],
         "hopf": [
           24.8911,
@@ -36894,7 +37240,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 313.2
+        "seconds": 1177.3
       },
       "hopf_C+_above": 24.8911,
       "hopf_C-_above": 25.1146
@@ -36967,8 +37313,20 @@
         "hopf_C+": [
           1.0052
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0049,
@@ -37376,7 +37734,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 19.2
+        "seconds": 48.5
       },
       "hopf_C+_above": 1.0052,
       "hopf_C-_above": 1.0049
@@ -37465,8 +37823,22 @@
           25.4564,
           36.8948
         ],
+        "hopf_C+_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.6,
+          36.8
+        ],
         "hopf_C-": [
           25.4637
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.6
         ],
         "hopf": [
           25.4564,
@@ -39579,7 +39951,7 @@
             "other"
           ]
         ],
-        "seconds": 157.5
+        "seconds": 739.4
       },
       "hopf_C+_above": 25.4564,
       "hopf_C-_above": 25.4637
@@ -39652,8 +40024,20 @@
         "hopf_C+": [
           1.0047
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.0051
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0047,
@@ -40061,7 +40445,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 17.8
+        "seconds": 51.7
       },
       "hopf_C+_above": 1.0047,
       "hopf_C-_above": 1.0051
@@ -40149,8 +40533,20 @@
         "hopf_C+": [
           26.2449
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          26.4
+        ],
         "hopf_C-": [
           24.9876
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.2
         ],
         "hopf": [
           24.9876,
@@ -41938,7 +42334,7 @@
             "other"
           ]
         ],
-        "seconds": 187.5
+        "seconds": 877.7
       },
       "hopf_C+_above": 26.2449,
       "hopf_C-_above": 24.9876
@@ -42011,8 +42407,20 @@
         "hopf_C+": [
           1.0051
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0049,
@@ -42420,7 +42828,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.1
+        "seconds": 46.1
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0049
@@ -42508,8 +42916,20 @@
         "hopf_C+": [
           24.5306
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          24.6
+        ],
         "hopf_C-": [
           25.3238
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.6
         ],
         "hopf": [
           24.5306,
@@ -44233,7 +44653,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 187.2
+        "seconds": 734.9
       },
       "hopf_C+_above": 24.5306,
       "hopf_C-_above": 25.3238
@@ -44306,9 +44726,23 @@
         "hopf_C+": [
           1.0049
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.005
+        ],
         "hopf_C-": [
           1.005,
           1.0444
+        ],
+        "hopf_C-_kind": [
+          "subcritical",
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01,
+          1.04
         ],
         "hopf": [
           1.0049,
@@ -44717,7 +45151,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 16.6
+        "seconds": 41.4
       },
       "hopf_C+_above": 1.0049,
       "hopf_C-_above": 1.005
@@ -44803,8 +45237,16 @@
         "pitchfork_asymmetry": 0.003,
         "mirror_pair_from": 1.2,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [
           24.3912
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          24.6
         ],
         "hopf": [
           24.3912
@@ -47247,7 +47689,7 @@
             "other"
           ]
         ],
-        "seconds": 49.9
+        "seconds": 193.2
       },
       "hopf_C+_above": null,
       "hopf_C-_above": 24.3912
@@ -47320,8 +47762,20 @@
         "hopf_C+": [
           1.0051
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0048
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.005
         ],
         "hopf": [
           1.0048,
@@ -47729,7 +48183,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 15.4
+        "seconds": 38.5
       },
       "hopf_C+_above": 1.0051,
       "hopf_C-_above": 1.0048
@@ -47817,8 +48271,20 @@
         "hopf_C+": [
           25.2939
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          25.4
+        ],
         "hopf_C-": [
           26.9083
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          27.2
         ],
         "hopf": [
           25.2939,
@@ -49570,7 +50036,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 220.1
+        "seconds": 953.5
       },
       "hopf_C+_above": 25.2939,
       "hopf_C-_above": 26.9083
@@ -49643,8 +50109,20 @@
         "hopf_C+": [
           1.0053
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          1.01
+        ],
         "hopf_C-": [
           1.0049
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          1.01
         ],
         "hopf": [
           1.0049,
@@ -50048,7 +50526,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 17.5
+        "seconds": 43.8
       },
       "hopf_C+_above": 1.0053,
       "hopf_C-_above": 1.0049

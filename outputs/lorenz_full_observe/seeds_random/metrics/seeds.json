@@ -21,20 +21,6 @@
     18,
     19
   ],
-  "truth_line": {
-    "origin_unstable": 1.1,
-    "homoclinic": [
-      [
-        13.9,
-        14.0
-      ]
-    ],
-    "hopf": [
-      24.7369,
-      24.7369
-    ],
-    "chaos_from": 23.8
-  },
   "rows": [
     {
       "seed": 0,
@@ -81,8 +67,20 @@
         "hopf_C+": [
           23.8346
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          24.0
+        ],
         "hopf_C-": [
           24.896
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.0
         ],
         "hopf": [
           23.8346,
@@ -1806,7 +1804,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 202.0,
+        "seconds": 714.5,
         "moved_count": [
           7,
           10
@@ -1883,8 +1881,20 @@
         "hopf_C+": [
           0.998
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          0.995
+        ],
         "hopf_C-": [
           0.9972
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          0.995
         ],
         "hopf": [
           0.9972,
@@ -2285,7 +2295,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 13.1,
+        "seconds": 49.7,
         "moved_count": [
           8,
           8
@@ -2339,8 +2349,20 @@
         "hopf_C+": [
           22.1618
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.2
+        ],
         "hopf_C-": [
           21.7334
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          21.8
         ],
         "hopf": [
           21.7334,
@@ -3973,7 +3995,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 218.6,
+        "seconds": 772.4,
         "moved_count": [
           7,
           11
@@ -4048,7 +4070,11 @@
         "pitchfork_asymmetry": 0.027,
         "mirror_pair_from": 0.94,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -4488,7 +4514,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 11.7,
+        "seconds": 40.8,
         "moved_count": [
           10,
           10
@@ -4547,8 +4573,20 @@
         "hopf_C+": [
           22.6203
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.8
+        ],
         "hopf_C-": [
           22.178
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.4
         ],
         "hopf": [
           22.178,
@@ -6188,7 +6226,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 230.2,
+        "seconds": 921.3,
         "moved_count": [
           7,
           10
@@ -6263,7 +6301,11 @@
         "pitchfork_asymmetry": 0.949,
         "mirror_pair_from": 0.995,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -6684,7 +6726,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.2,
+        "seconds": 23.6,
         "moved_count": [
           7,
           7
@@ -6776,8 +6818,20 @@
         "hopf_C+": [
           22.3394
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.4
+        ],
         "hopf_C-": [
           21.9102
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.0
         ],
         "hopf": [
           21.9102,
@@ -8457,7 +8511,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 234.1,
+        "seconds": 929.7,
         "moved_count": [
           6,
           11
@@ -8532,7 +8586,11 @@
         "pitchfork_asymmetry": 0.4665,
         "mirror_pair_from": 0.99,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -8953,7 +9011,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.7,
+        "seconds": 31.3,
         "moved_count": [
           6,
           6
@@ -9005,7 +9063,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 8.8,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": 36.2,
         "leaves_from": 37.4,
@@ -10894,7 +10956,7 @@
             "other"
           ]
         ],
-        "seconds": 76.9,
+        "seconds": 286.0,
         "moved_count": [
           6,
           9
@@ -10957,7 +11019,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 1.0,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": 0.995,
         "leaves_from": null,
@@ -11346,7 +11412,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 19.0,
+        "seconds": 50.7,
         "moved_count": [
           6,
           6
@@ -11414,7 +11480,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 9.4,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": 0.8,
         "leaves_from": 37.6,
@@ -13163,7 +13233,7 @@
             "other"
           ]
         ],
-        "seconds": 138.1,
+        "seconds": 502.4,
         "moved_count": [
           6,
           9
@@ -13226,8 +13296,16 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 0.99,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [
           0.991
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          0.99
         ],
         "hopf": [
           0.991
@@ -13651,7 +13729,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 9.8,
+        "seconds": 30.7,
         "moved_count": [
           6,
           6
@@ -13705,8 +13783,20 @@
         "hopf_C+": [
           21.8651
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.0
+        ],
         "hopf_C-": [
           21.617
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          21.8
         ],
         "hopf": [
           21.617,
@@ -15295,7 +15385,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 244.2,
+        "seconds": 890.5,
         "moved_count": [
           7,
           11
@@ -15372,8 +15462,20 @@
         "hopf_C+": [
           0.9967
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          0.995
+        ],
         "hopf_C-": [
           0.9959
+        ],
+        "hopf_C-_kind": [
+          "supercritical"
+        ],
+        "hopf_C-_kind_x": [
+          0.995
         ],
         "hopf": [
           0.9959,
@@ -15778,7 +15880,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.7,
+        "seconds": 36.1,
         "moved_count": [
           7,
           7
@@ -15858,8 +15960,20 @@
         "hopf_C+": [
           21.6041
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          21.8
+        ],
         "hopf_C-": [
           21.8017
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.0
         ],
         "hopf": [
           21.6041,
@@ -17531,7 +17645,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 258.3,
+        "seconds": 1070.5,
         "moved_count": [
           6,
           8
@@ -17594,7 +17708,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 0.995,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -18015,7 +18133,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.2,
+        "seconds": 21.9,
         "moved_count": [
           6,
           6
@@ -18069,7 +18187,15 @@
         "hopf_C+": [
           26.9811
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          27.2
+        ],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [
           26.9811
         ],
@@ -19943,7 +20069,7 @@
             "other"
           ]
         ],
-        "seconds": 109.9,
+        "seconds": 397.2,
         "moved_count": [
           7,
           9
@@ -20021,9 +20147,25 @@
           0.9848,
           0.9944
         ],
+        "hopf_C+_kind": [
+          "supercritical",
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          0.985,
+          0.99
+        ],
         "hopf_C-": [
           0.9797,
           0.9961
+        ],
+        "hopf_C-_kind": [
+          "supercritical",
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          0.98,
+          0.995
         ],
         "hopf": [
           0.9797,
@@ -20434,7 +20576,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 19.0,
+        "seconds": 46.4,
         "moved_count": [
           8,
           8
@@ -20514,8 +20656,20 @@
         "hopf_C+": [
           21.6073
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          21.8
+        ],
         "hopf_C-": [
           21.5659
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          21.6
         ],
         "hopf": [
           21.5659,
@@ -22159,7 +22313,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 220.6,
+        "seconds": 862.9,
         "moved_count": [
           5,
           10
@@ -22234,7 +22388,11 @@
         "pitchfork_asymmetry": 0.8479,
         "mirror_pair_from": 0.995,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -22655,7 +22813,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.3,
+        "seconds": 21.7,
         "moved_count": [
           5,
           5
@@ -22735,8 +22893,20 @@
         "hopf_C+": [
           22.2919
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.4
+        ],
         "hopf_C-": [
           22.0745
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.2
         ],
         "hopf": [
           22.0745,
@@ -24416,7 +24586,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 257.2,
+        "seconds": 970.4,
         "moved_count": [
           6,
           10
@@ -24493,7 +24663,15 @@
         "hopf_C+": [
           1.0148
         ],
+        "hopf_C+_kind": [
+          "undetermined"
+        ],
+        "hopf_C+_kind_x": [
+          null
+        ],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [
           1.0148
         ],
@@ -24935,7 +25113,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.1,
+        "seconds": 41.2,
         "moved_count": [
           8,
           8
@@ -24987,7 +25165,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 9.4,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": 26.4,
         "leaves_from": 36.0,
@@ -26672,7 +26854,7 @@
             "other"
           ]
         ],
-        "seconds": 129.1,
+        "seconds": 348.7,
         "moved_count": [
           6,
           9
@@ -26725,7 +26907,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 1.0,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -27130,7 +27316,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 18.1,
+        "seconds": 41.2,
         "moved_count": [
           7,
           7
@@ -27184,8 +27370,20 @@
         "hopf_C+": [
           22.6668
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.8
+        ],
         "hopf_C-": [
           22.4496
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.6
         ],
         "hopf": [
           22.4496,
@@ -28853,7 +29051,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 307.3,
+        "seconds": 986.9,
         "moved_count": [
           5,
           10
@@ -28916,7 +29114,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 0.995,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -29337,7 +29539,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 15.5,
+        "seconds": 29.7,
         "moved_count": [
           5,
           5
@@ -29398,7 +29600,17 @@
             "x": 2.5795,
             "multiplier": "real positive",
             "kind": "real, one-sided",
-            "new_fixed_points": []
+            "new_fixed_points": [
+              {
+                "class": "other",
+                "stable": true,
+                "readout": [
+                  0.0341,
+                  0.034,
+                  0.0354
+                ]
+              }
+            ]
           }
         ],
         "pitchfork": null,
@@ -29407,8 +29619,20 @@
         "hopf_C+": [
           22.3518
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.4
+        ],
         "hopf_C-": [
           22.1617
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.2
         ],
         "hopf": [
           22.1617,
@@ -30701,7 +30925,7 @@
           ],
           [
             2.6,
-            "origin"
+            "other"
           ],
           [
             2.8,
@@ -31088,7 +31312,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 266.7,
+        "seconds": 966.2,
         "moved_count": [
           5,
           11
@@ -31163,8 +31387,16 @@
         "pitchfork_asymmetry": 0.5754,
         "mirror_pair_from": 0.99,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [
           0.9901
+        ],
+        "hopf_C-_kind": [
+          "undetermined"
+        ],
+        "hopf_C-_kind_x": [
+          null
         ],
         "hopf": [
           0.9901
@@ -31588,7 +31820,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 13.0,
+        "seconds": 29.9,
         "moved_count": [
           5,
           5
@@ -31642,8 +31874,20 @@
         "hopf_C+": [
           21.8235
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.0
+        ],
         "hopf_C-": [
           21.5698
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          21.6
         ],
         "hopf": [
           21.5698,
@@ -33219,7 +33463,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 307.2,
+        "seconds": 1078.3,
         "moved_count": [
           7,
           9
@@ -33294,7 +33538,11 @@
         "pitchfork_asymmetry": 0.7619,
         "mirror_pair_from": 0.99,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -33715,7 +33963,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.9,
+        "seconds": 46.4,
         "moved_count": [
           7,
           7
@@ -33767,7 +34015,11 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 8.4,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": 32.4,
         "leaves_from": 36.0,
@@ -35635,7 +35887,7 @@
             "other"
           ]
         ],
-        "seconds": 92.4,
+        "seconds": 387.9,
         "moved_count": [
           5,
           9
@@ -35710,7 +35962,11 @@
         "pitchfork_asymmetry": 0.9495,
         "mirror_pair_from": 1.0,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -36127,7 +36383,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 8.3,
+        "seconds": 22.8,
         "moved_count": [
           5,
           5
@@ -36219,8 +36475,20 @@
         "hopf_C+": [
           21.7363
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          21.8
+        ],
         "hopf_C-": [
           21.9711
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.2
         ],
         "hopf": [
           21.7363,
@@ -37884,7 +38152,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 263.1,
+        "seconds": 981.3,
         "moved_count": [
           6,
           12
@@ -37959,8 +38227,16 @@
         "pitchfork_asymmetry": 0.2008,
         "mirror_pair_from": 0.99,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [
           0.9929
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          0.99
         ],
         "hopf": [
           0.9929
@@ -38384,7 +38660,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 8.2,
+        "seconds": 38.5,
         "moved_count": [
           7,
           7
@@ -38436,8 +38712,16 @@
         "pitchfork_asymmetry": null,
         "mirror_pair_from": 9.0,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [
           21.636
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          21.8
         ],
         "hopf": [
           21.636
@@ -40101,7 +40385,7 @@
             "other"
           ]
         ],
-        "seconds": 193.4,
+        "seconds": 685.1,
         "moved_count": [
           5,
           8
@@ -40178,7 +40462,15 @@
         "hopf_C+": [
           0.996
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          0.995
+        ],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [
           0.996
         ],
@@ -40597,7 +40889,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 11.5,
+        "seconds": 29.1,
         "moved_count": [
           5,
           5
@@ -40656,8 +40948,20 @@
         "hopf_C+": [
           23.7355
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          23.8
+        ],
         "hopf_C-": [
           24.7469
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          25.0
         ],
         "hopf": [
           23.7355,
@@ -42361,7 +42665,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 227.9,
+        "seconds": 789.8,
         "moved_count": [
           5,
           11
@@ -42436,7 +42740,11 @@
         "pitchfork_asymmetry": 0.3926,
         "mirror_pair_from": 0.975,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -42872,7 +43180,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 7.0,
+        "seconds": 37.6,
         "moved_count": [
           6,
           6
@@ -42942,8 +43250,20 @@
         "hopf_C+": [
           22.4444
         ],
+        "hopf_C+_kind": [
+          "subcritical"
+        ],
+        "hopf_C+_kind_x": [
+          22.6
+        ],
         "hopf_C-": [
           22.5331
+        ],
+        "hopf_C-_kind": [
+          "subcritical"
+        ],
+        "hopf_C-_kind_x": [
+          22.6
         ],
         "hopf": [
           22.4444,
@@ -44615,7 +44935,7 @@
             "mirror pair"
           ]
         ],
-        "seconds": 240.7,
+        "seconds": 908.7,
         "moved_count": [
           7,
           9
@@ -44690,7 +45010,11 @@
         "pitchfork_asymmetry": 0.9271,
         "mirror_pair_from": 0.995,
         "hopf_C+": [],
+        "hopf_C+_kind": [],
+        "hopf_C+_kind_x": [],
         "hopf_C-": [],
+        "hopf_C-_kind": [],
+        "hopf_C-_kind_x": [],
         "hopf": [],
         "chaos_from": null,
         "leaves_from": null,
@@ -45111,7 +45435,7 @@
             "z-axis"
           ]
         ],
-        "seconds": 10.7,
+        "seconds": 32.8,
         "moved_count": [
           7,
           7

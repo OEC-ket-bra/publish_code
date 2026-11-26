@@ -2,29 +2,28 @@
   "config": {
     "experiment": "lorenz_partial_observe/seeds",
     "run": "seeds",
-    "kind": "seeds",
-    "description": "the pair (25, 30) over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the route of each seed and its class",
-    "train_points": [
-      25.0,
-      30.0
-    ],
+    "kind": "lorenz_partial_seeds",
+    "description": "Fig. 3 over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the line on a grid coarser than Fig. 3's, the events, the verdicts of the two training-point models and the route of every seed",
     "seeds": [
       0,
       49
     ],
-    "grid": {
-      "lo": 1.0,
-      "hi": 36.0,
-      "step": 0.5
+    "methods": {
+      "line": {
+        "method": "line",
+        "train_points": [
+          25.0,
+          30.0
+        ],
+        "grid": {
+          "lo": 0.0,
+          "hi": 45.0,
+          "step": 0.5
+        }
+      }
     },
-    "truth_lyapunov_step": 0.5,
-    "shape_rhos": [
-      26.0,
-      28.0
-    ],
-    "stop_when_all_diverged": true,
     "data": {
-      "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853, and the end of its chaotic attractor going down (the route's reference and the single models' regime)",
+      "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853, and the end of its chaotic attractor going down (r_A, from the literature: the reference of a route's class and the regime the training-point models are trained in)",
       "system": "lorenz",
       "sigma": 10.0,
       "beta": 2.6666666666666665,
@@ -34,7 +33,7 @@
     },
     "rc_file": "rc.json",
     "rc": {
-      "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the record of a training-point model: the attractor from its start after a transient (warm-up, training and check rows); the long tail the target's return map at the shape points is read over; the readout",
+      "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the record of a training-point model: the attractor from its start after a transient (warm-up, training and check rows), the time the target's exponents at a training point are read over; the readout",
       "reservoir": {
         "seed": 0,
         "n": 300,
@@ -64,11 +63,10 @@
           1.0
         ],
         "attractor_transient_tu": 400.0,
-        "warm_attractor": 1000,
+        "warm": 1000,
         "rows": 2000,
         "check": 3000,
-        "truth_tu": 1000.0,
-        "long_tail": 20000
+        "truth_tu": 1000.0
       },
       "readout": {
         "ridge": 0.0,
@@ -76,7 +74,7 @@
       }
     },
     "classifier": {
-      "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test) the class of a route (the tolerance on the end of chaos), and the limits within which a training-point model reproduces its training point",
+      "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test), the events of a sweep (the separatrix, the pitchfork's pair), the class of a route (the tolerance on the end of chaos), when the target's record has settled on a fixed point, and the limits within which a training-point model reproduces its training point",
       "windows": {
         "rollout_steps": 6000,
         "rollout_transient": 1500,
@@ -87,7 +85,8 @@
       "section": "x",
       "lambda1_gate": 0.903649,
       "lambda1_gate_at": {
-        "rho": 28.0
+        "rho": 28.0,
+        "time_units": 1000.0
       },
       "lambda1_floor": 0.001,
       "thresholds": {
@@ -110,13 +109,24 @@
         "same_orbit": 0.05,
         "same_fixed_point": 0.05,
         "origin_fraction": 0.02,
-        "same_origin": 0.001,
         "mirror_fraction": 0.05,
-        "equilibrium_fraction": 0.15
+        "target_pair_fraction": 0.5
       },
       "transient_check_tu": 4000.0,
+      "separatrix": {
+        "delta": 1e-06,
+        "horizon_time_units": 500.0
+      },
+      "events": {
+        "pair_judged": 0.05,
+        "mirror_tol": 0.05
+      },
       "routes": {
         "chaos_end_tolerance": 1.5
+      },
+      "settled": {
+        "rows": 1000,
+        "swing": 0.01
       },
       "reproduction": {
         "absx_ratio_max": 1.25,
@@ -133,116 +143,10 @@
         "vpt_error": 0.5,
         "vpt_starts": 50,
         "vpt_max_lyapunov_times": 20.0
-      },
-      "return_map": {
-        "bins": 32,
-        "min_maxima": 10,
-        "min_per_bin": 3
       }
     }
   },
   "config_file": "configs/lorenz_partial_observe/seeds.json",
-  "git_commit": "ad2de35c7b6426154a97ca5608dd5501a13ccfe9",
-  "git_trees": {
-    "src": "5a0b322d0f07cc4ccfdde10c90b372429c2f04f4",
-    "configs": "47ce59b55e0b5a8716955deff8d46d7aa0a684af",
-    "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
-  },
-  "environment": {
-    "python": "3.13.7",
-    "numpy": "2.4.1",
-    "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0",
-    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
-    "blas": "scipy-openblas 0.3.30",
-    "blas_runtime": [
-      {
-        "internal_api": "openblas",
-        "version": "0.3.30",
-        "architecture": "SkylakeX",
-        "num_threads": 1
-      },
-      {
-        "internal_api": "openblas",
-        "version": "0.3.30",
-        "architecture": "SkylakeX",
-        "num_threads": 1
-      }
-    ]
-  },
-  "grid": [
-    1.0,
-    1.5,
-    2.0,
-    2.5,
-    3.0,
-    3.5,
-    4.0,
-    4.5,
-    5.0,
-    5.5,
-    6.0,
-    6.5,
-    7.0,
-    7.5,
-    8.0,
-    8.5,
-    9.0,
-    9.5,
-    10.0,
-    10.5,
-    11.0,
-    11.5,
-    12.0,
-    12.5,
-    13.0,
-    13.5,
-    14.0,
-    14.5,
-    15.0,
-    15.5,
-    16.0,
-    16.5,
-    17.0,
-    17.5,
-    18.0,
-    18.5,
-    19.0,
-    19.5,
-    20.0,
-    20.5,
-    21.0,
-    21.5,
-    22.0,
-    22.5,
-    23.0,
-    23.5,
-    24.0,
-    24.5,
-    25.0,
-    25.5,
-    26.0,
-    26.5,
-    27.0,
-    27.5,
-    28.0,
-    28.5,
-    29.0,
-    29.5,
-    30.0,
-    30.5,
-    31.0,
-    31.5,
-    32.0,
-    32.5,
-    33.0,
-    33.5,
-    34.0,
-    34.5,
-    35.0,
-    35.5,
-    36.0
-  ],
   "seeds": [
     0,
     1,
@@ -295,6 +199,6 @@
     48,
     49
   ],
-  "workers": 16,
+  "workers": 6,
   "smoke": false
 }

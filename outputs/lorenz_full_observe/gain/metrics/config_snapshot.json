@@ -103,8 +103,8 @@
         "same_orbit": 0.05,
         "same_fixed_point": 0.05,
         "origin_fraction": 0.02,
-        "same_origin": 0.001,
         "mirror_fraction": 0.05,
+        "target_pair_fraction": 0.5,
         "equilibrium_fraction": 0.05
       },
       "transient_check_tu": 4000.0,
@@ -119,37 +119,9 @@
     }
   },
   "config_file": "configs/lorenz_full_observe/gain.json",
-  "git_commit": "5060b6335bfe4f7b2a1d1f36b519eeda21569f46",
-  "git_trees": {
-    "src": "5a0b322d0f07cc4ccfdde10c90b372429c2f04f4",
-    "configs": "8e53f39147dea721f395cc3f9bebd16412cbc3fb",
-    "scripts/run.py": "1b2b57ba1cb6e8a90120fe1d430fde841d1200da"
-  },
-  "environment": {
-    "python": "3.13.7",
-    "numpy": "2.4.1",
-    "scipy": "1.17.0",
-    "platform": "Windows-11-10.0.26200-SP0",
-    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
-    "blas": "scipy-openblas 0.3.30",
-    "blas_runtime": [
-      {
-        "internal_api": "openblas",
-        "version": "0.3.30",
-        "architecture": "SkylakeX",
-        "num_threads": 1
-      },
-      {
-        "internal_api": "openblas",
-        "version": "0.3.30",
-        "architecture": "SkylakeX",
-        "num_threads": 1
-      }
-    ]
-  },
   "transient_steps": 200000,
   "n_points": 101,
-  "workers": 16,
+  "workers": 4,
   "smoke": false,
   "reservoir": {
     "seed": 1,

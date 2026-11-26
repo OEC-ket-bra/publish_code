@@ -46,8 +46,20 @@
   "hopf_C+": [
     25.0945
   ],
+  "hopf_C+_kind": [
+    "subcritical"
+  ],
+  "hopf_C+_kind_x": [
+    25.2
+  ],
   "hopf_C-": [
     24.6963
+  ],
+  "hopf_C-_kind": [
+    "subcritical"
+  ],
+  "hopf_C-_kind_x": [
+    24.8
   ],
   "hopf": [
     24.6963,
@@ -3451,5 +3463,5 @@
       "mirror pair"
     ]
   ],
-  "seconds": 599.7
+  "seconds": 2897.2
 }
