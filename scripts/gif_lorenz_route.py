@@ -11,7 +11,7 @@ coordinates (x(t), x(t - tau), x(t - 2 tau)), the maxima are those of |x|), one 
                  eigenvalues outside it (enlarged), as in fig1_<run>'s (c)
     middle       the bifurcation diagram along the sweep (z maxima; the target grey, the RC by label, its C+-), the training points, the cursor
     bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
-    python scripts/gif_lorenz_full.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
+    python scripts/gif_lorenz_route.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
         -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png); a seed of the seed study,
         --run lorenz_full_observe/seeds/s01/line, -> figures/lorenz_full_observe/seeds_s01_line.gif
 """
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plot_lorenz_full import HOPF_BLUE, ORDINATE, RHO_ATTR, RHO_HOM, RHO_HOPF, c_pm, events_text, height, load  # noqa: E402
+from plot_lorenz_route import HOPF_BLUE, ORDINATE, RHO_ATTR, RHO_HOM, RHO_HOPF, c_pm, events_text, height, load  # noqa: E402
 from plot_style import LE_STYLE, OUTPUTS, SHOWS_SEPARATRIX, colour, figure_dir  # noqa: E402
 
 VIEW = (22.0, -58.0)

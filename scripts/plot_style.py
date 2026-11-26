@@ -49,7 +49,7 @@ FIXED_STYLE = {
 FIXED_NAMES = {
     "origin": "fixed point: the origin",
     "mirror pair": "fixed point: $C_\\pm$",
-    "other": "fixed point: other (no mirror image)",
+    "other": "fixed point: other",
     "z-axis": "fixed point: on the $z$ axis",
 }
 BAND_ORDER = (

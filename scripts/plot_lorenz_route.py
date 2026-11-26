@@ -17,10 +17,10 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
     (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the training points marked
 The line's figure also carries two bands under (b): the rank-1 label at every grid point, the target's above the RC's (a fixed point
 by its name: C+-, the origin, other), so that the diverged, saturated and unresolved points are seen too.
-    python scripts/plot_lorenz_full.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
+    python scripts/plot_lorenz_route.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
         [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf (<run> = the run's name: line, gain,
         line_random, ...)
-    python scripts/plot_lorenz_full.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth
+    python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth
         --out lorenz_partial_observe --prefix fig3        (Fig. 3)
 """
 

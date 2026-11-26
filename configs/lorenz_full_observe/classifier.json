@@ -32,6 +32,7 @@
     "origin_fraction": 0.02,
     "same_origin": 0.001,
     "mirror_fraction": 0.05,
+    "target_pair_fraction": 0.5,
     "equilibrium_fraction": 0.05
   },
   "transient_check_tu": 4000.0,

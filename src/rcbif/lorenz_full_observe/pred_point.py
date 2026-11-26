@@ -46,7 +46,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
-    return read_point(setup, loop, starts, seeds)
+    return read_point(setup, loop, starts, seeds, rho=rho)
 
 
 def measure_truth(setup: Setup, rho):

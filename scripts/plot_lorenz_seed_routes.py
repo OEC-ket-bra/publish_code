@@ -2,12 +2,12 @@
 line alone, the class of each seed's route beside its number), one row of panels per run -- the analytic input layer (seeds) above
 its control with a random input layer (seeds_random): for each method of the study (the line along rho, the gain along eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; a fixed point is painted by its name (the origin, the mirror
-pair C+-, other -- off the z axis with no mirror image, the C+- of a model that breaks x -> -x -- or on the z axis); marked on each
-strip the pitchfork of the origin (diamond; hollow when its pair is not a mirror pair), the RC's Hopf points (C+ down-triangle, C- up-
-triangle), every flip of the side the origin's unstable branch is captured on (thick: the first that is not a one-grid-point excursion,
-read as the homoclinic explosion; Fig. 1 only -- the figures of Fig. 3 do not show the separatrix method's reading,
+pair C+-, other -- off the z axis and not the target's pair: no mirror image (a model that breaks x -> -x) or a mirror pair away from
+the target's C+- -- or on the z axis); marked on each strip the pitchfork of the origin (diamond; hollow when its pair is not a
+mirror pair), the RC's Hopf points (C+ down-triangle, C- up-triangle), and where the origin's unstable branch starts or stops going
+over to the other side (the homoclinic explosion; Fig. 1 only -- the figures of Fig. 3 do not show the separatrix method's reading,
 plot_style.SHOWS_SEPARATRIX). A run without committed tables is skipped.
-    python scripts/plot_full_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
+    python scripts/plot_lorenz_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
         [--truth lorenz_full_observe/truth]        (Fig. 3: the two runs and the truth of lorenz_partial_observe)
         ->  figures/<group>/seed_routes.png
 """
@@ -34,7 +34,7 @@ from plot_style import (  # noqa: E402
 )
 
 FIXED = FIXED_STYLE  # a fixed point by its name: colour, hatch (shared with the bands of the line figures)
-RHO_EVENTS = (13.926, 24.06, 24.7368)  # the target: homoclinic explosion, end of chaos, Hopf of C+-
+RHO_EVENTS = (13.926, 24.06, 24.7368)  # the target: homoclinic explosion, the chaotic attractor from, Hopf of C+-
 
 
 def strip(ax, y, ev, step, separatrix, hopf=True):
@@ -60,20 +60,11 @@ def strip(ax, y, ev, step, separatrix, hopf=True):
             ax.plot([v], [y + 0.25], "kv", ms=4)
         for v in ev.get("hopf_C-", []):
             ax.plot([v], [y - 0.25], "k^", ms=4)
-    fl = (ev.get("homoclinic") or []) if separatrix else []
-    blip = one_point_blips(fl)
-    first = next((i for i in range(len(fl)) if i not in blip), None)
-    for i, (x0, x1) in enumerate(fl):  # every flip of the origin's branch: the first lasting one thick, the rest thin
-        ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color="#f1c40f", lw=2.4 if i == first else 0.9)
-
-
-def one_point_blips(flips):
-    """The flips that are half of a one-grid-point excursion (the branch flips and flips back at the next grid point): not the explosion."""
-    out = set()
-    for i in range(len(flips) - 1):
-        if abs(flips[i][1] - flips[i + 1][0]) < 1e-9:
-            out |= {i, i + 1}
-    return out
+    if (
+        separatrix
+    ):  # between which grid points the origin's unstable branch starts or stops going over to the other side
+        for x0, x1 in ev.get("homoclinic") or []:
+            ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color="#f1c40f", lw=2.4)
 
 
 def main() -> int:
@@ -119,9 +110,12 @@ def main() -> int:
     axs[0, 0].plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)")
     if separatrix:
         axs[0, 0].plot(
-            [], [], color="#f1c40f", lw=2.4, label="first lasting flip of the origin's branch (homoclinic explosion)"
+            [],
+            [],
+            color="#f1c40f",
+            lw=2.4,
+            label="the origin's unstable branch starts to go over to the other side (homoclinic explosion)",
         )
-        axs[0, 0].plot([], [], color="#f1c40f", lw=0.9, label="other flips")
     h, l = axs[0, 0].get_legend_handles_labels()
     fig.legend([p for p, _ in hl] + h, [n for _, n in hl] + l, fontsize=7.5, ncol=6, loc="lower center", **LEG)
     fig.suptitle(
@@ -173,7 +167,7 @@ def draw_run(axes, exp, d, truth):
                 ax.axvline(v, color="0.5", lw=0.6, ls="--")
             ax.set_xlabel("rho(s)")
             ax.set_title(
-                f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, dashed = target's homoclinic 13.93 / end of chaos 24.06 / Hopf 24.74",
+                f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, dashed = target's homoclinic 13.93 / chaos from 24.06 / Hopf 24.74",
                 fontsize=8.5,
             )
         elif m == "gain":

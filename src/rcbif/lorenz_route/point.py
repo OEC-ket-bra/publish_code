@@ -14,10 +14,12 @@ its windows, thresholds, section channel, long-transient test and separatrix set
 
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 
 from rcbif import multistart
-from rcbif.lorenz_route.names import namer
+from rcbif.lorenz_route.names import namer, within_target_pair
 from rcbif.lorenz_route.separatrix import separatrix_branches
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import even_rows, reach_of
@@ -46,10 +48,19 @@ def leads_to(k, fixed_point, attractors, tails, x_origin):
     return "|".join(sorted(set(labels))), cycle
 
 
-def read_point(setup, model, starts, seeds):
+def read_point(setup, model, starts, seeds, rho=None):
     """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
     with, for every unstable fixed point, where the orbits that leave it go (:func:`leads_to`), the two branches of the origin's
-    unstable manifold (:func:`separatrix_branches`) and the model's reach."""
+    unstable manifold (:func:`separatrix_branches`) and the model's reach. ``rho`` is the target's parameter at this point when
+    the sweep runs along it (None along a gain): a mirror pair of fixed points is then named C+- only within the range of the
+    target's own C+- there (:func:`rcbif.lorenz_route.names.within_target_pair`, ``target_pair_fraction``)."""
+    in_target_range = None
+    if rho is not None:
+        in_target_range = partial(
+            within_target_pair,
+            target_plus=setup.system(rho).equilibria().get("C+"),
+            fraction=setup.th.target_pair_fraction,
+        )
     out = multistart.measure_point(
         model,
         starts,
@@ -59,7 +70,7 @@ def read_point(setup, model, starts, seeds):
         seeds,
         keep_tails=None,  # the tail of every attractor: where the orbits from the fixed points went is read off them
         transient_steps=setup.transient_steps,
-        namer=namer(model.reach, setup.th),
+        namer=namer(model.reach, setup.th, in_target_range),
     )
     origin = next((f for f in out["fixed_points"] if f["class"] == "origin"), None)
     x_origin = 0.0 if origin is None else float(np.atleast_1d(origin["readout"])[0])
@@ -84,7 +95,7 @@ def read_target(setup, system, record):
         reach=max(reach_of(record), REACH_FLOOR),
         training_series=record,
     )
-    return read_point(setup, ref, even_rows(record, setup.n_starts), [])
+    return read_point(setup, ref, even_rows(record, setup.n_starts), [], rho=system.rho)
 
 
 def point_row(out, x):

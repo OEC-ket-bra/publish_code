@@ -182,7 +182,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
     """Fig. 1 over reservoir seeds: A_0 changes, and with it the eigenvectors that make W_in; nothing else. For every seed, each of
     the ``methods`` (the line and the gain, on grids coarser than Fig. 1's) run by the same code as Fig. 1 (run_lorenz_full) with the
     run's configs, each laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed; the seed's figure:
-    scripts/plot_lorenz_full.py --line <group>/<run>/s<kk>/line --gain <group>/<run>/s<kk>/gain). Writes seeds.csv (the events of
+    scripts/plot_lorenz_route.py --line <group>/<run>/s<kk>/line --gain <group>/<run>/s<kk>/gain). Writes seeds.csv (the events of
     every seed and method; of the homoclinic explosion, the lowest interval of each branch), seeds.json (the same with the label of every grid point and the readouts' solves) and summary.json
     (each event over the seeds)."""
     seeds = list(range(cfg["seeds"][0], cfg["seeds"][1] + 1))
