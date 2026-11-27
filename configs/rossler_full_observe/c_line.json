@@ -1,0 +1,12 @@
+{
+  "kind": "rossler_plane",
+  "description": "the line c = 5 of the Rossler plane, a 0.02 ... 0.40 in steps of 0.002, read by measure_point at every point as the plane is: the target, the mixture of the triangle's vertex models and its baseline; the rank-1 attractor's orbit kept at every point (raw/tails.npz) for the panels of the orbits",
+  "triangle": [[0.12, 2.0], [0.35, 2.0], [0.12, 7.0]],
+  "grid": {"a": [0.02, 0.4, 0.002], "c": [5.0, 5.0, 0.1]},
+  "tails": true,
+  "runs": {
+    "c_line_truth": {"model": "truth", "description": "the target along the line c = 5, read from states of its record"},
+    "c_line_mixture": {"model": "mixture", "rc": "rc.json", "description": "the barycentric mixture of the training-point models along the line c-hat = 5"},
+    "c_line_mixture_random": {"model": "mixture", "rc": "rc_random.json", "description": "the baseline with a random input layer along the line c-hat = 5"}
+  }
+}

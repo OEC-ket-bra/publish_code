@@ -41,21 +41,30 @@ def _job_plane(spec):
     _init(cfg)
     t0 = time.time()
     if cfg["model"] == "truth":
-        row, end, sec = pred_point.measure_truth_point(_T["setup"], a, c)
+        row, end, sec, tail = pred_point.measure_truth_point(_T["setup"], a, c)
     elif cfg["model"] == "mixture":
-        row, end, sec = pred_point.measure_mixture_point(_T["tri"], a, c)
+        row, end, sec, tail = pred_point.measure_mixture_point(_T["tri"], a, c)
         row["moving_eigs"] = [complex(v) for v in _T["tri"].moving_eigs(a, c)]
     else:
         raise ValueError(f"unknown model {cfg['model']!r}")
     row["seconds"] = round(time.time() - t0, 1)
-    return row, (None if end is None else np.asarray(end, np.float64)), np.asarray(sec, np.float32)
+    keep = (
+        cfg.get("tails", False) and tail is not None
+    )  # the orbit itself, only where the run keeps it (a line, not a plane)
+    return (
+        row,
+        (None if end is None else np.asarray(end, np.float64)),
+        np.asarray(sec, np.float32),
+        (np.asarray(tail, np.float32) if keep else None),
+    )
 
 
 def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     """The Rossler (a, c) plane (``grid``), read point by point by the one procedure: the target (``model: truth``) or the
     barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv (labels, exponents, the
     P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`)
-    and records.csv (the vertices' records, :func:`rcbif.rossler_full_observe.tables.write_records`), and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point)."""
+    and records.csv (the vertices' records, :func:`rcbif.rossler_full_observe.tables.write_records`), and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point);
+    with ``tails`` (a line of the plane, for the panels of its orbits), raw/tails.npz: that tail itself, in (x, y, z)."""
     pts = [(a, c) for a in make_grid(*cfg["grid"]["a"]).tolist() for c in make_grid(*cfg["grid"]["c"]).tolist()]
     if smoke:
         pts = pts[:: max(1, len(pts) // 12)][:12]
@@ -70,18 +79,22 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
         tables.write_records(out, _T["setup"], _T["tri"].vertices)
     print(f"Rossler plane ({cfg['model']}): {len(pts)} points, {workers} workers", flush=True)
     t0 = time.time()
-    rows, ends, secs = [], {}, {}
+    rows, ends, secs, tails = [], {}, {}, {}
     with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg,)) as ex:
-        for k, (row, end, sec) in enumerate(ex.map(_job_plane, [(cfg, a, c) for a, c in pts], chunksize=2)):
+        for k, (row, end, sec, tail) in enumerate(ex.map(_job_plane, [(cfg, a, c) for a, c in pts], chunksize=2)):
             row["index"] = k
             rows.append(row)
             if end is not None:
                 ends[f"end_{k:05d}"] = end
             secs[f"sec_{k:05d}"] = sec
+            if tail is not None:
+                tails[f"tail_{k:05d}"] = tail
             if (k + 1) % 200 == 0 or k + 1 == len(pts):
                 print(f"  {k + 1}/{len(pts)} [{time.time() - t0:.0f} s]", flush=True)
     out.write_csv("plane.csv", rows)
     np.savez_compressed(out.raw / "attractors.npz", ac=np.array(pts), **ends, **secs)
+    if cfg.get("tails", False):
+        np.savez_compressed(out.raw / "tails.npz", ac=np.array(pts), **tails)
     print(
         "labels: "
         + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common())

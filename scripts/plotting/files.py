@@ -20,15 +20,17 @@ def read_json(path):
 def save_figure(fig, default, out_file=None, exts=("png", "pdf"), dpi=300, extra_artists=()):
     """Write ``fig`` as ``<path>.<ext>`` for every extension: the path is ``out_file`` when given (a paper figure,
     scripts/make_paper_figures.py), else ``default`` (figures/<group>/<name>, without the extension); a raster at ``dpi``, the box
-    tight around everything drawn (``extra_artists``: what the tight box would leave out, a 3D axis's name). Returns the paths."""
+    tight around everything drawn: the axes, the figure's own legends and texts (its title), and ``extra_artists``, what the tight
+    box would leave out besides, a 3D axis's name. Returns the paths."""
     stem = Path(out_file) if out_file else Path(default)
     stem.parent.mkdir(parents=True, exist_ok=True)
+    title = getattr(fig, "_suptitle", None)
+    # the artists given replace matplotlib's own list: the figure's legends and texts are named, or the box cuts them off
+    artists = [*extra_artists, *fig.legends, *fig.texts] + ([title] if title is not None else [])
     paths = []
     for ext in exts:
         path = stem.parent / f"{stem.name}.{ext}"
-        fig.savefig(
-            path, dpi=dpi if ext != "pdf" else None, bbox_inches="tight", bbox_extra_artists=list(extra_artists)
-        )
+        fig.savefig(path, dpi=dpi if ext != "pdf" else None, bbox_inches="tight", bbox_extra_artists=artists)
         paths.append(path)
     return paths
 

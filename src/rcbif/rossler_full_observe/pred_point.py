@@ -69,7 +69,8 @@ def fixed_point_summary(fps, name):
 
 def point_row(out, a, c):
     """One measured point: the rank-1 / rank-2 reading, the counts and the P1 / P2 census entries; and, separately, the rank-1
-    attractor's end state (for the long sections) and the x maxima of its tail (for the bifurcation diagrams)."""
+    attractor's end state (for the long sections), the x maxima of its tail (for the bifurcation diagrams) and the tail itself, in
+    (x, y, z) (for the panels of the orbits; None where no orbit settled)."""
     p = out["point"]
     row = {
         "a": float(a),
@@ -89,7 +90,8 @@ def point_row(out, a, c):
     }
     end = out["attractors"][0].get("end_state") if out["attractors"] else None
     sec = out["section"]
-    return row, end, sec
+    tail = out["tails"][0] if out["tails"] else None
+    return row, end, sec, tail
 
 
 def measure_truth_point(setup: Setup, a, c):
@@ -111,7 +113,7 @@ def measure_truth_point(setup: Setup, a, c):
             **fixed_point_summary(fps, "P2"),
             **fixed_point_summary(fps, "P1"),
         }
-        return row, None, np.zeros(0)
+        return row, None, np.zeros(0), None
     w, n = setup.warm, setup.rows
     train = u[w : w + n]
     reach = reach_of(train)
@@ -218,7 +220,7 @@ def measure_mixture_point(tri, a, c):
         bounds=bounds,
         eq_starts=[listen_seed(tri.res, v, setup.warm) for v in stable],
     )
-    row, end, sec = point_row(out, a, c)
+    row, end, sec, tail = point_row(out, a, c)
     w = tri.weights(a, c)
     row.update(
         w0=float(w[0]),
@@ -227,4 +229,4 @@ def measure_mixture_point(tri, a, c):
         sum_abs_w=float(np.abs(w).sum()),
         inside=bool(np.all(w >= -1e-12)),
     )
-    return row, end, sec
+    return row, end, sec, tail

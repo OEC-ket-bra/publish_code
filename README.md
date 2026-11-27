@@ -56,6 +56,7 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 9.4 |
 | the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.5 |
 | the bifurcation curves | `python scripts/run.py configs/rossler_full_observe/bifurcation_curves.json` | < 0.1 (one process) |
+| the line c = 5 (a 0.02 ... 0.40, step 0.002): the target, the RC, its baseline | `python scripts/run.py configs/rossler_full_observe/c_line.json c_line_truth` (and `c_line_mixture`, `c_line_mixture_random`) | (to be measured) |
 
 | figure | command |
 | --- | --- |
@@ -64,6 +65,8 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | `return_maps.png` | `python scripts/plot_rossler_returnmaps.py` |
 | `records.png` (the training data) | `python scripts/plot_rossler_records.py` |
 | `c_lines.png`, `a_lines.png` (diagrams along lines of the plane) | `python scripts/plot_rossler_clines.py`, `python scripts/plot_rossler_clines.py --along a --at 3` |
+| `c_line.png` (the line c = 5: the bifurcation diagrams of the target, the RC and its baseline) | `python scripts/plot_rossler_line.py` |
+| `c_line.gif` (the line c = 5: the three orbits in (x, y, z), one frame per point) | `python scripts/gif_rossler_line.py` |
 
 ### Fig. 3: Lorenz, x observed
 
@@ -194,7 +197,7 @@ Each seed is laid out as a run in `outputs/<group>/<run>/s<kk>/<method>/` (not c
 * `label`, `period`, `lambda1..3`, `rank2_label`, `n_attractors`, `n_starts`, `n_diverged`, `n_extensions` (how many times the rollout window was extended before the orbit could be read), as in `points.csv`.
 * The census of the two equilibria, P2 (inner) and P1 (outer): `P2_found`, `P2_stable`, `P2_pair_mod` and `P2_pair_arg` (the modulus and argument of its leading complex pair), `P2_real` (its leading real multiplier), `P2_x`, `P2_y`, `P2_z`; the same for P1.
 * The mixture: the barycentric weights `w0`, `w1`, `w2`, `sum_abs_w`, `inside` (whether the point lies in the triangle), `moving_eigs` (the eigenvalues training moves). The target: `record` (`leaves` where the target's own orbit from its start diverges: the point is labelled `fixed point` if one of its equilibria is stable -- the record starts outside its basin --, `diverged` otherwise).
-* `index`: the point's entry in `raw/attractors.npz`. `seconds`.
+* `index`: the point's entry in `raw/attractors.npz` (and, for the line c = 5, in `raw/tails.npz`: the rank-1 attractor's orbit in (x, y, z)). `seconds`.
 
 `spectrum.csv` (the mixture): as in Figs. 1 and 3. `records.csv` (the mixture): the record of the target at each vertex of the triangle (`a`, `c`, `step`, `warm`, `x`, `y`, `z`).
 
