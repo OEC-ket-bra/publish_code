@@ -1,0 +1,5 @@
+branch,applies,delta,horizon,diverged,sides,switches,late_switches,lambda1,chaotic,x
++,True,1e-06,500.0,False,RRRRRRRRRRRR,0,,,False,13.8
+-,True,1e-06,500.0,False,LLLLLLLLLLLL,0,,,False,13.8
++,True,1e-06,500.0,False,RLLLLLLLLLLL,1,,,False,13.9
+-,True,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False,13.9

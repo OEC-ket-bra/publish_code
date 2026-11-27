@@ -1,0 +1,186 @@
+{
+  "config": {
+    "experiment": "lorenz_full_observe/branches",
+    "run": "branches",
+    "kind": "lorenz_full_branches",
+    "description": "the separatrix method drawn: the line (the models of the records at rho = 10 and 20 mixed along rho) at the grid points on either side of its homoclinic explosion, the two branches of the origin's unstable manifold kept whole",
+    "method": "line",
+    "train_points": [
+      10.0,
+      20.0
+    ],
+    "points": [
+      13.8,
+      13.9
+    ],
+    "data": {
+      "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853",
+      "system": "lorenz",
+      "sigma": 10.0,
+      "beta": 2.6666666666666665,
+      "dt": 0.02,
+      "substeps": 2
+    },
+    "rc_file": "rc.json",
+    "rc": {
+      "description": "the reservoir (anchored input layer) and its training: the records of each training point from four starts, warm-up + rows each; the least-squares readout",
+      "reservoir": {
+        "seed": 1,
+        "n": 300,
+        "matrix": "random_matrix",
+        "symmetric": true,
+        "spectral_radius": 0.1,
+        "bias": 0.01,
+        "preshaping": null,
+        "input_layer": "anchoring",
+        "eigvals_selection": "real_low",
+        "subspace_dim": 3,
+        "input_coefficients": "identity",
+        "input_scale": 0.1
+      },
+      "records": {
+        "starts": [
+          [
+            1.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            10.0
+          ],
+          [
+            -1.0,
+            -1.0,
+            10.0
+          ]
+        ],
+        "warm": 50,
+        "rows": 500
+      },
+      "readout": {
+        "ridge": 0.0,
+        "rcond": null
+      }
+    },
+    "classifier": {
+      "description": "the measurement of a point (rollout windows in map steps, the section, the classifier's thresholds, the long-transient test) and the events of a sweep (the separatrix, the pitchfork's pair)",
+      "windows": {
+        "rollout_steps": 6000,
+        "rollout_transient": 1500,
+        "le_steps": 4000,
+        "max_extensions": 16
+      },
+      "n_starts": 8,
+      "section": "z",
+      "lambda1_gate": 0.903649,
+      "lambda1_gate_at": {
+        "rho": 28.0
+      },
+      "thresholds": {
+        "chaos_high": 0.1,
+        "chaos_low": 0.02,
+        "neutral": 0.1,
+        "point_fraction": 0.001,
+        "coincide": 0.002,
+        "settling_fraction": 0.02,
+        "saturation": 0.5,
+        "runaway": 10.0,
+        "separation": 6.0,
+        "min_revisit": 3.0,
+        "max_period": 8,
+        "min_section": 5,
+        "min_crossings": 24,
+        "settled_decay": 0.9,
+        "curve_ratio": 10.0,
+        "closed_ratio": 3.0,
+        "same_orbit": 0.05,
+        "same_fixed_point": 0.05,
+        "origin_fraction": 0.02,
+        "mirror_fraction": 0.05,
+        "target_pair_fraction": 0.5,
+        "equilibrium_fraction": 0.05
+      },
+      "transient_check_tu": 4000.0,
+      "separatrix": {
+        "delta": 1e-06,
+        "horizon_time_units": 500.0,
+        "keep_orbits": true
+      },
+      "events": {
+        "pair_judged": 0.05,
+        "mirror_tol": 0.05
+      }
+    }
+  },
+  "config_file": "configs/lorenz_full_observe/branches.json",
+  "n_points": 2,
+  "workers": 30,
+  "smoke": false,
+  "reservoir": {
+    "seed": 1,
+    "n": 300,
+    "matrix": "random_matrix",
+    "symmetric": true,
+    "spectral_radius": 0.1,
+    "bias": 0.01,
+    "preshaping": null,
+    "input_layer": "anchoring",
+    "eigvals_selection": "real_low",
+    "subspace_dim": 3,
+    "input_coefficients": "identity",
+    "input_scale": 0.1,
+    "anchored_eigenvalues": [
+      [
+        -0.1,
+        0.0
+      ],
+      [
+        -0.09636869072764093,
+        0.0
+      ],
+      [
+        -0.09523578880862558,
+        0.0
+      ]
+    ]
+  },
+  "checks": {
+    "10": {
+      "fit": 4.787918996334022e-11,
+      "reach": 15.22912632528619,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 2000,
+        "stacked_rows": 2300,
+        "rcond": 5.10702591327572e-13,
+        "rank": 57,
+        "sv_max": 37.03681010306787,
+        "kept_min": 5.286493573456561e-13,
+        "dropped_max": 4.879335254736754e-13,
+        "w_out_max_abs": 605.3512600379238
+      }
+    },
+    "20": {
+      "fit": 1.175142209939634e-10,
+      "reach": 35.1395235920177,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 2000,
+        "stacked_rows": 2300,
+        "rcond": 5.10702591327572e-13,
+        "rank": 103,
+        "sv_max": 73.91785062827711,
+        "kept_min": 6.133637323182599e-13,
+        "dropped_max": 5.06040881411772e-13,
+        "w_out_max_abs": 1147.5505182226411
+      }
+    }
+  }
+}

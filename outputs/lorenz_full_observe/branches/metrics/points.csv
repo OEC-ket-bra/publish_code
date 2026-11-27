@@ -1,0 +1,3 @@
+x,label,fixed_point_class,period,lambda1,lambda2,lambda3,rank2_label,labels,n_attractors,n_starts,n_diverged,n_saturated,reach,seconds
+13.8,fixed point,mirror pair,0,nan,nan,nan,fixed point,fixed point|fixed point,2,10,0,0,35.1395235920177,1.6
+13.9,fixed point,mirror pair,0,nan,nan,nan,fixed point,fixed point|fixed point,2,10,0,0,35.1395235920177,1.6
