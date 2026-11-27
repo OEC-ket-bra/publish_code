@@ -44,7 +44,9 @@ def separatrix_branches(
 
     ``fps`` is the census of the point (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix``
     entry, ``windows`` and ``th`` the windows and thresholds of the classifier. Nothing here feeds the classification: it is
-    a separate rollout. Returns one row per branch, or none when the origin is absent or still stable.
+    a separate rollout. Returns one row per branch, or none when the origin is absent or still stable. When ``cfg`` has
+    ``keep_orbits`` true (the run that draws the branches), a row where the method applies also holds ``orbit``: the branch
+    in the readout, up to where it diverges.
     """
     origin = next((f for f in fps if f["class"] == "origin"), None)
     if origin is None:
@@ -97,5 +99,7 @@ def separatrix_branches(
             row["chaotic"] = bool(
                 row["late_switches"] > 0 and row["lambda1"] is not None and row["lambda1"] > th.chaos_high
             )
+        if cfg.get("keep_orbits", False):
+            row["orbit"] = orbit[:n]
         rows.append(row)
     return rows

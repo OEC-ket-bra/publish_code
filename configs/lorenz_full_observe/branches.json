@@ -1,0 +1,10 @@
+{
+  "kind": "lorenz_full_branches",
+  "description": "the separatrix method drawn: the line (the models of the records at rho = 10 and 20 mixed along rho) at the grid points on either side of its homoclinic explosion, the two branches of the origin's unstable manifold kept whole",
+  "method": "line",
+  "train_points": [10.0, 20.0],
+  "points": [13.8, 13.9],
+  "runs": {
+    "branches": {"rc": "rc.json"}
+  }
+}

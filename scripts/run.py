@@ -4,8 +4,8 @@
 
 An experiment's JSON lists its runs; the run (which may be left out when there is one) is read together with data.json,
 classifier.json and the RC file it names (rc.json unless it says otherwise) of the same directory (:func:`rcbif.io.load_run`). The
-``kind`` names what runs it (the ``run`` module of the figure's package in src/rcbif/): ``lorenz_full`` and ``lorenz_full_seeds``
-(Fig. 1), ``rossler_plane``, ``rossler_sections``, ``rossler_curves`` and ``rossler_fixed_points`` (Fig. 2), ``lorenz_partial`` and
+``kind`` names what runs it (the ``run`` module of the figure's package in src/rcbif/): ``lorenz_full``, ``lorenz_full_seeds`` and
+``lorenz_full_branches`` (Fig. 1), ``rossler_plane``, ``rossler_sections``, ``rossler_curves`` and ``rossler_fixed_points`` (Fig. 2), ``lorenz_partial`` and
 ``lorenz_partial_seeds`` (Fig. 3). Outputs go to outputs/<group>/<run>/metrics/ (committed: the numbers the paper quotes) and
 outputs/<group>/<run>/raw/ (not tracked: orbits); a seed study lays each seed out under outputs/<group>/<run>/s<kk>/ (not tracked).
 ``--smoke`` runs a handful of grid points / seeds into outputs/smoke/<group>/<run>/. ``--workers`` is the number of processes

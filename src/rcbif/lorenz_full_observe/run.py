@@ -3,7 +3,9 @@
 * ``lorenz_full``       -- one sweep, ``method`` line (the models of two training points mixed along rho), gain (the first training point's model at
   feedback gain eps) or truth (the target along rho), every grid point read by the one procedure;
 * ``lorenz_full_seeds`` -- the line and the gain over reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in;
-  nothing else), each seed laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed), and their events.
+  nothing else), each seed laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed), and their events;
+* ``lorenz_full_branches`` -- the line at a few rho with the two branches of the origin's unstable manifold kept whole (the
+  separatrix method drawn).
 """
 
 from __future__ import annotations
@@ -43,6 +45,11 @@ def _init_full(cfg):
     res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=3)
     _F["res"] = res
     _F["models"] = {float(rho): train_point.train(setup, res, float(rho)) for rho in cfg["train_points"]}
+
+
+def _fits():
+    """The fit of every training point's model, the reach of its samples and the readout's solve, by training point."""
+    return {f"{rho:g}": {"fit": m[1], "reach": reach_of(m[3]), "readout": m[4]} for rho, m in _F["models"].items()}
 
 
 def _job_full(spec):
@@ -123,9 +130,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     checks = {}
     if not truth:
         res = _F["res"]
-        checks = {
-            f"{rho:g}": {"fit": m[1], "reach": reach_of(m[3]), "readout": m[4]} for rho, m in _F["models"].items()
-        }
+        checks = _fits()
         extra.update(reservoir=res.hp, checks=checks)
     out.snapshot(cfg, extra)
     print(
@@ -247,4 +252,46 @@ def first_above(xs, x0):
     return next((x for x in sorted(xs) if x > x0), None)
 
 
-KINDS = {"lorenz_full": run_lorenz_full, "lorenz_full_seeds": run_lorenz_full_seeds}
+BRANCH_NAMES = {"+": "plus", "-": "minus"}  # the name of a branch in raw/branches.npz
+
+
+def run_lorenz_full_branches(cfg, out: OutputDir, workers, smoke):
+    """The separatrix method drawn: the line at a few rho (``points``), each read as a ``lorenz_full`` line reads it, with the two
+    branches of the origin's unstable manifold kept whole (the classifier's ``separatrix`` entry with ``keep_orbits``; nothing
+    else changes, so the tables are the line's rows at these rho). Writes points.csv, fixed_points.csv, maxima.csv,
+    root_locus.csv and separatrix.csv of these points, and raw/branches.npz: the rho of the points (``x``) and every branch in
+    the readout, up to where it diverges (``branch_<k>_plus``, ``branch_<k>_minus`` at the k-th point)."""
+    if cfg["method"] != "line":
+        raise ValueError(f"the branches are drawn on the line, not on method {cfg['method']!r}")
+    xs = np.round(np.asarray(cfg["points"], float), 6)
+    if smoke:
+        xs = xs[:1]
+    cfg = dict(
+        cfg,
+        classifier=dict(cfg["classifier"], separatrix=dict(cfg["classifier"]["separatrix"], keep_orbits=True)),
+    )
+    _init_full(cfg)
+    out.snapshot(
+        cfg, {"n_points": len(xs), "workers": workers, "smoke": smoke, "reservoir": _F["res"].hp, "checks": _fits()}
+    )
+    print(f"Lorenz, full observation, the branches of the line at rho {[float(x) for x in xs]}", flush=True)
+    t0 = time.time()
+    rows, secs, orbits = [], {}, {}
+    with ProcessPoolExecutor(max_workers=min(workers, len(xs)), initializer=_init_full, initargs=(cfg,)) as ex:
+        for k, (row, sec, _) in enumerate(ex.map(_job_full, [(cfg, float(x)) for x in xs], chunksize=1)):
+            for b in row["separatrix"]:
+                if "orbit" in b:
+                    orbits[f"branch_{k}_{BRANCH_NAMES[b['branch']]}"] = np.asarray(b.pop("orbit"), np.float32)
+            rows.append(row)
+            secs[f"sec_{k:05d}"] = sec
+            print(f"rho {row['x']:g}: " + ", ".join(f"{b['branch']} {b.get('sides')}" for b in row["separatrix"]), flush=True)
+    route_tables.write_sweep_tables(out, rows, secs)
+    np.savez_compressed(out.raw / "branches.npz", x=xs, **orbits)
+    print(f"done in {round(time.time() - t0, 1)} s", flush=True)
+
+
+KINDS = {
+    "lorenz_full": run_lorenz_full,
+    "lorenz_full_seeds": run_lorenz_full_seeds,
+    "lorenz_full_branches": run_lorenz_full_branches,
+}
