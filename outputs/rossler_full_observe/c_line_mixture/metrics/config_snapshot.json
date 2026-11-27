@@ -1,0 +1,217 @@
+{
+  "config": {
+    "experiment": "rossler_full_observe/c_line_mixture",
+    "run": "c_line_mixture",
+    "kind": "rossler_plane",
+    "description": "the barycentric mixture of the training-point models along the line c-hat = 5",
+    "triangle": [
+      [
+        0.12,
+        2.0
+      ],
+      [
+        0.35,
+        2.0
+      ],
+      [
+        0.12,
+        7.0
+      ]
+    ],
+    "grid": {
+      "a": [
+        0.02,
+        0.4,
+        0.002
+      ],
+      "c": [
+        5.0,
+        5.0,
+        0.1
+      ]
+    },
+    "tails": true,
+    "model": "mixture",
+    "data": {
+      "description": "the target and its sampling: the Rossler system with b fixed (a and c set by each experiment), its time-dt map by fixed-step DOP853",
+      "system": "rossler",
+      "b": 0.2,
+      "dt": 0.05,
+      "substeps": 2
+    },
+    "rc_file": "rc.json",
+    "rc": {
+      "description": "the reservoir (anchored input layer) and its training: the record of a point from one start, nothing discarded (warm-up, training and check rows); the least-squares readout",
+      "reservoir": {
+        "seed": 1,
+        "n": 300,
+        "matrix": "random_matrix",
+        "symmetric": true,
+        "spectral_radius": 0.1,
+        "bias": 0.01,
+        "preshaping": null,
+        "input_layer": "anchoring",
+        "eigvals_selection": "real_low",
+        "subspace_dim": 3,
+        "input_coefficients": "identity",
+        "input_scale": 0.1
+      },
+      "records": {
+        "start": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "warm": 100,
+        "rows": 6000,
+        "check": 6000
+      },
+      "readout": {
+        "ridge": 0.0,
+        "rcond": null
+      }
+    },
+    "classifier": {
+      "description": "the measurement of a point: rollout windows in map steps (27 and 72 Lyapunov times for the transient and the exponents; an unsettled orbit followed for up to 3 more windows), the section, the classifier's thresholds",
+      "windows": {
+        "rollout_steps": 15231,
+        "rollout_transient": 7616,
+        "le_steps": 20309,
+        "max_extensions": 3
+      },
+      "n_starts": 8,
+      "section": "x",
+      "lambda1_gate": 0.071589,
+      "lambda1_gate_at": {
+        "a": 0.2,
+        "c": 5.7
+      },
+      "thresholds": {
+        "chaos_high": 0.1,
+        "chaos_low": 0.02,
+        "neutral": 0.1,
+        "point_fraction": 0.001,
+        "coincide": 0.002,
+        "settling_fraction": 0.02,
+        "saturation": 0.5,
+        "runaway": 10.0,
+        "target_margin": 0.5,
+        "separation": 6.0,
+        "min_revisit": 3.0,
+        "max_period": 8,
+        "min_section": 5,
+        "min_crossings": 24,
+        "settled_decay": 0.9,
+        "curve_ratio": 10.0,
+        "closed_ratio": 3.0,
+        "same_orbit": 0.05,
+        "same_fixed_point": 0.05,
+        "origin_fraction": 0.02,
+        "mirror_fraction": 0.05,
+        "equilibrium_fraction": 0.05
+      },
+      "sections": {
+        "minima": 2000,
+        "max_time_units": 15000.0,
+        "discard_time_units": 500.0,
+        "loop_steps": 250000,
+        "loop_discard": 10000,
+        "min_steps_per_minimum": 10
+      },
+      "return_map": {
+        "bins": 64,
+        "min_count": 5,
+        "min_points": 50,
+        "eta": 0.01,
+        "gap_banded": 0.3,
+        "thick_scattered": 0.3
+      }
+    }
+  },
+  "config_file": "configs/rossler_full_observe/c_line.json",
+  "n_points": 191,
+  "workers": 32,
+  "smoke": false,
+  "reservoir": {
+    "seed": 1,
+    "n": 300,
+    "matrix": "random_matrix",
+    "symmetric": true,
+    "spectral_radius": 0.1,
+    "bias": 0.01,
+    "preshaping": null,
+    "input_layer": "anchoring",
+    "eigvals_selection": "real_low",
+    "subspace_dim": 3,
+    "input_coefficients": "identity",
+    "input_scale": 0.1,
+    "anchored_eigenvalues": [
+      [
+        -0.1,
+        0.0
+      ],
+      [
+        -0.09636869072764093,
+        0.0
+      ],
+      [
+        -0.09523578880862558,
+        0.0
+      ]
+    ]
+  },
+  "vertices": [
+    {
+      "a": 0.12,
+      "c": 2.0,
+      "fit": 2.4651165741731477e-10,
+      "reach": 6.029499900840335,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 6000,
+        "stacked_rows": 6300,
+        "rcond": 1.3988810110276972e-12,
+        "rank": 43,
+        "sv_max": 15.605780327521117,
+        "kept_min": 1.6051115733255266e-12,
+        "dropped_max": 1.0058392114180783e-12,
+        "w_out_max_abs": 1913.8755791121816
+      }
+    },
+    {
+      "a": 0.35,
+      "c": 2.0,
+      "fit": 2.8727143820412734e-10,
+      "reach": 10.990815493805881,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 6000,
+        "stacked_rows": 6300,
+        "rcond": 1.3988810110276972e-12,
+        "rank": 69,
+        "sv_max": 23.088310093868685,
+        "kept_min": 1.533088237475972e-12,
+        "dropped_max": 1.3146909872154865e-12,
+        "w_out_max_abs": 3036.6691039620255
+      }
+    },
+    {
+      "a": 0.12,
+      "c": 7.0,
+      "fit": 1.9719529842689586e-10,
+      "reach": 21.16978968013416,
+      "readout": {
+        "ridge": 0.0,
+        "rows": 6000,
+        "stacked_rows": 6300,
+        "rcond": 1.3988810110276972e-12,
+        "rank": 74,
+        "sv_max": 44.979175284752,
+        "kept_min": 1.4992335011996008e-12,
+        "dropped_max": 1.2098066092111324e-12,
+        "w_out_max_abs": 2456.524005323066
+      }
+    }
+  ],
+  "reach": 21.16978968013416
+}

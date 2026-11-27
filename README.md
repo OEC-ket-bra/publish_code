@@ -56,7 +56,7 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 9.4 |
 | the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.5 |
 | the bifurcation curves | `python scripts/run.py configs/rossler_full_observe/bifurcation_curves.json` | < 0.1 (one process) |
-| the line c = 5 (a 0.02 ... 0.40, step 0.002): the target, the RC, its baseline | `python scripts/run.py configs/rossler_full_observe/c_line.json c_line_truth` (and `c_line_mixture`, `c_line_mixture_random`) | (to be measured) |
+| the line c = 5 (a 0.02 ... 0.40, step 0.002): the target, the RC, its baseline | `python scripts/run.py configs/rossler_full_observe/c_line.json c_line_truth` (and `c_line_mixture`, `c_line_mixture_random`) | 1.3 (and 1.4, 1.2) |
 
 | figure | command |
 | --- | --- |
