@@ -19,6 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import space  # noqa: E402
 from plotting.files import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
+from plotting.lorenz import RHO_HAT  # noqa: E402
 from plotting.style import LEG  # noqa: E402
 
 BRANCH_NAMES = {"+": "plus", "-": "minus"}  # the name of a branch in raw/branches.npz
@@ -78,7 +79,7 @@ def main() -> int:
             space.fixed_point(ax, r, stable)
         space.set_box(ax, box, args.elev, args.azim)
         ax.set_title(
-            f"({'abcdefgh'[k]}) $\\rho$ = {x:g}"
+            f"({'abcdefgh'[k]}) {RHO_HAT} = {x:g}"
             + (f", {where[k]} the explosion" if k in where else "")
             + "\n"
             + sides_text(rows, x),

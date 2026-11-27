@@ -1,7 +1,7 @@
 """The Lorenz route from the committed metrics of the ``lorenz_full`` runs (Fig. 1) or of the ``lorenz_partial`` runs (Fig. 3: the
 loop reads out x alone, the ordinate of the bifurcation diagram is then the maxima of |x| and a fixed point is drawn at its |x|), one
 figure per method:
-the line (the models of two record sets mixed along rho(s), the target laid under it) -> fig1_line, and the gain (the model of one record
+the line (the models of two record sets mixed along rho-hat, the RC's rho; the target laid under it at rho = rho-hat) -> fig1_line, and the gain (the model of one record
 set at feedback gain eps) -> fig1_gain. With ``--orbits``, the line's figure opens with a row of panels in (x, y, z), all in one box:
 the records at each training point (the target's equilibria on them) and the RC's rank-1 attractor at each rho of ``--orbits`` (raw/
 tails.npz; the RC's origin and C+- on it), those rho marked above the diagram. Then four panels:
@@ -43,6 +43,7 @@ from plotting.lorenz import (  # noqa: E402
     ORDINATE,
     RC_EVENTS_BLUE,
     RHO_CHAOS,
+    RHO_HAT,
     RHO_HOMOCLINIC,
     RHO_HOPF,
     SHOWS_SEPARATRIX,
@@ -58,6 +59,7 @@ from plotting.lorenz import (  # noqa: E402
     readout,
     saturation_limit,
     sweep_axis,
+    sweep_name,
     tails_of,
     target_exponent,
 )
@@ -366,9 +368,9 @@ def spectrum(ax, d, grid, tag):
     ax.text(0.02, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
 
 
-def root_locus(fig, ax, d, grid, train_points, marks, xlabel, tag, of_tag):
-    """(d) the root locus: the moving eigenvalues enlarged from the panel ``of_tag`` (colour = the sweep variable, with its
-    colour bar), those at the training points marked. ``tag`` is the panel's letter."""
+def root_locus(fig, ax, d, grid, train_points, marks, name, tag, of_tag):
+    """(d) the root locus: the moving eigenvalues enlarged from the panel ``of_tag`` (colour = the sweep variable ``name``, with
+    its colour bar), those at the training points marked. ``tag`` is the panel's letter."""
     import matplotlib.pyplot as plt
 
     cmap, norm = sweep_colours(grid)
@@ -391,7 +393,7 @@ def root_locus(fig, ax, d, grid, train_points, marks, xlabel, tag, of_tag):
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
     cb = fig.colorbar(sm, ax=ax, fraction=0.046, pad=0.04)
-    cb.set_label(xlabel.split(" = ")[0] + ("$" if " = " in xlabel else ""), fontsize=7.5)
+    cb.set_label(name, fontsize=7.5)
     cb.ax.tick_params(labelsize=7)
 
 
@@ -446,7 +448,7 @@ def space_row(fig, spec, d, run, orbits, grid, tags, args):
             space.fixed_point(ax, r, stable)
         space.set_box(ax, box, args.elev, args.azim, zlabel=j == len(attractors) - 1)
         tag = next(tags)
-        ax.set_title(f"({tag}) RC, $\\rho$ = {x:g}", fontsize=7.5, pad=-2)
+        ax.set_title(f"({tag}) RC, {RHO_HAT} = {x:g}", fontsize=7.5, pad=-2)
         marks.append((x, tag))
     return marks
 
@@ -502,7 +504,7 @@ def draw(d, truth, method, args, run=None, orbits=()):
     axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
     tag_c = next(tags)
     spectrum(axc, d, grid, tag_c)
-    root_locus(fig, axd, d, grid, train_points, marks, xlabel, next(tags), tag_c)
+    root_locus(fig, axd, d, grid, train_points, marks, sweep_name(method), next(tags), tag_c)
     axc.indicate_inset_zoom(
         axd, edgecolor="0.25", alpha=0.9, lw=0.6
     )  # the part of (c) that (d) enlarges, joined to (d)

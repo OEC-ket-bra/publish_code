@@ -31,6 +31,7 @@ from plotting.lorenz import (  # noqa: E402
     ORDINATE,
     RC_EVENTS_BLUE,
     RHO_CHAOS,
+    RHO_HAT,
     RHO_HOMOCLINIC,
     RHO_HOPF,
     SHOWS_SEPARATRIX,
@@ -87,7 +88,7 @@ def sweep_context(d, truth, run, truth_run):
     xlabel, train_points, marks = sweep_axis(d, method)
     rhos = [float(v) for v in d["snap"]["config"]["train_points"]]
     if method == "line":
-        var, title = "rho(s)", f"the line: the models of rho = {rhos[0]:g} and {rhos[1]:g} mixed"
+        var, title = RHO_HAT, f"the line: the models of rho = {rhos[0]:g} and {rhos[1]:g} mixed"
     elif method == "gain":
         var, title = "eps", f"the gain: the model of rho = {rhos[0]:g} at feedback gain eps"
     else:

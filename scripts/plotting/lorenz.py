@@ -43,13 +43,29 @@ def load(name):
     return d
 
 
+# the line's parameter: the RC's, rho-hat = rho_A + s (rho_B - rho_A), which sets the weights of the two models, is told apart from
+# the target's rho; the target laid under the RC is drawn at rho = rho-hat
+RHO_HAT = r"$\hat\rho$"
+LINE_AXIS = r"$\hat\rho$ (RC), $\rho$ (target)"
+
+
 def sweep_axis(d, method):
     """The sweep variable of a run's figures: the label of its axis, where the training points sit on it and how they are named."""
     if method == "line":
         rA, rB = (float(v) for v in d["snap"]["config"]["train_points"])
-        return r"$\rho(s) = \rho_A + s\,(\rho_B - \rho_A)$", (rA, rB), (r"$\rho_A$", r"$\rho_B$")
+        return LINE_AXIS, (rA, rB), (r"$\rho_A$", r"$\rho_B$")
     elif method == "gain":
         return r"feedback gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",)
+    else:
+        raise ValueError(f"unknown method {method!r}")
+
+
+def sweep_name(method):
+    """The RC's sweep variable alone (the colour bar of the eigenvalues, a title): rho-hat along the line, eps along the gain."""
+    if method == "line":
+        return RHO_HAT
+    elif method == "gain":
+        return r"$\varepsilon$"
     else:
         raise ValueError(f"unknown method {method!r}")
 
