@@ -10,24 +10,25 @@ are fixed when the model is built:
    point is named (by geometry, or by the equilibrium it stands for) and its multipliers recorded.
 2. **orbits** -- one batched rollout from the training starts and from +- delta along every unstable direction of
    every unsaturated fixed point (a start next to a stable fixed point only falls back onto it), so coexisting
-   attractors are found rather than assumed away. Orbits that left the target are counted and set aside: blown up, or
-   farther than ``runaway`` times the reach from the data's centre (diverged), then bounded but pinned at the rails of
-   tanh (saturated, reservoir models only); only the remaining tails go on.
+   attractors are found rather than assumed away. Orbits that left the target are counted as diverged and set aside: a
+   sample outside the bounds of the point (:class:`TargetBounds` for a model of the target -- the box of the target's own
+   records at the same parameter value, widened --; :class:`DataBounds` for the target itself -- ``runaway`` times the reach
+   from the data's centre), or the reservoir pinned at the rails of tanh; only the remaining tails go on.
 3. **attractors** -- every remaining orbit is first brought to a readable state on its own (:func:`settle_orbits`): a tail
    that is a point, or small or still shrinking with a stable fixed point found by Newton from its end state, is at that
    fixed point; a tail that has settled (the amplitude and the section spread of its two halves agree within
    ``settled_decay``) is ready to be read; a tail that has not settled, or a point sitting at an unstable fixed point, is
    followed for another rollout window and looked at again, up to ``max_extensions`` times, and is ``unresolved`` if it
    has still not settled after the last one (an orbit leaving a weakly unstable fixed point slowly, say). An orbit that
-   leaves the target while it is followed was a transient and is counted as diverged or saturated. Only then are the orbits
+   leaves the target while it is followed was a transient and is counted as diverged. Only then are the orbits
    grouped into attractors (:func:`group_orbits`): those at the same stable fixed point, and, among the others, those whose
    tails coincide (a Chamfer distance). Grouping the first window's tails and following one orbit per group would let one
    orbit of a transient decide for all that were with it at first. One orbit of each group of settled tails is read -- a
    Lyapunov run, then the classifier, unless its leading exponent is below ``-chaos_high``: contracting in every direction,
    such an orbit is still converging, and Newton from where the Lyapunov run left it decides between ``fixed point`` and
    ``unresolved``. A group whose orbit leaves the target during its Lyapunov window was a transient and is counted as
-   diverged or saturated. The groups are then ranked: those reached from the training starts first (the basin the data
-   lives in), then by complexity (chaotic > torus > period-k > fixed point > unresolved > saturated > diverged). ``rank1`` is
+   diverged. The groups are then ranked: those reached from the training starts first (the basin the data lives in), then
+   by complexity (chaotic > torus > period-k > fixed point > unresolved > diverged). ``rank1`` is
    therefore the most complex attractor reached from the data; an attractor reached only from a fixed-point neighbourhood
    is a coexisting one and ranks below.
 4. **the long-transient test** (optional, ``transient_steps``) -- every chaotic attractor is followed for a long time from up to
@@ -119,20 +120,48 @@ def data_centre(model):
     return np.mean(series, axis=0) if series is not None and np.size(series) else 0.0
 
 
-def outside(observations, th: Thresholds, reach: float, centre) -> np.ndarray:
-    """The divergence rule, sample by sample: an observation of an orbit is outside when it is not finite or lies farther
-    than ``runaway`` times the reach from the data's centre (in its largest coordinate)."""
-    x = np.asarray(observations, float)
-    return ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - centre), axis=1) > th.runaway * reach)
+class DataBounds:
+    """Where the target itself is taken to have left: a sample that is not finite or lies farther than ``runaway`` times the reach
+    from the data's centre (in its largest coordinate)."""
+
+    def __init__(self, th: Thresholds, reach: float, centre):
+        self.limit = th.runaway * reach
+        self.centre = centre
+
+    def outside(self, observations) -> np.ndarray:
+        x = np.asarray(observations, float)
+        return ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - self.centre), axis=1) > self.limit)
 
 
-def left_target(model, tail, final, th: Thresholds, reach: float, centre) -> str | None:
-    """How an orbit left the target -- ``diverged`` (a sample of its tail is :func:`outside`) or ``saturated`` (the
-    reservoir at the rails) -- or None."""
-    if outside(tail, th, reach, centre).any():
+class TargetBounds:
+    """Where a model of the target has left it: a sample that is not finite or lies outside the box of the target's own records
+    at the same parameter value (``records``: their rows, in the readout's coordinates), widened on every side by ``margin`` times
+    the box's size (its largest per-coordinate extent). Where the target's records themselves leave (``records`` None, or not
+    finite), the target has nothing bounded there and every sample is outside."""
+
+    def __init__(self, records, margin: float):
+        U = None if records is None else np.vstack([np.asarray(u, float) for u in records])
+        if U is None or not np.all(np.isfinite(U)):
+            self.lo = self.hi = None
+        else:
+            lo, hi = U.min(axis=0), U.max(axis=0)
+            widen = margin * float(np.max(hi - lo))
+            self.lo, self.hi = lo - widen, hi + widen
+
+    def outside(self, observations) -> np.ndarray:
+        x = np.asarray(observations, float)
+        if self.lo is None:  # the target has nothing bounded here
+            return np.ones(x.shape[0], bool)
+        return ~np.all(np.isfinite(x), axis=1) | np.any((x < self.lo) | (x > self.hi), axis=1)
+
+
+def left_target(model, tail, final, th: Thresholds, bounds) -> str | None:
+    """'diverged' when an orbit has left the target -- a sample of its tail is outside ``bounds`` (:class:`TargetBounds`,
+    :class:`DataBounds`), or the reservoir is pinned at the rails of tanh (more than ``saturation`` of its units) -- or None."""
+    if bounds.outside(tail).any():
         return "diverged"
     if not _is_reference(model) and state_saturation(final) > th.saturation:
-        return "saturated"
+        return "diverged"
     return None
 
 
@@ -147,16 +176,16 @@ def _newton_near(model, state, end_readout, tolerance):
     return f, near
 
 
-def _window(model, states, windows: Windows, th: Thresholds, reach: float, centre) -> list[tuple]:
+def _window(model, states, windows: Windows, th: Thresholds, bounds) -> list[tuple]:
     """One rollout window from a stack of states: for each orbit its tail (the window after its transient), its end state,
-    and how it left the target (``diverged`` / ``saturated``) or None."""
+    and 'diverged' when it left the target (:func:`left_target`), else None."""
     res = model.rollout(np.asarray(states), windows.rollout_steps)
     obs = np.asarray(res["observations"])
     ends = np.asarray(res["final_states"])
     out = []
     for i in range(obs.shape[1]):
         tail = obs[windows.rollout_transient :, i, :]
-        left = left_target(model, tail, ends[i], th, reach, centre) if tail.shape[0] else "diverged"
+        left = left_target(model, tail, ends[i], th, bounds) if tail.shape[0] else "diverged"
         out.append((tail, ends[i], left))
     return out
 
@@ -180,12 +209,12 @@ def _read(model, tail, state, th: Thresholds, channel: int, reach: float):
     return None, stats, at_unstable
 
 
-def settle_orbits(model, orbits: dict, windows: Windows, th: Thresholds, channel: int, reach: float, centre):
+def settle_orbits(model, orbits: dict, windows: Windows, th: Thresholds, channel: int, reach: float, bounds):
     """Bring every orbit to a state that can be read, each on its own, in place (see the module docstring).
 
     ``orbits``: ``{number: {"tail", "state"}}`` after the first window. Each one gets ``status`` -- ``"fixed point"``,
     ``"stationary"`` (read it as it is), ``"unresolved"`` (still not readable after ``max_extensions`` further windows),
-    ``"diverged"`` / ``"saturated"`` (left the target while followed) --, ``stats``, ``fixed_point`` (the stable one it reached,
+    ``"diverged"`` (left the target while followed) --, ``stats``, ``fixed_point`` (the stable one it reached,
     the unstable one it still sits at, or None) and ``n_extensions``. The orbits that cannot be read yet are followed together,
     one batched rollout per window.
     """
@@ -204,7 +233,7 @@ def settle_orbits(model, orbits: dict, windows: Windows, th: Thresholds, channel
             for j in unread:
                 orbits[j]["status"] = "unresolved"
             return
-        followed = _window(model, np.stack([orbits[j]["state"] for j in unread]), windows, th, reach, centre)
+        followed = _window(model, np.stack([orbits[j]["state"] for j in unread]), windows, th, bounds)
         waiting = []
         for j, (tail, state, left) in zip(unread, followed):
             if left is None:
@@ -260,13 +289,15 @@ def measure_point(
     keep_tails: int | None = 2,
     transient_steps: int = 0,
     transient_orbits: int = 8,
+    bounds=None,
 ) -> dict:
     """Fixed points, coexisting attractors and their classification at one grid point.
 
     ``seeds``: where the search for fixed points starts from (states of the model), the experiment's list. ``namer`` names the
     fixed points (the experiment's). ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
     (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
-    dropped; where its orbits land is counted instead.
+    dropped; where its orbits land is counted instead. ``bounds``: where an orbit has left the target (:class:`TargetBounds`
+    for a model of the target); None for the target itself (:class:`DataBounds`).
 
     Returns ``point`` (the counts and the reading of the first two attractors in rank order), ``attractors`` (every
     attractor's record), ``fixed_points`` (the census), ``section`` (the section values of the rank-1 attractor's tail) and
@@ -284,12 +315,13 @@ def measure_point(
             all_starts.append(np.stack([f["state"] + DELTA * d, f["state"] - DELTA * d]))
             kinds += [f"fp{i}"] * 2
     all_starts = np.vstack(all_starts)
-    centre = data_centre(model)
-    first_window = _window(model, all_starts, windows, th, reach, centre)
+    if bounds is None:  # the target itself
+        bounds = DataBounds(th, reach, data_centre(model))
+    first_window = _window(model, all_starts, windows, th, bounds)
     gone = [left for _, _, left in first_window if left is not None]  # how each orbit that left the target left
     orbits = {j: {"tail": tail, "state": state} for j, (tail, state, left) in enumerate(first_window) if left is None}
-    settle_orbits(model, orbits, windows, th, channel, reach, centre)
-    gone += [o["status"] for o in orbits.values() if o["status"] in ("diverged", "saturated")]
+    settle_orbits(model, orbits, windows, th, channel, reach, bounds)
+    gone += [o["status"] for o in orbits.values() if o["status"] == "diverged"]
     for o in orbits.values():
         if o["fixed_point"] is not None:
             _add_to_census(fps, o["fixed_point"], namer)
@@ -309,7 +341,7 @@ def measure_point(
             if end_state is None or not np.all(np.isfinite(end_state)):
                 left = "diverged"
             else:
-                left = left_target(model, np.atleast_2d(model.readout(end_state)), end_state, th, reach, centre)
+                left = left_target(model, np.atleast_2d(model.readout(end_state)), end_state, th, bounds)
             if left is not None:  # it left during its Lyapunov window: a transient, and so were the orbits with it
                 gone += [left] * len(members)
                 continue
@@ -354,7 +386,7 @@ def measure_point(
             _tail=first["tail"],
         )
         attractors.append(rec)
-    n_diverged, n_saturated = gone.count("diverged"), gone.count("saturated")
+    n_diverged = gone.count("diverged")
     if transient_steps > 0:  # is each chaotic attractor an attractor, or a long transient?
         n_diverged += _check_transients(
             model,
@@ -365,7 +397,7 @@ def measure_point(
             th,
             channel,
             reach,
-            centre,
+            bounds,
             namer,
             int(transient_steps),
             int(transient_orbits),
@@ -384,7 +416,6 @@ def measure_point(
     point = {
         "n_starts": int(all_starts.shape[0]),
         "n_diverged": n_diverged,
-        "n_saturated": n_saturated,
         "n_attractors": len(attractors),
         "n_fixed_points": len(fps),
         "n_stable_fixed_points": sum(f["stable"] for f in fps),
@@ -407,7 +438,7 @@ def measure_point(
         ):
             point[f"rank{rank}_{k}"] = a.get(k)
     if not point["n_attractors"]:
-        point["rank1_label"] = "saturated" if n_saturated else "diverged" if n_diverged else "unresolved"
+        point["rank1_label"] = "diverged" if n_diverged else "unresolved"
     rep_tails = [a.pop("_tail") for a in attractors]
     return {
         "point": point,
@@ -427,7 +458,7 @@ def _check_transients(
     th: Thresholds,
     channel,
     reach,
-    centre,
+    bounds,
     namer,
     steps,
     n_orbits,
@@ -452,7 +483,7 @@ def _check_transients(
         landed = []
         for i in range(S.shape[0]):
             x = obs[:, i, :]
-            bad = outside(x, th, reach, centre)
+            bad = bounds.outside(x)
             if bad.any() or x.shape[0] < steps:
                 landed.append((int(np.argmax(bad)) if bad.any() else x.shape[0], "diverged", None))
                 continue

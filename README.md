@@ -62,6 +62,7 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | `planes.png` | `python scripts/plot_rossler_plane.py` |
 | `planes_random.png` | `python scripts/plot_rossler_plane.py --mixture rossler_full_observe/plane_mixture_random --sections-mixture rossler_full_observe/sections_plane_mixture_random --zh-truth none --zh-mixture none --name planes_random` |
 | `return_maps.png` | `python scripts/plot_rossler_returnmaps.py` |
+| `records.png` (the training data) | `python scripts/plot_rossler_records.py` |
 | `c_lines.png`, `a_lines.png` (diagrams along lines of the plane) | `python scripts/plot_rossler_clines.py`, `python scripts/plot_rossler_clines.py --along a --at 3` |
 
 ### Fig. 3: Lorenz, x observed
@@ -77,6 +78,7 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | figure | command |
 | --- | --- |
 | `fig3_line.png` | `python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth --out lorenz_partial_observe --prefix fig3` |
+| `records.png` (the training data: the target in (x, y, z) and the x the loop is given) | `python scripts/plot_lorenz_partial_records.py` |
 | `fig3_line_random.png` | the same with `--line lorenz_partial_observe/line_random` |
 | `line.gif` | `python scripts/gif_lorenz_route.py --run lorenz_partial_observe/line --truth lorenz_partial_observe/truth` |
 | `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py --experiments "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random" --truth lorenz_partial_observe/truth` |
@@ -136,12 +138,12 @@ A list in a cell is joined by `|`. The grid point of a sweep is `x` (rho along a
 
 `points.csv`, one row per grid point:
 
-* `label`: the rank-1 attractor's label -- `fixed point`, `period-k`, `torus`, `chaotic`, `unresolved`; `diverged` or `saturated` when every orbit left the target. Attractors are ranked by whether the training starts reach them, then by complexity.
+* `label`: the rank-1 attractor's label -- `fixed point`, `period-k`, `torus`, `chaotic`, `unresolved`; `diverged` when every orbit left the target. Attractors are ranked by whether the training starts reach them, then by complexity.
 * `fixed_point_class`: for a fixed point, its name (below).
 * `period`, `lambda1`, `lambda2`, `lambda3`: its period and Lyapunov exponents (per time unit).
 * `rank2_label`, `labels` (the labels of all its attractors, in rank order), `n_attractors`.
-* `n_starts`, `n_diverged`, `n_saturated`: the orbits started (from states of the training records, and on both sides of every unsaturated fixed point along its unstable directions), and how many of them left the target -- diverged (farther than 10 reaches from the data) or saturated.
-* `reach`: the scale the thresholds are fractions of. `seconds`.
+* `n_starts`, `n_diverged`: the orbits started (from states of the training records, and on both sides of every unsaturated fixed point along its unstable directions), and how many of them left the target (diverged). A model of the target has left it when a sample of its orbit lies outside the box of the target's own records at the same parameter value -- the training records' starts and lengths, the rows after the warm-up; for the gain, the records at its training point -- widened on every side by `target_margin` (0.5) of the box's size, or when its reservoir is pinned at the rails of tanh; where the target's records themselves leave, every orbit has. The target itself has left when it lies farther than `runaway` (10) reaches from its data.
+* `reach`: the scale the thresholds are fractions of; `state_scale`: the largest per-coordinate extent of the starts in the model's state space (the scale of the pitchfork's neighbourhood). `seconds`.
 
 `fixed_points.csv`, one row per fixed point and grid point:
 
@@ -158,7 +160,7 @@ A list in a cell is joined by `|`. The grid point of a sweep is `x` (rho along a
 
 `separatrix.csv`, one row per branch of the origin's unstable manifold and grid point, where the origin is unstable and C+- stable (`applies`): the two orbits that leave the origin at `delta` along its leading unstable direction, followed for `horizon` time units -- `diverged`, `sides` (the side of each maximum of the section's coordinate, R or L), `switches` (changes of side), `late_switches` (those in the last window, the tail a sweep reads), `lambda1`, `chaotic` (not at rest, changing side in that window, and lambda1 above the chaos gate). A branch that leaves the target has `diverged` and is read no further.
 
-`records.csv` (Fig. 1, the RC's runs): the records the models are trained on (`rho`, `start`, `step`, `warm` -- a warm-up row --, `x`, `y`, `z`).
+`records.csv` (Fig. 1, the RC's runs): the records the models are trained on (`rho`, `start`, `step`, `warm` -- a warm-up row --, `x`, `y`, `z`). Fig. 3's line: the target's records at the two training points, on its attractor, in its three coordinates (`rho`, `step`, `warm`, `x`, `y`, `z`; the loop is given x alone).
 
 The line's branches (`lorenz_full_branches`, Fig. 1): `points.csv`, `fixed_points.csv`, `maxima.csv`, `root_locus.csv` and `separatrix.csv` at the two rho -- the line's rows there -- and, not tracked, `raw/branches.npz`: each branch in (x, y, z) up to where it diverges.
 
@@ -167,7 +169,7 @@ The line's branches (`lorenz_full_branches`, Fig. 1): `points.csv`, `fixed_point
 `events.json`, the events along the sweep, scanning upward:
 
 * `origin_stable`: the runs of grid points where the origin is stable; `origin_unstable`: the first grid point at which it is not.
-* `origin_losses`: every loss of the origin's stability -- `between` (the grid points), `x` (interpolated), `multiplier` (real positive, real negative, complex), `kind` (`pitchfork`, `asymmetric pitchfork`, `real, one-sided`, `flip`, `Hopf`), the new fixed points next to it; for a pitchfork, where its pair was judged (`judged_at`), its size and its asymmetry. `pitchfork`, `pitchfork_asymmetry`: the first one.
+* `origin_losses`: every loss of the origin's stability -- `between` (the grid points), `x` (interpolated), and at the upper grid point `multiplier` (real positive, real negative, complex), `continued` (whether the origin there is the fixed point nearest, in the model's state space, to the origin of the lower grid point), `near` (the unsaturated fixed points nearer to the origin, in state space, than `pitchfork_radius` (1) times `state_scale`: name, stability, side along the origin's leading eigenvector, distance) and `kind` -- `pitchfork` (a real multiplier through +1, the origin continued, a stable fixed point near it on each side; no mirror symmetry is asked), `real, one-sided` (stable fixed points near it on one side only), `real, no stable fixed point near`, `real, origin not continued` (another fixed point took the origin's name, a fold say), `flip`, `Hopf`. `pitchfork`, `pitchfork_between`: the first pitchfork.
 * `mirror_pair_from`: the first grid point with a C+-.
 * `hopf_C+`, `hopf_C-` (`hopf`, both): where the complex pair of C+ / C- crosses the unit circle (interpolated linearly between the two neighbouring grid points where its modulus passes 1; the figures write those two grid points instead); `hopf_C+_kind`, `hopf_C-_kind`: `supercritical` when the orbits that leave the fixed point on its unstable side settle on a periodic orbit around it, `subcritical` otherwise, `undetermined` when they never settle -- read at the first grid point at which they have settled (`hopf_C+_kind_x`, `hopf_C-_kind_x`).
 * `chaos_from`: the first grid point whose rank-1 label is chaotic; `leaves_from`: the first one above it whose every orbit left the target.
@@ -188,12 +190,12 @@ Each seed is laid out as a run in `outputs/<group>/<run>/s<kk>/<method>/` (not c
 
 `plane.csv` (`rossler_plane` runs), one row per point (a, c):
 
-* `label`, `period`, `lambda1..3`, `rank2_label`, `n_attractors`, `n_starts`, `n_diverged`, `n_saturated`, `n_extensions` (how many times the rollout window was extended before the orbit could be read), as in `points.csv`.
+* `label`, `period`, `lambda1..3`, `rank2_label`, `n_attractors`, `n_starts`, `n_diverged`, `n_extensions` (how many times the rollout window was extended before the orbit could be read), as in `points.csv`.
 * The census of the two equilibria, P2 (inner) and P1 (outer): `P2_found`, `P2_stable`, `P2_pair_mod` and `P2_pair_arg` (the modulus and argument of its leading complex pair), `P2_real` (its leading real multiplier), `P2_x`, `P2_y`, `P2_z`; the same for P1.
 * The mixture: the barycentric weights `w0`, `w1`, `w2`, `sum_abs_w`, `inside` (whether the point lies in the triangle), `moving_eigs` (the eigenvalues training moves). The target: `record` (`leaves` where the target's own orbit from its start diverges: the point is labelled diverged).
 * `index`: the point's entry in `raw/attractors.npz`. `seconds`.
 
-`spectrum.csv` (the mixture): as in Figs. 1 and 3.
+`spectrum.csv` (the mixture): as in Figs. 1 and 3. `records.csv` (the mixture): the record of the target at each vertex of the triangle (`a`, `c`, `step`, `warm`, `x`, `y`, `z`).
 
 `sections.csv` (`rossler_sections` runs), one row per chaotic point of a plane run: the first-return map of the section -y at the local minima of y -- `n_points`, `count` (its extrema), `gap`, `thickness`, `kind` (`spiral` 1 extremum, `screw` 2, `funnel` 3 or more; `banded` when gappy, `scattered` when too thick to be a curve; `diverged`, `no section`).
 

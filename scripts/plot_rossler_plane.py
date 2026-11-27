@@ -182,10 +182,14 @@ def draw_zero_hopf_star(ax, point):
     )
 
 
-def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, star=None, zoom=False):
+def draw_plane(
+    ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, star=None, zoom=False, hat=False
+):
     """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``census`` / ``triangle`` / ``own`` (the RC's:
     the Hopf crossings of its census, the records, the fixed points tracked on its corner -- its Hopf curve, fold and Zero-Hopf point);
-    ``star``, the RC's Zero-Hopf point alone (on the RC's full plane). Returns the indices into ORDER of the labels present."""
+    ``star``, the RC's Zero-Hopf point alone (on the RC's full plane). ``hat``: the axes are the RC's parameters (a-hat, c-hat, the
+    values that set the weights of the three models), told apart from the target's (a, c). Returns the indices into ORDER of the
+    labels present."""
     from matplotlib.colors import BoundaryNorm, ListedColormap
 
     a, c, img = label_image(rows, kinds)
@@ -214,8 +218,8 @@ def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=N
         draw_triangle(ax, triangle)
     ax.set_xlim(a[0] - da, a[-1] + da)
     ax.set_ylim(c[0] - dc, c[-1] + dc)
-    ax.set_xlabel("$a$")
-    ax.set_ylabel("$c$")
+    ax.set_xlabel(r"$\hat a$" if hat else "$a$")
+    ax.set_ylabel(r"$\hat c$" if hat else "$c$")
     ax.set_title(title, fontsize=8.5)
     return {int(v) for v in np.unique(img[np.isfinite(img)])}
 
@@ -247,6 +251,7 @@ def draw_planes(axes, t, args, corners):
             triangle=t["snap"]["config"]["triangle"],
             kinds=kinds["mixture"],
             star=own.get("zero_hopf") if own and t["own_is_mixtures"] else None,
+            hat=True,
         )
     if "zh_mixture" in planes:
         present |= draw_plane(
@@ -258,6 +263,7 @@ def draw_planes(axes, t, args, corners):
             census=None if own else curves.get(args.zh_mixture[0]),
             own=own,
             zoom=True,
+            hat=True,
         )
     return present
 

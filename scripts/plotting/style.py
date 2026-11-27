@@ -9,7 +9,6 @@ LABEL_COLOURS = {
     "chaotic": "#c0392b",
     "fixed point": "#1f4e9c",
     "diverged": "0.6",
-    "saturated": "0.4",
     "unresolved": "#8e44ad",
     "torus": "#16a085",
 }
@@ -46,7 +45,6 @@ BAND_ORDER = (
     "fixed point",
     "unresolved",
     "diverged",
-    "saturated",
 )
 
 

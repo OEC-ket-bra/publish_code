@@ -3,8 +3,8 @@ line alone, the class of each seed's route beside its number), one row of panels
 its baseline with a random input layer (seeds_random): for each method of the study (the line along rho, the gain along eps), one strip per seed of the
 rank-1 label along the sweep, the target's strip on top of the line's; a fixed point is painted by its name (the origin, the mirror
 pair C+-, other -- off the z axis and not the target's pair: no mirror image (a model that breaks x -> -x) or a mirror pair away from
-the target's C+- -- or on the z axis); marked on each strip the pitchfork of the origin (diamond; hollow when its pair is not a
-mirror pair), the RC's Hopf points (C+ down-triangle, C- up-triangle), and where the origin's unstable branch starts or stops going
+the target's C+- -- or on the z axis); marked on each strip where the origin's real multiplier passes +1 (diamond: filled for a
+pitchfork -- a stable fixed point born on each side of the origin --, hollow otherwise), the RC's Hopf points (C+ down-triangle, C- up-triangle), and where the origin's unstable branch starts or stops going
 over to the other side (the homoclinic explosion; Fig. 1 only -- the figures of Fig. 3 do not show the separatrix method's reading,
 plotting.lorenz.SHOWS_SEPARATRIX). A run without committed tables is skipped.
     python scripts/plot_lorenz_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
@@ -26,6 +26,8 @@ from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks, events_tex
 from plotting.style import FIXED_NAMES, FIXED_STYLE, LABEL_COLOURS, LEG, PERIOD_COLOUR, colour  # noqa: E402
 
 HOMOCLINIC_YELLOW = "#f1c40f"  # where the origin's unstable branch starts or stops going over to the other side
+# the origin's real multiplier through +1 without a stable fixed point born on each side of it (events.json's origin_losses)
+REAL_NOT_PITCHFORK = ("real, one-sided", "real, no stable fixed point near", "real, origin not continued")
 
 
 def strip(ax, y, ev, step, separatrix):
@@ -38,17 +40,17 @@ def strip(ax, y, ev, step, separatrix):
         if lab == "fixed point":
             c, h = FIXED_STYLE.get(names.get(round(float(x), 6)), (c, h))
         ax.barh(y, step, left=x - step / 2, height=0.8, color=c, linewidth=0, hatch=h, edgecolor="white" if h else None)
-    for d in ev.get("origin_losses", []):  # the pitchfork of the origin (hollow: its pair is not a mirror pair)
-        if d["kind"] in ("pitchfork", "asymmetric pitchfork"):
-            ax.plot(
-                [d["x"]],
-                [y],
-                "D",
-                ms=4.5,
-                mec="k",
-                mew=0.9,
-                mfc={"pitchfork": "k", "asymmetric pitchfork": "white"}[d["kind"]],
-            )
+    for d in ev.get(
+        "origin_losses", []
+    ):  # where the origin's real multiplier passes +1: a pitchfork (filled) or not (hollow)
+        if d["kind"] == "pitchfork":
+            ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="k")
+        elif d["kind"] in REAL_NOT_PITCHFORK:
+            ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="white")
+        elif d["kind"] in ("Hopf", "flip"):  # the origin losing stability otherwise: not marked
+            pass
+        else:
+            raise ValueError(f"unknown kind of the origin's loss of stability {d['kind']!r}")
     for v in ev.get("hopf_C+", []):
         ax.plot([v], [y + 0.25], "kv", ms=4)
     for v in ev.get("hopf_C-", []):
@@ -129,7 +131,16 @@ def figure_legend(fig, ax, separatrix):
         if lab != "fixed point":
             ax.plot([], [], "s", color=c, label=lab)
     ax.plot([], [], "s", color=PERIOD_COLOUR, label="period-k")
-    ax.plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin (hollow: not a mirror pair)")
+    ax.plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin")
+    ax.plot(
+        [],
+        [],
+        "D",
+        ms=4.5,
+        mec="k",
+        mfc="white",
+        label="the origin's multiplier through +1, no stable fixed point on each side",
+    )
     ax.plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)")
     if separatrix:
         ax.plot(

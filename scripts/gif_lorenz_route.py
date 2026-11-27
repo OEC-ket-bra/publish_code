@@ -175,7 +175,7 @@ def orbits(ax, d, truth, p, ctx):
                 ms=8,
                 label=f"RC: fixed point at ({tr[-1, 0]:.1f}, {tr[-1, 1]:.1f}, {tr[-1, 2]:.1f})",
             )
-    else:  # the RC has no orbit to draw here (it diverged or saturated): its label alone
+    else:  # the RC has no orbit to draw here (it diverged): its label alone
         ax.text2D(0.5, 0.5, f"RC: {lab}", transform=ax.transAxes, ha="center", fontsize=11, color="0.4")
     for r, stable in c_pm(d["fps"], p["x"], ctx["saturation"]):
         q3 = point3(r)

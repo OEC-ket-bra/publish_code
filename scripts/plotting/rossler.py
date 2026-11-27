@@ -21,7 +21,6 @@ ORDER = [
     "chaotic",
     "unresolved",
     "diverged",
-    "saturated",
 ]
 COLOURS = {
     "fixed point": "#1f4e9c",
@@ -40,7 +39,6 @@ COLOURS = {
     "chaotic": "#c0392b",
     "unresolved": "#8e44ad",
     "diverged": "0.82",
-    "saturated": "0.45",
 }
 
 

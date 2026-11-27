@@ -12,7 +12,7 @@ from rcbif.classify import Thresholds, Windows, section
 
 
 def separatrix_branches(
-    model, fps: list[dict], channel: int, cfg: dict, windows: Windows, th: Thresholds
+    model, fps: list[dict], channel: int, cfg: dict, windows: Windows, th: Thresholds, bounds=None
 ) -> list[dict]:
     """Sparrow's separatrix method on the origin's unstable manifold (Sparrow 1982, p. 32).
 
@@ -36,9 +36,9 @@ def separatrix_branches(
     The method applies only where the model's own mirror pair C+- is there and both of it stable: elsewhere a branch has
     nowhere to come to rest, and the two rows say ``applies`` False and nothing more.
 
-    A branch is read only while it stays with the target. From its first sample that the sweep's divergence rule puts
-    outside (:func:`rcbif.multistart.outside`: not finite, or farther than ``runaway`` times the reach from the data's
-    centre) it has ``diverged``: its changes of side are counted up to there, it is never ``chaotic``, and the events of a
+    A branch is read only while it stays with the target. From its first sample outside the bounds of the point (``bounds``,
+    :class:`rcbif.multistart.TargetBounds` for a model of the target; :class:`rcbif.multistart.DataBounds` -- ``runaway`` times
+    the reach from the data's centre -- when None) it has ``diverged``: its changes of side are counted up to there, it is never ``chaotic``, and the events of a
     sweep read nothing off it. (A model can throw the branch far out and take it back; what it does out there is not the
     target's route.)
 
@@ -67,11 +67,12 @@ def separatrix_branches(
     rolled = model.rollout(starts, steps)
     obs = np.asarray(rolled["observations"])
     x_origin = float(origin["readout"][0])
-    centre = multistart.data_centre(model)
+    if bounds is None:  # the target itself
+        bounds = multistart.DataBounds(th, model.reach, multistart.data_centre(model))
     rows = []
     for j, (branch, own_side) in enumerate((("+", 1.0), ("-", -1.0))):
         orbit = obs[:, j, :]
-        gone = multistart.outside(orbit, th, model.reach, centre)
+        gone = bounds.outside(orbit)
         n = int(np.argmax(gone)) if gone.any() else orbit.shape[0]  # the samples before the branch diverges
         _, points = section(orbit[:n], channel)
         sides = np.sign(points[:, 0] - x_origin) if points.size else np.zeros(0)

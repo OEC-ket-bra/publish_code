@@ -87,7 +87,8 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
     """Lorenz observed through x along rho: ``method`` line (the two training-point models mixed along rho) or truth (the target
     along rho); every point read by the one procedure. Writes points.csv, fixed_points.csv, maxima.csv (|x| maxima of the rank-1
     attractor), root_locus.csv, events.json, separatrix.csv; for the line spectrum.csv
-    (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`) and train_point_models.csv / .json (the two models: their
+    (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`), records.csv (the target's records at the two training points,
+    :func:`rcbif.lorenz_partial_observe.tables.write_records`) and train_point_models.csv / .json (the two models: their
     checks and whether each reproduces its training point), and in events.json the class of the route; raw/tails.npz (the rank-1
     attractor's orbit at every grid point)."""
     rA, rB = (float(v) for v in cfg["train_points"])
@@ -135,7 +136,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
             secs[f"sec_{k:05d}"] = sec
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
-    ev = events.full_events(rows, setup.pair_judged, setup.mirror_tol, setup.th.saturation)
+    ev = events.full_events(rows, setup.pitchfork_radius, setup.th.saturation)
     route = None
     if not truth:
         for r in model_rows:
@@ -157,6 +158,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
         out.write_csv("spectrum.csv", res.spectrum_rows([models[rA][0], models[rB][0]]))
         out.write_json("train_point_models.json", {"rows": model_rows})
         out.write_csv("train_point_models.csv", [{**tables.model_row(r), "seconds": r["seconds"]} for r in model_rows])
+        tables.write_records(out, setup, (rA, rB))
         for r in model_rows:
             print(
                 f"  training-point model at rho {r['rho']:g}: {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, "
@@ -165,11 +167,10 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
             )
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
     losses = [
-        f"{d['between']} {d['kind']} ({d['multiplier']}, {len(d['new_fixed_points'])} new next to it"
-        + (
-            f"; the pair at {d['judged_at']}: size {d['pair_size']}, asymmetry {d['pair_asymmetry']}"
-            if "judged_at" in d
-            else ""
+        f"{d['between']} {d['kind']} ({d['multiplier']}, continued {d['continued']}, near: "
+        + ", ".join(
+            f"{q['class']} {'stable' if q['stable'] else 'unstable'} side {q['side']} at {q['distance']}"
+            for q in d["near"]
         )
         + ")"
         for d in ev["origin_losses"]

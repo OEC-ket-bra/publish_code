@@ -19,7 +19,7 @@ import numpy as np
 
 from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid, read_csv
-from rcbif.rossler_full_observe import continuation, curves, pred_point, return_map
+from rcbif.rossler_full_observe import continuation, curves, pred_point, return_map, tables
 from rcbif.rossler_full_observe.setup import Setup
 
 _T = {}  # the setup and, for the mixture, the triangle (reservoir and vertex models) of the current configuration, in each process
@@ -54,8 +54,8 @@ def _job_plane(spec):
 def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     """The Rossler (a, c) plane (``grid``), read point by point by the one procedure: the target (``model: truth``) or the
     barycentric mixture of the triangle's three vertex models (``model: mixture``). Writes plane.csv (labels, exponents, the
-    P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`),
-    and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point)."""
+    P1 / P2 census; for the mixture its weights and the moving eigenvalues), for the mixture spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`)
+    and records.csv (the vertices' records, :func:`rcbif.rossler_full_observe.tables.write_records`), and raw/attractors.npz (the rank-1 attractor's end state and the x maxima of its tail at every point)."""
     pts = [(a, c) for a in make_grid(*cfg["grid"]["a"]).tolist() for c in make_grid(*cfg["grid"]["c"]).tolist()]
     if smoke:
         pts = pts[:: max(1, len(pts) // 12)][:12]
@@ -67,6 +67,7 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     out.snapshot(cfg, extra)
     if mixture:
         out.write_csv("spectrum.csv", _T["tri"].res.spectrum_rows(_T["tri"].W))
+        tables.write_records(out, _T["setup"], _T["tri"].vertices)
     print(f"Rossler plane ({cfg['model']}): {len(pts)} points, {workers} workers", flush=True)
     t0 = time.time()
     rows, ends, secs = [], {}, {}

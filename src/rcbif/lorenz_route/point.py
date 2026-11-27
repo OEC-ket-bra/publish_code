@@ -18,7 +18,7 @@ from functools import partial
 
 import numpy as np
 
-from rcbif import multistart
+from rcbif import analysis, multistart
 from rcbif.lorenz_route.names import namer, within_target_pair
 from rcbif.lorenz_route.separatrix import separatrix_branches
 from rcbif.reference_map import ReferenceMap
@@ -49,12 +49,35 @@ def leads_to(k, fixed_point, attractors, tails, x_origin):
     return "|".join(sorted(set(labels))), cycle
 
 
-def read_point(setup, model, starts, seeds, rho=None):
+def origin_geometry(model, fps, starts):
+    """Where every fixed point of the census lies from the origin, in the model's own state space: ``origin_distance`` (the
+    norm of the difference of the states, over ``state_scale``) and ``side`` (+1 or -1: the sign of that difference along the
+    origin's leading eigenvector -- its real part --, the direction its pitchfork pair is born along; 0 for the origin
+    itself). ``state_scale`` is the largest per-coordinate extent of the starts (training states). Nothing is recorded without an
+    origin. Returns ``state_scale``."""
+    S = np.asarray(starts, float)
+    scale = max(float(np.max(np.ptp(S, axis=0))) if S.shape[0] > 1 else 0.0, 1e-12)
+    origin = next((f for f in fps if f["class"] == "origin"), None)
+    if origin is None:
+        return scale
+    vals, vecs = np.linalg.eig(analysis.jacobian(model, origin["state"]))
+    lead = np.real(vecs[:, int(np.argmax(np.abs(vals)))])
+    lead /= max(float(np.linalg.norm(lead)), 1e-300)
+    for f in fps:
+        d = np.asarray(f["state"], float) - np.asarray(origin["state"], float)
+        f["origin_distance"] = float(np.linalg.norm(d)) / scale
+        f["side"] = 0 if f is origin else int(np.sign(float(d @ lead)) or 1)
+    return scale
+
+
+def read_point(setup, model, starts, seeds, rho=None, bounds=None):
     """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
     with, for every unstable fixed point, where the orbits that leave it go (:func:`leads_to`), the two branches of the origin's
-    unstable manifold (:func:`separatrix_branches`) and the model's reach. ``rho`` is the target's parameter at this point when
-    the sweep runs along it (None along a gain): a mirror pair of fixed points is then named C+- only within the range of the
-    target's own C+- there (:func:`rcbif.lorenz_route.names.within_target_pair`, ``target_pair_fraction``)."""
+    unstable manifold (:func:`separatrix_branches`), where each fixed point lies from the origin in state space
+    (:func:`origin_geometry`) and the model's reach. ``rho`` is the target's parameter at this point when the sweep runs along
+    it (None along a gain): a mirror pair of fixed points is then named C+- only within the range of the target's own C+- there
+    (:func:`rcbif.lorenz_route.names.within_target_pair`, ``target_pair_fraction``). ``bounds``: where an orbit has left the
+    target (:class:`rcbif.multistart.TargetBounds` for a model of the target; None for the target itself)."""
     in_target_range = None
     if rho is not None:
         in_target_range = partial(
@@ -72,6 +95,7 @@ def read_point(setup, model, starts, seeds, rho=None):
         keep_tails=None,  # the tail of every attractor: where the orbits from the fixed points went is read off them
         transient_steps=setup.transient_steps,
         namer=namer(model.reach, setup.th, in_target_range),
+        bounds=bounds,
     )
     origin = next((f for f in out["fixed_points"] if f["class"] == "origin"), None)
     x_origin = 0.0 if origin is None else float(np.atleast_1d(origin["readout"])[0])
@@ -79,8 +103,9 @@ def read_point(setup, model, starts, seeds, rho=None):
         f["leads_to"], f["cycle_around"] = leads_to(k, f, out["attractors"], out["tails"], x_origin)
     out["tails"] = out["tails"][:1]  # the rank-1 attractor's is what the figures draw
     out["separatrix"] = separatrix_branches(
-        model, out["fixed_points"], setup.channel, setup.separatrix, setup.windows, setup.th
+        model, out["fixed_points"], setup.channel, setup.separatrix, setup.windows, setup.th, bounds
     )
+    out["state_scale"] = origin_geometry(model, out["fixed_points"], starts)
     out["reach"] = float(model.reach)
     return out
 
@@ -102,8 +127,9 @@ def read_target(setup, system, record):
 def point_row(out, x):
     """One measured point: the rank-1 / rank-2 reading (for a fixed point, its name), the labels of all its attractors in rank order,
     the counts, the reach, the fixed points (class, stability, the moduli of the three leading multipliers and the leading one
-    itself, where the orbits that leave it go). Returns the row, the maxima of the section channel on the rank-1 attractor and its
-    tail."""
+    itself, where the orbits that leave it go, and -- for the events, not written to the tables -- its state, its distance from
+    the origin in state space and its side, :func:`origin_geometry`). Returns the row, the maxima of the section channel on the
+    rank-1 attractor and its tail."""
     p = out["point"]
     fps = []
     for f in out["fixed_points"]:
@@ -120,6 +146,9 @@ def point_row(out, x):
                 "mu1": [float(mu[0].real), float(mu[0].imag)],
                 "leads_to": f["leads_to"],
                 "cycle_around": f["cycle_around"],
+                "state": np.asarray(f["state"], float),
+                "origin_distance": f.get("origin_distance"),
+                "side": f.get("side"),
             }
         )
     row = {
@@ -135,8 +164,8 @@ def point_row(out, x):
         "n_attractors": p["n_attractors"],
         "n_starts": p["n_starts"],
         "n_diverged": p["n_diverged"],
-        "n_saturated": p["n_saturated"],
         "reach": float(out["reach"]),
+        "state_scale": float(out["state_scale"]),
         "fixed_points": fps,
     }
     return row, out["section"], (out["tails"][0] if out["tails"] else None)

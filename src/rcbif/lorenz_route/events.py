@@ -1,5 +1,5 @@
 """The Lorenz route, the events of a sweep, read off its rows (:func:`full_events`): where the origin is stable and how it loses stability
-(:func:`origin_losses`, the pitchfork), the Hopf points of C+ and C-, where the rank-1 label first becomes chaotic and first
+(:func:`origin_losses`, the pitchfork: a stable fixed point born on each side of the origin, in the model's state space), the Hopf points of C+ and C-, where the rank-1 label first becomes chaotic and first
 leaves the target, and, from the origin's two unstable branches, where each starts to go over to the other side (the homoclinic
 explosion) and where each stops coming to rest and is chaotic (the onset of the chaotic attractor).
 """
@@ -9,95 +9,70 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif.analysis import unit_crossings
-from rcbif.lorenz_route.names import mirror_image
 
 
-def follow_pair(rows, k, pair, pair_judged, saturation):
-    """Follow the two new fixed points of :func:`origin_losses` up the sweep from row ``k`` -- each to the unsaturated fixed point other
-    than the origin on its side of x = 0 nearest to where it was -- to the first row where the larger reaches ``pair_judged`` of the reach
-    (just past the loss the pair is small, and a model's fixed small breach of x -> -x looks large beside it), or to the last row it can
-    be followed to. Returns that row's x and the pair there."""
-    at = rows[k]["x"]
-    for j in range(k, len(rows)):
-        if j > k:
-            nxt = []
-            for p in pair:
-                c = [
-                    np.asarray(q["readout"], float)
-                    for q in rows[j]["fixed_points"]
-                    if q["class"] != "origin"
-                    and q["saturation"] <= saturation
-                    and np.sign(q["readout"][0]) == np.sign(p[0])
-                ]
-                if not c:
-                    return at, pair
-                nxt.append(min(c, key=lambda v: float(np.max(np.abs(v - p)))))
-            pair, at = nxt, rows[j]["x"]
-        if max(float(np.max(np.abs(p))) for p in pair) >= pair_judged * float(rows[j]["reach"]):
-            break
-    return at, pair
+def origin_losses(rows, lead, radius, saturation):
+    """Every grid interval, scanning upward, over which the origin loses stability (the modulus of its leading multiplier
+    through 1), and how. ``x`` is the crossing interpolated linearly between the two grid points (the figures write the
+    interval). At the upper grid point: ``multiplier`` (real positive, real negative or complex), ``continued`` (whether the
+    origin there is the fixed point nearest, in the model's state space, to the origin of the lower grid point: the same fixed
+    point followed across, not another one that took its place), and the fixed points ``near`` the origin -- unsaturated, other
+    than the origin, nearer to it in state space than ``radius`` times the state scale (:func:`rcbif.lorenz_route.point.
+    origin_geometry`) --, with name, stability, readout, side (along the origin's leading eigenvector) and distance.
 
-
-def origin_losses(rows, lead, pair_judged, mirror_tol, saturation):
-    """Every grid interval, scanning upward, over which the origin loses stability (its leading multiplier's modulus through 1), and
-    how: the leading multiplier at the upper point (real positive, real negative or complex), the interpolated crossing, and the new
-    fixed points next to the origin -- at the upper point, the (at most two) unsaturated fixed points other than the origin that lie
-    nearer to it than any fixed point other than the origin did at the lower point (distance: the largest coordinate of the
-    difference of the readouts), with name, stability and readout. ``kind``: 'pitchfork' -- a real positive multiplier and two new
-    fixed points on opposite sides of x = 0 that, followed up the sweep to where the pair reaches ``pair_judged`` of the reach
-    (:func:`follow_pair`; ``judged_at``), are mirror images of each other within ``mirror_tol`` of the pair's size (``pair_size``, the
-    largest coordinate of either; ``pair_asymmetry``, the largest coordinate of the difference between one and the other's mirror
-    image over the pair's size); 'asymmetric pitchfork' -- the same, not mirror images (the model breaks x -> -x); 'real, one-sided'
-    -- a real positive multiplier otherwise; 'flip' / 'Hopf' for a real negative / complex one."""
-
-    def others(r, origin):
-        o = np.asarray(origin["readout"], float)
-        return sorted(
-            (
-                (float(np.max(np.abs(np.asarray(q["readout"], float) - o))), i, q)
-                for i, q in enumerate(r["fixed_points"])
-                if q is not origin and q["saturation"] <= saturation
-            ),
-            key=lambda v: v[:2],
-        )
-
+    ``kind``: 'pitchfork' -- a real multiplier through +1, the origin continued, and a stable fixed point near it on each side;
+    'real, one-sided' -- the same, but the stable fixed points near it lie on one side only; 'real, no stable fixed point near'
+    -- no stable fixed point near it; 'real, origin not continued' -- the origin above is not the one below (a fold, say,
+    where another fixed point takes the name); 'flip' / 'Hopf' for a real negative / complex multiplier. No mirror symmetry is
+    asked of the pair."""
     out = []
-    for i, (r0, r1) in enumerate(zip(rows[:-1], rows[1:])):
+    for r0, r1 in zip(rows[:-1], rows[1:]):
         f0, f1 = lead(r0, "origin"), lead(r1, "origin")
         if not (f0 and f1 and f0["mods"][0] < 1.0 <= f1["mods"][0]):
             continue
         re, im = f1["mu1"]
         m0, m1 = f0["mods"][0], f1["mods"][0]
         mult = "complex" if abs(im) > 1e-9 else ("real positive" if re > 0 else "real negative")
-        before = others(r0, f0)
-        d0 = before[0][0] if before else np.inf
-        new = [q for d, _, q in others(r1, f1) if d < d0][:2]
-        sides = sorted(float(np.sign(q["readout"][0])) for q in new)
-        judged = {}
+        state0 = np.asarray(f0["state"], float)
+        nearest = min(r1["fixed_points"], key=lambda q: float(np.linalg.norm(np.asarray(q["state"], float) - state0)))
+        continued = nearest is f1
+        near = [
+            q
+            for q in r1["fixed_points"]
+            if q is not f1
+            and q["saturation"] <= saturation
+            and q.get("origin_distance") is not None
+            and q["origin_distance"] <= radius
+        ]
+        stable_sides = {q["side"] for q in near if q["stable"]}
         if mult == "complex":
             kind = "Hopf"
         elif mult == "real negative":
             kind = "flip"
-        elif len(new) == 2 and sides == [-1.0, 1.0]:
-            at, (a, b) = follow_pair(
-                rows, i + 1, [np.asarray(q["readout"], float) for q in new], pair_judged, saturation
-            )
-            size = max(float(np.max(np.abs(a))), float(np.max(np.abs(b))))
-            asym = float(np.max(np.abs(a - mirror_image(b)))) / size
-            kind = "pitchfork" if asym < mirror_tol else "asymmetric pitchfork"
-            judged = {"judged_at": at, "pair_size": round(size, 4), "pair_asymmetry": round(asym, 4)}
-        else:  # a real multiplier through +1 without a mirror pair, one on each side
+        elif not continued:
+            kind = "real, origin not continued"
+        elif stable_sides == {-1, 1}:
+            kind = "pitchfork"
+        elif stable_sides:
             kind = "real, one-sided"
+        else:  # a real multiplier through +1, the origin continued, no stable fixed point near it
+            kind = "real, no stable fixed point near"
         out.append(
             {
                 "between": [r0["x"], r1["x"]],
                 "x": round(r0["x"] + (1.0 - m0) * (r1["x"] - r0["x"]) / (m1 - m0), 4),
                 "multiplier": mult,
+                "continued": continued,
                 "kind": kind,
-                **judged,
-                "new_fixed_points": [
-                    {"class": q["class"], "stable": q["stable"], "readout": [round(v, 4) for v in q["readout"]]}
-                    for q in new
+                "near": [
+                    {
+                        "class": q["class"],
+                        "stable": q["stable"],
+                        "side": q["side"],
+                        "distance": round(q["origin_distance"], 5),
+                        "readout": [round(v, 4) for v in q["readout"]],
+                    }
+                    for q in sorted(near, key=lambda q: q["origin_distance"])
                 ],
             }
         )
@@ -151,11 +126,12 @@ def runs_of(xs):
     return out
 
 
-def full_events(rows, pair_judged, mirror_tol, saturation):
+def full_events(rows, pitchfork_radius, saturation):
     """The events along the sweep, read off the census and the labels: where the origin is stable and where it loses stability (its
-    leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork), where the mirror pair C+- appears and where its complex
-    pair crosses the unit circle (Hopf; :func:`rcbif.analysis.unit_crossings`; its kind, :func:`hopf_kind`), and where the rank-1 label first becomes chaotic and first leaves the target (diverged /
-    saturated), scanning upward; between which grid points each of the origin's two unstable branches starts to go over to
+    leading multiplier through 1; how, :func:`origin_losses` -- the pitchfork, its neighbourhood ``pitchfork_radius`` times the state
+    scale), where the mirror pair C+- appears and where its complex pair crosses the unit circle (Hopf;
+    :func:`rcbif.analysis.unit_crossings`; its kind, :func:`hopf_kind`), and where the rank-1 label first becomes chaotic and first
+    leaves the target (diverged), scanning upward; between which grid points each of the origin's two unstable branches starts to go over to
     the other side (``homoclinic_+``, ``homoclinic_-``; ``homoclinic``: the intervals of either) and the first grid point at
     which each of them is chaotic instead of coming to rest (``branch_chaos_+``, ``branch_chaos_-``); the label and, for a
     fixed point, the name of the rank-1 attractor at every grid point."""
@@ -169,10 +145,10 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
     o = [(x, f["mods"][0]) for x, f in o if f]
     ev["origin_unstable"] = next((x1 for (x0, m0), (x1, m1) in zip(o[:-1], o[1:]) if m0 < 1.0 <= m1), None)
     ev["origin_stable"] = runs_of([x for x, m in o if m < 1.0])
-    ev["origin_losses"] = origin_losses(rows, lead, pair_judged, mirror_tol, saturation)
-    pf = next((d for d in ev["origin_losses"] if d["kind"] in ("pitchfork", "asymmetric pitchfork")), None)
+    ev["origin_losses"] = origin_losses(rows, lead, pitchfork_radius, saturation)
+    pf = next((d for d in ev["origin_losses"] if d["kind"] == "pitchfork"), None)
     ev["pitchfork"] = pf["x"] if pf else None
-    ev["pitchfork_asymmetry"] = pf["pair_asymmetry"] if pf else None
+    ev["pitchfork_between"] = pf["between"] if pf else None
     ev["mirror_pair_from"] = next((r["x"] for r in rows if lead(r, "mirror pair")), None)
 
     def member(r, sign):  # C+ (readout x > 0) or C- (x < 0) of the mirror pair, tracked separately
@@ -215,8 +191,7 @@ def full_events(rows, pair_judged, mirror_tol, saturation):
         (
             r["x"]
             for r in rows
-            if r["label"] in ("diverged", "saturated")
-            and r["x"] > (ev["chaos_from"] if ev["chaos_from"] is not None else -1e9)
+            if r["label"] == "diverged" and r["x"] > (ev["chaos_from"] if ev["chaos_from"] is not None else -1e9)
         ),
         None,
     )

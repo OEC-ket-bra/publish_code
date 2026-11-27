@@ -37,8 +37,8 @@ The label
     points). The other labels
     of the sweep -- ``fixed point`` (a point, or
     an orbit settling onto a stable fixed point that Newton finds from its
-    end), ``diverged`` (blown up or far from the data) and ``saturated`` (the
-    reservoir at tanh's rails) -- are decided in :mod:`rcbif.multistart` before
+    end) and ``diverged`` (left the target: outside the bounds of the point, or the
+    reservoir pinned at tanh's rails) -- are decided in :mod:`rcbif.multistart` before
     classification.
 """
 
@@ -82,8 +82,13 @@ class Thresholds:
     # section points within this fraction of the amplitude coincide: period 1, and nothing left to settle
     coincide: float = COINCIDE
     settling_fraction: float = 0.02  # amplitude below this (or any amplitude if still shrinking): Newton from the end decides whether it is settling onto a stable fixed point
-    saturation: float = 0.5  # fraction of units at the rails above this: saturated (tested in the sweep)
-    runaway: float = 10.0  # farther than this multiple of the reach from the data's centre: left the target
+    saturation: float = 0.5  # fraction of units at the rails above this: the orbit has left the target (diverged); the fixed point is not used
+    runaway: float = (
+        10.0  # the target itself: farther than this multiple of the reach from the data's centre, it has left
+    )
+    # a model of the target: outside the box of the target's records at the same parameter value, widened on every side by this
+    # fraction of the box's size, it has left (multistart.TargetBounds)
+    target_margin: float = 0.5
     separation: float = 6.0  # group gap / group diameter needed for a period
     min_revisit: float = 3.0  # visits of every group needed for a period
     max_period: int = 8  # periods are counted up to this; a longer one is not resolved ('unresolved')
@@ -298,7 +303,7 @@ def classify_orbit(tail: np.ndarray, exponents, th: Thresholds, channel: int) ->
     ``exponents`` are the orbit's leading Lyapunov exponents per time unit
     (three values, NaN when not measured). Precondition: ``tail`` is a
     non-empty, finite (steps x 3) array. Orbits that left the target (diverged:
-    not finite or far from the data; saturated: the reservoir pinned at the
+    not finite, outside the bounds of the point, or the reservoir pinned at the
     rails of tanh) and orbits that are, or are settling onto, a fixed point are
     decided by :func:`rcbif.multistart.measure_point` before any orbit reaches
     this function, and a tail that has not settled (:func:`is_settled`) is
@@ -373,8 +378,8 @@ def dedupe_orbits(tails: list[np.ndarray], reach: float, th: Thresholds) -> list
 def complexity(label: str) -> float:
     """Ranking of attractor classes (higher = more complex), used to order coexisting attractors.
 
-    chaotic > torus > period-k > fixed point > unresolved > saturated > diverged: a bounded orbit
-    that has not settled yet still outranks the escape to the saturated fixed point.
+    chaotic > torus > period-k > fixed point > unresolved > diverged: a bounded orbit that has not
+    settled yet still outranks the escape from the target.
     """
     if label == "chaotic":
         return 6.0
@@ -386,8 +391,6 @@ def complexity(label: str) -> float:
         return 2.0
     if label == "unresolved":
         return 1.5
-    if label == "saturated":
-        return 1.0
     if label == "diverged":
         return 0.0
     raise ValueError(f"unknown label {label!r}")

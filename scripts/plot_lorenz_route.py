@@ -19,7 +19,7 @@ tails.npz; the RC's origin and C+- on it), those rho marked above the diagram. T
     (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the training points marked; the part of (c)
         it enlarges is framed there and joined to it
 The line's figure also carries two bands under (b): the rank-1 label at every grid point, the target's above the RC's (a fixed point
-by its name: C+-, the origin, other), so that the diverged, saturated and unresolved points are seen too. The panels are lettered in
+by its name: C+-, the origin, other), so that the diverged and unresolved points are seen too. The panels are lettered in
 order, (a) the first of the row in (x, y, z) when there is one.
     python scripts/plot_lorenz_route.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
         [--orbits 24.4 28] [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf (<run> = the
@@ -123,14 +123,14 @@ def reference_lines(ax, d, truth, method, train_points):
 
 
 def diagram_legend_entries(ax, d, labels, truth, method):
-    """The legend entries of (a) that no drawn mark carries: one per label of the RC (the periods together; a diverged or saturated
+    """The legend entries of (a) that no drawn mark carries: one per label of the RC (the periods together; a diverged
     point has no maxima), the target, the RC's C+-, the target's events (along rho, read off its own run ``truth``) and the RC's
     events."""
-    order = ("chaotic", "fixed point", "unresolved", "diverged", "saturated")
+    order = ("chaotic", "fixed point", "unresolved", "diverged")
     shown = []
     for lab in sorted(labels, key=lambda v: order.index(v) if v in order else 1.5):
         name = "period-k" if str(lab).startswith("period") else lab  # the periods share one colour, so one entry
-        if lab not in ("diverged", "saturated") and name not in shown:
+        if lab != "diverged" and name not in shown:
             ax.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {name}")
             shown.append(name)
     if truth is not None:
@@ -274,7 +274,7 @@ def exponents(ax, d, truth, method, train_points, tag):
 
 def bands(ax, d, truth, train_points, xlabel):
     """The bands under (b): the rank-1 label at every grid point, the target's (above) and the RC's (below), a fixed point painted
-    by its name -- so that the diverged, saturated and unresolved points, which have no mark in (a), are seen too."""
+    by its name -- so that the diverged and unresolved points, which have no mark in (a), are seen too."""
     keys = set()
     if truth is not None:
         tp = truth["points"]

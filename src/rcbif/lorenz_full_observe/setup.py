@@ -30,10 +30,8 @@ class Setup:
     n_starts: int  # the rollout starts of a point: evenly spaced rows of the training states (of the target's records)
     transient_steps: int  # the long-transient test of every chaotic attractor, in map steps (0: off)
     separatrix: dict  # delta and horizon of the separatrix method
-    # the pair born where the origin loses stability is judged where it reaches ``pair_judged`` of the reach, and is a mirror
-    # pair when one member's mirror image lies within ``mirror_tol`` of its size of the other
-    pair_judged: float
-    mirror_tol: float
+    # the origin's pitchfork: a stable fixed point on each side of it, nearer than this times the state scale (in state space)
+    pitchfork_radius: float
 
     @staticmethod
     def from_config(cfg: dict) -> "Setup":
@@ -54,8 +52,7 @@ class Setup:
             n_starts=int(cl["n_starts"]),
             transient_steps=int(round(float(cl["transient_check_tu"]) / float(data["dt"]))),
             separatrix=cl["separatrix"],
-            pair_judged=float(cl["events"]["pair_judged"]),
-            mirror_tol=float(cl["events"]["mirror_tol"]),
+            pitchfork_radius=float(cl["events"]["pitchfork_radius"]),
         )
 
     def system(self, rho):

@@ -27,14 +27,15 @@ def fixed_point_legend(ax, **kw):
     ax.legend(**{"loc": "upper left", "bbox_to_anchor": (-0.02, 0.97), "fontsize": 6, **LEG, **kw})
 
 
-def target_equilibria(ax, rho, beta):
-    """The target's equilibria at rho: the origin (stable below rho = 1) and C+- = (+-c, +-c, rho - 1), c = sqrt(beta (rho - 1))
-    (stable below the Hopf point 24.74, the only range the records are taken in)."""
+def target_equilibria(ax, rho, beta, sigma=10.0):
+    """The target's equilibria at rho: the origin (stable below rho = 1) and C+- = (+-c, +-c, rho - 1), c = sqrt(beta (rho - 1)),
+    stable below their Hopf point sigma (sigma + beta + 3) / (sigma - beta - 1) (24.74 at sigma = 10, beta = 8/3)."""
     fixed_point(ax, (0.0, 0.0, 0.0), rho < 1.0)
     if rho > 1.0:
         c = np.sqrt(beta * (rho - 1.0))
+        stable = rho < sigma * (sigma + beta + 3.0) / (sigma - beta - 1.0)
         for s in (1.0, -1.0):
-            fixed_point(ax, (s * c, s * c, rho - 1.0), True)
+            fixed_point(ax, (s * c, s * c, rho - 1.0), stable)
 
 
 def records_at(rows, rho):

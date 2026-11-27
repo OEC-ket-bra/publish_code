@@ -123,13 +123,16 @@ def main() -> int:
             ax = axes[i, j]
             rows, maxima = runs[who]
             present |= draw_line(ax, line_of(rows, var, fixed, v0, args.cmax), maxima, var, inside)
-            ax.text(0.01, 0.95, f"${fixed}$ = {v0:g}", transform=ax.transAxes, va="top", fontsize=8)
+            hat = {"target": "", "RC": r"\hat "}[
+                who
+            ]  # the RC's parameters (a-hat, c-hat) are told apart from the target's
+            ax.text(0.01, 0.95, f"${hat}{fixed}$ = {v0:g}", transform=ax.transAxes, va="top", fontsize=8)
             if i == 0:
                 ax.set_title({"target": "target", "RC": "RC: three records mixed"}[who], fontsize=8.5)
             if j == 0:
                 ax.set_ylabel("$x$ maxima")
             if i == n - 1:
-                ax.set_xlabel(f"${var}$")
+                ax.set_xlabel(f"${hat}{var}$")
     figure_legend(fig, present)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     out = figure_dir(args.out) / f"{var}_lines.png"

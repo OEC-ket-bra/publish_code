@@ -42,12 +42,8 @@ class Setup:
     n_starts: int  # the rollout starts of a point: evenly spaced rows of the training states (of the target's record)
     transient_steps: int  # the long-transient test of every chaotic attractor, in map steps (0: off)
     separatrix: dict  # delta and horizon of the separatrix method
-    pair_judged: (
-        float  # the pair born where the origin loses stability is judged where it reaches this fraction of the reach
-    )
-    mirror_tol: (
-        float  # and is a mirror pair when one member's mirror image lies within this fraction of its size of the other
-    )
+    # the origin's pitchfork: a stable fixed point on each side of it, nearer than this times the state scale (in state space)
+    pitchfork_radius: float
     lambda1_gate: float  # the target's lambda_1 at lambda1_gate_at: what the classifier's exponent gates scale with
     lambda1_floor: float  # a Lyapunov time is taken from a lambda_1 no smaller than this
     gate_time_units: float  # the time units the gate is recomputed over (scripts/check_gates.py)
@@ -84,8 +80,7 @@ class Setup:
             n_starts=int(cl["n_starts"]),
             transient_steps=int(round(float(cl["transient_check_tu"]) / float(data["dt"]))),
             separatrix=cl["separatrix"],
-            pair_judged=float(cl["events"]["pair_judged"]),
-            mirror_tol=float(cl["events"]["mirror_tol"]),
+            pitchfork_radius=float(cl["events"]["pitchfork_radius"]),
             lambda1_gate=float(cl["lambda1_gate"]),
             lambda1_floor=float(cl["lambda1_floor"]),
             gate_time_units=float(cl["lambda1_gate_at"]["time_units"]),

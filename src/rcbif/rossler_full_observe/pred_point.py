@@ -82,7 +82,6 @@ def point_row(out, a, c):
         "n_attractors": p["n_attractors"],
         "n_starts": p["n_starts"],
         "n_diverged": p["n_diverged"],
-        "n_saturated": p["n_saturated"],
         "n_extensions": p.get("rank1_n_extensions"),
         **fixed_point_summary(out["fixed_points"], "P2"),
         **fixed_point_summary(out["fixed_points"], "P1"),
@@ -184,9 +183,13 @@ class Triangle:
 def measure_mixture_point(tri, a, c):
     """The triangle's mixture at (a, c), read by the one procedure from the training starts. Newton starts from the origin of state
     space, four of the starts, and the states the reservoir reaches by listening to each of the target's equilibria at (a, c) (a
-    constant input, for the records' warm-up length)."""
+    constant input, for the records' warm-up length). An orbit has left the target outside the box of the target's own record at
+    (a, c) (from the records' start, the rows after the warm-up), widened by ``target_margin``; where that record leaves, every
+    orbit has (:class:`rcbif.multistart.TargetBounds`)."""
     setup = tri.setup
     loop = tri.loop(a, c)
+    u = train_point.record(setup, a, c)
+    bounds = multistart.TargetBounds(None if u is None else [u[setup.warm :]], setup.th.target_margin)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
     seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
@@ -199,6 +202,7 @@ def measure_mixture_point(tri, a, c):
         seeds,
         namer=namer(setup, a, c, tri.reach),
         keep_tails=1,
+        bounds=bounds,
     )
     row, end, sec = point_row(out, a, c)
     w = tri.weights(a, c)

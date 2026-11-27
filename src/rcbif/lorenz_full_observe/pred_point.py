@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif import analysis
+from rcbif import analysis, multistart
 from rcbif.closed_loop import CloopMix
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_full_observe.train_point import records
@@ -21,19 +21,27 @@ from rcbif.lorenz_route.point import read_point, read_target
 from rcbif.run_reservoir import even_rows, listen_seed
 
 
-def measure_gain(setup: Setup, loop):
-    """The model of one training point at its feedback gain (``loop.eps``), from ``n_starts`` of its training states. Newton starts from
-    the origin of state space, the linearised guess and four of the starts."""
+def target_bounds(setup: Setup, rho):
+    """Where a model of the target has left it at rho: outside the box of the target's own records at rho (the training records'
+    starts and lengths, the rows after the warm-up), widened by ``target_margin`` (:class:`rcbif.multistart.TargetBounds`)."""
+    return multistart.TargetBounds([u[setup.warm :] for u in records(setup, rho)], setup.th.target_margin)
+
+
+def measure_gain(setup: Setup, loop, rho_train):
+    """The model of one training point (``rho_train``) at its feedback gain (``loop.eps``), from ``n_starts`` of its training
+    states. Newton starts from the origin of state space, the linearised guess and four of the starts. The gain has no value of
+    the target to set it against: an orbit has left the target outside the bounds of the training point's records."""
     starts = even_rows(loop.training_states, setup.n_starts)
     seeds = [np.zeros(loop.size), analysis.linear_seed(loop.matrix(), loop.bias)]
     seeds += list(even_rows(starts, min(4, len(starts))))
-    return read_point(setup, loop, starts, seeds)
+    return read_point(setup, loop, starts, seeds, bounds=target_bounds(setup, rho_train))
 
 
 def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, from ``starts`` (training states of the two). Newton starts from the
     origin of state space, four of the starts, and the states the reservoir reaches by listening to each of the target's
-    equilibria at rho (a constant input, for the records' warm-up length)."""
+    equilibria at rho (a constant input, for the records' warm-up length). An orbit has left the target outside the bounds of
+    the target's records at rho (:func:`target_bounds`)."""
     s = (rho - rA) / (rB - rA)
     loop = CloopMix(
         res,
@@ -46,7 +54,7 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
-    return read_point(setup, loop, starts, seeds, rho=rho)
+    return read_point(setup, loop, starts, seeds, rho=rho, bounds=target_bounds(setup, rho))
 
 
 def measure_truth(setup: Setup, rho):

@@ -77,7 +77,7 @@ def _job_full(spec):
             training_series=T,
             eps=float(x),
         )
-        out = pred_point.measure_gain(setup, loop)
+        out = pred_point.measure_gain(setup, loop, float(cfg["train_points"][0]))
         me = res.moving_eigs(x * W)
     elif cfg["method"] == "line":
         res = _F["res"]
@@ -150,7 +150,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
             secs[f"sec_{k:05d}"] = sec
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
-    ev = events.full_events(rows, setup.pair_judged, setup.mirror_tol, setup.th.saturation)
+    ev = events.full_events(rows, setup.pitchfork_radius, setup.th.saturation)
     ev["seconds"] = round(time.time() - t0, 1)
     random_layer = not truth and res.hp["input_layer"] == "random"
     if random_layer:  # how many eigenvalues training puts outside the disc of A_0
@@ -164,11 +164,10 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         tables.write_records(out, setup, cfg["train_points"])
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
     losses = [
-        f"{d['between']} {d['kind']} ({d['multiplier']}, {len(d['new_fixed_points'])} new next to it"
-        + (
-            f"; the pair at {d['judged_at']}: size {d['pair_size']}, asymmetry {d['pair_asymmetry']}"
-            if "judged_at" in d
-            else ""
+        f"{d['between']} {d['kind']} ({d['multiplier']}, continued {d['continued']}, near: "
+        + ", ".join(
+            f"{q['class']} {'stable' if q['stable'] else 'unstable'} side {q['side']} at {q['distance']}"
+            for q in d["near"]
         )
         + ")"
         for d in ev["origin_losses"]
@@ -224,7 +223,7 @@ def run_lorenz_full_seeds(cfg, out: OutputDir, workers, smoke):
                 }
             )
             print(
-                f"== seed {s:2d} {m}: origin stable {ev['origin_stable']}, loses stability {[(d['between'], d['kind'], d.get('pair_asymmetry')) for d in ev['origin_losses']]},"
+                f"== seed {s:2d} {m}: origin stable {ev['origin_stable']}, loses stability {[(d['between'], d['kind']) for d in ev['origin_losses']]},"
                 f" homoclinic + {ev['homoclinic_+'][:1]} - {ev['homoclinic_-'][:1]}, Hopf C+ {ev['hopf_C+']} C- {ev['hopf_C-']}, chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}",
                 flush=True,
             )

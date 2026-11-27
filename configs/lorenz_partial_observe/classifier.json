@@ -20,6 +20,7 @@
     "settling_fraction": 0.02,
     "saturation": 0.5,
     "runaway": 10.0,
+    "target_margin": 0.5,
     "separation": 6.0,
     "min_revisit": 3.0,
     "max_period": 8,
@@ -40,8 +41,7 @@
     "horizon_time_units": 500.0
   },
   "events": {
-    "pair_judged": 0.05,
-    "mirror_tol": 0.05
+    "pitchfork_radius": 1.0
   },
   "routes": {
     "chaos_end_tolerance": 1.5

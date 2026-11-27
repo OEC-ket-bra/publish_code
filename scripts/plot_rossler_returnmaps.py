@@ -47,7 +47,11 @@ def draw_return_map(ax, base, a, c, kind, who, col):
     lo, hi = s.min(), s.max()
     ax.plot([lo, hi], [lo, hi], color="0.7", lw=0.5)
     ax.set_title(
-        f"{who}: {r.get('kind')} ({res['count']} extrema)\n(a, c) = ({r['a']:.3f}, {r['c']:.2f})",
+        f"{who}: {r.get('kind')} ({res['count']} extrema)\n"
+        + {"target": "$(a, c)$", "RC": r"$(\hat a, \hat c)$"}[
+            who
+        ]  # the RC's parameters are told apart from the target's
+        + f" = ({r['a']:.3f}, {r['c']:.2f})",
         fontsize=7.5,
     )
     # a square panel: the same range and the same ticks on both axes

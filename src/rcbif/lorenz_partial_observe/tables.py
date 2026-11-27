@@ -12,6 +12,20 @@ def readout_summary(info):
     return {f"readout_{k}": info.get(k) for k in ("rows", "rcond", "rank", "kept_min", "dropped_max", "w_out_max_abs")}
 
 
+def write_records(out, setup, train_points):
+    """records.csv: the record of the target at every training point -- on its attractor, the warm-up and the rows the readout
+    is fitted on (the check rows after them are left out), the warm-up rows flagged -- in its three coordinates, of which the
+    loop is given x alone."""
+    rows = []
+    for rho in train_points:
+        u = setup.attractor_record(float(rho), setup.warm + setup.rows)
+        rows += [
+            {"rho": float(rho), "step": i, "warm": i < setup.warm, "x": float(v[0]), "y": float(v[1]), "z": float(v[2])}
+            for i, v in enumerate(u)
+        ]
+    out.write_csv("records.csv", rows)
+
+
 # the single values of a training-point model: its verdict, what the verdict is made of, the fit and the sizes
 MODEL_VALUES = (
     "rho",
