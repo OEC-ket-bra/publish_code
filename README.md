@@ -17,7 +17,7 @@ pip install -e ".[plot]"
 python scripts/run.py configs/lorenz_full_observe/line.json line --smoke    # a few grid points, into outputs/smoke/ (a few minutes)
 ```
 
-`python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the panels in (x, y, z), the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`.
+`python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the panels in (x, y, z), the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`. The paper's figures: `python scripts/make_paper_figures.py` draws each with the paper's settings into `figures/paper/fig<N>.png` and `.pdf` (its table says which figure of the paper is which; `python scripts/make_paper_figures.py fig1 fig5` for some of them).
 
 The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster. The gain, its baseline and the line's branches were run later on the same machine, alone (30 processes).
 
@@ -126,6 +126,7 @@ outputs/<group>/<run>/metrics/   committed: the tables and config_snapshot.json 
 outputs/<group>/<run>/raw/       not tracked: the orbits
 outputs/<group>/<run>/s<kk>/     not tracked: each seed of a seed study, laid out as a run
 figures/<group>/                 not tracked: the figures
+figures/paper/                   not tracked: the paper's figures (scripts/make_paper_figures.py)
 ```
 
 The committed tables were made with Python 3.13.7, NumPy 2.4.1 and SciPy 1.17.0 (OpenBLAS 0.3.30), one BLAS thread per process.

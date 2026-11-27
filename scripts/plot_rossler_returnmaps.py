@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting.files import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif.rossler_full_observe.return_map import return_map_extrema  # noqa: E402
@@ -73,6 +73,11 @@ def main() -> int:
     ap.add_argument(
         "--points", default=POINTS, help="kind:sections run (without _truth / _mixture):a,c, space-separated"
     )
+    ap.add_argument(
+        "--out-file",
+        default=None,
+        help="write the figure to this path (without the extension) instead of figures/<group>/",
+    )
     ap.add_argument("--group", default="rossler_full_observe")
     ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
     args = ap.parse_args()
@@ -93,11 +98,9 @@ def main() -> int:
             group = {"truth": args.truth_group or args.group, "mixture": args.group}[model]
             draw_return_map(axes[row, j], OUTPUTS / group / f"{run}_{model}", a, c, kind, who, col)
     fig.tight_layout()
-    out = figure_dir(args.group)
-    for ext in ("png", "pdf"):
-        fig.savefig(out / f"return_maps.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
+    saved = save_figure(fig, figure_dir(args.group) / "return_maps", args.out_file)
     plt.close(fig)
-    print("saved", out / "return_maps.png")
+    print("saved", saved[0])
     return 0
 
 

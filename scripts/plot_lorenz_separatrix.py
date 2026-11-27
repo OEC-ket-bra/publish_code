@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import space  # noqa: E402
-from plotting.files import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 from plotting.lorenz import RHO_HAT  # noqa: E402
 from plotting.style import LEG  # noqa: E402
 
@@ -54,6 +54,11 @@ def main() -> int:
     ap.add_argument("--show", type=float, default=20.0, help="the time units of each branch drawn, from its start")
     ap.add_argument("--elev", type=float, default=22.0)
     ap.add_argument("--azim", type=float, default=-58.0)
+    ap.add_argument(
+        "--out-file",
+        default=None,
+        help="write the figure to this path (without the extension) instead of figures/<group>/",
+    )
     args = ap.parse_args()
     m = OUTPUTS / args.run / "metrics"
     snap = read_json(m / "config_snapshot.json")["config"]
@@ -89,11 +94,14 @@ def main() -> int:
             ax.plot([], [], "o", color="k", ms=3.2, label="stable fixed point ($C_\\pm$)")
             ax.plot([], [], "o", color="k", mfc="white", ms=3.2, mew=0.7, label="unstable fixed point (origin)")
             ax.legend(loc="upper left", bbox_to_anchor=(-0.02, 1.0), **LEG)
-    out = figure_dir(args.run.split("/")[0])
-    for ext in ("png", "pdf"):
-        fig.savefig(out / f"separatrix.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
+    saved = save_figure(
+        fig,
+        figure_dir(args.run.split("/")[0]) / "separatrix",
+        args.out_file,
+        extra_artists=[a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")],
+    )
     plt.close(fig)
-    print("saved", out / "separatrix.png")
+    print("saved", saved[0])
     return 0
 
 

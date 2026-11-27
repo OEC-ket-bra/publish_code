@@ -17,6 +17,22 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def save_figure(fig, default, out_file=None, exts=("png", "pdf"), dpi=300, extra_artists=()):
+    """Write ``fig`` as ``<path>.<ext>`` for every extension: the path is ``out_file`` when given (a paper figure,
+    scripts/make_paper_figures.py), else ``default`` (figures/<group>/<name>, without the extension); a raster at ``dpi``, the box
+    tight around everything drawn (``extra_artists``: what the tight box would leave out, a 3D axis's name). Returns the paths."""
+    stem = Path(out_file) if out_file else Path(default)
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for ext in exts:
+        path = stem.parent / f"{stem.name}.{ext}"
+        fig.savefig(
+            path, dpi=dpi if ext != "pdf" else None, bbox_inches="tight", bbox_extra_artists=list(extra_artists)
+        )
+        paths.append(path)
+    return paths
+
+
 def figure_dir(experiment):
     """The directory of a group's figures, figures/<experiment>/ (made when it is not there)."""
     d = FIGURES / experiment

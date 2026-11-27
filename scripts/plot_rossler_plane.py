@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting.files import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 from plotting.rossler import CHAOS_KINDS, COLOURS, ORDER  # noqa: E402
 
 # ------------------------------------------------------------------------------------------------------------- the tables
@@ -313,6 +313,11 @@ def main() -> int:
     ap.add_argument("--sections-mixture", default="rossler_full_observe/sections_plane_mixture")
     ap.add_argument("--out", default="rossler_full_observe")
     ap.add_argument("--name", default="planes", help="the file name of the figure (without the extension)")
+    ap.add_argument(
+        "--out-file",
+        default=None,
+        help="write the figure to this path (without the extension) instead of figures/<group>/",
+    )
     args = ap.parse_args()
     t = read_tables(args)
     import matplotlib
@@ -333,11 +338,9 @@ def main() -> int:
         axes = np.array([[row[0], None], [row[1], None]], dtype=object)
     present = draw_planes(axes, t, args, corners)
     figure_legend(fig, axes, present, corners)
-    out = figure_dir(args.out)
-    for ext in ("png", "pdf"):
-        fig.savefig(out / f"{args.name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight")
+    saved = save_figure(fig, figure_dir(args.out) / args.name, args.out_file)
     plt.close(fig)
-    print("saved", out / f"{args.name}.png")
+    print("saved", saved[0])
     return 0
 
 

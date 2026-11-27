@@ -17,7 +17,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import space  # noqa: E402
-from plotting.files import OUTPUTS, figure_dir, read_csv, read_json  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 
 COLOUR = "#1b9e77"  # the record's colour
 
@@ -44,6 +44,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="rossler_full_observe/plane_mixture")
     ap.add_argument("--truth", default="rossler_full_observe/plane_truth")
+    ap.add_argument(
+        "--out-file",
+        default=None,
+        help="write the figure to this path (without the extension) instead of figures/<group>/",
+    )
     ap.add_argument("--elev", type=float, default=25.0)
     ap.add_argument("--azim", type=float, default=-60.0)
     args = ap.parse_args()
@@ -74,16 +79,14 @@ def main() -> int:
         ax.set_title(f"({'abc'[j]}) training data, $(a, c)$ = ({a:g}, {c:g})", fontsize=7.5, pad=-2)
         if j == 0:
             space.fixed_point_legend(ax)
-    out = figure_dir(args.run.split("/")[0])
-    for ext in ("png", "pdf"):
-        fig.savefig(
-            out / f"records.{ext}",
-            dpi={"png": 300, "pdf": None}[ext],
-            bbox_inches="tight",
-            bbox_extra_artists=[a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")],
-        )
+    saved = save_figure(
+        fig,
+        figure_dir(args.run.split("/")[0]) / "records",
+        args.out_file,
+        extra_artists=[a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")],
+    )
     plt.close(fig)
-    print("saved", out / "records.png")
+    print("saved", saved[0])
     return 0
 
 

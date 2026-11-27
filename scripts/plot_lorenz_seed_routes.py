@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting.files import OUTPUTS, figure_dir, read_json  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_json, save_figure  # noqa: E402
 from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks, events_text  # noqa: E402
 from plotting.style import FIXED_NAMES, FIXED_STYLE, LABEL_COLOURS, LEG, PERIOD_COLOUR, colour  # noqa: E402
 
@@ -70,11 +70,7 @@ def draw_run(axes, exp, d, truth):
     separatrix = SHOWS_SEPARATRIX[config["kind"]]
     random_layer = config["rc"]["reservoir"]["input_layer"] == "random"
     who = "random input layer (baseline)" if random_layer else "analytic input layer"
-    what = (
-        "A_0 of the seed, W_in dense random from the same seed"
-        if random_layer
-        else "A_0 of the seed, W_in from its eigenvectors"
-    )
+    what = "A_0 of the trial, W_in dense random" if random_layer else "A_0 of the trial, W_in from its eigenvectors"
     for ax, m in zip(axes, config["methods"]):
         train_points = [float(v) for v in config["methods"][m]["train_points"]]
         rows = {r["seed"]: r for r in d["rows"] if r["method"] == m}
@@ -93,7 +89,7 @@ def draw_run(axes, exp, d, truth):
                 cls = (
                     f" ({rows[s]['route']['class']})" if rows[s].get("route") else ""
                 )  # Fig. 3: the class of the route
-                ax.text(xs.min() - 0.02 * np.ptp(xs), yy, f"seed {s}{cls}", ha="right", va="center", fontsize=8)
+                ax.text(xs.min() - 0.02 * np.ptp(xs), yy, f"trial {s}{cls}", ha="right", va="center", fontsize=8)
         if m == "line":
             for v in train_points:
                 ax.axvline(v, color="k", lw=0.8)
@@ -165,6 +161,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--experiments", default="lorenz_full_observe/seeds lorenz_full_observe/seeds_random")
     ap.add_argument("--truth", default="lorenz_full_observe/truth")
+    ap.add_argument(
+        "--out-file",
+        default=None,
+        help="write the figure to this path (without the extension) instead of figures/<group>/",
+    )
     args = ap.parse_args()
     runs = [
         (e, read_json(OUTPUTS / e / "metrics" / "seeds.json"))
@@ -191,12 +192,11 @@ def main() -> int:
         draw_run(axes, exp, d, truth)
     figure_legend(fig, axs[0, 0], SHOWS_SEPARATRIX[first["kind"]])
     fig.suptitle(
-        f"{len(runs[0][1]['seeds'])} reservoir seeds: rank-1 label of measure_point along the sweep",
+        f"{len(runs[0][1]['seeds'])} trials (realizations of the RC): rank-1 label of measure_point along the sweep",
         fontsize=9.5,
     )
     fig.tight_layout(rect=(0, 0.6 / (sum(heights) + 0.8), 1, 0.985))
-    out = figure_dir(Path(runs[0][0]).parent) / "seed_routes.png"
-    fig.savefig(out, dpi=110)
+    out = save_figure(fig, figure_dir(Path(runs[0][0]).parent) / "seed_routes", args.out_file, dpi=150)[0]
     plt.close(fig)
     print("saved", out)
     return 0

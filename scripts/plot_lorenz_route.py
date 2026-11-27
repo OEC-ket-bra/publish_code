@@ -38,7 +38,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import space  # noqa: E402
-from plotting.files import OUTPUTS, figure_dir, read_csv  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv, save_figure  # noqa: E402
 from plotting.lorenz import (  # noqa: E402
     ORDINATE,
     RC_EVENTS_BLUE,
@@ -545,6 +545,11 @@ def main() -> int:
     ap.add_argument("--azim", type=float, default=-58.0, help="the view of the panels in (x, y, z): azimuth")
     ap.add_argument("--width", type=float, default=7.0)
     ap.add_argument("--height", type=float, default=7.0)
+    ap.add_argument(
+        "--out-file",
+        default=None,
+        help="write the figure to this path (without the extension) instead of figures/<out>/",
+    )
     args = ap.parse_args()
     truth = load(args.truth)
     import matplotlib
@@ -557,22 +562,17 @@ def main() -> int:
     )
     out = figure_dir(args.out)
     # the target is laid under a line (both run along rho); the gain has no target along its axis
-    for method, run, under in (("line", args.line, truth), ("gain", args.gain, None)):
+    drawn = [(m, run, under) for m, run, under in (("line", args.line, truth), ("gain", args.gain, None)) if load(run)]
+    if args.out_file and len(drawn) != 1:
+        raise SystemExit("--out-file names one figure: draw one run (the other 'none')")
+    for method, run, under in drawn:
         d = load(run)
-        if d is None:
-            continue
         fig = draw(d, under, method, args, run=run, orbits=args.orbits)
         z_names = [a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")]  # the tight box leaves out a 3D axis's name
-        for ext in ("png", "pdf"):
-            fig.savefig(
-                out / f"{args.prefix}_{Path(run).name}.{ext}",
-                dpi={"png": 300, "pdf": None}[ext],
-                bbox_inches="tight",
-                bbox_extra_artists=z_names,
-            )
+        saved = save_figure(fig, out / f"{args.prefix}_{Path(run).name}", args.out_file, extra_artists=z_names)
         plt.close(fig)
         shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]], run_grid(d))
-        print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", shown.replace("–", "-"))  # any console
+        print("saved", saved[0], "| RC:", shown.replace("–", "-"))  # any console
     return 0
 
 
