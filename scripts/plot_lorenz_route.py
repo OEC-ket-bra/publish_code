@@ -290,7 +290,7 @@ def bands(ax, d, truth, train_points, xlabel):
     ax.tick_params(axis="y", length=0)
     ax.set_ylim(-0.5, 1.5 if truth is not None else 0.5)
     ax.set_xlabel(xlabel)
-    band_legend(ax, keys, ncol=min(len(keys), 6), loc="upper center", bbox_to_anchor=(0.5, -1.15), fontsize=6.5, **LEG)
+    band_legend(ax, keys, ncol=len(keys), loc="upper center", bbox_to_anchor=(0.5, -1.15), fontsize=6.5, **LEG)
 
 
 # ---------------------------------------------------------- (c) the closed loop's spectrum along the sweep, (d) the root locus
@@ -512,9 +512,12 @@ def draw(d, truth, method, args, run=None, orbits=()):
     axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
     spectrum(axc, d, grid, next(tags))
     root_locus(fig, axd, d, grid, train_points, marks, sweep_name(method), next(tags))
-    axc.indicate_inset_zoom(
-        axd, edgecolor="0.25", alpha=0.9, lw=0.6
-    )  # the part of (c) that (d) enlarges, joined to (d)
+    (c0, c1), (d0, d1) = axc.get_xlim(), axd.get_xlim()
+    (e0, e1), (f0, f1) = axc.get_ylim(), axd.get_ylim()
+    if c0 <= d0 and d1 <= c1 and e0 <= f0 and f1 <= e1:  # (d) enlarges a part of (c): that part framed, joined to (d)
+        axc.indicate_inset_zoom(axd, edgecolor="0.25", alpha=0.9, lw=0.6)
+    else:  # the baseline's eigenvalues spread over the whole disc: (d) shows as much as (c), and nothing is framed
+        pass
     if random_input_layer(d):
         axa.set_title(
             f"baseline: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
