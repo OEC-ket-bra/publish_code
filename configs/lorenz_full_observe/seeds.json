@@ -1,10 +1,10 @@
 {
   "kind": "lorenz_full_seeds",
-  "description": "Fig. 1 over 20 reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain on grids coarser than Fig. 1's, the events of every seed",
+  "description": "Fig. 1 over 20 reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain on Fig. 1's grids, the events of every seed",
   "seeds": [0, 19],
   "methods": {
-    "line": {"method": "line", "train_points": [10.0, 20.0], "grid": {"lo": 0.0, "hi": 60.0, "step": 0.2}},
-    "gain": {"method": "gain", "train_points": [20.0], "grid": {"lo": 0.8, "hi": 1.05, "step": 0.005}}
+    "line": {"method": "line", "train_points": [10.0, 20.0], "grid": {"lo": 0.0, "hi": 60.0, "step": 0.1}},
+    "gain": {"method": "gain", "train_points": [20.0], "grid": {"lo": 0.8, "hi": 1.05, "step": 0.0005}}
   },
   "runs": {
     "seeds": {"rc": "rc.json"},

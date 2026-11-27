@@ -1,9 +1,9 @@
 {
   "kind": "lorenz_partial_seeds",
-  "description": "Fig. 3 over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the line on a grid coarser than Fig. 3's, the events, the verdicts of the two training-point models and the route of every seed",
+  "description": "Fig. 3 over 50 reservoir seeds (A_0 and the direction of W_in change, nothing else): the line on Fig. 3's grid, the events, the verdicts of the two training-point models and the route of every seed",
   "seeds": [0, 49],
   "methods": {
-    "line": {"method": "line", "train_points": [25.0, 30.0], "grid": {"lo": 0.0, "hi": 45.0, "step": 0.5}}
+    "line": {"method": "line", "train_points": [25.0, 30.0], "grid": {"lo": 0.0, "hi": 45.0, "step": 0.25}}
   },
   "runs": {
     "seeds": {"rc": "rc.json"},
