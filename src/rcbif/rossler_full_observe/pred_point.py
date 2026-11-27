@@ -192,9 +192,10 @@ def measure_mixture_point(tri, a, c):
     constant input, for the records' warm-up length). An orbit has left the target outside the box of the target's own record at
     (a, c) (from the records' start, the rows after the warm-up), widened by ``target_margin``. Where that record leaves but an
     equilibrium of the target is stable (a fixed point the record does not reach, just above the fold), the box is that of the
-    stable equilibria, widened by ``target_margin`` of the training data's reach at least; where it leaves and none is stable,
-    every orbit has left (:class:`rcbif.multistart.TargetBounds`). Orbits also start from the states the reservoir reaches by
-    listening to each of the target's stable equilibria at (a, c)."""
+    stable equilibria, widened by ``target_margin`` of the training data's reach at least; where it leaves and none is stable
+    (the target has nothing bounded there: below its fold, or past its Hopf curves), the box of the training data, the records at
+    the triangle's vertices, widened by ``target_margin`` (:class:`rcbif.multistart.TargetBounds`). Orbits also start from the
+    states the reservoir reaches by listening to each of the target's stable equilibria at (a, c)."""
     setup = tri.setup
     loop = tri.loop(a, c)
     u = train_point.record(setup, a, c)
@@ -203,8 +204,8 @@ def measure_mixture_point(tri, a, c):
         bounds = multistart.TargetBounds([u[setup.warm :]], setup.th.target_margin)
     elif stable:  # the record leaves, a stable equilibrium does not: its neighbourhood
         bounds = multistart.TargetBounds([np.array(stable)], setup.th.target_margin, floor=tri.reach)
-    else:  # the target has nothing bounded here
-        bounds = multistart.TargetBounds(None, setup.th.target_margin)
+    else:  # the record leaves and no equilibrium is stable, the target has nothing bounded here: the training data's box
+        bounds = multistart.TargetBounds([tri.T], setup.th.target_margin)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
     seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
