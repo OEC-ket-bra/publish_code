@@ -33,7 +33,6 @@ from plotting.lorenz import (  # noqa: E402
     RHO_HAT,
     SHOWS_SEPARATRIX,
     c_pm,
-    event_digits,
     event_marks,
     events_text,
     height,
@@ -42,6 +41,7 @@ from plotting.lorenz import (  # noqa: E402
     model_exponent,
     not_far,
     random_input_layer,
+    run_grid,
     saturation_limit,
     sweep_axis,
     tails_of,
@@ -346,10 +346,12 @@ def diagram_legend_entries(ax, d, truth):
             color="0.5",
             lw=0.6,
             ls="--",
-            label=f"target: {events_text(truth['events'], True, event_digits(truth))}",
+            label=f"target: {events_text(truth['events'], True, run_grid(truth))}",
         )
     separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
-    ax.plot([], [], color=RC_EVENTS_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'], separatrix)}")
+    ax.plot(
+        [], [], color=RC_EVENTS_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'], separatrix, run_grid(d))}"
+    )
 
 
 def exponents(ax, d, truth, ctx):

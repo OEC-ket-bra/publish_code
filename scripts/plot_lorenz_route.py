@@ -45,7 +45,6 @@ from plotting.lorenz import (  # noqa: E402
     RHO_HAT,
     SHOWS_SEPARATRIX,
     c_pm,
-    event_digits,
     event_marks,
     events_text,
     height,
@@ -55,6 +54,7 @@ from plotting.lorenz import (  # noqa: E402
     other_stable,
     random_input_layer,
     readout,
+    run_grid,
     saturation_limit,
     sweep_axis,
     sweep_name,
@@ -144,7 +144,7 @@ def diagram_legend_entries(ax, d, labels, truth, method):
             color="0.45",
             lw=0.6,
             ls="--",
-            label=f"target: {events_text(truth['events'], True, event_digits(truth))}",
+            label=f"target: {events_text(truth['events'], True, run_grid(truth))}",
         )
     separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
     ax.plot(
@@ -153,7 +153,7 @@ def diagram_legend_entries(ax, d, labels, truth, method):
         color=RC_EVENTS_BLUE,
         lw=0.6,
         ls=":",
-        label=f"RC: {events_text(d['events'], separatrix, event_digits(d))}",
+        label=f"RC: {events_text(d['events'], separatrix, run_grid(d))}",
     )
 
 
@@ -571,8 +571,8 @@ def main() -> int:
                 bbox_extra_artists=z_names,
             )
         plt.close(fig)
-        shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]], event_digits(d))
-        print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", shown)
+        shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]], run_grid(d))
+        print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", shown.replace("–", "-"))  # any console
     return 0
 
 

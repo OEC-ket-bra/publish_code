@@ -195,33 +195,48 @@ def event_marks(ev):
     return marks
 
 
-def event_digits(d):
-    """The decimals the events of a run are written with in a legend: one more than its grid step has (0.1 and 0.25: 2;
-    0.0005: 4)."""
-    xs = np.unique([p["x"] for p in d["points"]])
-    step = float(np.min(np.diff(xs))) if xs.size > 1 else 0.1
-    return max(2, int(round(-np.log10(step))) + 1)
+def run_grid(d):
+    """The grid points of a run (its points.csv)."""
+    return np.unique([float(p["x"]) for p in d["points"]])
 
 
-def events_text(ev, separatrix, digits=2):
-    """The RC's events as one legend entry, to ``digits`` decimals (:func:`event_digits`); the homoclinic explosion (the separatrix
-    method's reading) when ``separatrix``. Hopf points closer than the last decimal are written as one."""
-    hop = ev.get("hopf") or []
-    hom = (ev.get("homoclinic") or []) if separatrix else []
+def grid_cell(v, grid):
+    """The two neighbouring grid points a crossing lies between. The table holds the crossing interpolated linearly between the
+    two grid points where the modulus passes 1, so it lies strictly inside their interval; a value on a grid point cannot be
+    placed and is an error."""
+    g = np.asarray(grid, float)
+    if np.any(np.isclose(g, v, rtol=0.0, atol=1e-9)):
+        raise ValueError(f"a crossing at {v:g}, on a grid point: its interval is not read off the table")
+    return float(g[g < v].max()), float(g[g > v].min())
+
+
+def grid_decimals(grid):
+    """The decimals a grid point is written with: as many as the grid needs (0.1: 1, 0.25: 2, 0.0005: 4)."""
+    return next(k for k in range(7) if np.allclose(np.round(grid, k), grid, rtol=0.0, atol=1e-9))
+
+
+def interval_text(a, b, k):
+    """A grid interval as the figures write it: 'a-b' (an en dash), ``k`` decimals."""
+    return f"{a:.{k}f}–{b:.{k}f}"
+
+
+def events_text(ev, separatrix, grid):
+    """The events of a run as one legend entry, each between the grid points it is read between (``grid``, the run's: no
+    interpolation is shown): the homoclinic explosion (the separatrix method's first interval, joined with the intervals that
+    touch it) when ``separatrix``, the first grid point of chaos, and the Hopf points (each crossing's grid interval; C+ and C-
+    in one interval written once)."""
     parts = []
+    k = grid_decimals(grid)
+    hom = sorted((ev.get("homoclinic") or []) if separatrix else [])
     if hom:
-        parts.append(f"homoclinic {0.5 * (hom[0][0] + hom[0][1]):.{digits}f}")
-    parts.append(f"chaos from {'none' if ev.get('chaos_from') is None else format(ev['chaos_from'], 'g')}")
-    parts.append(
-        "Hopf "
-        + (
-            "none"
-            if not hop
-            else (
-                f"{np.mean(hop):.{digits}f}"
-                if np.ptp(hop) < 10.0**-digits
-                else "/".join(f"{v:.{digits}f}" for v in hop)
-            )
-        )
-    )
+        a, b = hom[0]
+        for x0, x1 in hom[1:]:
+            if abs(x0 - b) < 1e-9:  # an interval that touches it: one branch goes over a grid point after the other
+                b = x1
+            else:  # a later interval, apart from the first
+                break
+        parts.append(f"homoclinic {interval_text(a, b, k)}")
+    parts.append(f"chaos from {'none' if ev.get('chaos_from') is None else format(ev['chaos_from'], f'.{k}f')}")
+    cells = sorted({grid_cell(float(v), grid) for v in ev.get("hopf") or []})
+    parts.append("Hopf " + ("/".join(interval_text(a, b, k) for a, b in cells) if cells else "none"))
     return ", ".join(parts)

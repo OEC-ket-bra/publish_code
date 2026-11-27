@@ -100,7 +100,7 @@ def draw_run(axes, exp, d, truth):
             ax.set_xlabel(LINE_AXIS)
             ax.set_title(
                 f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, "
-                f"dashed = target's {events_text(truth, True)}",
+                f"dashed = target's {events_text(truth, True, np.unique([x for x, _ in truth['labels']]))}",
                 fontsize=8.5,
             )
         elif m == "gain":
