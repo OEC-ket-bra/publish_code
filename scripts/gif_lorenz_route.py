@@ -265,7 +265,7 @@ def spectrum(ax, d, p, ctx):
         linewidths=0,
         label="inside the disc ($W_{\\rm cl}$ at the training points)"
         if ctx["rnd"]
-        else f"{fixed.size} not moved by training",
+        else f"{fixed.size} not shifted by training",
     )
     if me.size:
         top = ", ".join(f"{abs(v):.3f}" for v in sorted(me, key=abs, reverse=True)[:3])
@@ -278,7 +278,7 @@ def spectrum(ax, d, p, ctx):
             linewidths=0.6,
             label=f"{me.size} outside the disc: |.| = {top}" + (", ..." if me.size > 3 else "")
             if ctx["rnd"]
-            else "the 3 moved: |.| = " + top,
+            else "the 3 shifted: |.| = " + top,
         )
     ax.set_aspect("equal")
     ax.set_xlim(-ctx["R"], ctx["R"])

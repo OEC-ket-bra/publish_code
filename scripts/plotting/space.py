@@ -18,6 +18,15 @@ def fixed_point(ax, r, stable, ms=3.2):
     ax.plot([r[0]], [r[1]], [r[2]], "o", color="k", mfc="k" if stable else "white", ms=ms, mew=0.7, zorder=5)
 
 
+def fixed_point_legend(ax, **kw):
+    """The legend of the fixed points' dots, for a row of panels (put on its first one)."""
+    from plotting.style import LEG
+
+    ax.plot([], [], "o", color="k", mfc="k", ms=3.2, mew=0.7, label="stable fixed point")
+    ax.plot([], [], "o", color="k", mfc="white", ms=3.2, mew=0.7, label="unstable fixed point")
+    ax.legend(**{"loc": "upper left", "bbox_to_anchor": (-0.02, 0.97), "fontsize": 6, **LEG, **kw})
+
+
 def target_equilibria(ax, rho, beta):
     """The target's equilibria at rho: the origin (stable below rho = 1) and C+- = (+-c, +-c, rho - 1), c = sqrt(beta (rho - 1))
     (stable below the Hopf point 24.74, the only range the records are taken in)."""
@@ -38,11 +47,12 @@ def records_at(rows, rho):
 
 
 def draw_records(ax, records, rho, beta):
-    """The records at one training point, each from its start (a dot of its colour): the warm-up rows, which only wash the
-    reservoir out, thin and light; the rows the readout is fitted on solid. The target's equilibria at that rho."""
+    """The records at one training point, each in the colour of its start (a dot; the same four colours at every training
+    point): the warm-up rows, which only wash the reservoir out, dotted; the rows the readout is fitted on solid. The target's
+    equilibria at that rho."""
     for k, (U, n_warm) in enumerate(records):
         col = STARTS[k % len(STARTS)]
-        ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.5, color=col, alpha=0.35)
+        ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.6, color=col, ls=":")
         ax.plot(U[n_warm:, 0], U[n_warm:, 1], U[n_warm:, 2], lw=0.7, color=col)
         ax.plot([U[0, 0]], [U[0, 1]], [U[0, 2]], "o", color=col, ms=2.2, mew=0)
     target_equilibria(ax, rho, beta)

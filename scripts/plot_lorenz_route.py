@@ -290,7 +290,7 @@ def bands(ax, d, truth, train_points, xlabel):
     ax.tick_params(axis="y", length=0)
     ax.set_ylim(-0.5, 1.5 if truth is not None else 0.5)
     ax.set_xlabel(xlabel)
-    band_legend(ax, keys, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -1.15), fontsize=6.5, **LEG)
+    band_legend(ax, keys, ncol=min(len(keys), 6), loc="upper center", bbox_to_anchor=(0.5, -1.15), fontsize=6.5, **LEG)
 
 
 # ---------------------------------------------------------- (c) the closed loop's spectrum along the sweep, (d) the root locus
@@ -348,7 +348,7 @@ def spectrum(ax, d, grid, tag):
             linewidths=0,
             label="inside the disc ($W_{\\rm cl}$ at the training points)"
             if random_layer
-            else f"{fixed.size} not moved by training",
+            else f"{fixed.size} not shifted by training",
         )
     ax.scatter(
         le.real,
@@ -356,7 +356,7 @@ def spectrum(ax, d, grid, tag):
         c=cmap(norm(lx)),
         s=4,
         linewidths=0,
-        label="outside the disc" if random_layer else "the 3 moved by training",
+        label="outside the disc" if random_layer else "the 3 shifted by training",
     )
     R = max(1.12, float(np.max(np.abs(le))) + 0.06)
     ax.set_aspect("equal")
@@ -368,9 +368,9 @@ def spectrum(ax, d, grid, tag):
     ax.text(0.02, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
 
 
-def root_locus(fig, ax, d, grid, train_points, marks, name, tag, of_tag):
-    """(d) the root locus: the moving eigenvalues enlarged from the panel ``of_tag`` (colour = the sweep variable ``name``, with
-    its colour bar), those at the training points marked. ``tag`` is the panel's letter."""
+def root_locus(fig, ax, d, grid, train_points, marks, name, tag):
+    """(d) the root locus: the shifting eigenvalues enlarged (colour = the sweep variable ``name``, with its colour bar), those at
+    the training points marked. ``tag`` is the panel's letter."""
     import matplotlib.pyplot as plt
 
     cmap, norm = sweep_colours(grid)
@@ -389,11 +389,11 @@ def root_locus(fig, ax, d, grid, train_points, marks, name, tag, of_tag):
     ax.set_xlabel("Re", labelpad=1)
     ax.set_ylabel("Im")
     ax.legend(loc="lower left", **LEG)
-    ax.text(0.02, 0.97, f"({tag}) enlarged from ({of_tag})", transform=ax.transAxes, va="top", fontsize=9)
+    ax.text(0.02, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
     cb = fig.colorbar(sm, ax=ax, fraction=0.046, pad=0.04)
-    cb.set_label(name, fontsize=7.5)
+    cb.set_label(name, fontsize=8, rotation=0, labelpad=6)
     cb.ax.tick_params(labelsize=7)
 
 
@@ -434,13 +434,17 @@ def space_row(fig, spec, d, run, orbits, grid, tags, args):
             )
         attractors[x] = tails[round(x, 6)]
     box = space.box_of([U for rs in records.values() for U, _ in rs] + list(attractors.values()))
-    cells = spec.subgridspec(1, len(records) + len(attractors), wspace=0.02)
+    cells = spec.subgridspec(1, len(records) + len(attractors), wspace=0.1)
     marks = []
     for j, (rho, rs) in enumerate(records.items()):
         ax = fig.add_subplot(cells[j], projection="3d")
         space.draw_records(ax, rs, rho, beta)
         space.set_box(ax, box, args.elev, args.azim, zlabel=not attractors and j == len(records) - 1)
         ax.set_title(f"({next(tags)}) training data, $\\rho$ = {rho:g}", fontsize=7.5, pad=-2)
+        if (
+            j == 0
+        ):  # the fixed points of every panel of the row: the target's on the records, the RC's on its attractors
+            space.fixed_point_legend(ax)
     for j, (x, U) in enumerate(attractors.items()):
         ax = fig.add_subplot(cells[len(records) + j], projection="3d")
         space.draw_orbit(ax, U, colour("chaotic"))
@@ -474,14 +478,18 @@ def draw(d, truth, method, args, run=None, orbits=()):
     has_bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     has_space = method == "line" and len(orbits) > 0  # the gain's figure has no row in (x, y, z)
     sweep_height = args.height + (0.55 if has_bands else 0.0)  # the panels along the sweep and the spectra below them
-    fig = plt.figure(figsize=(args.width, sweep_height + (SPACE_HEIGHT if has_space else 0.0)))
+    height = sweep_height + (SPACE_HEIGHT if has_space else 0.0)
+    fig = plt.figure(figsize=(args.width, height))
     tags = iter("abcdefghij")
-    if has_space:  # the row in (x, y, z) close above the diagram
-        rows = fig.add_gridspec(2, 1, height_ratios=[SPACE_HEIGHT, sweep_height], hspace=0.13)
-        orbit_marks = space_row(fig, rows[0], d, run, orbits, grid, tags, args)
-        sweep = rows[1]
+    below = sweep_height / height  # the top of the sweep's panels, as a fraction of the figure
+    if (
+        has_space
+    ):  # the row in (x, y, z) above the diagram, over the figure's whole width (the diagram's labels included)
+        row = fig.add_gridspec(1, 1, left=0.0, right=0.94, bottom=below + 0.005, top=1.0)[0]
+        orbit_marks = space_row(fig, row, d, run, orbits, grid, tags, args)
     else:
-        orbit_marks, sweep = [], fig.add_gridspec(1, 1)[0]
+        orbit_marks = []
+    sweep = fig.add_gridspec(1, 1, bottom=0.11 * below, top=0.95 * below)[0]
     outer = sweep.subgridspec(2, 1, height_ratios=[3.45 if has_bands else 2.9, 2.0], hspace=0.33 if has_bands else 0.2)
     top = outer[0].subgridspec(
         3 if has_bands else 2, 1, height_ratios=[1.6, 1.25, 0.34] if has_bands else [1.6, 1.25], hspace=0.08
@@ -502,9 +510,8 @@ def draw(d, truth, method, args, run=None, orbits=()):
     else:  # without the bands the exponents' panel is the lowest on the sweep's axis and names it
         axb.set_xlabel(xlabel)
     axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
-    tag_c = next(tags)
-    spectrum(axc, d, grid, tag_c)
-    root_locus(fig, axd, d, grid, train_points, marks, sweep_name(method), next(tags), tag_c)
+    spectrum(axc, d, grid, next(tags))
+    root_locus(fig, axd, d, grid, train_points, marks, sweep_name(method), next(tags))
     axc.indicate_inset_zoom(
         axd, edgecolor="0.25", alpha=0.9, lw=0.6
     )  # the part of (c) that (d) enlarges, joined to (d)
@@ -552,9 +559,13 @@ def main() -> int:
         if d is None:
             continue
         fig = draw(d, under, method, args, run=run, orbits=args.orbits)
+        z_names = [a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")]  # the tight box leaves out a 3D axis's name
         for ext in ("png", "pdf"):
             fig.savefig(
-                out / f"{args.prefix}_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight"
+                out / f"{args.prefix}_{Path(run).name}.{ext}",
+                dpi={"png": 300, "pdf": None}[ext],
+                bbox_inches="tight",
+                bbox_extra_artists=z_names,
             )
         plt.close(fig)
         shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]], event_digits(d))
