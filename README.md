@@ -49,11 +49,11 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | run | command | CPU hours |
 | --- | --- | --- |
 | the target's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_truth` | 22.3 |
-| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 18.9 |
-| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 17.2 |
-| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 1.7 (and 8.9, 6.1) |
+| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 19.2 |
+| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 17.4 |
+| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 1.7 (and 8.6, 7.3) |
 | the target's corner at its Zero-Hopf point | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_truth` | 8.5 |
-| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 9.4 |
+| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 10.0 |
 | the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.5 |
 | the bifurcation curves | `python scripts/run.py configs/rossler_full_observe/bifurcation_curves.json` | < 0.1 (one process) |
 | the line c = 5 (a 0.02 ... 0.40, step 0.002): the target, the RC, its baseline | `python scripts/run.py configs/rossler_full_observe/c_line.json c_line_truth` (and `c_line_mixture`, `c_line_mixture_random`) | 1.3 (and 1.4, 1.2) |
