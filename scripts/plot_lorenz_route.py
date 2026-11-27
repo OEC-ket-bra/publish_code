@@ -2,7 +2,9 @@
 loop reads out x alone, the ordinate of the bifurcation diagram is then the maxima of |x| and a fixed point is drawn at its |x|), one
 figure per method:
 the line (the models of two record sets mixed along rho(s), the target laid under it) -> fig1_line, and the gain (the model of one record
-set at feedback gain eps) -> fig1_gain. Four panels each:
+set at feedback gain eps) -> fig1_gain. With ``--orbits``, the line's figure opens with a row of panels in (x, y, z), all in one box:
+the records at each training point (the target's equilibria on them) and the RC's rank-1 attractor at each rho of ``--orbits`` (raw/
+tails.npz; the RC's origin and C+- on it), those rho marked above the diagram. Then four panels:
     (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label), the target's (grey:
         the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable;
         a stable fixed point that is neither of them nor the origin, hollow diamond),
@@ -14,12 +16,14 @@ set at feedback gain eps) -> fig1_gain. Four panels each:
         spectrum.csv) and the three it moves at every point (colour = the sweep variable), with the unit circle. For the baseline with
         a random input layer, which moves every eigenvalue: grey = the closed loop's eigenvalues inside the disc of A_0 at the
         training points' models, colour = those outside that disc at every point, the disc drawn dashed
-    (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the training points marked
+    (d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable), the training points marked; the part of (c)
+        it enlarges is framed there and joined to it
 The line's figure also carries two bands under (b): the rank-1 label at every grid point, the target's above the RC's (a fixed point
-by its name: C+-, the origin, other), so that the diverged, saturated and unresolved points are seen too.
+by its name: C+-, the origin, other), so that the diverged, saturated and unresolved points are seen too. The panels are lettered in
+order, (a) the first of the row in (x, y, z) when there is one.
     python scripts/plot_lorenz_route.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
-        [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf (<run> = the run's name: line, gain,
-        line_random, ...)
+        [--orbits 24.4 28] [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf (<run> = the
+        run's name: line, gain, line_random, ...)
     python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth
         --out lorenz_partial_observe --prefix fig3        (Fig. 3)
 """
@@ -33,7 +37,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting.files import figure_dir  # noqa: E402
+from plotting import space  # noqa: E402
+from plotting.files import OUTPUTS, figure_dir, read_csv  # noqa: E402
 from plotting.lorenz import (  # noqa: E402
     ORDINATE,
     RC_EVENTS_BLUE,
@@ -52,6 +57,7 @@ from plotting.lorenz import (  # noqa: E402
     readout,
     saturation_limit,
     sweep_axis,
+    tails_of,
     target_exponent,
 )
 from plotting.style import LE_STYLE, LEG, band_legend, colour, label_band  # noqa: E402
@@ -202,9 +208,9 @@ def mark_other_stable(ax, d, section):
         )
 
 
-def diagram(ax, d, truth, method, grid, train_points, marks):
+def diagram(ax, d, truth, method, grid, train_points, marks, tag):
     """(a) the bifurcation diagram of a sweep: the target (``truth``, or None) under the RC, the RC's C+-, the marks of the
-    events, the training points named above the axis."""
+    events, the training points named above the axis. ``tag`` is the panel's letter."""
     section = d["snap"]["config"]["classifier"]["section"]
     if truth is not None:
         draw_target(ax, truth, section)
@@ -213,7 +219,7 @@ def diagram(ax, d, truth, method, grid, train_points, marks):
     reference_lines(ax, d, method, train_points)
     diagram_legend_entries(ax, d, labels, truth is not None, method)
     ax.set_ylabel(f"{ORDINATE[section]} maxima")
-    ax.text(0.005, 0.97, "(a)", transform=ax.transAxes, va="top", fontsize=9)
+    ax.text(0.005, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
     ytop = set_diagram_height(ax, d, truth, heights)
     mark_far(ax, d, grid, section, ytop)
     mark_other_stable(ax, d, section)
@@ -231,9 +237,10 @@ def diagram(ax, d, truth, method, grid, train_points, marks):
 # ------------------------------------------------------------------------- (b) the Lyapunov exponents, and the bands under it
 
 
-def exponents(ax, d, truth, method, train_points):
+def exponents(ax, d, truth, method, train_points, tag):
     """(b) the three Lyapunov exponents of the rank-1 attractor along the sweep: the RC's (markers) and the target's (grey lines,
-    broken where the target rests on a fixed point), on a symlog axis; the same vertical marks as (a)."""
+    broken where the target rests on a fixed point), on a symlog axis; the same vertical marks as (a). ``tag`` is the panel's
+    letter."""
     reference_lines(ax, d, method, train_points)
     for j, (c, marker, line) in enumerate(LE_STYLE):
         if truth is not None:
@@ -252,7 +259,7 @@ def exponents(ax, d, truth, method, train_points):
         **{"line": dict(ncol=3, loc="lower left", bbox_to_anchor=(0.0, 0.3)), "gain": dict(ncol=3, loc="best")}[method],
         **LEG,
     )
-    ax.text(0.005, 0.97, "(b)", transform=ax.transAxes, va="top", fontsize=9)
+    ax.text(0.005, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
 
 
 def bands(ax, d, truth, train_points, xlabel):
@@ -297,10 +304,11 @@ def unit_circle(ax):
     ax.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
 
 
-def spectrum(ax, d, grid):
+def spectrum(ax, d, grid, tag):
     """(c) the eigenvalues of the closed loop along the sweep: those training leaves where A_0 has them (grey) and those it moves
     (colour = the sweep variable). With a random input layer, which moves every eigenvalue: the disc of A_0 (dashed), the closed
-    loop's eigenvalues inside it at the training points' models (grey), and those outside it at every point (colour)."""
+    loop's eigenvalues inside it at the training points' models (grey), and those outside it at every point (colour). ``tag`` is
+    the panel's letter."""
     cmap, norm = sweep_colours(grid)
     random_layer = random_input_layer(d)
     radius = float(d["snap"].get("reservoir", {}).get("spectral_radius", 0.0))
@@ -347,12 +355,12 @@ def spectrum(ax, d, grid):
     ax.set_xlabel("Re", labelpad=1)
     ax.set_ylabel("Im")
     ax.legend(loc="lower left", **LEG)
-    ax.text(0.02, 0.97, "(c)", transform=ax.transAxes, va="top", fontsize=9)
+    ax.text(0.02, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
 
 
-def root_locus(fig, ax, d, grid, train_points, marks, xlabel):
-    """(d) the root locus: the moving eigenvalues enlarged (colour = the sweep variable, with its colour bar), those at the
-    training points marked."""
+def root_locus(fig, ax, d, grid, train_points, marks, xlabel, tag, of_tag):
+    """(d) the root locus: the moving eigenvalues enlarged from the panel ``of_tag`` (colour = the sweep variable, with its
+    colour bar), those at the training points marked. ``tag`` is the panel's letter."""
     import matplotlib.pyplot as plt
 
     cmap, norm = sweep_colours(grid)
@@ -371,7 +379,7 @@ def root_locus(fig, ax, d, grid, train_points, marks, xlabel):
     ax.set_xlabel("Re", labelpad=1)
     ax.set_ylabel("Im")
     ax.legend(loc="lower left", **LEG)
-    ax.text(0.02, 0.97, "(d)", transform=ax.transAxes, va="top", fontsize=9)
+    ax.text(0.02, 0.97, f"({tag}) enlarged from ({of_tag})", transform=ax.transAxes, va="top", fontsize=9)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
     cb = fig.colorbar(sm, ax=ax, fraction=0.046, pad=0.04)
@@ -379,30 +387,99 @@ def root_locus(fig, ax, d, grid, train_points, marks, xlabel):
     cb.ax.tick_params(labelsize=7)
 
 
+# ------------------------------------------------------------------------------------------- the row of panels in (x, y, z)
+
+SPACE_HEIGHT = 1.95  # inches added to the figure for the row in (x, y, z)
+
+
+def on_grid(grid, x):
+    """The grid point at ``x`` (a value given on the command line must be one)."""
+    g = float(grid[int(np.argmin(np.abs(grid - x)))])
+    if abs(g - x) > 1e-6:
+        raise SystemExit(f"--orbits: {x:g} is not a grid point of the run (the nearest is {g:g})")
+    return g
+
+
+def rc_fixed_points(d, x):
+    """The RC's fixed points drawn on its attractor at the grid point x: its origin and its C+- (:func:`c_pm`). [(readout,
+    stable)]."""
+    origin = [(readout(f), bool(f["stable"])) for f in d["fps"] if f["x"] == x and f["class"] == "origin"]
+    return origin + c_pm(d["fps"], x, saturation_limit(d))
+
+
+def space_row(fig, spec, d, run, orbits, grid, tags, args):
+    """The row of panels in (x, y, z), in one box: the records at each training point, then the RC's rank-1 attractor at each rho
+    of ``orbits`` with the RC's origin and C+-. Returns [(rho, letter)] of the attractors' panels, to mark them on the diagram."""
+    rows = read_csv(OUTPUTS / run / "metrics" / "records.csv")
+    beta = float(d["snap"]["config"]["data"]["beta"])
+    train_points = [float(v) for v in d["snap"]["config"]["train_points"]]
+    tails = tails_of(run)
+    records = {rho: space.records_at(rows, rho) for rho in train_points}
+    attractors = {}
+    for rho in orbits:
+        x = on_grid(grid, rho)
+        if round(x, 6) not in tails:
+            raise SystemExit(f"--orbits: no orbit of the rank-1 attractor at rho = {x:g} in outputs/{run}/raw/tails.npz")
+        attractors[x] = tails[round(x, 6)]
+    box = space.box_of([U for rs in records.values() for U, _ in rs] + list(attractors.values()))
+    cells = spec.subgridspec(1, len(records) + len(attractors), wspace=0.02)
+    marks = []
+    for j, (rho, rs) in enumerate(records.items()):
+        ax = fig.add_subplot(cells[j], projection="3d")
+        space.draw_records(ax, rs, rho, beta)
+        space.set_box(ax, box, args.elev, args.azim)
+        ax.set_title(f"({next(tags)}) training data, $\\rho$ = {rho:g}", fontsize=7.5, pad=-2)
+    for j, (x, U) in enumerate(attractors.items()):
+        ax = fig.add_subplot(cells[len(records) + j], projection="3d")
+        space.draw_orbit(ax, U, colour("chaotic"))
+        for r, stable in rc_fixed_points(d, x):
+            space.fixed_point(ax, r, stable)
+        space.set_box(ax, box, args.elev, args.azim)
+        tag = next(tags)
+        ax.set_title(f"({tag}) RC, $\\rho$ = {x:g}", fontsize=7.5, pad=-2)
+        marks.append((x, tag))
+    return marks
+
+
+def mark_orbits(ax, marks):
+    """The rho of the attractors drawn in (x, y, z), named by their panels' letters above the diagram."""
+    for x, tag in marks:
+        ax.plot([x, x], [0.96, 1.0], color="k", lw=0.8, transform=ax.get_xaxis_transform(), clip_on=False)
+        ax.text(x, 1.0, f"({tag})", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7)
+
+
 # ------------------------------------------------------------------------------------------------------------- the figure
 
 
-def draw(d, truth, method, args):
-    """The figure of one sweep (``d``, a line or a gain; ``truth``, the target laid under a line, or None): (a) and (b) on the
-    sweep's axis, the bands under them for a line, (c) and (d) below."""
+def draw(d, truth, method, args, run=None, orbits=()):
+    """The figure of one sweep (``d``, a line or a gain, read from outputs/``run``; ``truth``, the target laid under a line, or
+    None): the row in (x, y, z) above a line when ``orbits`` are given, (a) and (b) on the sweep's axis, the bands under them for
+    a line, (c) and (d) below."""
     import matplotlib.pyplot as plt
 
     xlabel, train_points, marks = sweep_axis(d, method)
     grid = np.array(sorted({p["x"] for p in d["points"]}))
     has_bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
-    fig = plt.figure(figsize=(args.width, args.height + (0.55 if has_bands else 0.0)))
-    outer = fig.add_gridspec(2, 1, height_ratios=[3.45 if has_bands else 2.9, 2.0], hspace=0.33 if has_bands else 0.2)
-    top = outer[0].subgridspec(
+    has_space = method == "line" and len(orbits) > 0  # the gain's figure has no row in (x, y, z)
+    fig = plt.figure(
+        figsize=(args.width, args.height + (0.55 if has_bands else 0.0) + (SPACE_HEIGHT if has_space else 0.0))
+    )
+    ratios = ([SPACE_HEIGHT * 2.0 / 2.6] if has_space else []) + [3.45 if has_bands else 2.9, 2.0]
+    outer = fig.add_gridspec(len(ratios), 1, height_ratios=ratios, hspace=0.33 if has_bands else 0.2)
+    tags = iter("abcdefghij")
+    orbit_marks = space_row(fig, outer[0], d, run, orbits, grid, tags, args) if has_space else []
+    top = outer[-2].subgridspec(
         3 if has_bands else 2, 1, height_ratios=[1.6, 1.25, 0.34] if has_bands else [1.6, 1.25], hspace=0.08
     )
-    bottom = outer[1].subgridspec(1, 2, wspace=0.34)
+    bottom = outer[-1].subgridspec(1, 2, wspace=0.34)
     axa = fig.add_subplot(top[0])
     axb = fig.add_subplot(top[1], sharex=axa)
     axl = fig.add_subplot(top[2], sharex=axa) if has_bands else None
     axc = fig.add_subplot(bottom[0])
     axd = fig.add_subplot(bottom[1])
-    diagram(axa, d, truth, method, grid, train_points, marks)
-    exponents(axb, d, truth, method, train_points)
+    diagram(axa, d, truth, method, grid, train_points, marks, next(tags))
+    mark_orbits(axa, orbit_marks)
+    exponents(axb, d, truth, method, train_points, next(tags))
     plt.setp(axa.get_xticklabels(), visible=False)
     if has_bands:
         plt.setp(axb.get_xticklabels(), visible=False)
@@ -410,8 +487,10 @@ def draw(d, truth, method, args):
     else:  # without the bands the exponents' panel is the lowest on the sweep's axis and names it
         axb.set_xlabel(xlabel)
     axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
-    spectrum(axc, d, grid)
-    root_locus(fig, axd, d, grid, train_points, marks, xlabel)
+    tag_c = next(tags)
+    spectrum(axc, d, grid, tag_c)
+    root_locus(fig, axd, d, grid, train_points, marks, xlabel, next(tags), tag_c)
+    axc.indicate_inset_zoom(axd, edgecolor="0.25", alpha=0.9, lw=0.6)  # the part of (c) that (d) enlarges, joined to (d)
     if random_input_layer(d):
         axa.set_title(
             f"baseline: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
@@ -428,6 +507,15 @@ def main() -> int:
     ap.add_argument("--truth", default="lorenz_full_observe/truth")
     ap.add_argument("--out", default="lorenz_full_observe")
     ap.add_argument("--prefix", default="fig1", help="the figure's name starts with this (fig3 for the runs of Fig. 3)")
+    ap.add_argument(
+        "--orbits",
+        type=float,
+        nargs="*",
+        default=[],
+        help="rho of the RC's attractors drawn in (x, y, z) above the line's figure, after the training data (none: no such row)",
+    )
+    ap.add_argument("--elev", type=float, default=22.0, help="the view of the panels in (x, y, z): elevation")
+    ap.add_argument("--azim", type=float, default=-58.0, help="the view of the panels in (x, y, z): azimuth")
     ap.add_argument("--width", type=float, default=7.0)
     ap.add_argument("--height", type=float, default=7.0)
     args = ap.parse_args()
@@ -446,7 +534,7 @@ def main() -> int:
         d = load(run)
         if d is None:
             continue
-        fig = draw(d, under, method, args)
+        fig = draw(d, under, method, args, run=run, orbits=args.orbits)
         for ext in ("png", "pdf"):
             fig.savefig(
                 out / f"{args.prefix}_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight"

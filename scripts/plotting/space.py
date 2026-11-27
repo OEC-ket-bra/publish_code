@@ -1,0 +1,83 @@
+"""The panels in (x, y, z) of the Lorenz figures: the records the models are trained on, an orbit of a model with its fixed points,
+the two branches of the origin's unstable manifold -- set in one box when they stand side by side, so that they share their scale.
+A fixed point is a black dot, filled when it is stable and hollow when it is not, as in the bifurcation diagrams. Nothing is
+computed here: the orbits come from records.csv and raw/, the fixed points from fixed_points.csv or the target's formula.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+STARTS = ("#1b9e77", "#d95f02", "#7570b3", "#e7298a")  # the colour of a record, by its start
+BRANCHES = {"+": "#c0392b", "-": "#1f4e9c"}  # the branch that leaves the origin towards larger x, and the other
+
+
+def fixed_point(ax, r, stable, ms=3.2):
+    """A fixed point at its readout ``r``: a black dot, filled when it is stable, hollow when it is not."""
+    ax.plot([r[0]], [r[1]], [r[2]], "o", color="k", mfc="k" if stable else "white", ms=ms, mew=0.7, zorder=5)
+
+
+def target_equilibria(ax, rho, beta):
+    """The target's equilibria at rho: the origin (stable below rho = 1) and C+- = (+-c, +-c, rho - 1), c = sqrt(beta (rho - 1))
+    (stable below the Hopf point 24.74, the only range the records are taken in)."""
+    fixed_point(ax, (0.0, 0.0, 0.0), rho < 1.0)
+    if rho > 1.0:
+        c = np.sqrt(beta * (rho - 1.0))
+        for s in (1.0, -1.0):
+            fixed_point(ax, (s * c, s * c, rho - 1.0), True)
+
+
+def records_at(rows, rho):
+    """The records at the training point ``rho`` (rows of records.csv): [(orbit, number of warm-up rows)], one per start."""
+    out = []
+    for k in sorted({r["start"] for r in rows if r["rho"] == rho}):
+        q = sorted((r for r in rows if r["rho"] == rho and r["start"] == k), key=lambda r: r["step"])
+        out.append((np.array([[r["x"], r["y"], r["z"]] for r in q]), int(sum(bool(r["warm"]) for r in q))))
+    return out
+
+
+def draw_records(ax, records, rho, beta):
+    """The records at one training point, each from its start (a dot of its colour): the warm-up rows, which only wash the
+    reservoir out, thin and light; the rows the readout is fitted on solid. The target's equilibria at that rho."""
+    for k, (U, n_warm) in enumerate(records):
+        col = STARTS[k % len(STARTS)]
+        ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.5, color=col, alpha=0.35)
+        ax.plot(U[n_warm:, 0], U[n_warm:, 1], U[n_warm:, 2], lw=0.7, color=col)
+        ax.plot([U[0, 0]], [U[0, 1]], [U[0, 2]], "o", color=col, ms=2.2, mew=0)
+    target_equilibria(ax, rho, beta)
+
+
+def draw_orbit(ax, U, colour, lw=0.25):
+    """An orbit of a model in its readout."""
+    ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=lw, color=colour, alpha=0.9)
+
+
+def draw_branches(ax, branches):
+    """The two branches of the origin's unstable manifold, {'+': orbit, '-': orbit}, each in its colour."""
+    for b, U in branches.items():
+        ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=0.6, color=BRANCHES[b], label=f"branch {b}")
+
+
+def box_of(orbits, pad=0.04):
+    """One box around every orbit: ((x0, x1), (y0, y1), (z0, z1)), widened by ``pad`` of its size on every side."""
+    U = np.vstack([np.asarray(u, float).reshape(-1, 3) for u in orbits])
+    lo, hi = U.min(axis=0), U.max(axis=0)
+    w = pad * (hi - lo)
+    return tuple((float(a), float(b)) for a, b in zip(lo - w, hi + w))
+
+
+def set_box(ax, box, elev, azim):
+    """The panel's box (:func:`box_of`), drawn to scale (one unit is as long on every axis), seen from (``elev``, ``azim``); the
+    axes named, the panes left white."""
+    ax.set_xlim(*box[0])
+    ax.set_ylim(*box[1])
+    ax.set_zlim(*box[2])
+    ax.set_box_aspect([b - a for a, b in box])
+    ax.view_init(elev=elev, azim=azim)
+    ax.set_xlabel("$x$", labelpad=-9)
+    ax.set_ylabel("$y$", labelpad=-9)
+    ax.set_zlabel("$z$", labelpad=-9)
+    ax.tick_params(pad=-4, labelsize=5.5)
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.set_pane_color((1.0, 1.0, 1.0, 0.0))
+        axis._axinfo["grid"]["linewidth"] = 0.3
