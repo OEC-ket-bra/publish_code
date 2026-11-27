@@ -3,7 +3,7 @@
     "experiment": "lorenz_full_observe/seeds",
     "run": "seeds",
     "kind": "lorenz_full_seeds",
-    "description": "Fig. 1 over 20 reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain on grids coarser than Fig. 1's, the events of every seed",
+    "description": "Fig. 1 over 20 reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in; nothing else): the line and the gain on Fig. 1's grids, the events of every seed",
     "seeds": [
       0,
       19
@@ -18,7 +18,7 @@
         "grid": {
           "lo": 0.0,
           "hi": 60.0,
-          "step": 0.2
+          "step": 0.1
         }
       },
       "gain": {
@@ -29,7 +29,7 @@
         "grid": {
           "lo": 0.8,
           "hi": 1.05,
-          "step": 0.005
+          "step": 0.0005
         }
       }
     },
@@ -112,6 +112,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
+        "target_margin": 0.5,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -133,8 +134,7 @@
         "horizon_time_units": 500.0
       },
       "events": {
-        "pair_judged": 0.05,
-        "mirror_tol": 0.05
+        "pitchfork_radius": 1.0
       }
     }
   },
@@ -161,6 +161,6 @@
     18,
     19
   ],
-  "workers": 4,
+  "workers": 32,
   "smoke": false
 }

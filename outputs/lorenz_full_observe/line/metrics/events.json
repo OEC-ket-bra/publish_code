@@ -14,14 +14,14 @@
       ],
       "x": 1.1074,
       "multiplier": "real positive",
+      "continued": true,
       "kind": "pitchfork",
-      "judged_at": 2.3,
-      "pair_size": 1.8097,
-      "pair_asymmetry": 0.0028,
-      "new_fixed_points": [
+      "near": [
         {
           "class": "mirror pair",
           "stable": true,
+          "side": -1,
+          "distance": 0.18033,
           "readout": [
             -0.5061,
             -0.5059,
@@ -31,6 +31,8 @@
         {
           "class": "mirror pair",
           "stable": true,
+          "side": 1,
+          "distance": 0.18051,
           "readout": [
             0.5041,
             0.5038,
@@ -41,7 +43,10 @@
     }
   ],
   "pitchfork": 1.1074,
-  "pitchfork_asymmetry": 0.0028,
+  "pitchfork_between": [
+    1.1,
+    1.2
+  ],
   "mirror_pair_from": 1.2,
   "hopf_C+": [
     25.0945
@@ -65,7 +70,7 @@
     24.6963,
     25.0945
   ],
-  "chaos_from": 24.2,
+  "chaos_from": 24.1,
   "leaves_from": null,
   "homoclinic_+": [
     [
@@ -1054,7 +1059,7 @@
     ],
     [
       24.1,
-      "fixed point"
+      "chaotic"
     ],
     [
       24.2,
@@ -3457,11 +3462,7 @@
     [
       24.0,
       "mirror pair"
-    ],
-    [
-      24.1,
-      "mirror pair"
     ]
   ],
-  "seconds": 2897.2
+  "seconds": 393.2
 }

@@ -19,20 +19,20 @@ python scripts/run.py configs/lorenz_full_observe/line.json line --smoke    # a 
 
 `python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the panels in (x, y, z), the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`. The paper's figures: `python scripts/make_paper_figures.py` draws each with the paper's settings into `figures/paper/fig<N>.png` and `.pdf` (its table says which figure of the paper is which; `python scripts/make_paper_figures.py fig1 fig5` for some of them).
 
-The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster. The gain, its baseline and the line's branches were run later on the same machine, alone (30 processes), and so were the runs of Fig. 2 (32 processes).
+The time of a run is given in CPU hours: its wall-clock time times its processes. The runs of Figs. 1 and 2 were measured one at a time, each alone on one 16-core, 32-thread machine (32 processes: divide by 32 for the wall-clock time); those of Fig. 3 while several runs shared that machine (37 processes), so that alone they are faster.
 
 ### Fig. 1: Lorenz, fully observed
 
 | run | command | CPU hours |
 | --- | --- | --- |
-| the target | `python scripts/run.py configs/lorenz_full_observe/line.json truth` | 10.7 |
-| the line | `python scripts/run.py configs/lorenz_full_observe/line.json line` | 3.2 |
-| the line, baseline | `python scripts/run.py configs/lorenz_full_observe/line.json line_random` | 1.9 |
-| the gain | `python scripts/run.py configs/lorenz_full_observe/gain.json gain` | 0.6 |
-| the gain, baseline | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_random` | 0.2 |
+| the target | `python scripts/run.py configs/lorenz_full_observe/line.json truth` | 8.3 |
+| the line | `python scripts/run.py configs/lorenz_full_observe/line.json line` | 3.5 |
+| the line, baseline | `python scripts/run.py configs/lorenz_full_observe/line.json line_random` | 2.1 |
+| the gain | `python scripts/run.py configs/lorenz_full_observe/gain.json gain` | 0.7 |
+| the gain, baseline | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_random` | 0.3 |
 | the line's two branches of the separatrix method, at rho = 13.8 and 13.9 | `python scripts/run.py configs/lorenz_full_observe/branches.json` | < 0.1 |
-| 20 seeds | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds` | 22.8 |
-| 20 seeds, baseline | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds_random` | 18.1 |
+| 20 seeds | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds` | 65.3 |
+| 20 seeds, baseline | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds_random` | 45.9 |
 
 | figure | command |
 | --- | --- |

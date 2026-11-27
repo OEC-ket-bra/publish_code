@@ -93,6 +93,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
+        "target_margin": 0.5,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -114,14 +115,13 @@
         "horizon_time_units": 500.0
       },
       "events": {
-        "pair_judged": 0.05,
-        "mirror_tol": 0.05
+        "pitchfork_radius": 1.0
       }
     }
   },
   "config_file": "configs/lorenz_full_observe/line.json",
   "transient_steps": 200000,
   "n_points": 601,
-  "workers": 4,
+  "workers": 32,
   "smoke": false
 }

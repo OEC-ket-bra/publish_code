@@ -14,14 +14,14 @@
       ],
       "x": 0.9397,
       "multiplier": "real positive",
+      "continued": true,
       "kind": "pitchfork",
-      "judged_at": 0.941,
-      "pair_size": 1.7877,
-      "pair_asymmetry": 0.0199,
-      "new_fixed_points": [
+      "near": [
         {
           "class": "mirror pair",
           "stable": true,
+          "side": 1,
+          "distance": 0.32378,
           "readout": [
             -0.6094,
             -0.8125,
@@ -31,6 +31,8 @@
         {
           "class": "mirror pair",
           "stable": true,
+          "side": -1,
+          "distance": 0.33639,
           "readout": [
             0.6398,
             0.853,
@@ -41,7 +43,10 @@
     }
   ],
   "pitchfork": 0.9397,
-  "pitchfork_asymmetry": 0.0199,
+  "pitchfork_between": [
+    0.9395,
+    0.94
+  ],
   "mirror_pair_from": 0.94,
   "hopf_C+": [],
   "hopf_C+_kind": [],
@@ -51,7 +56,7 @@
   "hopf_C-_kind_x": [],
   "hopf": [],
   "chaos_from": null,
-  "leaves_from": null,
+  "leaves_from": 1.029,
   "homoclinic_+": [
     [
       0.985,
@@ -1911,175 +1916,175 @@
     ],
     [
       1.029,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0295,
-      "fixed point"
+      "diverged"
     ],
     [
       1.03,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0305,
-      "fixed point"
+      "diverged"
     ],
     [
       1.031,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0315,
-      "fixed point"
+      "diverged"
     ],
     [
       1.032,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0325,
-      "fixed point"
+      "diverged"
     ],
     [
       1.033,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0335,
-      "fixed point"
+      "diverged"
     ],
     [
       1.034,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0345,
-      "fixed point"
+      "diverged"
     ],
     [
       1.035,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0355,
-      "fixed point"
+      "diverged"
     ],
     [
       1.036,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0365,
-      "fixed point"
+      "diverged"
     ],
     [
       1.037,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0375,
-      "fixed point"
+      "diverged"
     ],
     [
       1.038,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0385,
-      "fixed point"
+      "diverged"
     ],
     [
       1.039,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0395,
-      "fixed point"
+      "diverged"
     ],
     [
       1.04,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0405,
-      "fixed point"
+      "diverged"
     ],
     [
       1.041,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0415,
-      "fixed point"
+      "diverged"
     ],
     [
       1.042,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0425,
-      "fixed point"
+      "diverged"
     ],
     [
       1.043,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0435,
-      "fixed point"
+      "diverged"
     ],
     [
       1.044,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0445,
-      "fixed point"
+      "diverged"
     ],
     [
       1.045,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0455,
-      "fixed point"
+      "diverged"
     ],
     [
       1.046,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0465,
-      "fixed point"
+      "diverged"
     ],
     [
       1.047,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0475,
-      "fixed point"
+      "diverged"
     ],
     [
       1.048,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0485,
-      "fixed point"
+      "diverged"
     ],
     [
       1.049,
-      "fixed point"
+      "diverged"
     ],
     [
       1.0495,
-      "fixed point"
+      "diverged"
     ],
     [
       1.05,
-      "fixed point"
+      "diverged"
     ]
   ],
   "fixed_point_class": [
@@ -3889,206 +3894,34 @@
     ],
     [
       1.0255,
-      "z-axis"
+      "other"
     ],
     [
       1.026,
-      "z-axis"
+      "other"
     ],
     [
       1.0265,
-      "z-axis"
+      "other"
     ],
     [
       1.027,
-      "z-axis"
+      "other"
     ],
     [
       1.0275,
-      "z-axis"
+      "other"
     ],
     [
       1.028,
-      "z-axis"
+      "other"
     ],
     [
       1.0285,
-      "z-axis"
-    ],
-    [
-      1.029,
-      "z-axis"
-    ],
-    [
-      1.0295,
-      "z-axis"
-    ],
-    [
-      1.03,
-      "z-axis"
-    ],
-    [
-      1.0305,
-      "z-axis"
-    ],
-    [
-      1.031,
-      "z-axis"
-    ],
-    [
-      1.0315,
-      "z-axis"
-    ],
-    [
-      1.032,
-      "z-axis"
-    ],
-    [
-      1.0325,
-      "z-axis"
-    ],
-    [
-      1.033,
-      "z-axis"
-    ],
-    [
-      1.0335,
-      "z-axis"
-    ],
-    [
-      1.034,
-      "z-axis"
-    ],
-    [
-      1.0345,
-      "z-axis"
-    ],
-    [
-      1.035,
-      "z-axis"
-    ],
-    [
-      1.0355,
-      "z-axis"
-    ],
-    [
-      1.036,
-      "z-axis"
-    ],
-    [
-      1.0365,
-      "z-axis"
-    ],
-    [
-      1.037,
-      "z-axis"
-    ],
-    [
-      1.0375,
-      "z-axis"
-    ],
-    [
-      1.038,
-      "z-axis"
-    ],
-    [
-      1.0385,
-      "z-axis"
-    ],
-    [
-      1.039,
-      "z-axis"
-    ],
-    [
-      1.0395,
-      "z-axis"
-    ],
-    [
-      1.04,
-      "z-axis"
-    ],
-    [
-      1.0405,
-      "z-axis"
-    ],
-    [
-      1.041,
-      "z-axis"
-    ],
-    [
-      1.0415,
-      "z-axis"
-    ],
-    [
-      1.042,
-      "z-axis"
-    ],
-    [
-      1.0425,
-      "z-axis"
-    ],
-    [
-      1.043,
-      "z-axis"
-    ],
-    [
-      1.0435,
-      "z-axis"
-    ],
-    [
-      1.044,
-      "z-axis"
-    ],
-    [
-      1.0445,
-      "z-axis"
-    ],
-    [
-      1.045,
-      "z-axis"
-    ],
-    [
-      1.0455,
-      "z-axis"
-    ],
-    [
-      1.046,
-      "z-axis"
-    ],
-    [
-      1.0465,
-      "z-axis"
-    ],
-    [
-      1.047,
-      "z-axis"
-    ],
-    [
-      1.0475,
-      "z-axis"
-    ],
-    [
-      1.048,
-      "z-axis"
-    ],
-    [
-      1.0485,
-      "z-axis"
-    ],
-    [
-      1.049,
-      "z-axis"
-    ],
-    [
-      1.0495,
-      "z-axis"
-    ],
-    [
-      1.05,
-      "z-axis"
+      "other"
     ]
   ],
-  "seconds": 24.3,
+  "seconds": 32.4,
   "moved_count": [
     10,
     10
