@@ -165,16 +165,33 @@ def model_exponent(points, k):
     )
 
 
-def events_text(ev, separatrix):
-    """The RC's events as one legend entry; the homoclinic explosion (the separatrix method's reading) when ``separatrix``."""
+def event_digits(d):
+    """The decimals the events of a run are written with in a legend: one more than its grid step has (0.1 and 0.25: 2;
+    0.0005: 4)."""
+    xs = np.unique([p["x"] for p in d["points"]])
+    step = float(np.min(np.diff(xs))) if xs.size > 1 else 0.1
+    return max(2, int(round(-np.log10(step))) + 1)
+
+
+def events_text(ev, separatrix, digits=2):
+    """The RC's events as one legend entry, to ``digits`` decimals (:func:`event_digits`); the homoclinic explosion (the separatrix
+    method's reading) when ``separatrix``. Hopf points closer than the last decimal are written as one."""
     hop = ev.get("hopf") or []
     hom = (ev.get("homoclinic") or []) if separatrix else []
     parts = []
     if hom:
-        parts.append(f"homoclinic {0.5 * (hom[0][0] + hom[0][1]):.2f}")
+        parts.append(f"homoclinic {0.5 * (hom[0][0] + hom[0][1]):.{digits}f}")
     parts.append(f"chaos from {'none' if ev.get('chaos_from') is None else format(ev['chaos_from'], 'g')}")
     parts.append(
         "Hopf "
-        + ("none" if not hop else (f"{np.mean(hop):.2f}" if np.ptp(hop) < 0.01 else "/".join(f"{v:.2f}" for v in hop)))
+        + (
+            "none"
+            if not hop
+            else (
+                f"{np.mean(hop):.{digits}f}"
+                if np.ptp(hop) < 10.0**-digits
+                else "/".join(f"{v:.{digits}f}" for v in hop)
+            )
+        )
     )
     return ", ".join(parts)

@@ -47,6 +47,7 @@ from plotting.lorenz import (  # noqa: E402
     RHO_HOPF,
     SHOWS_SEPARATRIX,
     c_pm,
+    event_digits,
     events_text,
     height,
     load,
@@ -144,7 +145,14 @@ def diagram_legend_entries(ax, d, labels, with_target, method):
             label=f"target: homoclinic {RHO_HOMOCLINIC:.2f}, chaos from {RHO_CHAOS:.2f}, Hopf {RHO_HOPF:.2f}",
         )
     separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
-    ax.plot([], [], color=RC_EVENTS_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'], separatrix)}")
+    ax.plot(
+        [],
+        [],
+        color=RC_EVENTS_BLUE,
+        lw=0.6,
+        ls=":",
+        label=f"RC: {events_text(d['events'], separatrix, event_digits(d))}",
+    )
 
 
 def set_diagram_height(ax, d, truth, heights):
@@ -419,7 +427,9 @@ def space_row(fig, spec, d, run, orbits, grid, tags, args):
     for rho in orbits:
         x = on_grid(grid, rho)
         if round(x, 6) not in tails:
-            raise SystemExit(f"--orbits: no orbit of the rank-1 attractor at rho = {x:g} in outputs/{run}/raw/tails.npz")
+            raise SystemExit(
+                f"--orbits: no orbit of the rank-1 attractor at rho = {x:g} in outputs/{run}/raw/tails.npz"
+            )
         attractors[x] = tails[round(x, 6)]
     box = space.box_of([U for rs in records.values() for U, _ in rs] + list(attractors.values()))
     cells = spec.subgridspec(1, len(records) + len(attractors), wspace=0.02)
@@ -427,14 +437,14 @@ def space_row(fig, spec, d, run, orbits, grid, tags, args):
     for j, (rho, rs) in enumerate(records.items()):
         ax = fig.add_subplot(cells[j], projection="3d")
         space.draw_records(ax, rs, rho, beta)
-        space.set_box(ax, box, args.elev, args.azim)
+        space.set_box(ax, box, args.elev, args.azim, zlabel=not attractors and j == len(records) - 1)
         ax.set_title(f"({next(tags)}) training data, $\\rho$ = {rho:g}", fontsize=7.5, pad=-2)
     for j, (x, U) in enumerate(attractors.items()):
         ax = fig.add_subplot(cells[len(records) + j], projection="3d")
         space.draw_orbit(ax, U, colour("chaotic"))
         for r, stable in rc_fixed_points(d, x):
             space.fixed_point(ax, r, stable)
-        space.set_box(ax, box, args.elev, args.azim)
+        space.set_box(ax, box, args.elev, args.azim, zlabel=j == len(attractors) - 1)
         tag = next(tags)
         ax.set_title(f"({tag}) RC, $\\rho$ = {x:g}", fontsize=7.5, pad=-2)
         marks.append((x, tag))
@@ -461,17 +471,20 @@ def draw(d, truth, method, args, run=None, orbits=()):
     grid = np.array(sorted({p["x"] for p in d["points"]}))
     has_bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     has_space = method == "line" and len(orbits) > 0  # the gain's figure has no row in (x, y, z)
-    fig = plt.figure(
-        figsize=(args.width, args.height + (0.55 if has_bands else 0.0) + (SPACE_HEIGHT if has_space else 0.0))
-    )
-    ratios = ([SPACE_HEIGHT * 2.0 / 2.6] if has_space else []) + [3.45 if has_bands else 2.9, 2.0]
-    outer = fig.add_gridspec(len(ratios), 1, height_ratios=ratios, hspace=0.33 if has_bands else 0.2)
+    sweep_height = args.height + (0.55 if has_bands else 0.0)  # the panels along the sweep and the spectra below them
+    fig = plt.figure(figsize=(args.width, sweep_height + (SPACE_HEIGHT if has_space else 0.0)))
     tags = iter("abcdefghij")
-    orbit_marks = space_row(fig, outer[0], d, run, orbits, grid, tags, args) if has_space else []
-    top = outer[-2].subgridspec(
+    if has_space:  # the row in (x, y, z) close above the diagram
+        rows = fig.add_gridspec(2, 1, height_ratios=[SPACE_HEIGHT, sweep_height], hspace=0.13)
+        orbit_marks = space_row(fig, rows[0], d, run, orbits, grid, tags, args)
+        sweep = rows[1]
+    else:
+        orbit_marks, sweep = [], fig.add_gridspec(1, 1)[0]
+    outer = sweep.subgridspec(2, 1, height_ratios=[3.45 if has_bands else 2.9, 2.0], hspace=0.33 if has_bands else 0.2)
+    top = outer[0].subgridspec(
         3 if has_bands else 2, 1, height_ratios=[1.6, 1.25, 0.34] if has_bands else [1.6, 1.25], hspace=0.08
     )
-    bottom = outer[-1].subgridspec(1, 2, wspace=0.34)
+    bottom = outer[1].subgridspec(1, 2, wspace=0.34)
     axa = fig.add_subplot(top[0])
     axb = fig.add_subplot(top[1], sharex=axa)
     axl = fig.add_subplot(top[2], sharex=axa) if has_bands else None
@@ -490,7 +503,9 @@ def draw(d, truth, method, args, run=None, orbits=()):
     tag_c = next(tags)
     spectrum(axc, d, grid, tag_c)
     root_locus(fig, axd, d, grid, train_points, marks, xlabel, next(tags), tag_c)
-    axc.indicate_inset_zoom(axd, edgecolor="0.25", alpha=0.9, lw=0.6)  # the part of (c) that (d) enlarges, joined to (d)
+    axc.indicate_inset_zoom(
+        axd, edgecolor="0.25", alpha=0.9, lw=0.6
+    )  # the part of (c) that (d) enlarges, joined to (d)
     if random_input_layer(d):
         axa.set_title(
             f"baseline: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
@@ -540,7 +555,7 @@ def main() -> int:
                 out / f"{args.prefix}_{Path(run).name}.{ext}", dpi={"png": 300, "pdf": None}[ext], bbox_inches="tight"
             )
         plt.close(fig)
-        shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]])
+        shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]], event_digits(d))
         print("saved", out / f"{args.prefix}_{Path(run).name}.png", "| RC:", shown)
     return 0
 

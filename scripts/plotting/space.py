@@ -10,6 +10,7 @@ import numpy as np
 
 STARTS = ("#1b9e77", "#d95f02", "#7570b3", "#e7298a")  # the colour of a record, by its start
 BRANCHES = {"+": "#c0392b", "-": "#1f4e9c"}  # the branch that leaves the origin towards larger x, and the other
+BRANCH_NAMES = {"+": "+", "-": "−"}  # a branch as the figures name it (a minus sign, not a hyphen)
 
 
 def fixed_point(ax, r, stable, ms=3.2):
@@ -55,7 +56,7 @@ def draw_orbit(ax, U, colour, lw=0.25):
 def draw_branches(ax, branches):
     """The two branches of the origin's unstable manifold, {'+': orbit, '-': orbit}, each in its colour."""
     for b, U in branches.items():
-        ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=0.6, color=BRANCHES[b], label=f"branch {b}")
+        ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=0.6, color=BRANCHES[b], label=f"branch {BRANCH_NAMES[b]}")
 
 
 def box_of(orbits, pad=0.04):
@@ -66,17 +67,20 @@ def box_of(orbits, pad=0.04):
     return tuple((float(a), float(b)) for a, b in zip(lo - w, hi + w))
 
 
-def set_box(ax, box, elev, azim):
-    """The panel's box (:func:`box_of`), drawn to scale (one unit is as long on every axis), seen from (``elev``, ``azim``); the
-    axes named, the panes left white."""
+def set_box(ax, box, elev, azim, zoom=1.2, zlabel=True):
+    """The panel's box (:func:`box_of`), drawn to scale (one unit is as long on every axis) and ``zoom`` times the default size
+    in its cell, seen from (``elev``, ``azim``); the axes named (z only when ``zlabel``: in a row of panels its name falls on
+    the next panel, so only the last one carries it), the panes and the background left clear, so that a neighbour's labels
+    are not covered."""
     ax.set_xlim(*box[0])
     ax.set_ylim(*box[1])
     ax.set_zlim(*box[2])
-    ax.set_box_aspect([b - a for a, b in box])
+    ax.set_box_aspect([b - a for a, b in box], zoom=zoom)
+    ax.set_facecolor((1.0, 1.0, 1.0, 0.0))
     ax.view_init(elev=elev, azim=azim)
     ax.set_xlabel("$x$", labelpad=-9)
     ax.set_ylabel("$y$", labelpad=-9)
-    ax.set_zlabel("$z$", labelpad=-9)
+    ax.set_zlabel("$z$" if zlabel else "", labelpad=-9)
     ax.tick_params(pad=-4, labelsize=5.5)
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
         axis.set_pane_color((1.0, 1.0, 1.0, 0.0))

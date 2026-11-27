@@ -284,7 +284,10 @@ def run_lorenz_full_branches(cfg, out: OutputDir, workers, smoke):
                     orbits[f"branch_{k}_{BRANCH_NAMES[b['branch']]}"] = np.asarray(b.pop("orbit"), np.float32)
             rows.append(row)
             secs[f"sec_{k:05d}"] = sec
-            print(f"rho {row['x']:g}: " + ", ".join(f"{b['branch']} {b.get('sides')}" for b in row["separatrix"]), flush=True)
+            print(
+                f"rho {row['x']:g}: " + ", ".join(f"{b['branch']} {b.get('sides')}" for b in row["separatrix"]),
+                flush=True,
+            )
     route_tables.write_sweep_tables(out, rows, secs)
     np.savez_compressed(out.raw / "branches.npz", x=xs, **orbits)
     print(f"done in {round(time.time() - t0, 1)} s", flush=True)

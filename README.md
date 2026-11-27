@@ -17,9 +17,9 @@ pip install -e ".[plot]"
 python scripts/run.py configs/lorenz_full_observe/line.json line --smoke    # a few grid points, into outputs/smoke/ (a few minutes)
 ```
 
-`python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`.
+`python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the panels in (x, y, z), the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`.
 
-The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster.
+The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster. The gain, its baseline and the line's branches were run later on the same machine, alone (30 processes).
 
 ### Fig. 1: Lorenz, fully observed
 
@@ -28,18 +28,19 @@ The time of a run is given in CPU hours: its wall-clock time times its processes
 | the target | `python scripts/run.py configs/lorenz_full_observe/line.json truth` | 10.7 |
 | the line | `python scripts/run.py configs/lorenz_full_observe/line.json line` | 3.2 |
 | the line, baseline | `python scripts/run.py configs/lorenz_full_observe/line.json line_random` | 1.9 |
-| the gain | `python scripts/run.py configs/lorenz_full_observe/gain.json gain` | 0.2 |
-| the gain, baseline | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_random` | < 0.1 |
+| the gain | `python scripts/run.py configs/lorenz_full_observe/gain.json gain` | 0.6 |
+| the gain, baseline | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_random` | 0.2 |
+| the line's two branches of the separatrix method, at rho = 13.8 and 13.9 | `python scripts/run.py configs/lorenz_full_observe/branches.json` | < 0.1 |
 | 20 seeds | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds` | 22.8 |
 | 20 seeds, baseline | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds_random` | 18.1 |
 
 | figure | command |
 | --- | --- |
-| `fig1_line.png`, `fig1_gain.png` | `python scripts/plot_lorenz_route.py` |
+| `fig1_line.png` (with the training data and the RC's attractors at rho = 24.4 and 28 in (x, y, z)), `fig1_gain.png` | `python scripts/plot_lorenz_route.py --orbits 24.4 28` |
 | `fig1_line_random.png`, `fig1_gain_random.png` | `python scripts/plot_lorenz_route.py --line lorenz_full_observe/line_random --gain lorenz_full_observe/gain_random` |
 | `line.gif` (one frame per second grid point, 60 ms each; `--every 1` for every one) | `python scripts/gif_lorenz_route.py --run lorenz_full_observe/line` |
 | `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py` |
-| `records.png` (the training records) | `python scripts/plot_lorenz_records.py` |
+| `separatrix.png` (the branches below and above the homoclinic explosion) | `python scripts/plot_lorenz_separatrix.py` |
 
 ### Fig. 2: Rossler, the (a, c) plane
 
@@ -158,6 +159,8 @@ A list in a cell is joined by `|`. The grid point of a sweep is `x` (rho along a
 `separatrix.csv`, one row per branch of the origin's unstable manifold and grid point, where the origin is unstable and C+- stable (`applies`): the two orbits that leave the origin at `delta` along its leading unstable direction, followed for `horizon` time units -- `diverged`, `sides` (the side of each maximum of the section's coordinate, R or L), `switches` (changes of side), `late_switches` (those in the last window, the tail a sweep reads), `lambda1`, `chaotic` (not at rest, changing side in that window, and lambda1 above the chaos gate). A branch that leaves the target has `diverged` and is read no further.
 
 `records.csv` (Fig. 1, the RC's runs): the records the models are trained on (`rho`, `start`, `step`, `warm` -- a warm-up row --, `x`, `y`, `z`).
+
+The line's branches (`lorenz_full_branches`, Fig. 1): `points.csv`, `fixed_points.csv`, `maxima.csv`, `root_locus.csv` and `separatrix.csv` at the two rho -- the line's rows there -- and, not tracked, `raw/branches.npz`: each branch in (x, y, z) up to where it diverges.
 
 `train_point_models.csv` and `.json` (Fig. 3, the RC's runs): the two training-point models -- `success`, whether it reproduces its training point, and what that verdict is made of: the label, size (`loop_absx_max`) and exponents (`loop_le1..3`) of its closed loop at the sweep's grid point there, against the target's (`truth_*`), and the valid prediction times (`vpt_*`, in Lyapunov times); the fit, `W_out_norm`, `M = W_out Q` (`M1..`, `M_norm`), the readout's least-squares solve (`readout_*`).
 
