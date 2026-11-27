@@ -30,12 +30,11 @@ from plotting.files import figure_dir  # noqa: E402
 from plotting.lorenz import (  # noqa: E402
     ORDINATE,
     RC_EVENTS_BLUE,
-    RHO_CHAOS,
     RHO_HAT,
-    RHO_HOMOCLINIC,
-    RHO_HOPF,
     SHOWS_SEPARATRIX,
     c_pm,
+    event_digits,
+    event_marks,
     events_text,
     height,
     load,
@@ -309,8 +308,8 @@ def diagram(ax, d, truth, ctx):
             ax.plot(gx, height(r, ctx["section"]), "o", color="k", mfc="k" if stable else "none", ms=1.8, mew=0.4)
     for v in ctx["train_points"]:
         ax.axvline(v, color="k", lw=0.9)
-    if ctx["method"] == "line":
-        for v in (RHO_HOMOCLINIC, RHO_CHAOS, RHO_HOPF):
+    if ctx["method"] == "line" and truth is not None:  # the target's events, read off its own run
+        for v in event_marks(truth["events"]):
             ax.axvline(v, color="0.5", lw=0.6, ls="--")
     for v in d["events"].get("hopf") or []:
         ax.axvline(v, color=RC_EVENTS_BLUE, lw=0.6, ls=":")
@@ -347,7 +346,7 @@ def diagram_legend_entries(ax, d, truth):
             color="0.5",
             lw=0.6,
             ls="--",
-            label=f"target: homoclinic {RHO_HOMOCLINIC:.2f}, chaos from {RHO_CHAOS:.2f}, Hopf {RHO_HOPF:.2f}",
+            label=f"target: {events_text(truth['events'], True, event_digits(truth))}",
         )
     separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
     ax.plot([], [], color=RC_EVENTS_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'], separatrix)}")

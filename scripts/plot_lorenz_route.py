@@ -42,13 +42,11 @@ from plotting.files import OUTPUTS, figure_dir, read_csv  # noqa: E402
 from plotting.lorenz import (  # noqa: E402
     ORDINATE,
     RC_EVENTS_BLUE,
-    RHO_CHAOS,
     RHO_HAT,
-    RHO_HOMOCLINIC,
-    RHO_HOPF,
     SHOWS_SEPARATRIX,
     c_pm,
     event_digits,
+    event_marks,
     events_text,
     height,
     load,
@@ -104,15 +102,16 @@ def draw_c_pm(ax, d, grid, section):
     return heights
 
 
-def reference_lines(ax, d, method, train_points):
-    """The vertical marks of a panel along the sweep: the training points (black), along rho the target's three events (dashed),
+def reference_lines(ax, d, truth, method, train_points):
+    """The vertical marks of a panel along the sweep: the training points (black), along rho the target's events read off its own
+    run (``truth``, when it is laid under the sweep; dashed, :func:`event_marks`),
     the RC's Hopf points and onset of chaos (dotted) and, in the figures that show it, the RC's homoclinic explosion (shaded
     between the grid points where the origin's unstable branch changes side)."""
     ev = d["events"]
     for v in train_points:
         ax.axvline(v, color="k", lw=0.8)
-    if method == "line":
-        for v in (RHO_HOMOCLINIC, RHO_CHAOS, RHO_HOPF):
+    if method == "line" and truth is not None:
+        for v in event_marks(truth["events"]):
             ax.axvline(v, color="0.45", lw=0.6, ls="--")
     for v in ev.get("hopf") or []:
         ax.axvline(v, color=RC_EVENTS_BLUE, lw=0.6, ls=":")
@@ -123,9 +122,10 @@ def reference_lines(ax, d, method, train_points):
             ax.axvspan(x0, x1, color=RC_EVENTS_BLUE, alpha=0.18, lw=0)
 
 
-def diagram_legend_entries(ax, d, labels, with_target, method):
+def diagram_legend_entries(ax, d, labels, truth, method):
     """The legend entries of (a) that no drawn mark carries: one per label of the RC (the periods together; a diverged or saturated
-    point has no maxima), the target, the RC's C+-, the target's events (along rho) and the RC's events."""
+    point has no maxima), the target, the RC's C+-, the target's events (along rho, read off its own run ``truth``) and the RC's
+    events."""
     order = ("chaotic", "fixed point", "unresolved", "diverged", "saturated")
     shown = []
     for lab in sorted(labels, key=lambda v: order.index(v) if v in order else 1.5):
@@ -133,18 +133,18 @@ def diagram_legend_entries(ax, d, labels, with_target, method):
         if lab not in ("diverged", "saturated") and name not in shown:
             ax.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {name}")
             shown.append(name)
-    if with_target:
+    if truth is not None:
         ax.scatter([], [], s=8, color="0.72", label="target")
     ax.plot([], [], "ko", mfc="k", ms=2.6, label="RC's $C_\\pm$ (stable)")
     ax.plot([], [], "ko", mfc="none", ms=2.6, mew=0.7, label="RC's $C_\\pm$ (unstable)")
-    if method == "line":
+    if method == "line" and truth is not None:
         ax.plot(
             [],
             [],
             color="0.45",
             lw=0.6,
             ls="--",
-            label=f"target: homoclinic {RHO_HOMOCLINIC:.2f}, chaos from {RHO_CHAOS:.2f}, Hopf {RHO_HOPF:.2f}",
+            label=f"target: {events_text(truth['events'], True, event_digits(truth))}",
         )
     separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
     ax.plot(
@@ -226,8 +226,8 @@ def diagram(ax, d, truth, method, grid, train_points, marks, tag):
         draw_target(ax, truth, section)
     labels = draw_maxima(ax, d)
     heights = draw_c_pm(ax, d, grid, section)
-    reference_lines(ax, d, method, train_points)
-    diagram_legend_entries(ax, d, labels, truth is not None, method)
+    reference_lines(ax, d, truth, method, train_points)
+    diagram_legend_entries(ax, d, labels, truth, method)
     ax.set_ylabel(f"{ORDINATE[section]} maxima")
     ax.text(0.005, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
     ytop = set_diagram_height(ax, d, truth, heights)
@@ -251,7 +251,7 @@ def exponents(ax, d, truth, method, train_points, tag):
     """(b) the three Lyapunov exponents of the rank-1 attractor along the sweep: the RC's (markers) and the target's (grey lines,
     broken where the target rests on a fixed point), on a symlog axis; the same vertical marks as (a). ``tag`` is the panel's
     letter."""
-    reference_lines(ax, d, method, train_points)
+    reference_lines(ax, d, truth, method, train_points)
     for j, (c, marker, line) in enumerate(LE_STYLE):
         if truth is not None:
             tl = target_exponent(truth["points"], j + 1)

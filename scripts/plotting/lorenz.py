@@ -1,7 +1,7 @@
 """What the figures of the Lorenz route (Figs. 1 and 3) read off a run: its committed tables (:func:`load`), the orbits of raw/
 (:func:`tails_of`), the maxima at every grid point (:func:`maxima_of`), which fixed points are drawn and where (:func:`c_pm`,
-:func:`other_stable`, :func:`height`), the exponents along the sweep, the legend line of the events -- and the target's reference
-values the figures mark. Nothing is computed here: every number comes from a table.
+:func:`other_stable`, :func:`height`), the exponents along the sweep, the legend line of the events -- the RC's and the target's,
+both read off their runs by the one procedure (:func:`event_marks`). Nothing is computed here: every number comes from a table.
 """
 
 from __future__ import annotations
@@ -10,9 +10,6 @@ import numpy as np
 
 from plotting.files import OUTPUTS, read_csv, read_json
 
-# the target (sigma = 10, beta = 8/3) along rho: its homoclinic explosion, the rho its chaotic attractor exists from, and the Hopf
-# bifurcation of C+-, sigma (sigma + beta + 3) / (sigma - beta - 1)
-RHO_HOMOCLINIC, RHO_CHAOS, RHO_HOPF = 13.926, 24.06, 24.7368
 RC_EVENTS_BLUE = "#1f4e9c"  # the lines that mark the RC's own events
 ORDINATE = {"z": "$z$", "x": "$|x|$"}  # the ordinate of the bifurcation diagram, by the section of the run
 # whether the figures of a run show the separatrix method's reading (where the origin's unstable branch starts to go over to
@@ -179,6 +176,23 @@ def model_exponent(points, k):
     return np.array(
         [(p["x"], p[f"lambda{k}"]) for p in points if p[f"lambda{k}"] is not None and np.isfinite(p[f"lambda{k}"])]
     )
+
+
+def event_marks(ev):
+    """Where a run's events are marked along the sweep (its events.json): the homoclinic explosion (the middle of the first
+    interval where the origin's unstable branch starts to go over to the other side), the onset of chaos (the first grid point
+    whose rank-1 attractor is chaotic) and the Hopf points; an event the run lacks is left out. For the target, these are read
+    by the procedure that reads the RC's, so the two compare on one footing: its chaos is read a little below the 24.06 at which
+    the chaotic set starts to attract, because just below 24.06 the chaos is a transient that outlives the long-transient test
+    (classifier.json)."""
+    marks = []
+    hom = ev.get("homoclinic") or []
+    if hom:
+        marks.append(0.5 * (hom[0][0] + hom[0][1]))
+    if ev.get("chaos_from") is not None:
+        marks.append(float(ev["chaos_from"]))
+    marks += sorted({float(v) for v in ev.get("hopf") or []})
+    return marks
 
 
 def event_digits(d):

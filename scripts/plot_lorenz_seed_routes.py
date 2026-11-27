@@ -22,7 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting.files import OUTPUTS, figure_dir, read_json  # noqa: E402
-from plotting.lorenz import LINE_AXIS, RHO_CHAOS, RHO_HOMOCLINIC, RHO_HOPF, SHOWS_SEPARATRIX  # noqa: E402
+from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks, events_text  # noqa: E402
 from plotting.style import FIXED_NAMES, FIXED_STYLE, LABEL_COLOURS, LEG, PERIOD_COLOUR, colour  # noqa: E402
 
 HOMOCLINIC_YELLOW = "#f1c40f"  # where the origin's unstable branch starts or stops going over to the other side
@@ -95,12 +95,12 @@ def draw_run(axes, exp, d, truth):
         if m == "line":
             for v in train_points:
                 ax.axvline(v, color="k", lw=0.8)
-            for v in (RHO_HOMOCLINIC, RHO_CHAOS, RHO_HOPF):
+            for v in event_marks(truth):  # the target's events, read off its own run
                 ax.axvline(v, color="0.5", lw=0.6, ls="--")
             ax.set_xlabel(LINE_AXIS)
             ax.set_title(
                 f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, "
-                f"dashed = target's homoclinic {RHO_HOMOCLINIC:.2f} / chaos from {RHO_CHAOS:.2f} / Hopf {RHO_HOPF:.2f}",
+                f"dashed = target's {events_text(truth, True)}",
                 fontsize=8.5,
             )
         elif m == "gain":
