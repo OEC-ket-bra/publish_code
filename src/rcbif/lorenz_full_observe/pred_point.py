@@ -19,6 +19,7 @@ from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_full_observe.train_point import records
 from rcbif.lorenz_route.point import read_point, read_target
 from rcbif.run_reservoir import even_rows, listen_seed
+from rcbif.systems import stable_equilibria
 
 
 def target_bounds(setup: Setup, rho):
@@ -41,7 +42,8 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     """The mixture (1 - s) Phi_A + s Phi_B at rho(s) = rho, from ``starts`` (training states of the two). Newton starts from the
     origin of state space, four of the starts, and the states the reservoir reaches by listening to each of the target's
     equilibria at rho (a constant input, for the records' warm-up length). An orbit has left the target outside the bounds of
-    the target's records at rho (:func:`target_bounds`)."""
+    the target's records at rho (:func:`target_bounds`). Orbits also start from the states the reservoir reaches by listening to
+    each of the target's stable equilibria at rho."""
     s = (rho - rA) / (rB - rA)
     loop = CloopMix(
         res,
@@ -54,7 +56,8 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(starts, min(4, len(starts))))
     seeds += [listen_seed(res, v, setup.warm) for v in setup.system(rho).equilibria().values()]
-    return read_point(setup, loop, starts, seeds, rho=rho, bounds=target_bounds(setup, rho))
+    eq_starts = [listen_seed(res, v, setup.warm) for v in stable_equilibria(setup.system(rho))]
+    return read_point(setup, loop, starts, seeds, rho=rho, bounds=target_bounds(setup, rho), eq_starts=eq_starts)
 
 
 def measure_truth(setup: Setup, rho):

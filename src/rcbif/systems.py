@@ -78,6 +78,12 @@ class Rossler(System):
         return out
 
 
+def stable_equilibria(system: System) -> list[np.ndarray]:
+    """The equilibria of the vector field that are stable (every eigenvalue of the Jacobian with a negative real part): the
+    target's fixed points that mean something, in the order of ``equilibria``."""
+    return [v for v in system.equilibria().values() if float(np.max(np.linalg.eigvals(system.jacobian(v)).real)) < 0.0]
+
+
 def integrate(system: System, ic, n: int, dt: float, transient: float = 0.0, substeps: int = SUBSTEPS) -> np.ndarray:
     """``n`` states of the orbit of :func:`flow_map` from ``ic``, ``dt`` apart, after ``round(transient / dt)`` steps discarded."""
     u = np.asarray(ic, float).reshape(1, -1)

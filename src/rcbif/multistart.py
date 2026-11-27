@@ -136,16 +136,17 @@ class DataBounds:
 class TargetBounds:
     """Where a model of the target has left it: a sample that is not finite or lies outside the box of the target's own records
     at the same parameter value (``records``: their rows, in the readout's coordinates), widened on every side by ``margin`` times
-    the box's size (its largest per-coordinate extent). Where the target's records themselves leave (``records`` None, or not
+    the box's size (its largest per-coordinate extent; no smaller than ``floor``: the box of a single point, a stable equilibrium
+    the records do not reach, still has a neighbourhood). Where the target's records themselves leave (``records`` None, or not
     finite), the target has nothing bounded there and every sample is outside."""
 
-    def __init__(self, records, margin: float):
-        U = None if records is None else np.vstack([np.asarray(u, float) for u in records])
+    def __init__(self, records, margin: float, floor: float = 0.0):
+        U = None if records is None else np.vstack([np.asarray(u, float).reshape(-1, np.shape(u)[-1]) for u in records])
         if U is None or not np.all(np.isfinite(U)):
             self.lo = self.hi = None
         else:
             lo, hi = U.min(axis=0), U.max(axis=0)
-            widen = margin * float(np.max(hi - lo))
+            widen = margin * max(float(np.max(hi - lo)), floor)
             self.lo, self.hi = lo - widen, hi + widen
 
     def outside(self, observations) -> np.ndarray:
@@ -290,6 +291,7 @@ def measure_point(
     transient_steps: int = 0,
     transient_orbits: int = 8,
     bounds=None,
+    eq_starts=None,
 ) -> dict:
     """Fixed points, coexisting attractors and their classification at one grid point.
 
@@ -297,7 +299,10 @@ def measure_point(
     fixed points (the experiment's). ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
     (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
     dropped; where its orbits land is counted instead. ``bounds``: where an orbit has left the target (:class:`TargetBounds`
-    for a model of the target); None for the target itself (:class:`DataBounds`).
+    for a model of the target); None for the target itself (:class:`DataBounds`). ``eq_starts``: states standing for the target's stable equilibria at this point
+    (the reservoir driven by each of them as a constant input): orbits from them find the model's fixed point that stands for
+    such an equilibrium, where it is stable and within the bounds, even when no training start reaches it; an attractor reached
+    only from them ranks below those the training starts reach.
 
     Returns ``point`` (the counts and the reading of the first two attractors in rank order), ``attractors`` (every
     attractor's record), ``fixed_points`` (the census), ``section`` (the section values of the rank-1 attractor's tail) and
@@ -308,6 +313,9 @@ def measure_point(
     _name_fixed_points(fps, namer)
     all_starts = [np.asarray(starts, float)]
     kinds = ["train"] * len(starts)
+    if eq_starts is not None and len(eq_starts):
+        all_starts.append(np.asarray(eq_starts, float))
+        kinds += ["eq"] * len(eq_starts)
     for i, f in enumerate(fps):
         if f["saturation"] > th.saturation:
             continue

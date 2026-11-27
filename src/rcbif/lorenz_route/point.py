@@ -70,14 +70,15 @@ def origin_geometry(model, fps, starts):
     return scale
 
 
-def read_point(setup, model, starts, seeds, rho=None, bounds=None):
+def read_point(setup, model, starts, seeds, rho=None, bounds=None, eq_starts=None):
     """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
     with, for every unstable fixed point, where the orbits that leave it go (:func:`leads_to`), the two branches of the origin's
     unstable manifold (:func:`separatrix_branches`), where each fixed point lies from the origin in state space
     (:func:`origin_geometry`) and the model's reach. ``rho`` is the target's parameter at this point when the sweep runs along
     it (None along a gain): a mirror pair of fixed points is then named C+- only within the range of the target's own C+- there
     (:func:`rcbif.lorenz_route.names.within_target_pair`, ``target_pair_fraction``). ``bounds``: where an orbit has left the
-    target (:class:`rcbif.multistart.TargetBounds` for a model of the target; None for the target itself)."""
+    target (:class:`rcbif.multistart.TargetBounds` for a model of the target; None for the target itself); ``eq_starts``, states
+    standing for the target's stable equilibria (:func:`rcbif.multistart.measure_point`)."""
     in_target_range = None
     if rho is not None:
         in_target_range = partial(
@@ -96,6 +97,7 @@ def read_point(setup, model, starts, seeds, rho=None, bounds=None):
         transient_steps=setup.transient_steps,
         namer=namer(model.reach, setup.th, in_target_range),
         bounds=bounds,
+        eq_starts=eq_starts,
     )
     origin = next((f for f in out["fixed_points"] if f["class"] == "origin"), None)
     x_origin = 0.0 if origin is None else float(np.atleast_1d(origin["readout"])[0])

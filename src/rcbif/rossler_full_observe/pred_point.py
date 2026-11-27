@@ -1,7 +1,7 @@
 """Fig. 2, one prediction point of the (a, c) plane, read by the one procedure (:func:`rcbif.multistart.measure_point`).
 
-* :func:`measure_truth_point`: the target at (a, c), from states of its record (where the record leaves, the label is
-  'diverged' and only the census of the equilibria is taken);
+* :func:`measure_truth_point`: the target at (a, c), from states of its record (where the record leaves, only the census of
+  the equilibria is taken, and the label is 'fixed point' if one of them is stable, else 'diverged');
 * :class:`Triangle`: the three training-point models (one readout each from its record; the reservoir and the input layer
   shared) and their mixture s' = sum_k w_k(a, c) tanh((A + W_in W_k) s + b), sum_k w_k = 1, w_k = 1 at vertex k (barycentric
   weights); :func:`measure_mixture_point` reads it at (a, c) from states evenly spread over the vertices' training states;
@@ -20,6 +20,7 @@ from rcbif.reference_map import ReferenceMap
 from rcbif.rossler_full_observe import train_point
 from rcbif.rossler_full_observe.setup import Setup
 from rcbif.run_reservoir import even_rows, listen_seed, reach_of
+from rcbif.systems import stable_equilibria
 
 
 def namer(setup: Setup, a, c, reach):
@@ -99,10 +100,13 @@ def measure_truth_point(setup: Setup, a, c):
         for f in fps:
             f["class"] = nm(f["readout"], [g["readout"] for g in fps if g is not f])
             f["stable"] = bool(f["max_modulus"] < 1.0)
+        # a stable equilibrium the record does not reach is the point's attractor
+        stable = [f for f in fps if f["stable"]]
         row = {
             "a": float(a),
             "c": float(c),
-            "label": "diverged",
+            "label": "fixed point" if stable else "diverged",
+            "n_attractors": len(stable),
             "record": "leaves",
             **fixed_point_summary(fps, "P2"),
             **fixed_point_summary(fps, "P1"),
@@ -184,12 +188,21 @@ def measure_mixture_point(tri, a, c):
     """The triangle's mixture at (a, c), read by the one procedure from the training starts. Newton starts from the origin of state
     space, four of the starts, and the states the reservoir reaches by listening to each of the target's equilibria at (a, c) (a
     constant input, for the records' warm-up length). An orbit has left the target outside the box of the target's own record at
-    (a, c) (from the records' start, the rows after the warm-up), widened by ``target_margin``; where that record leaves, every
-    orbit has (:class:`rcbif.multistart.TargetBounds`)."""
+    (a, c) (from the records' start, the rows after the warm-up), widened by ``target_margin``. Where that record leaves but an
+    equilibrium of the target is stable (a fixed point the record does not reach, just above the fold), the box is that of the
+    stable equilibria, widened by ``target_margin`` of the training data's reach at least; where it leaves and none is stable,
+    every orbit has left (:class:`rcbif.multistart.TargetBounds`). Orbits also start from the states the reservoir reaches by
+    listening to each of the target's stable equilibria at (a, c)."""
     setup = tri.setup
     loop = tri.loop(a, c)
     u = train_point.record(setup, a, c)
-    bounds = multistart.TargetBounds(None if u is None else [u[setup.warm :]], setup.th.target_margin)
+    stable = stable_equilibria(setup.system(a, c))
+    if u is not None:  # the target's record: its box
+        bounds = multistart.TargetBounds([u[setup.warm :]], setup.th.target_margin)
+    elif stable:  # the record leaves, a stable equilibrium does not: its neighbourhood
+        bounds = multistart.TargetBounds([np.array(stable)], setup.th.target_margin, floor=tri.reach)
+    else:  # the target has nothing bounded here
+        bounds = multistart.TargetBounds(None, setup.th.target_margin)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
     seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
@@ -203,6 +216,7 @@ def measure_mixture_point(tri, a, c):
         namer=namer(setup, a, c, tri.reach),
         keep_tails=1,
         bounds=bounds,
+        eq_starts=[listen_seed(tri.res, v, setup.warm) for v in stable],
     )
     row, end, sec = point_row(out, a, c)
     w = tri.weights(a, c)
