@@ -53,12 +53,18 @@ def read_tables(args):
     if zh_rows:
         planes["zh_mixture"] = zh_rows
     own_path = OUTPUTS / args.zh_fixed_points / "metrics" / "events.json"
+    snap = read_json(OUTPUTS / args.mixture / "metrics" / "config_snapshot.json")
+    own = read_json(own_path) if own_path.exists() else None
+    own_snap = read_json(own_path.parent / "config_snapshot.json") if own_path.exists() else None
     return {
         "planes": planes,
         "kinds": {"truth": read_kinds(args.sections_truth), "mixture": read_kinds(args.sections_mixture)},
         "curves": read_json(OUTPUTS / args.curves / "metrics" / "curves.json"),
-        "own": read_json(own_path) if own_path.exists() else None,
-        "snap": read_json(OUTPUTS / args.mixture / "metrics" / "config_snapshot.json"),
+        "own": own,
+        # whether the tracked fixed points are those of the plane's own RC (the same reservoir, input layer and readout):
+        # only then is its Zero-Hopf point marked on the plane
+        "own_is_mixtures": own_snap is not None and own_snap["config"]["rc"] == snap["config"]["rc"],
+        "snap": snap,
     }
 
 
@@ -149,16 +155,7 @@ def draw_own(ax, own):
         if pts.size:
             ax.plot(pts[:, 0], pts[:, 1], ls, color="w", lw=1.1, path_effects=edge, label=lab)
     if own.get("zero_hopf"):
-        ax.plot(
-            *own["zero_hopf"],
-            "*",
-            color="k",
-            mec="w",
-            ms=11,
-            mew=0.9,
-            zorder=5,
-            label="RC: Zero-Hopf point (tracked)",
-        )
+        draw_zero_hopf_star(ax, own["zero_hopf"])
 
 
 def draw_triangle(ax, triangle):
@@ -178,10 +175,15 @@ def draw_triangle(ax, triangle):
     )
 
 
-def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, zoom=False):
+def draw_zero_hopf_star(ax, point):
+    """The RC's Zero-Hopf point (tracked on its corner), a black star."""
+    ax.plot(*point, "*", color="k", mec="w", ms=11, mew=0.9, zorder=5, clip_on=False, label="RC: Zero-Hopf point (tracked)")
+
+
+def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, star=None, zoom=False):
     """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``census`` / ``triangle`` / ``own`` (the RC's:
-    the Hopf crossings of its census, the records, the fixed points tracked on its corner -- its Hopf curve, fold and Zero-Hopf point).
-    Returns the indices into ORDER of the labels present."""
+    the Hopf crossings of its census, the records, the fixed points tracked on its corner -- its Hopf curve, fold and Zero-Hopf point);
+    ``star``, the RC's Zero-Hopf point alone (on the RC's full plane). Returns the indices into ORDER of the labels present."""
     from matplotlib.colors import BoundaryNorm, ListedColormap
 
     a, c, img = label_image(rows, kinds)
@@ -204,6 +206,8 @@ def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=N
         draw_census(ax, census, zoom)
     if own is not None:
         draw_own(ax, own)
+    if star is not None:
+        draw_zero_hopf_star(ax, star)
     if triangle is not None:
         draw_triangle(ax, triangle)
     ax.set_xlim(a[0] - da, a[-1] + da)
@@ -240,6 +244,7 @@ def draw_planes(axes, t, args, corners):
             census=curves.get(args.mixture),
             triangle=t["snap"]["config"]["triangle"],
             kinds=kinds["mixture"],
+            star=own.get("zero_hopf") if own and t["own_is_mixtures"] else None,
         )
     if "zh_mixture" in planes:
         present |= draw_plane(
