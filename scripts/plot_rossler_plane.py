@@ -177,7 +177,9 @@ def draw_triangle(ax, triangle):
 
 def draw_zero_hopf_star(ax, point):
     """The RC's Zero-Hopf point (tracked on its corner), a black star."""
-    ax.plot(*point, "*", color="k", mec="w", ms=11, mew=0.9, zorder=5, clip_on=False, label="RC: Zero-Hopf point (tracked)")
+    ax.plot(
+        *point, "*", color="k", mec="w", ms=11, mew=0.9, zorder=5, clip_on=False, label="RC: Zero-Hopf point (tracked)"
+    )
 
 
 def draw_plane(ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, star=None, zoom=False):
