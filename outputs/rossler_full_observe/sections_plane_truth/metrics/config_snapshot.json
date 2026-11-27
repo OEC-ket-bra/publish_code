@@ -95,6 +95,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
+        "target_margin": 0.5,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -132,6 +133,6 @@
   "model": "truth",
   "n_points": 1378,
   "points": "chaotic",
-  "workers": 7,
+  "workers": 32,
   "smoke": false
 }

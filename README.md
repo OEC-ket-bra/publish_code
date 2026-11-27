@@ -19,7 +19,7 @@ python scripts/run.py configs/lorenz_full_observe/line.json line --smoke    # a 
 
 `python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the panels in (x, y, z), the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`. The paper's figures: `python scripts/make_paper_figures.py` draws each with the paper's settings into `figures/paper/fig<N>.png` and `.pdf` (its table says which figure of the paper is which; `python scripts/make_paper_figures.py fig1 fig5` for some of them).
 
-The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster. The gain, its baseline and the line's branches were run later on the same machine, alone (30 processes).
+The time of a run is given in CPU hours: its wall-clock time times its processes, measured while all 22 runs shared one 16-core, 32-thread machine (37 processes, 6.2 hours for the whole set). Divide by the number of processes for the wall-clock time; on a machine that is not shared, a run is faster. The gain, its baseline and the line's branches were run later on the same machine, alone (30 processes), and so were the runs of Fig. 2 (32 processes).
 
 ### Fig. 1: Lorenz, fully observed
 
@@ -48,13 +48,13 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 
 | run | command | CPU hours |
 | --- | --- | --- |
-| the target's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_truth` | 28.3 |
-| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 13.7 |
-| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 12.0 |
-| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 0.9 (and 6.3, 3.7) |
-| the target's corner at its Zero-Hopf point | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_truth` | 9.2 |
-| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 4.6 |
-| the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.1 |
+| the target's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_truth` | 22.3 |
+| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 18.9 |
+| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 17.2 |
+| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 1.7 (and 8.9, 6.1) |
+| the target's corner at its Zero-Hopf point | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_truth` | 8.5 |
+| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 9.4 |
+| the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.5 |
 | the bifurcation curves | `python scripts/run.py configs/rossler_full_observe/bifurcation_curves.json` | < 0.1 (one process) |
 
 | figure | command |

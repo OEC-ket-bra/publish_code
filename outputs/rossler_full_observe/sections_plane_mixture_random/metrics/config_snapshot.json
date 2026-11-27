@@ -92,6 +92,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
+        "target_margin": 0.5,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -127,8 +128,8 @@
   "config_file": "configs/rossler_full_observe/plane.json",
   "of": "rossler_full_observe/plane_mixture_random",
   "model": "mixture",
-  "n_points": 935,
+  "n_points": 754,
   "points": "chaotic",
-  "workers": 6,
+  "workers": 32,
   "smoke": false
 }
