@@ -153,14 +153,15 @@ def draw_own(ax, own):
 
 
 def draw_triangle(ax, triangle):
-    """The triangle of the three records, its vertices emphasised."""
+    """The triangle of the three training parameter values, its vertices emphasised (hollow: the label under them shows)."""
     t = np.array(triangle)
     ax.plot(*np.vstack([t, t[:1]]).T, "-", color="k", lw=1.2)
     ax.plot(
         t[:, 0],
         t[:, 1],
         "o",
-        color="w",
+        color="k",
+        mfc="none",
         mec="k",
         ms=7,
         mew=1.4,
@@ -231,10 +232,7 @@ def draw_planes(axes, t, args, corners):
         present |= draw_plane(
             axes[1, 0],
             planes["mixture"],
-            ("(b)" if not corners else "(c)")
-            + " RC"
-            + (" (random input layer)" if random_layer else "")
-            + ": three training-point models mixed",
+            ("(b)" if not corners else "(c)") + " RC" + (" (random input layer)" if random_layer else ""),
             triangle=t["snap"]["config"]["triangle"],
             kinds=kinds["mixture"],
             star=own.get("zero_hopf") if own and t["own_is_mixtures"] else None,
@@ -244,7 +242,7 @@ def draw_planes(axes, t, args, corners):
         present |= draw_plane(
             axes[1, 1],
             planes["zh_mixture"],
-            "(d) RC: its own fold, Hopf curve and Zero-Hopf point" if own else "(d) RC, enlarged",
+            "(d) RC, near its Zero-Hopf point" if own else "(d) RC, enlarged",
             own=own,
             zoom=True,
             hat=True,
