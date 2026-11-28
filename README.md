@@ -19,7 +19,7 @@ python scripts/run.py configs/lorenz_full_observe/line.json line --smoke    # a 
 
 `python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`). `--workers N` sets the number of processes (by default the machine's CPUs). The tables do not depend on it; BLAS runs single-threaded (set by `scripts/run.py`), which bit-for-bit reproduction needs. The figure scripts read only the committed tables (and `raw/`, the orbits, for the panels in (x, y, z), the animations and the Fig. 2 diagrams along lines) and write to `figures/<group>/`. The paper's figures: `python scripts/make_paper_figures.py` draws each with the paper's settings into `figures/paper/fig<N>.png` and `.pdf` (its table says which figure of the paper is which; `python scripts/make_paper_figures.py fig1 fig5` for some of them).
 
-The time of a run is given in CPU hours: its wall-clock time times its processes. The runs of Figs. 1 and 2 were measured one at a time, each alone on one 16-core, 32-thread machine (32 processes: divide by 32 for the wall-clock time); those of Fig. 3 while several runs shared that machine (37 processes), so that alone they are faster.
+The time of a run is given in CPU hours: its wall-clock time times its processes. The runs were measured one at a time, each alone on one 16-core, 32-thread machine (32 processes: divide by 32 for the wall-clock time).
 
 ### Fig. 1: Lorenz, fully observed
 
@@ -49,14 +49,14 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 | run | command | CPU hours |
 | --- | --- | --- |
 | the target's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_truth` | 22.3 |
-| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 19.2 |
-| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 17.4 |
-| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 1.7 (and 8.6, 7.3) |
+| the RC's plane | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture` | 21.4 |
+| the RC's plane, baseline | `python scripts/run.py configs/rossler_full_observe/plane.json plane_mixture_random` | 19.3 |
+| the sections of their chaotic points | `python scripts/run.py configs/rossler_full_observe/plane.json sections_plane_truth` (and `sections_plane_mixture`, `sections_plane_mixture_random`) | 1.7 (and 9.0, 7.3) |
 | the target's corner at its Zero-Hopf point | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_truth` | 8.5 |
-| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 10.0 |
+| the RC's corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc` | 11.7 |
 | the RC's own fixed points on its corner | `python scripts/run.py configs/rossler_full_observe/zero_hopf.json zh_rc_fixed_points` | 0.5 |
 | the bifurcation curves | `python scripts/run.py configs/rossler_full_observe/bifurcation_curves.json` | < 0.1 (one process) |
-| the line c = 5 (a 0.02 ... 0.40, step 0.002): the target, the RC, its baseline | `python scripts/run.py configs/rossler_full_observe/c_line.json c_line_truth` (and `c_line_mixture`, `c_line_mixture_random`) | 1.3 (and 1.4, 1.2) |
+| the line c = 5 (a 0.02 ... 0.40, step 0.002): the target, the RC, its baseline | `python scripts/run.py configs/rossler_full_observe/c_line.json c_line_truth` (and `c_line_mixture`, `c_line_mixture_random`) | 1.3 (and 1.5, 1.3) |
 
 | figure | command |
 | --- | --- |
@@ -72,10 +72,10 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 
 | run | command | CPU hours |
 | --- | --- | --- |
-| the line | `python scripts/run.py configs/lorenz_partial_observe/line.json line` | 1.1 |
-| the line, baseline | `python scripts/run.py configs/lorenz_partial_observe/line.json line_random` | 0.8 |
-| 20 seeds | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds` | 36.8 |
-| 20 seeds, baseline | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds_random` | 29.7 |
+| the line | `python scripts/run.py configs/lorenz_partial_observe/line.json line` | 5.3 |
+| the line, baseline | `python scripts/run.py configs/lorenz_partial_observe/line.json line_random` | 5.4 |
+| 20 seeds | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds` | 124.9 |
+| 20 seeds, baseline | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds_random` | 126.5 |
 
 | figure | command |
 | --- | --- |

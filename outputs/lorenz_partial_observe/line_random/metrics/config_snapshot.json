@@ -12,7 +12,7 @@
     "grid": {
       "lo": 0.0,
       "hi": 45.0,
-      "step": 0.25
+      "step": 0.1
     },
     "data": {
       "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853, and the end of its chaotic attractor going down (r_A, from the literature: the reference of a route's class and the regime the training-point models are trained in)",
@@ -55,7 +55,7 @@
       }
     },
     "classifier": {
-      "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test), the events of a sweep (the separatrix, the pitchfork's pair), the class of a route (the tolerance on the end of chaos), when the target's record has settled on a fixed point, and the limits within which a training-point model reproduces its training point",
+      "description": "the measurement of a point (rollout windows in map steps, the section on the observed x, the classifier's thresholds, the long-transient test), the starts of the target's records that bound a model besides its own record (Fig. 1's four: one record alone settles on one of C+- below the onset of chaos and bounds neither the other nor the origin's unstable manifold), the events of a sweep (the separatrix, the pitchfork's pair), the class of a route (the tolerance on the end of chaos), when the target's record has settled on a fixed point, and the limits within which a training-point model reproduces its training point",
       "windows": {
         "rollout_steps": 6000,
         "rollout_transient": 1500,
@@ -63,6 +63,28 @@
         "max_extensions": 16
       },
       "n_starts": 8,
+      "target_starts": [
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          10.0
+        ],
+        [
+          -1.0,
+          -1.0,
+          10.0
+        ]
+      ],
       "section": "x",
       "lambda1_gate": 0.903649,
       "lambda1_gate_at": {
@@ -79,6 +101,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
+        "target_margin": 0.5,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -99,8 +122,7 @@
         "horizon_time_units": 500.0
       },
       "events": {
-        "pair_judged": 0.05,
-        "mirror_tol": 0.05
+        "pitchfork_radius": 1.0
       },
       "routes": {
         "chaos_end_tolerance": 1.5
@@ -129,8 +151,8 @@
   },
   "config_file": "configs/lorenz_partial_observe/line.json",
   "transient_steps": 200000,
-  "n_points": 181,
-  "workers": 4,
+  "n_points": 451,
+  "workers": 32,
   "smoke": false,
   "reservoir": {
     "seed": 0,

@@ -3,16 +3,16 @@
   "origin_stable": [],
   "origin_losses": [],
   "pitchfork": null,
-  "pitchfork_asymmetry": null,
-  "mirror_pair_from": 4.75,
+  "pitchfork_between": null,
+  "mirror_pair_from": 4.6,
   "hopf_C+": [
-    24.7747
+    24.7744
   ],
   "hopf_C+_kind": [
     "subcritical"
   ],
   "hopf_C+_kind_x": [
-    25.0
+    24.9
   ],
   "hopf_C-": [
     24.7805
@@ -21,44 +21,36 @@
     "subcritical"
   ],
   "hopf_C-_kind_x": [
-    25.0
+    24.9
   ],
   "hopf": [
-    24.7747,
+    24.7744,
     24.7805
   ],
-  "chaos_from": 24.5,
-  "leaves_from": 38.0,
+  "chaos_from": 24.4,
+  "leaves_from": 37.6,
   "homoclinic_+": [
     [
-      19.75,
-      20.0
+      20.2,
+      20.3
     ],
     [
-      20.0,
-      20.25
-    ],
-    [
-      21.75,
-      22.0
+      21.7,
+      21.8
     ]
   ],
   "homoclinic_-": [],
   "homoclinic": [
     [
-      19.75,
-      20.0
+      20.2,
+      20.3
     ],
     [
-      20.0,
-      20.25
-    ],
-    [
-      21.75,
-      22.0
+      21.7,
+      21.8
     ]
   ],
-  "branch_chaos_+": 24.25,
+  "branch_chaos_+": 24.3,
   "branch_chaos_-": 24.5,
   "labels": [
     [
@@ -66,7 +58,19 @@
       "diverged"
     ],
     [
-      0.25,
+      0.1,
+      "diverged"
+    ],
+    [
+      0.2,
+      "diverged"
+    ],
+    [
+      0.3,
+      "diverged"
+    ],
+    [
+      0.4,
       "diverged"
     ],
     [
@@ -74,7 +78,19 @@
       "diverged"
     ],
     [
-      0.75,
+      0.6,
+      "diverged"
+    ],
+    [
+      0.7,
+      "diverged"
+    ],
+    [
+      0.8,
+      "diverged"
+    ],
+    [
+      0.9,
       "diverged"
     ],
     [
@@ -82,7 +98,19 @@
       "diverged"
     ],
     [
-      1.25,
+      1.1,
+      "diverged"
+    ],
+    [
+      1.2,
+      "diverged"
+    ],
+    [
+      1.3,
+      "diverged"
+    ],
+    [
+      1.4,
       "diverged"
     ],
     [
@@ -90,7 +118,19 @@
       "diverged"
     ],
     [
-      1.75,
+      1.6,
+      "diverged"
+    ],
+    [
+      1.7,
+      "diverged"
+    ],
+    [
+      1.8,
+      "diverged"
+    ],
+    [
+      1.9,
       "diverged"
     ],
     [
@@ -98,7 +138,19 @@
       "diverged"
     ],
     [
-      2.25,
+      2.1,
+      "diverged"
+    ],
+    [
+      2.2,
+      "diverged"
+    ],
+    [
+      2.3,
+      "diverged"
+    ],
+    [
+      2.4,
       "diverged"
     ],
     [
@@ -106,7 +158,19 @@
       "diverged"
     ],
     [
-      2.75,
+      2.6,
+      "diverged"
+    ],
+    [
+      2.7,
+      "diverged"
+    ],
+    [
+      2.8,
+      "diverged"
+    ],
+    [
+      2.9,
       "diverged"
     ],
     [
@@ -114,7 +178,19 @@
       "diverged"
     ],
     [
-      3.25,
+      3.1,
+      "diverged"
+    ],
+    [
+      3.2,
+      "diverged"
+    ],
+    [
+      3.3,
+      "diverged"
+    ],
+    [
+      3.4,
       "diverged"
     ],
     [
@@ -122,7 +198,19 @@
       "diverged"
     ],
     [
-      3.75,
+      3.6,
+      "diverged"
+    ],
+    [
+      3.7,
+      "diverged"
+    ],
+    [
+      3.8,
+      "diverged"
+    ],
+    [
+      3.9,
       "diverged"
     ],
     [
@@ -130,7 +218,19 @@
       "diverged"
     ],
     [
-      4.25,
+      4.1,
+      "diverged"
+    ],
+    [
+      4.2,
+      "diverged"
+    ],
+    [
+      4.3,
+      "diverged"
+    ],
+    [
+      4.4,
       "diverged"
     ],
     [
@@ -138,7 +238,19 @@
       "diverged"
     ],
     [
-      4.75,
+      4.6,
+      "diverged"
+    ],
+    [
+      4.7,
+      "diverged"
+    ],
+    [
+      4.8,
+      "diverged"
+    ],
+    [
+      4.9,
       "diverged"
     ],
     [
@@ -146,7 +258,19 @@
       "diverged"
     ],
     [
-      5.25,
+      5.1,
+      "diverged"
+    ],
+    [
+      5.2,
+      "diverged"
+    ],
+    [
+      5.3,
+      "diverged"
+    ],
+    [
+      5.4,
       "diverged"
     ],
     [
@@ -154,7 +278,19 @@
       "diverged"
     ],
     [
-      5.75,
+      5.6,
+      "diverged"
+    ],
+    [
+      5.7,
+      "diverged"
+    ],
+    [
+      5.8,
+      "diverged"
+    ],
+    [
+      5.9,
       "diverged"
     ],
     [
@@ -162,7 +298,19 @@
       "diverged"
     ],
     [
-      6.25,
+      6.1,
+      "diverged"
+    ],
+    [
+      6.2,
+      "diverged"
+    ],
+    [
+      6.3,
+      "diverged"
+    ],
+    [
+      6.4,
       "diverged"
     ],
     [
@@ -170,7 +318,19 @@
       "diverged"
     ],
     [
-      6.75,
+      6.6,
+      "diverged"
+    ],
+    [
+      6.7,
+      "diverged"
+    ],
+    [
+      6.8,
+      "diverged"
+    ],
+    [
+      6.9,
       "diverged"
     ],
     [
@@ -178,7 +338,19 @@
       "diverged"
     ],
     [
-      7.25,
+      7.1,
+      "diverged"
+    ],
+    [
+      7.2,
+      "diverged"
+    ],
+    [
+      7.3,
+      "diverged"
+    ],
+    [
+      7.4,
       "diverged"
     ],
     [
@@ -186,7 +358,19 @@
       "diverged"
     ],
     [
-      7.75,
+      7.6,
+      "diverged"
+    ],
+    [
+      7.7,
+      "diverged"
+    ],
+    [
+      7.8,
+      "diverged"
+    ],
+    [
+      7.9,
       "diverged"
     ],
     [
@@ -194,7 +378,19 @@
       "diverged"
     ],
     [
-      8.25,
+      8.1,
+      "diverged"
+    ],
+    [
+      8.2,
+      "diverged"
+    ],
+    [
+      8.3,
+      "diverged"
+    ],
+    [
+      8.4,
       "diverged"
     ],
     [
@@ -202,7 +398,19 @@
       "diverged"
     ],
     [
-      8.75,
+      8.6,
+      "diverged"
+    ],
+    [
+      8.7,
+      "diverged"
+    ],
+    [
+      8.8,
+      "diverged"
+    ],
+    [
+      8.9,
       "diverged"
     ],
     [
@@ -210,7 +418,19 @@
       "diverged"
     ],
     [
-      9.25,
+      9.1,
+      "diverged"
+    ],
+    [
+      9.2,
+      "diverged"
+    ],
+    [
+      9.3,
+      "diverged"
+    ],
+    [
+      9.4,
       "diverged"
     ],
     [
@@ -218,7 +438,19 @@
       "diverged"
     ],
     [
-      9.75,
+      9.6,
+      "diverged"
+    ],
+    [
+      9.7,
+      "diverged"
+    ],
+    [
+      9.8,
+      "diverged"
+    ],
+    [
+      9.9,
       "diverged"
     ],
     [
@@ -226,7 +458,19 @@
       "diverged"
     ],
     [
-      10.25,
+      10.1,
+      "diverged"
+    ],
+    [
+      10.2,
+      "diverged"
+    ],
+    [
+      10.3,
+      "diverged"
+    ],
+    [
+      10.4,
       "diverged"
     ],
     [
@@ -234,7 +478,19 @@
       "diverged"
     ],
     [
-      10.75,
+      10.6,
+      "diverged"
+    ],
+    [
+      10.7,
+      "diverged"
+    ],
+    [
+      10.8,
+      "diverged"
+    ],
+    [
+      10.9,
       "diverged"
     ],
     [
@@ -242,7 +498,19 @@
       "diverged"
     ],
     [
-      11.25,
+      11.1,
+      "diverged"
+    ],
+    [
+      11.2,
+      "diverged"
+    ],
+    [
+      11.3,
+      "diverged"
+    ],
+    [
+      11.4,
       "diverged"
     ],
     [
@@ -250,7 +518,19 @@
       "diverged"
     ],
     [
-      11.75,
+      11.6,
+      "diverged"
+    ],
+    [
+      11.7,
+      "diverged"
+    ],
+    [
+      11.8,
+      "diverged"
+    ],
+    [
+      11.9,
       "diverged"
     ],
     [
@@ -258,7 +538,19 @@
       "diverged"
     ],
     [
-      12.25,
+      12.1,
+      "diverged"
+    ],
+    [
+      12.2,
+      "diverged"
+    ],
+    [
+      12.3,
+      "diverged"
+    ],
+    [
+      12.4,
       "diverged"
     ],
     [
@@ -266,23 +558,59 @@
       "diverged"
     ],
     [
-      12.75,
-      "saturated"
+      12.6,
+      "diverged"
+    ],
+    [
+      12.7,
+      "diverged"
+    ],
+    [
+      12.8,
+      "diverged"
+    ],
+    [
+      12.9,
+      "diverged"
     ],
     [
       13.0,
-      "saturated"
+      "diverged"
     ],
     [
-      13.25,
-      "saturated"
+      13.1,
+      "diverged"
+    ],
+    [
+      13.2,
+      "diverged"
+    ],
+    [
+      13.3,
+      "diverged"
+    ],
+    [
+      13.4,
+      "diverged"
     ],
     [
       13.5,
       "diverged"
     ],
     [
-      13.75,
+      13.6,
+      "diverged"
+    ],
+    [
+      13.7,
+      "diverged"
+    ],
+    [
+      13.8,
+      "diverged"
+    ],
+    [
+      13.9,
       "diverged"
     ],
     [
@@ -290,7 +618,19 @@
       "diverged"
     ],
     [
-      14.25,
+      14.1,
+      "diverged"
+    ],
+    [
+      14.2,
+      "diverged"
+    ],
+    [
+      14.3,
+      "diverged"
+    ],
+    [
+      14.4,
       "diverged"
     ],
     [
@@ -298,7 +638,19 @@
       "diverged"
     ],
     [
-      14.75,
+      14.6,
+      "diverged"
+    ],
+    [
+      14.7,
+      "diverged"
+    ],
+    [
+      14.8,
+      "diverged"
+    ],
+    [
+      14.9,
       "diverged"
     ],
     [
@@ -306,7 +658,19 @@
       "diverged"
     ],
     [
-      15.25,
+      15.1,
+      "diverged"
+    ],
+    [
+      15.2,
+      "diverged"
+    ],
+    [
+      15.3,
+      "diverged"
+    ],
+    [
+      15.4,
       "diverged"
     ],
     [
@@ -314,7 +678,19 @@
       "diverged"
     ],
     [
-      15.75,
+      15.6,
+      "diverged"
+    ],
+    [
+      15.7,
+      "diverged"
+    ],
+    [
+      15.8,
+      "diverged"
+    ],
+    [
+      15.9,
       "diverged"
     ],
     [
@@ -322,7 +698,19 @@
       "diverged"
     ],
     [
-      16.25,
+      16.1,
+      "diverged"
+    ],
+    [
+      16.2,
+      "diverged"
+    ],
+    [
+      16.3,
+      "diverged"
+    ],
+    [
+      16.4,
       "diverged"
     ],
     [
@@ -330,23 +718,59 @@
       "diverged"
     ],
     [
-      16.75,
+      16.6,
       "diverged"
+    ],
+    [
+      16.7,
+      "diverged"
+    ],
+    [
+      16.8,
+      "fixed point"
+    ],
+    [
+      16.9,
+      "fixed point"
     ],
     [
       17.0,
-      "diverged"
+      "fixed point"
     ],
     [
-      17.25,
-      "diverged"
+      17.1,
+      "fixed point"
+    ],
+    [
+      17.2,
+      "fixed point"
+    ],
+    [
+      17.3,
+      "fixed point"
+    ],
+    [
+      17.4,
+      "fixed point"
     ],
     [
       17.5,
       "fixed point"
     ],
     [
-      17.75,
+      17.6,
+      "fixed point"
+    ],
+    [
+      17.7,
+      "fixed point"
+    ],
+    [
+      17.8,
+      "fixed point"
+    ],
+    [
+      17.9,
       "fixed point"
     ],
     [
@@ -354,7 +778,19 @@
       "fixed point"
     ],
     [
-      18.25,
+      18.1,
+      "fixed point"
+    ],
+    [
+      18.2,
+      "fixed point"
+    ],
+    [
+      18.3,
+      "fixed point"
+    ],
+    [
+      18.4,
       "fixed point"
     ],
     [
@@ -362,7 +798,19 @@
       "fixed point"
     ],
     [
-      18.75,
+      18.6,
+      "fixed point"
+    ],
+    [
+      18.7,
+      "fixed point"
+    ],
+    [
+      18.8,
+      "fixed point"
+    ],
+    [
+      18.9,
       "fixed point"
     ],
     [
@@ -370,7 +818,19 @@
       "fixed point"
     ],
     [
-      19.25,
+      19.1,
+      "fixed point"
+    ],
+    [
+      19.2,
+      "fixed point"
+    ],
+    [
+      19.3,
+      "fixed point"
+    ],
+    [
+      19.4,
       "fixed point"
     ],
     [
@@ -378,7 +838,19 @@
       "fixed point"
     ],
     [
-      19.75,
+      19.6,
+      "fixed point"
+    ],
+    [
+      19.7,
+      "fixed point"
+    ],
+    [
+      19.8,
+      "fixed point"
+    ],
+    [
+      19.9,
       "fixed point"
     ],
     [
@@ -386,7 +858,19 @@
       "fixed point"
     ],
     [
-      20.25,
+      20.1,
+      "fixed point"
+    ],
+    [
+      20.2,
+      "fixed point"
+    ],
+    [
+      20.3,
+      "fixed point"
+    ],
+    [
+      20.4,
       "fixed point"
     ],
     [
@@ -394,7 +878,19 @@
       "fixed point"
     ],
     [
-      20.75,
+      20.6,
+      "fixed point"
+    ],
+    [
+      20.7,
+      "fixed point"
+    ],
+    [
+      20.8,
+      "fixed point"
+    ],
+    [
+      20.9,
       "fixed point"
     ],
     [
@@ -402,7 +898,19 @@
       "fixed point"
     ],
     [
-      21.25,
+      21.1,
+      "fixed point"
+    ],
+    [
+      21.2,
+      "fixed point"
+    ],
+    [
+      21.3,
+      "fixed point"
+    ],
+    [
+      21.4,
       "fixed point"
     ],
     [
@@ -410,7 +918,19 @@
       "period-2"
     ],
     [
-      21.75,
+      21.6,
+      "fixed point"
+    ],
+    [
+      21.7,
+      "fixed point"
+    ],
+    [
+      21.8,
+      "fixed point"
+    ],
+    [
+      21.9,
       "fixed point"
     ],
     [
@@ -418,7 +938,19 @@
       "fixed point"
     ],
     [
-      22.25,
+      22.1,
+      "fixed point"
+    ],
+    [
+      22.2,
+      "fixed point"
+    ],
+    [
+      22.3,
+      "fixed point"
+    ],
+    [
+      22.4,
       "fixed point"
     ],
     [
@@ -426,7 +958,19 @@
       "fixed point"
     ],
     [
-      22.75,
+      22.6,
+      "fixed point"
+    ],
+    [
+      22.7,
+      "fixed point"
+    ],
+    [
+      22.8,
+      "fixed point"
+    ],
+    [
+      22.9,
       "fixed point"
     ],
     [
@@ -434,7 +978,19 @@
       "fixed point"
     ],
     [
-      23.25,
+      23.1,
+      "fixed point"
+    ],
+    [
+      23.2,
+      "fixed point"
+    ],
+    [
+      23.3,
+      "fixed point"
+    ],
+    [
+      23.4,
       "fixed point"
     ],
     [
@@ -442,7 +998,19 @@
       "fixed point"
     ],
     [
-      23.75,
+      23.6,
+      "fixed point"
+    ],
+    [
+      23.7,
+      "fixed point"
+    ],
+    [
+      23.8,
+      "fixed point"
+    ],
+    [
+      23.9,
       "fixed point"
     ],
     [
@@ -450,15 +1018,39 @@
       "fixed point"
     ],
     [
-      24.25,
+      24.1,
       "fixed point"
+    ],
+    [
+      24.2,
+      "fixed point"
+    ],
+    [
+      24.3,
+      "fixed point"
+    ],
+    [
+      24.4,
+      "chaotic"
     ],
     [
       24.5,
       "chaotic"
     ],
     [
-      24.75,
+      24.6,
+      "chaotic"
+    ],
+    [
+      24.7,
+      "chaotic"
+    ],
+    [
+      24.8,
+      "chaotic"
+    ],
+    [
+      24.9,
       "chaotic"
     ],
     [
@@ -466,7 +1058,19 @@
       "chaotic"
     ],
     [
-      25.25,
+      25.1,
+      "chaotic"
+    ],
+    [
+      25.2,
+      "chaotic"
+    ],
+    [
+      25.3,
+      "chaotic"
+    ],
+    [
+      25.4,
       "chaotic"
     ],
     [
@@ -474,7 +1078,19 @@
       "chaotic"
     ],
     [
-      25.75,
+      25.6,
+      "chaotic"
+    ],
+    [
+      25.7,
+      "chaotic"
+    ],
+    [
+      25.8,
+      "chaotic"
+    ],
+    [
+      25.9,
       "chaotic"
     ],
     [
@@ -482,7 +1098,19 @@
       "chaotic"
     ],
     [
-      26.25,
+      26.1,
+      "chaotic"
+    ],
+    [
+      26.2,
+      "chaotic"
+    ],
+    [
+      26.3,
+      "chaotic"
+    ],
+    [
+      26.4,
       "chaotic"
     ],
     [
@@ -490,7 +1118,19 @@
       "chaotic"
     ],
     [
-      26.75,
+      26.6,
+      "chaotic"
+    ],
+    [
+      26.7,
+      "chaotic"
+    ],
+    [
+      26.8,
+      "chaotic"
+    ],
+    [
+      26.9,
       "chaotic"
     ],
     [
@@ -498,7 +1138,19 @@
       "chaotic"
     ],
     [
-      27.25,
+      27.1,
+      "chaotic"
+    ],
+    [
+      27.2,
+      "chaotic"
+    ],
+    [
+      27.3,
+      "chaotic"
+    ],
+    [
+      27.4,
       "chaotic"
     ],
     [
@@ -506,7 +1158,19 @@
       "chaotic"
     ],
     [
-      27.75,
+      27.6,
+      "chaotic"
+    ],
+    [
+      27.7,
+      "chaotic"
+    ],
+    [
+      27.8,
+      "chaotic"
+    ],
+    [
+      27.9,
       "chaotic"
     ],
     [
@@ -514,7 +1178,19 @@
       "chaotic"
     ],
     [
-      28.25,
+      28.1,
+      "chaotic"
+    ],
+    [
+      28.2,
+      "chaotic"
+    ],
+    [
+      28.3,
+      "chaotic"
+    ],
+    [
+      28.4,
       "chaotic"
     ],
     [
@@ -522,7 +1198,19 @@
       "chaotic"
     ],
     [
-      28.75,
+      28.6,
+      "chaotic"
+    ],
+    [
+      28.7,
+      "chaotic"
+    ],
+    [
+      28.8,
+      "chaotic"
+    ],
+    [
+      28.9,
       "chaotic"
     ],
     [
@@ -530,7 +1218,19 @@
       "chaotic"
     ],
     [
-      29.25,
+      29.1,
+      "chaotic"
+    ],
+    [
+      29.2,
+      "chaotic"
+    ],
+    [
+      29.3,
+      "chaotic"
+    ],
+    [
+      29.4,
       "chaotic"
     ],
     [
@@ -538,7 +1238,19 @@
       "chaotic"
     ],
     [
-      29.75,
+      29.6,
+      "chaotic"
+    ],
+    [
+      29.7,
+      "chaotic"
+    ],
+    [
+      29.8,
+      "chaotic"
+    ],
+    [
+      29.9,
       "chaotic"
     ],
     [
@@ -546,7 +1258,19 @@
       "chaotic"
     ],
     [
-      30.25,
+      30.1,
+      "chaotic"
+    ],
+    [
+      30.2,
+      "chaotic"
+    ],
+    [
+      30.3,
+      "chaotic"
+    ],
+    [
+      30.4,
       "chaotic"
     ],
     [
@@ -554,7 +1278,19 @@
       "chaotic"
     ],
     [
-      30.75,
+      30.6,
+      "chaotic"
+    ],
+    [
+      30.7,
+      "chaotic"
+    ],
+    [
+      30.8,
+      "chaotic"
+    ],
+    [
+      30.9,
       "chaotic"
     ],
     [
@@ -562,7 +1298,19 @@
       "chaotic"
     ],
     [
-      31.25,
+      31.1,
+      "chaotic"
+    ],
+    [
+      31.2,
+      "chaotic"
+    ],
+    [
+      31.3,
+      "chaotic"
+    ],
+    [
+      31.4,
       "chaotic"
     ],
     [
@@ -570,7 +1318,19 @@
       "chaotic"
     ],
     [
-      31.75,
+      31.6,
+      "chaotic"
+    ],
+    [
+      31.7,
+      "chaotic"
+    ],
+    [
+      31.8,
+      "chaotic"
+    ],
+    [
+      31.9,
       "chaotic"
     ],
     [
@@ -578,7 +1338,19 @@
       "chaotic"
     ],
     [
-      32.25,
+      32.1,
+      "chaotic"
+    ],
+    [
+      32.2,
+      "chaotic"
+    ],
+    [
+      32.3,
+      "chaotic"
+    ],
+    [
+      32.4,
       "chaotic"
     ],
     [
@@ -586,7 +1358,19 @@
       "chaotic"
     ],
     [
-      32.75,
+      32.6,
+      "chaotic"
+    ],
+    [
+      32.7,
+      "chaotic"
+    ],
+    [
+      32.8,
+      "chaotic"
+    ],
+    [
+      32.9,
       "chaotic"
     ],
     [
@@ -594,7 +1378,19 @@
       "chaotic"
     ],
     [
-      33.25,
+      33.1,
+      "chaotic"
+    ],
+    [
+      33.2,
+      "chaotic"
+    ],
+    [
+      33.3,
+      "chaotic"
+    ],
+    [
+      33.4,
       "chaotic"
     ],
     [
@@ -602,7 +1398,19 @@
       "chaotic"
     ],
     [
-      33.75,
+      33.6,
+      "chaotic"
+    ],
+    [
+      33.7,
+      "chaotic"
+    ],
+    [
+      33.8,
+      "chaotic"
+    ],
+    [
+      33.9,
       "chaotic"
     ],
     [
@@ -610,7 +1418,19 @@
       "chaotic"
     ],
     [
-      34.25,
+      34.1,
+      "chaotic"
+    ],
+    [
+      34.2,
+      "chaotic"
+    ],
+    [
+      34.3,
+      "chaotic"
+    ],
+    [
+      34.4,
       "chaotic"
     ],
     [
@@ -618,7 +1438,19 @@
       "chaotic"
     ],
     [
-      34.75,
+      34.6,
+      "chaotic"
+    ],
+    [
+      34.7,
+      "chaotic"
+    ],
+    [
+      34.8,
+      "chaotic"
+    ],
+    [
+      34.9,
       "chaotic"
     ],
     [
@@ -626,7 +1458,19 @@
       "chaotic"
     ],
     [
-      35.25,
+      35.1,
+      "chaotic"
+    ],
+    [
+      35.2,
+      "chaotic"
+    ],
+    [
+      35.3,
+      "chaotic"
+    ],
+    [
+      35.4,
       "chaotic"
     ],
     [
@@ -634,7 +1478,19 @@
       "chaotic"
     ],
     [
-      35.75,
+      35.6,
+      "chaotic"
+    ],
+    [
+      35.7,
+      "chaotic"
+    ],
+    [
+      35.8,
+      "chaotic"
+    ],
+    [
+      35.9,
       "chaotic"
     ],
     [
@@ -642,7 +1498,19 @@
       "chaotic"
     ],
     [
-      36.25,
+      36.1,
+      "chaotic"
+    ],
+    [
+      36.2,
+      "chaotic"
+    ],
+    [
+      36.3,
+      "chaotic"
+    ],
+    [
+      36.4,
       "chaotic"
     ],
     [
@@ -650,7 +1518,19 @@
       "chaotic"
     ],
     [
-      36.75,
+      36.6,
+      "chaotic"
+    ],
+    [
+      36.7,
+      "chaotic"
+    ],
+    [
+      36.8,
+      "chaotic"
+    ],
+    [
+      36.9,
       "chaotic"
     ],
     [
@@ -658,7 +1538,19 @@
       "chaotic"
     ],
     [
-      37.25,
+      37.1,
+      "chaotic"
+    ],
+    [
+      37.2,
+      "chaotic"
+    ],
+    [
+      37.3,
+      "chaotic"
+    ],
+    [
+      37.4,
       "chaotic"
     ],
     [
@@ -666,87 +1558,219 @@
       "chaotic"
     ],
     [
-      37.75,
-      "fixed point"
+      37.6,
+      "diverged"
+    ],
+    [
+      37.7,
+      "diverged"
+    ],
+    [
+      37.8,
+      "diverged"
+    ],
+    [
+      37.9,
+      "diverged"
     ],
     [
       38.0,
-      "saturated"
+      "diverged"
     ],
     [
-      38.25,
-      "saturated"
+      38.1,
+      "diverged"
+    ],
+    [
+      38.2,
+      "diverged"
+    ],
+    [
+      38.3,
+      "diverged"
+    ],
+    [
+      38.4,
+      "diverged"
     ],
     [
       38.5,
-      "saturated"
+      "diverged"
     ],
     [
-      38.75,
-      "saturated"
+      38.6,
+      "diverged"
+    ],
+    [
+      38.7,
+      "diverged"
+    ],
+    [
+      38.8,
+      "diverged"
+    ],
+    [
+      38.9,
+      "diverged"
     ],
     [
       39.0,
-      "saturated"
+      "diverged"
     ],
     [
-      39.25,
-      "saturated"
+      39.1,
+      "diverged"
+    ],
+    [
+      39.2,
+      "diverged"
+    ],
+    [
+      39.3,
+      "diverged"
+    ],
+    [
+      39.4,
+      "diverged"
     ],
     [
       39.5,
-      "saturated"
+      "diverged"
     ],
     [
-      39.75,
-      "saturated"
+      39.6,
+      "diverged"
+    ],
+    [
+      39.7,
+      "diverged"
+    ],
+    [
+      39.8,
+      "diverged"
+    ],
+    [
+      39.9,
+      "diverged"
     ],
     [
       40.0,
-      "saturated"
+      "diverged"
     ],
     [
-      40.25,
-      "saturated"
+      40.1,
+      "diverged"
+    ],
+    [
+      40.2,
+      "diverged"
+    ],
+    [
+      40.3,
+      "diverged"
+    ],
+    [
+      40.4,
+      "diverged"
     ],
     [
       40.5,
-      "saturated"
+      "diverged"
     ],
     [
-      40.75,
-      "saturated"
+      40.6,
+      "diverged"
+    ],
+    [
+      40.7,
+      "diverged"
+    ],
+    [
+      40.8,
+      "diverged"
+    ],
+    [
+      40.9,
+      "diverged"
     ],
     [
       41.0,
-      "saturated"
+      "diverged"
     ],
     [
-      41.25,
-      "saturated"
+      41.1,
+      "diverged"
+    ],
+    [
+      41.2,
+      "diverged"
+    ],
+    [
+      41.3,
+      "diverged"
+    ],
+    [
+      41.4,
+      "diverged"
     ],
     [
       41.5,
-      "saturated"
+      "diverged"
     ],
     [
-      41.75,
-      "saturated"
+      41.6,
+      "diverged"
+    ],
+    [
+      41.7,
+      "diverged"
+    ],
+    [
+      41.8,
+      "diverged"
+    ],
+    [
+      41.9,
+      "diverged"
     ],
     [
       42.0,
-      "saturated"
+      "diverged"
     ],
     [
-      42.25,
-      "saturated"
+      42.1,
+      "diverged"
+    ],
+    [
+      42.2,
+      "diverged"
+    ],
+    [
+      42.3,
+      "diverged"
+    ],
+    [
+      42.4,
+      "diverged"
     ],
     [
       42.5,
-      "saturated"
+      "diverged"
     ],
     [
-      42.75,
+      42.6,
+      "diverged"
+    ],
+    [
+      42.7,
+      "diverged"
+    ],
+    [
+      42.8,
+      "diverged"
+    ],
+    [
+      42.9,
       "diverged"
     ],
     [
@@ -754,7 +1778,19 @@
       "diverged"
     ],
     [
-      43.25,
+      43.1,
+      "diverged"
+    ],
+    [
+      43.2,
+      "diverged"
+    ],
+    [
+      43.3,
+      "diverged"
+    ],
+    [
+      43.4,
       "diverged"
     ],
     [
@@ -762,7 +1798,19 @@
       "diverged"
     ],
     [
-      43.75,
+      43.6,
+      "diverged"
+    ],
+    [
+      43.7,
+      "diverged"
+    ],
+    [
+      43.8,
+      "diverged"
+    ],
+    [
+      43.9,
       "diverged"
     ],
     [
@@ -770,7 +1818,19 @@
       "diverged"
     ],
     [
-      44.25,
+      44.1,
+      "diverged"
+    ],
+    [
+      44.2,
+      "diverged"
+    ],
+    [
+      44.3,
+      "diverged"
+    ],
+    [
+      44.4,
       "diverged"
     ],
     [
@@ -778,7 +1838,19 @@
       "diverged"
     ],
     [
-      44.75,
+      44.6,
+      "diverged"
+    ],
+    [
+      44.7,
+      "diverged"
+    ],
+    [
+      44.8,
+      "diverged"
+    ],
+    [
+      44.9,
       "diverged"
     ],
     [
@@ -788,11 +1860,51 @@
   ],
   "fixed_point_class": [
     [
+      16.8,
+      "other"
+    ],
+    [
+      16.9,
+      "other"
+    ],
+    [
+      17.0,
+      "other"
+    ],
+    [
+      17.1,
+      "other"
+    ],
+    [
+      17.2,
+      "other"
+    ],
+    [
+      17.3,
+      "other"
+    ],
+    [
+      17.4,
+      "other"
+    ],
+    [
       17.5,
       "other"
     ],
     [
-      17.75,
+      17.6,
+      "other"
+    ],
+    [
+      17.7,
+      "other"
+    ],
+    [
+      17.8,
+      "other"
+    ],
+    [
+      17.9,
       "other"
     ],
     [
@@ -800,7 +1912,19 @@
       "other"
     ],
     [
-      18.25,
+      18.1,
+      "other"
+    ],
+    [
+      18.2,
+      "other"
+    ],
+    [
+      18.3,
+      "other"
+    ],
+    [
+      18.4,
       "other"
     ],
     [
@@ -808,7 +1932,19 @@
       "other"
     ],
     [
-      18.75,
+      18.6,
+      "other"
+    ],
+    [
+      18.7,
+      "mirror pair"
+    ],
+    [
+      18.8,
+      "mirror pair"
+    ],
+    [
+      18.9,
       "mirror pair"
     ],
     [
@@ -816,7 +1952,19 @@
       "mirror pair"
     ],
     [
-      19.25,
+      19.1,
+      "mirror pair"
+    ],
+    [
+      19.2,
+      "mirror pair"
+    ],
+    [
+      19.3,
+      "mirror pair"
+    ],
+    [
+      19.4,
       "mirror pair"
     ],
     [
@@ -824,7 +1972,19 @@
       "mirror pair"
     ],
     [
-      19.75,
+      19.6,
+      "mirror pair"
+    ],
+    [
+      19.7,
+      "mirror pair"
+    ],
+    [
+      19.8,
+      "mirror pair"
+    ],
+    [
+      19.9,
       "mirror pair"
     ],
     [
@@ -832,7 +1992,19 @@
       "mirror pair"
     ],
     [
-      20.25,
+      20.1,
+      "mirror pair"
+    ],
+    [
+      20.2,
+      "mirror pair"
+    ],
+    [
+      20.3,
+      "mirror pair"
+    ],
+    [
+      20.4,
       "mirror pair"
     ],
     [
@@ -840,7 +2012,19 @@
       "mirror pair"
     ],
     [
-      20.75,
+      20.6,
+      "mirror pair"
+    ],
+    [
+      20.7,
+      "mirror pair"
+    ],
+    [
+      20.8,
+      "mirror pair"
+    ],
+    [
+      20.9,
       "mirror pair"
     ],
     [
@@ -848,11 +2032,35 @@
       "mirror pair"
     ],
     [
-      21.25,
+      21.1,
       "mirror pair"
     ],
     [
-      21.75,
+      21.2,
+      "mirror pair"
+    ],
+    [
+      21.3,
+      "mirror pair"
+    ],
+    [
+      21.4,
+      "mirror pair"
+    ],
+    [
+      21.6,
+      "mirror pair"
+    ],
+    [
+      21.7,
+      "mirror pair"
+    ],
+    [
+      21.8,
+      "mirror pair"
+    ],
+    [
+      21.9,
       "mirror pair"
     ],
     [
@@ -860,7 +2068,19 @@
       "mirror pair"
     ],
     [
-      22.25,
+      22.1,
+      "mirror pair"
+    ],
+    [
+      22.2,
+      "mirror pair"
+    ],
+    [
+      22.3,
+      "mirror pair"
+    ],
+    [
+      22.4,
       "mirror pair"
     ],
     [
@@ -868,7 +2088,19 @@
       "mirror pair"
     ],
     [
-      22.75,
+      22.6,
+      "mirror pair"
+    ],
+    [
+      22.7,
+      "mirror pair"
+    ],
+    [
+      22.8,
+      "mirror pair"
+    ],
+    [
+      22.9,
       "mirror pair"
     ],
     [
@@ -876,7 +2108,19 @@
       "mirror pair"
     ],
     [
-      23.25,
+      23.1,
+      "mirror pair"
+    ],
+    [
+      23.2,
+      "mirror pair"
+    ],
+    [
+      23.3,
+      "mirror pair"
+    ],
+    [
+      23.4,
       "mirror pair"
     ],
     [
@@ -884,7 +2128,19 @@
       "mirror pair"
     ],
     [
-      23.75,
+      23.6,
+      "mirror pair"
+    ],
+    [
+      23.7,
+      "mirror pair"
+    ],
+    [
+      23.8,
+      "mirror pair"
+    ],
+    [
+      23.9,
       "mirror pair"
     ],
     [
@@ -892,25 +2148,29 @@
       "mirror pair"
     ],
     [
-      24.25,
+      24.1,
       "mirror pair"
     ],
     [
-      37.75,
-      "other"
+      24.2,
+      "mirror pair"
+    ],
+    [
+      24.3,
+      "mirror pair"
     ]
   ],
   "route_class": "A",
-  "route_description": "chaos -> fixed point (end of chaos 24.5)",
+  "route_description": "chaos -> fixed point (end of chaos 24.4)",
   "route_flags": {
     "chaos_down": true,
-    "end_of_chaos": 24.5,
-    "chaos_free_below": 24.25,
+    "end_of_chaos": 24.4,
+    "chaos_free_below": 24.3,
     "below": "fixed point",
     "below_fixed_point": "mirror pair",
-    "band": 2.75,
-    "upper_limit": 37.75
+    "band": 2.80000000000004,
+    "upper_limit": 37.6
   },
-  "route": "diverged 45-42.75 -> saturated 42.5-38 -> fixed point 37.75 -> chaotic 37.5-24.5 -> fixed point 24.25-21.75 -> period-2 21.5 -> fixed point 21.25-17.5 -> diverged 17.25-13.5 -> saturated 13.25-12.75 -> diverged 12.5-0",
-  "seconds": 903.0
+  "route": "diverged 45-37.6 -> chaotic 37.5-24.4 -> fixed point 24.3-21.6 -> period-2 21.5 -> fixed point 21.4-16.8 -> diverged 16.7-0",
+  "seconds": 533.5
 }

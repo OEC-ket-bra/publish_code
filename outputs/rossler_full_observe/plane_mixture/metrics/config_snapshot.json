@@ -79,6 +79,7 @@
         "max_extensions": 3
       },
       "n_starts": 8,
+      "starts_per_vertex": 4,
       "section": "x",
       "lambda1_gate": 0.071589,
       "lambda1_gate_at": {

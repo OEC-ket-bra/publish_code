@@ -80,6 +80,7 @@
         "max_extensions": 3
       },
       "n_starts": 8,
+      "starts_per_vertex": 4,
       "section": "x",
       "lambda1_gate": 0.071589,
       "lambda1_gate_at": {
@@ -131,7 +132,7 @@
   "config_file": "configs/rossler_full_observe/plane.json",
   "of": "rossler_full_observe/plane_mixture",
   "model": "mixture",
-  "n_points": 1099,
+  "n_points": 1104,
   "points": "chaotic",
   "workers": 32,
   "smoke": false
