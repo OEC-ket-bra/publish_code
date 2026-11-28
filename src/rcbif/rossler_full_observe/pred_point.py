@@ -4,7 +4,8 @@
   the equilibria is taken, and the label is 'fixed point' if one of them is stable, else 'diverged');
 * :class:`Triangle`: the three training-point models (one readout each from its record; the reservoir and the input layer
   shared) and their mixture s' = sum_k w_k(a, c) tanh((A + W_in W_k) s + b), sum_k w_k = 1, w_k = 1 at vertex k (barycentric
-  weights); :func:`measure_mixture_point` reads it at (a, c) from states evenly spread over the vertices' training states;
+  weights); :func:`measure_mixture_point` reads it at (a, c) from states evenly spread over each vertex's training states, the
+  same number from every vertex (``starts_per_vertex``);
 * the fixed points are named by the target's equilibria (:func:`namer`): P1 (outer, x near c) and P2 (inner, the one the
   attractor winds around); :func:`fixed_point_summary` is the census entry standing for one of them, with its stability and
   multipliers (the Hopf curves of the plane are where the complex pair crosses the unit circle).
@@ -161,7 +162,8 @@ class Triangle:
         self.T = np.vstack(T)
         self.reach = float(max(reach))
         self.vertex_rows = rows
-        self.starts = even_rows(self.S, setup.n_starts)
+        # the same number of starts from every vertex: evenly spread over each vertex's training states
+        self.starts = np.vstack([even_rows(s, setup.starts_per_vertex) for s in S])
         self._M = np.array([self.vertices[:, 0], self.vertices[:, 1], np.ones(3)])
 
     def weights(self, a, c):
