@@ -22,12 +22,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting.files import OUTPUTS, figure_dir, read_json, save_figure  # noqa: E402
-from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks, events_text  # noqa: E402
+from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks  # noqa: E402
 from plotting.style import FIXED_NAMES, FIXED_STYLE, LABEL_COLOURS, LEG, PERIOD_COLOUR, colour  # noqa: E402
 
 HOMOCLINIC_YELLOW = "#f1c40f"  # where the origin's unstable branch starts or stops going over to the other side
 # the origin's real multiplier through +1 without a stable fixed point born on each side of it (events.json's origin_losses)
 REAL_NOT_PITCHFORK = ("real, one-sided", "real, no stable fixed point near", "real, origin not continued")
+METHOD_NAMES = {"line": "Method 1", "gain": "Method 2"}  # the panels' titles, as the paper names the two methods
+ROW_INCHES = 0.12  # the height of one strip: the figure is drawn at the paper's size, 7 inches wide
+MARK = {"diamond": 3.5, "triangle": 3.0, "homoclinic_lw": 1.6}  # the marks on the strips, at that size
 
 
 def strip(ax, y, ev, step, separatrix):
@@ -44,74 +47,71 @@ def strip(ax, y, ev, step, separatrix):
         "origin_losses", []
     ):  # where the origin's real multiplier passes +1: a pitchfork (filled) or not (hollow)
         if d["kind"] == "pitchfork":
-            ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="k")
+            ax.plot([d["x"]], [y], "D", ms=MARK["diamond"], mec="k", mew=0.7, mfc="k")
         elif d["kind"] in REAL_NOT_PITCHFORK:
-            ax.plot([d["x"]], [y], "D", ms=4.5, mec="k", mew=0.9, mfc="white")
+            ax.plot([d["x"]], [y], "D", ms=MARK["diamond"], mec="k", mew=0.7, mfc="white")
         elif d["kind"] in ("Hopf", "flip"):  # the origin losing stability otherwise: not marked
             pass
         else:
             raise ValueError(f"unknown kind of the origin's loss of stability {d['kind']!r}")
     for v in ev.get("hopf_C+", []):
-        ax.plot([v], [y + 0.25], "kv", ms=4)
+        ax.plot([v], [y + 0.25], "kv", ms=MARK["triangle"])
     for v in ev.get("hopf_C-", []):
-        ax.plot([v], [y - 0.25], "k^", ms=4)
+        ax.plot([v], [y - 0.25], "k^", ms=MARK["triangle"])
     if (
         separatrix
     ):  # between which grid points the origin's unstable branch starts or stops going over to the other side
         for x0, x1 in ev.get("homoclinic") or []:
-            ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color=HOMOCLINIC_YELLOW, lw=2.4)
+            ax.plot([(x0 + x1) / 2] * 2, [y - 0.4, y + 0.4], color=HOMOCLINIC_YELLOW, lw=MARK["homoclinic_lw"])
 
 
-def draw_run(axes, exp, d, truth):
+def draw_run(axes, exp, d, truth, tags):
     """One row of panels: the seed study ``exp`` (its seeds.json, ``d``), one panel per method with a strip per seed; ``truth``,
-    the target's events, is the strip on top of the line's panel."""
+    the target's events, is the strip on top of the line's panel. A panel is titled by its letter (``tags``) and its method
+    (and the input layer, for the baseline); the trials are named on the first panel of the row (the others share its rows)."""
     seeds = d["seeds"]
     config = read_json(OUTPUTS / exp / "metrics" / "config_snapshot.json")["config"]
     separatrix = SHOWS_SEPARATRIX[config["kind"]]
     random_layer = config["rc"]["reservoir"]["input_layer"] == "random"
-    who = "random input layer (baseline)" if random_layer else "analytic input layer"
-    what = "A_0 of the trial, W_in dense random" if random_layer else "A_0 of the trial, W_in from its eigenvectors"
-    for ax, m in zip(axes, config["methods"]):
+    for k, (ax, m) in enumerate(zip(axes, config["methods"])):
+        if m not in METHOD_NAMES:
+            raise ValueError(f"unknown method {m!r}")
         train_points = [float(v) for v in config["methods"][m]["train_points"]]
         rows = {r["seed"]: r for r in d["rows"] if r["method"] == m}
         xs = np.array(sorted({x for r in rows.values() for x, _ in r["events"]["labels"]}))
         step = float(np.min(np.diff(xs))) if xs.size > 1 else 1.0
-        y = len(seeds)
+        ticks, names = [], []
         if m == "line":  # the target along the same axis (on its own grid -- Fig. 1's for Fig. 3 --, within the line's range)
             shown = dict(truth, labels=[(x, q) for x, q in truth["labels"] if xs.min() - 1e-9 <= x <= xs.max() + 1e-9])
             tx = np.array([x for x, _ in shown["labels"]])
             tstep = float(np.min(np.diff(tx))) if tx.size > 1 else step
-            strip(ax, y, shown, tstep, separatrix)
-            ax.text(xs.min() - 0.02 * np.ptp(xs), y, "target", ha="right", va="center", fontsize=8)
+            strip(ax, len(seeds), shown, tstep, separatrix)
+            ticks.append(len(seeds))
+            names.append("target")
         for i, s in enumerate(seeds):
             if s in rows:
                 yy = len(seeds) - 1 - i
                 strip(ax, yy, rows[s]["events"], step, separatrix)
-                cls = (
-                    f" ({rows[s]['route']['class']})" if rows[s].get("route") else ""
-                )  # Fig. 3: the class of the route
-                ax.text(xs.min() - 0.02 * np.ptp(xs), yy, f"trial {s}{cls}", ha="right", va="center", fontsize=8)
+                cls = f" ({rows[s]['route']['class']})" if rows[s].get("route") else ""  # Fig. 3: the class of the route
+                ticks.append(yy)
+                names.append(f"trial {s}{cls}")
         if m == "line":
             for v in train_points:
-                ax.axvline(v, color="k", lw=0.8)
+                ax.axvline(v, color="k", lw=0.7)
             for v in event_marks(truth):  # the target's events, read off its own run
-                ax.axvline(v, color="0.5", lw=0.6, ls="--")
+                ax.axvline(v, color="0.5", lw=0.5, ls="--")
             ax.set_xlabel(LINE_AXIS)
-            ax.set_title(
-                f"{who}: {what}\nline: the models at rho = {train_points[0]:g} and {train_points[1]:g} mixed; black = training points, "
-                f"dashed = target's {events_text(truth, True, np.unique([x for x, _ in truth['labels']]))}",
-                fontsize=8.5,
-            )
         elif m == "gain":
-            ax.axvline(1.0, color="k", lw=0.8)
-            ax.set_xlabel("eps")
-            ax.set_title(
-                f"{who}\ngain: the rho = {train_points[0]:g} model at feedback gain eps; black = eps 1", fontsize=8.5
-            )
+            ax.axvline(1.0, color="k", lw=0.7)
+            ax.set_xlabel(r"feedback gain $\varepsilon$")
+        ax.set_title(f"({next(tags)}) {METHOD_NAMES[m]}" + (", random input layer" if random_layer else ""), fontsize=7.5)
+        if k == 0:
+            ax.set_yticks(ticks)
+            ax.set_yticklabels(names, fontsize=5.5)
+            ax.tick_params(axis="y", length=0, pad=1.5)
         else:
-            raise ValueError(f"unknown method {m!r}")
-        ax.set_yticks([])
-        ax.set_xlim(xs.min() - 0.12 * np.ptp(xs), xs.max() + 0.01 * np.ptp(xs))
+            ax.set_yticks([])
+        ax.set_xlim(xs.min() - 0.01 * np.ptp(xs), xs.max() + 0.01 * np.ptp(xs))
         ax.set_ylim(-0.8, len(seeds) + 0.8)
 
 
@@ -128,32 +128,33 @@ def figure_legend(fig, ax, separatrix):
         if lab != "fixed point":
             ax.plot([], [], "s", color=c, label=lab)
     ax.plot([], [], "s", color=PERIOD_COLOUR, label="period-k")
-    ax.plot([], [], "D", ms=4.5, mec="k", mfc="k", label="pitchfork of the origin")
+    ax.plot([], [], "D", ms=MARK["diamond"], mec="k", mfc="k", label="pitchfork of the origin")
     ax.plot(
         [],
         [],
         "D",
-        ms=4.5,
+        ms=MARK["diamond"],
         mec="k",
         mfc="white",
         label="the origin's multiplier through +1, no stable fixed point on each side",
     )
-    ax.plot([], [], "kv", ms=4, label="Hopf of C+ (v) / C- (^)")
+    ax.plot([], [], "kv", ms=MARK["triangle"], label="Hopf of C+ (v) / C- (^)")
     if separatrix:
         ax.plot(
             [],
             [],
             color=HOMOCLINIC_YELLOW,
-            lw=2.4,
+            lw=MARK["homoclinic_lw"],
             label="the origin's unstable branch starts to go over to the other side (homoclinic explosion)",
         )
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(
         [p for p, _ in fixed] + handles,
         [n for _, n in fixed] + labels,
-        fontsize=7.5,
-        ncol=6,
-        loc="lower center",
+        fontsize=6,
+        ncol=3,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.0),
         **LEG,
     )
 
@@ -179,25 +180,23 @@ def main() -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    heights = [0.3 * (len(d["seeds"]) + 2) + 0.6 for _, d in runs]
+    plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5})
+    heights = [ROW_INCHES * (len(d["seeds"]) + 2) + 0.45 for _, d in runs]  # the strips, the title and the axis' name
     first = read_json(OUTPUTS / runs[0][0] / "metrics" / "config_snapshot.json")["config"]
     methods = list(first["methods"])
     fig, axs = plt.subplots(
         len(runs),
         len(methods),
-        figsize=(15 if len(methods) > 1 else 10, sum(heights) + 0.8),
+        figsize=(7.0, sum(heights)),
         gridspec_kw={"width_ratios": [1.6, 1.0][: len(methods)], "height_ratios": heights},
         squeeze=False,
     )
+    tags = iter("abcdefgh")
     for (exp, d), axes in zip(runs, axs):
-        draw_run(axes, exp, d, truth)
+        draw_run(axes, exp, d, truth, tags)
+    fig.tight_layout(h_pad=0.6, w_pad=0.8)
     figure_legend(fig, axs[0, 0], SHOWS_SEPARATRIX[first["kind"]])
-    fig.suptitle(
-        f"{len(runs[0][1]['seeds'])} trials (realizations of the RC): rank-1 label of measure_point along the sweep",
-        fontsize=9.5,
-    )
-    fig.tight_layout(rect=(0, 0.6 / (sum(heights) + 0.8), 1, 0.985))
-    out = save_figure(fig, figure_dir(Path(runs[0][0]).parent) / "seed_routes", args.out_file, dpi=150)[0]
+    out = save_figure(fig, figure_dir(Path(runs[0][0]).parent) / "seed_routes", args.out_file)[0]
     plt.close(fig)
     print("saved", out)
     return 0

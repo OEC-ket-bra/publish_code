@@ -39,13 +39,28 @@ FIGURES = (
             "fig3",
         ],
     ),
-    # Appendix B: the separatrix method, the baseline's line, the trials
+    # Appendix B: the separatrix method, the baseline's line (no eigenvalues), the trials
     ("fig5", "plot_lorenz_separatrix.py", []),
-    ("fig6", "plot_lorenz_route.py", ["--line", "lorenz_full_observe/line_random", "--gain", "none"]),
+    ("fig6", "plot_lorenz_route.py", ["--line", "lorenz_full_observe/line_random", "--gain", "none", "--no-spectra"]),
     ("fig7", "plot_lorenz_seed_routes.py", []),
-    # Appendices C and D: the training data
+    # Appendix C: the Rossler training data, the baseline's plane (no corners)
     ("fig8", "plot_rossler_records.py", []),
-    ("fig9", "plot_lorenz_partial_records.py", []),
+    (
+        "fig9",
+        "plot_rossler_plane.py",
+        [
+            "--mixture",
+            "rossler_full_observe/plane_mixture_random",
+            "--sections-mixture",
+            "rossler_full_observe/sections_plane_mixture_random",
+            "--zh-truth",
+            "none",
+            "--zh-mixture",
+            "none",
+        ],
+    ),
+    # Appendix D: the training data of the Lorenz system observed through x
+    ("fig10", "plot_lorenz_partial_records.py", []),
 )
 
 

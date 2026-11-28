@@ -2,7 +2,8 @@
 vertex (a, c) of the triangle, the record from its start (a dot) -- the warm-up rows that only wash the reservoir out dotted, the rows
 the readout is fitted on solid -- and the target's equilibria there (P2 inner, P1 outer; filled when stable, hollow when not, as the
 target's plane run reads them, plane.csv of plane_truth) where they lie in the panel's box. Every panel in its own box, the
-record's: the vertices' orbits differ in size, and P1 lies far off them (y = -x / a).
+record's, drawn as a cube (the axes not to one scale: the orbit at (0.12, 2) is flat in z): the vertices' orbits differ in size,
+and P1 lies far off them (y = -x / a).
     python scripts/plot_rossler_records.py [--run rossler_full_observe/plane_mixture] [--truth rossler_full_observe/plane_truth]
         ->  figures/<group>/records.png and .pdf
 """
@@ -75,8 +76,8 @@ def main() -> int:
         for _, r, stable in eq:
             if all(lo <= v <= hi for v, (lo, hi) in zip(r, box)):  # an equilibrium off the record's box is not drawn
                 space.fixed_point(ax, r, stable)
-        space.set_box(ax, box, args.elev, args.azim, zoom=1.0)
-        ax.set_title(f"({'abc'[j]}) training data, $(a, c)$ = ({a:g}, {c:g})", fontsize=7.5, pad=-2)
+        space.set_box(ax, box, args.elev, args.azim, zoom=1.0, to_scale=False)
+        ax.set_title(f"({'abc'[j]}) $(a, c)$ = ({a:g}, {c:g})", fontsize=7.5, pad=-2)
         if j == 0:
             space.fixed_point_legend(ax)
     saved = save_figure(

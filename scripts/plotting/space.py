@@ -78,15 +78,15 @@ def box_of(orbits, pad=0.04):
     return tuple((float(a), float(b)) for a, b in zip(lo - w, hi + w))
 
 
-def set_box(ax, box, elev, azim, zoom=1.2, zlabel=True):
-    """The panel's box (:func:`box_of`), drawn to scale (one unit is as long on every axis) and ``zoom`` times the default size
-    in its cell, seen from (``elev``, ``azim``); the axes named (z only when ``zlabel``: in a row of panels its name falls on
-    the next panel, so only the last one carries it), the panes and the background left clear, so that a neighbour's labels
-    are not covered."""
+def set_box(ax, box, elev, azim, zoom=1.2, zlabel=True, to_scale=True):
+    """The panel's box (:func:`box_of`), drawn to scale (one unit is as long on every axis; with ``to_scale`` False a cube, each
+    axis stretched to the same length) and ``zoom`` times the default size in its cell, seen from (``elev``, ``azim``); the axes
+    named (z only when ``zlabel``: in a row of panels its name falls on the next panel, so only the last one carries it), the
+    panes and the background left clear, so that a neighbour's labels are not covered."""
     ax.set_xlim(*box[0])
     ax.set_ylim(*box[1])
     ax.set_zlim(*box[2])
-    ax.set_box_aspect([b - a for a, b in box], zoom=zoom)
+    ax.set_box_aspect([b - a for a, b in box] if to_scale else [1.0, 1.0, 1.0], zoom=zoom)
     ax.set_facecolor((1.0, 1.0, 1.0, 0.0))
     ax.view_init(elev=elev, azim=azim)
     ax.set_xlabel("$x$", labelpad=-9)
