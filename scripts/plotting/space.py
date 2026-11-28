@@ -8,34 +8,58 @@ from __future__ import annotations
 
 import numpy as np
 
+from plotting import paper
+
+TICKS = 3  # at most this many intervals between the ticks of an axis in (x, y, z)
+FIXED_LEGEND_SIZE = 9.0  # points: the fixed points' legend, each entry on one line in a panel of a row of four
+TICK_PAD, LABEL_PAD = -3, -6  # the tick labels and the axes' names drawn close to the box, at the paper's sizes
 STARTS = ("#1b9e77", "#d95f02", "#7570b3", "#e7298a")  # the colour of a record, by its start
 BRANCHES = {"+": "#c0392b", "-": "#1f4e9c"}  # the branch that leaves the origin towards larger x, and the other
 BRANCH_NAMES = {"+": "+", "-": "−"}  # a branch as the figures name it (a minus sign, not a hyphen)
 
 
 def fixed_point(ax, r, stable, ms=3.2):
-    """A fixed point at its readout ``r``: a black dot, filled when it is stable, hollow when it is not."""
+    """A fixed point at its readout ``r``: a black dot, filled when it is stable, hollow when it is not. Returns whether it is
+    stable (for the legend: :func:`fixed_point_legend`)."""
     ax.plot([r[0]], [r[1]], [r[2]], "o", color="k", mfc="k" if stable else "white", ms=ms, mew=0.7, zorder=5)
+    return bool(stable)
 
 
-def fixed_point_legend(ax, **kw):
-    """The legend of the fixed points' dots, for a row of panels (put on its first one)."""
+def fixed_point_legend(ax, present, names=("stable fixed point", "unstable fixed point"), **kw):
+    """The legend of the fixed points' dots, for a row of panels (put on its first one): an entry for each kind ``present`` on
+    the row (True: stable, False: unstable; a kind not drawn has none); ``names``: the entries' text, stable then unstable. Its
+    text smaller than the other legends', each entry on one line inside a narrow panel (FIXED_LEGEND_SIZE)."""
+    from matplotlib.lines import Line2D
+
     from plotting.style import LEG
 
-    ax.plot([], [], "o", color="k", mfc="k", ms=3.2, mew=0.7, label="stable fixed point")
-    ax.plot([], [], "o", color="k", mfc="white", ms=3.2, mew=0.7, label="unstable fixed point")
-    ax.legend(**{"loc": "upper left", "bbox_to_anchor": (-0.02, 0.97), "fontsize": 6, **LEG, **kw})
+    handles = [
+        Line2D([], [], ls="", marker="o", color="k", mfc="k" if stable else "white", ms=4, mew=0.8, label=name)
+        for stable, name in zip((True, False), names)
+        if stable in set(present)
+    ]
+    if handles:
+        where = {
+            "loc": "upper left",
+            "bbox_to_anchor": (-0.08, 0.97),
+            "fontsize": FIXED_LEGEND_SIZE,
+            "handlelength": 1.0,
+            "handletextpad": 0.3,
+        }  # narrow: clear of the panel's z axis
+        ax.legend(handles=handles, **{**where, **LEG, **kw})
 
 
 def target_equilibria(ax, rho, beta, sigma=10.0):
     """The target's equilibria at rho: the origin (stable below rho = 1) and C+- = (+-c, +-c, rho - 1), c = sqrt(beta (rho - 1)),
-    stable below their Hopf point sigma (sigma + beta + 3) / (sigma - beta - 1) (24.74 at sigma = 10, beta = 8/3)."""
-    fixed_point(ax, (0.0, 0.0, 0.0), rho < 1.0)
+    stable below their Hopf point sigma (sigma + beta + 3) / (sigma - beta - 1) (24.74 at sigma = 10, beta = 8/3). Returns
+    whether each is stable."""
+    drawn = [fixed_point(ax, (0.0, 0.0, 0.0), rho < 1.0)]
     if rho > 1.0:
         c = np.sqrt(beta * (rho - 1.0))
         stable = rho < sigma * (sigma + beta + 3.0) / (sigma - beta - 1.0)
         for s in (1.0, -1.0):
-            fixed_point(ax, (s * c, s * c, rho - 1.0), stable)
+            drawn.append(fixed_point(ax, (s * c, s * c, rho - 1.0), stable))
+    return drawn
 
 
 def records_at(rows, rho):
@@ -50,13 +74,13 @@ def records_at(rows, rho):
 def draw_records(ax, records, rho, beta):
     """The records at one training point, each in the colour of its start (a dot; the same four colours at every training
     point): the warm-up rows, which only wash the reservoir out, dotted; the rows the readout is fitted on solid. The target's
-    equilibria at that rho."""
+    equilibria at that rho; returns whether each is stable."""
     for k, (U, n_warm) in enumerate(records):
         col = STARTS[k % len(STARTS)]
         ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.6, color=col, ls=":")
         ax.plot(U[n_warm:, 0], U[n_warm:, 1], U[n_warm:, 2], lw=0.7, color=col)
         ax.plot([U[0, 0]], [U[0, 1]], [U[0, 2]], "o", color=col, ms=2.2, mew=0)
-    target_equilibria(ax, rho, beta)
+    return target_equilibria(ax, rho, beta)
 
 
 def draw_orbit(ax, U, colour, lw=0.25):
@@ -81,18 +105,22 @@ def box_of(orbits, pad=0.04):
 def set_box(ax, box, elev, azim, zoom=1.2, zlabel=True, to_scale=True):
     """The panel's box (:func:`box_of`), drawn to scale (one unit is as long on every axis; with ``to_scale`` False a cube, each
     axis stretched to the same length) and ``zoom`` times the default size in its cell, seen from (``elev``, ``azim``); the axes
-    named (z only when ``zlabel``: in a row of panels its name falls on the next panel, so only the last one carries it), the
-    panes and the background left clear, so that a neighbour's labels are not covered."""
+    named (z only when ``zlabel``: in a row of panels its name falls on the next panel, so only the last one carries it), a few
+    ticks on each, so that their labels do not run into one another, the panes and the background left clear, so that a
+    neighbour's labels are not covered."""
+    from matplotlib.ticker import MaxNLocator
+
     ax.set_xlim(*box[0])
     ax.set_ylim(*box[1])
     ax.set_zlim(*box[2])
     ax.set_box_aspect([b - a for a, b in box] if to_scale else [1.0, 1.0, 1.0], zoom=zoom)
     ax.set_facecolor((1.0, 1.0, 1.0, 0.0))
     ax.view_init(elev=elev, azim=azim)
-    ax.set_xlabel("$x$", labelpad=-9)
-    ax.set_ylabel("$y$", labelpad=-9)
-    ax.set_zlabel("$z$" if zlabel else "", labelpad=-9)
-    ax.tick_params(pad=-4, labelsize=5.5)
+    ax.set_xlabel("$x$", labelpad=LABEL_PAD)
+    ax.set_ylabel("$y$", labelpad=LABEL_PAD)
+    ax.set_zlabel("$z$" if zlabel else "", labelpad=LABEL_PAD)
+    ax.tick_params(pad=TICK_PAD, labelsize=paper.SMALL)
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.set_major_locator(MaxNLocator(nbins=TICKS))
         axis.set_pane_color((1.0, 1.0, 1.0, 0.0))
         axis._axinfo["grid"]["linewidth"] = 0.3

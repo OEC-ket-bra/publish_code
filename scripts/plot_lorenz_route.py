@@ -37,7 +37,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting import space  # noqa: E402
+from plotting import paper, space  # noqa: E402
 from plotting.files import OUTPUTS, figure_dir, read_csv, save_figure  # noqa: E402
 from plotting.lorenz import (  # noqa: E402
     ORDINATE,
@@ -47,6 +47,7 @@ from plotting.lorenz import (  # noqa: E402
     c_pm,
     event_marks,
     events_text,
+    gain_scale,
     height,
     line_section,
     load,
@@ -62,6 +63,7 @@ from plotting.lorenz import (  # noqa: E402
     tails_of,
     target_exponent,
 )
+from plotting.placement import data_points, emptiest  # noqa: E402
 from plotting.style import LE_STYLE, LEG, band_legend, colour, label_band  # noqa: E402
 
 # --------------------------------------------------------------------------------------------- (a) the bifurcation diagram
@@ -92,7 +94,10 @@ def draw_maxima(ax, d):
     return labels
 
 
-C_PM_MARK = {"ms": 1.4, "mew": 0.3}  # the RC's C+-: small, with a thin edge, so that neighbouring grid points stay apart
+C_PM_MARK = {
+    "ms": 1.4,
+    "mew": 0.3,
+}  # the RC's C+-: small, with a thin edge, so that neighbouring grid points stay apart
 
 
 def draw_c_pm(ax, d, grid, section):
@@ -127,39 +132,43 @@ def reference_lines(ax, d, truth, method, train_points):
             ax.axvspan(x0, x1, color=RC_EVENTS_BLUE, alpha=0.18, lw=0)
 
 
-def diagram_legend_entries(ax, d, labels, truth, method):
-    """The legend entries of (a) that no drawn mark carries: one per label of the RC (the periods together; a diverged
-    point has no maxima), the target, the RC's C+-, the target's events (along rho, read off its own run ``truth``) and the RC's
-    events."""
+EVENTS_WIDTH = 80  # a legend line of a run's events is broken between its events at about this many characters
+
+
+def event_lines(d, truth, method):
+    """The legend entries of the events' marks: the target's (dashed; along rho, read off its own run ``truth``) and the RC's
+    (dotted)."""
+    from matplotlib.lines import Line2D
+
+    lines = []
+    if method == "line" and truth is not None:
+        text = f"target: {events_text(truth['events'], True, run_grid(truth))}"
+        lines.append(Line2D([], [], color="0.45", lw=0.8, ls="--", label=paper.wrap(text, EVENTS_WIDTH, ", ")))
+    separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
+    text = f"RC: {events_text(d['events'], separatrix, run_grid(d))}"
+    lines.append(Line2D([], [], color=RC_EVENTS_BLUE, lw=0.8, ls=":", label=paper.wrap(text, EVENTS_WIDTH, ", ")))
+    return lines
+
+
+def diagram_legend_entries(ax, labels, truth):
+    """The legend entries of (a) that no drawn mark carries: one per label of the RC (the periods together; a diverged point has
+    no maxima), the target and the RC's C+-."""
     order = ("chaotic", "fixed point", "unresolved", "diverged")
     shown = []
     for lab in sorted(labels, key=lambda v: order.index(v) if v in order else 1.5):
         name = "period-k" if str(lab).startswith("period") else lab  # the periods share one colour, so one entry
         if lab != "diverged" and name not in shown:
-            ax.plot([], [], "s", color=colour(lab), ms=4, label=f"RC: {name}")
+            ax.plot([], [], "s", color=colour(lab), ms=6, label=f"RC: {name}")
             shown.append(name)
     if truth is not None:
-        ax.scatter([], [], s=8, color="0.72", label="target")
-    ax.plot([], [], "ko", mfc="k", ms=2.6, mew=0.4, label="RC's $C_\\pm$ (stable)")
-    ax.plot([], [], "ko", mfc="w", ms=2.6, mew=0.4, label="RC's $C_\\pm$ (unstable)")
-    if method == "line" and truth is not None:
-        ax.plot(
-            [],
-            [],
-            color="0.45",
-            lw=0.6,
-            ls="--",
-            label=f"target: {events_text(truth['events'], True, run_grid(truth))}",
-        )
-    separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
-    ax.plot(
-        [],
-        [],
-        color=RC_EVENTS_BLUE,
-        lw=0.6,
-        ls=":",
-        label=f"RC: {events_text(d['events'], separatrix, run_grid(d))}",
-    )
+        ax.scatter([], [], s=12, color="0.72", label="target")
+    ax.plot([], [], "ko", mfc="k", ms=3.5, mew=0.5, label="RC's $C_\\pm$ (stable)")
+    ax.plot([], [], "ko", mfc="w", ms=3.5, mew=0.5, label="RC's $C_\\pm$ (unstable)")
+
+
+HEADROOM = (
+    1.25  # the top of (a)'s ordinate, this many times the highest maximum: room for the legend above the attractors
+)
 
 
 def set_diagram_height(ax, d, truth, heights):
@@ -174,7 +183,7 @@ def set_diagram_height(ax, d, truth, heights):
     ]
     near = [float(np.max(v)) for v in not_far(sets)] or [1.0]
     zmax = max(max(near), max([z for z in heights if z < 1.5 * max(near)], default=1.0))
-    ytop = 1.45 * zmax
+    ytop = HEADROOM * zmax
     ax.set_ylim(min(-2.0, min(heights, default=0.0) - 1.0), ytop)
     return ytop
 
@@ -201,8 +210,8 @@ def mark_far(ax, d, grid, section, ytop):
             np.full(len(fx), 0.985 * ytop),
             "^",
             color="k",
-            ms=3,
-            label=f"RC: attractor above the axis ({ORDINATE[section]} {min(fz):.0f}-{max(fz):.0f})",
+            ms=4,
+            label=paper.wrap(f"RC: attractor above the axis ({ORDINATE[section]} {min(fz):.0f}-{max(fz):.0f})", 20),
         )
 
 
@@ -219,34 +228,41 @@ def mark_other_stable(ax, d, section):
             mfc="none",
             ms=2.2,
             mew=0.6,
-            label="RC: other stable fixed point",
+            label="RC: other stable\nfixed point",
         )
 
 
 def diagram(ax, d, truth, method, grid, train_points, marks, tag):
     """(a) the bifurcation diagram of a sweep: the target (``truth``, or None) under the RC, the RC's C+-, the marks of the
-    events, the training points named above the axis. ``tag`` is the panel's letter."""
+    events (their legend, too long for (a), under the figure: :func:`figure_legends`), the training points named above the
+    axis. ``tag`` is the panel's letter."""
     section = d["snap"]["config"]["classifier"]["section"]
     if truth is not None:
         draw_target(ax, truth, section)
     labels = draw_maxima(ax, d)
     heights = draw_c_pm(ax, d, grid, section)
     reference_lines(ax, d, truth, method, train_points)
-    diagram_legend_entries(ax, d, labels, truth, method)
+    diagram_legend_entries(ax, labels, truth)
     ax.set_ylabel(f"{ORDINATE[section]} maxima")
-    ax.text(0.005, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
+    panel_letter(ax, tag)
     ytop = set_diagram_height(ax, d, truth, heights)
     mark_far(ax, d, grid, section, ytop)
     mark_other_stable(ax, d, section)
-    ax.legend(
-        **{
-            "line": dict(ncol=2, loc="upper left", bbox_to_anchor=(0.03, 1.0)),
-            "gain": dict(ncol=1, loc="upper left", bbox_to_anchor=(0.04, 1.0), labelspacing=0.2),
-        }[method],
-        **LEG,
-    )  # clear of the data
+    # the line's legend in two columns above the attractors; the gain's in one, left of them (they fill eps above 1)
+    legend = ax.legend(ncol={"line": 2, "gain": 1}[method], labelspacing=0.25, borderaxespad=0.0, **LEG)
+    emptiest(
+        ax, legend, data_points(ax), avoid=[LETTER_BOX], prefer="top"
+    )  # where the data leave room, as high as can be
     for v, mark in zip(train_points, marks):
-        ax.text(v, 1.0, mark, transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=8)
+        ax.text(v, 1.0, mark, transform=ax.get_xaxis_transform(), ha="center", va="bottom")
+
+
+LETTER_BOX = (0.0, 0.7, 0.07, 1.0)  # where a panel's letter is, in the panel's fractions: no legend there
+
+
+def panel_letter(ax, tag, x=0.008):
+    """The panel's letter ``tag`` in its upper left corner."""
+    ax.text(x, 0.97, f"({tag})", transform=ax.transAxes, va="top")
 
 
 # ------------------------------------------------------------------------- (b) the Lyapunov exponents, and the bands under it
@@ -257,29 +273,46 @@ def exponents(ax, d, truth, method, train_points, tag):
     broken where the target rests on a fixed point), on a symlog axis; the same vertical marks as (a). ``tag`` is the panel's
     letter."""
     reference_lines(ax, d, truth, method, train_points)
+    from matplotlib.lines import Line2D
+
+    targets, models, xy = [], [], []  # the legend's rows: the target's exponents, the RC's
     for j, (c, marker, line) in enumerate(LE_STYLE):
         if truth is not None:
             tl = target_exponent(truth["points"], j + 1)
             if np.isfinite(tl[:, 1]).any():
-                ax.plot(tl[:, 0], tl[:, 1], line, color="0.55", lw=1.0, label=f"target $\\lambda_{j + 1}$")
+                targets += ax.plot(tl[:, 0], tl[:, 1], line, color="0.55", lw=1.0, label=f"$\\lambda_{j + 1}$")
+                xy.append(tl)
         ml = model_exponent(d["points"], j + 1)
         if ml.size:
-            ax.plot(ml[:, 0], ml[:, 1], marker, color=c, ms=1.8, mew=0.3, label=f"RC $\\lambda_{j + 1}$")
+            # the RC's exponents told apart from the target's by a hat, as its parameter is
+            models += ax.plot(ml[:, 0], ml[:, 1], marker, color=c, ms=1.8, mew=0.3, label=f"$\\hat\\lambda_{j + 1}$")
+            xy.append(ml)
     ax.set_yscale("symlog", linthresh=1.0, linscale=1.2)
     ax.set_ylim(-40, 2.5)
     ax.set_yticks([-30, -10, -3, -1, 0, 1, 2])
     ax.axhline(0.0, color="0.85", lw=0.5, zorder=0)
-    ax.set_ylabel("Lyapunov exponents")
-    ax.legend(
-        **{"line": dict(ncol=3, loc="lower left", bbox_to_anchor=(0.0, 0.3)), "gain": dict(ncol=3, loc="best")}[method],
-        **LEG,
+    ax.set_ylabel(paper.wrap("Lyapunov exponents", 10))
+    rows = [("target", targets), ("RC", models)] if targets else [("RC", models)]
+    heads = [Line2D([], [], ls="", marker="", label=name) for name, _ in rows]  # a row's name, in the first column
+    columns = [heads] + [list(col) for col in zip(*(hs for _, hs in rows))]
+    legend = ax.legend(
+        handles=[h for col in columns for h in col],
+        ncol=len(columns),
+        markerscale=2.0,
+        handlelength=1.4,
+        labelspacing=0.1,
+        borderaxespad=0.0,
+        **{**LEG, "columnspacing": 0.8},
     )
-    ax.text(0.005, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
+    panel_letter(ax, tag)
+    if xy:  # where the exponents leave room
+        emptiest(ax, legend, np.vstack(xy), avoid=[LETTER_BOX])
 
 
 def bands(ax, d, truth, train_points, xlabel):
     """The bands under (b): the rank-1 label at every grid point, the target's (above) and the RC's (below), a fixed point painted
-    by its name -- so that the diverged and unresolved points, which have no mark in (a), are seen too."""
+    by its name -- so that the diverged and unresolved points, which have no mark in (a), are seen too. Their legend under the
+    axis' name, and under it the legend of the events' marks (:func:`event_lines`), which is too long for (a)."""
     keys = set()
     if truth is not None:
         tp = truth["points"]
@@ -291,11 +324,30 @@ def bands(ax, d, truth, train_points, xlabel):
     for v in train_points:
         ax.axvline(v, color="k", lw=0.8)
     ax.set_yticks([0.0, 1.0] if truth is not None else [0.0])
-    ax.set_yticklabels(["RC", "target"] if truth is not None else ["RC"], fontsize=7)
+    ax.set_yticklabels(["RC", "target"] if truth is not None else ["RC"])
     ax.tick_params(axis="y", length=0)
     ax.set_ylim(-0.5, 1.5 if truth is not None else 0.5)
     ax.set_xlabel(xlabel)
-    band_legend(ax, keys, ncol=len(keys), loc="upper center", bbox_to_anchor=(0.5, -1.15), fontsize=6.5, **LEG)
+    return keys
+
+
+def figure_legends(ax, keys, events):
+    """Under the axis' name of ``ax``, the lowest panel on the sweep's axis, centred on the figure (so that a wide legend stays
+    inside its width): the legend of the bands' colour classes ``keys`` in two rows (when the figure has bands), and under it the
+    events' lines ``events``, one per row."""
+    from matplotlib.transforms import blended_transform_factory, offset_copy
+
+    fig = ax.get_figure()
+    drop = -(paper.TICK + paper.TEXT + 12.0)  # points: the tick labels and the axis' name above the legend
+    under = blended_transform_factory(fig.transFigure, offset_copy(ax.transAxes, fig, y=drop, units="points"))
+    if not keys:  # a legend of the figure: the axes keep their own
+        fig.legend(handles=events, loc="upper center", bbox_to_anchor=(0.5, 0.0), bbox_transform=under, ncol=1, **LEG)
+        return
+    rows = dict(ncol=-(-len(keys) // 2), loc="upper center", bbox_to_anchor=(0.5, 0.0), bbox_transform=under)
+    first = band_legend(ax, keys, **rows, **LEG)
+    fig.canvas.draw()  # where the first legend is, to put the second under it
+    box = first.get_window_extent().transformed(fig.transFigure.inverted())
+    fig.legend(handles=events, loc="upper center", bbox_to_anchor=(0.5, box.y0), ncol=1, **LEG)
 
 
 # ---------------------------------------------------------- (c) the closed loop's spectrum along the sweep, (d) the root locus
@@ -317,6 +369,9 @@ def unit_circle(ax):
     """The unit circle: a multiplier outside it is an unstable direction of the closed loop."""
     th = np.linspace(0.0, 2.0 * np.pi, 720)
     ax.plot(np.cos(th), np.sin(th), color="0.6", lw=0.6, label="unit circle")
+
+
+SPECTRUM_WIDTH = 16  # the legend entries of (c) are broken at about this many characters
 
 
 def spectrum(ax, d, grid, tag):
@@ -351,9 +406,12 @@ def spectrum(ax, d, grid, tag):
             s=2.5,
             color="0.4",
             linewidths=0,
-            label="inside the disc ($W_{\\rm cl}$ at the training points)"
-            if random_layer
-            else f"{fixed.size} not shifted by training",
+            label=paper.wrap(
+                "inside the disc ($W_{\\rm cl}$ at the training points)"
+                if random_layer
+                else f"{fixed.size} not shifted by training",
+                SPECTRUM_WIDTH,
+            ),
         )
     ax.scatter(
         le.real,
@@ -361,16 +419,16 @@ def spectrum(ax, d, grid, tag):
         c=cmap(norm(lx)),
         s=4,
         linewidths=0,
-        label="outside the disc" if random_layer else "the 3 shifted by training",
+        label=paper.wrap("outside the disc" if random_layer else "the 3 shifted by training", SPECTRUM_WIDTH),
     )
     R = max(1.12, float(np.max(np.abs(le))) + 0.06)
     ax.set_aspect("equal")
     ax.set_xlim(-R, R)
     ax.set_ylim(-R, R)
     ax.set_xlabel("Re", labelpad=1)
-    ax.set_ylabel("Im")
-    ax.legend(loc="lower left", **LEG)
-    ax.text(0.02, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
+    ax.set_ylabel("Im", labelpad=0)
+    ax.legend(loc="lower left", markerscale=2.0, labelspacing=0.25, **LEG)
+    panel_letter(ax, tag, x=0.03)
 
 
 def root_locus(fig, ax, d, grid, train_points, marks, name, tag):
@@ -392,19 +450,19 @@ def root_locus(fig, ax, d, grid, train_points, marks, name, tag):
     ax.set_ylim(cy - 0.6 * span, cy + 0.6 * span)
     ax.set_aspect("equal")
     ax.set_xlabel("Re", labelpad=1)
-    ax.set_ylabel("Im")
-    ax.legend(loc="lower left", **LEG)
-    ax.text(0.02, 0.97, f"({tag})", transform=ax.transAxes, va="top", fontsize=9)
+    ax.set_ylabel("Im", labelpad=0)
+    ax.legend(loc="lower left", labelspacing=0.25, **LEG)
+    panel_letter(ax, tag, x=0.03)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
     cb = fig.colorbar(sm, ax=ax, fraction=0.046, pad=0.04)
-    cb.set_label(name, fontsize=8, rotation=0, labelpad=6)
-    cb.ax.tick_params(labelsize=7)
+    cb.set_label(name, rotation=0, labelpad=8)
 
 
 # ------------------------------------------------------------------------------------------- the row of panels in (x, y, z)
 
-SPACE_HEIGHT = 1.95  # inches added to the figure for the row in (x, y, z)
+SPACE_ZOOM = 1.3  # the box of a panel in (x, y, z), this many times matplotlib's size in its cell
+SPACE_TITLE_PAD = -4.0  # points: a panel's title drawn down onto the box's empty top corner
 
 
 def on_grid(grid, x):
@@ -440,25 +498,23 @@ def space_row(fig, spec, d, run, orbits, grid, tags, args):
         attractors[x] = tails[round(x, 6)]
     box = space.box_of([U for rs in records.values() for U, _ in rs] + list(attractors.values()))
     cells = spec.subgridspec(1, len(records) + len(attractors), wspace=0.1)
-    marks = []
+    marks, present, first = [], [], None  # present: whether each fixed point drawn on the row is stable
     for j, (rho, rs) in enumerate(records.items()):
         ax = fig.add_subplot(cells[j], projection="3d")
-        space.draw_records(ax, rs, rho, beta)
-        space.set_box(ax, box, args.elev, args.azim, zlabel=not attractors and j == len(records) - 1)
-        ax.set_title(f"({next(tags)}) training data, $\\rho$ = {rho:g}", fontsize=7.5, pad=-2)
-        if (
-            j == 0
-        ):  # the fixed points of every panel of the row: the target's on the records, the RC's on its attractors
-            space.fixed_point_legend(ax)
+        first = first or ax
+        present += space.draw_records(ax, rs, rho, beta)
+        space.set_box(ax, box, args.elev, args.azim, zoom=SPACE_ZOOM, zlabel=not attractors and j == len(records) - 1)
+        ax.set_title(f"({next(tags)}) teacher\n$\\rho$ = {rho:g}", pad=SPACE_TITLE_PAD)
     for j, (x, U) in enumerate(attractors.items()):
         ax = fig.add_subplot(cells[len(records) + j], projection="3d")
         space.draw_orbit(ax, U, colour("chaotic"))
-        for r, stable in rc_fixed_points(d, x):
-            space.fixed_point(ax, r, stable)
-        space.set_box(ax, box, args.elev, args.azim, zlabel=j == len(attractors) - 1)
+        present += [space.fixed_point(ax, r, stable) for r, stable in rc_fixed_points(d, x)]
+        space.set_box(ax, box, args.elev, args.azim, zoom=SPACE_ZOOM, zlabel=j == len(attractors) - 1)
         tag = next(tags)
-        ax.set_title(f"({tag}) RC, {RHO_HAT} = {x:g}", fontsize=7.5, pad=-2)
+        ax.set_title(f"({tag}) RC\n{RHO_HAT} = {x:g}", pad=SPACE_TITLE_PAD)
         marks.append((x, tag))
+    # the fixed points of every panel of the row, on its first: the target's on the records, the RC's on its attractors
+    space.fixed_point_legend(first, present)
     return marks
 
 
@@ -466,18 +522,34 @@ def mark_orbits(ax, marks):
     """The rho of the attractors drawn in (x, y, z), named by their panels' letters above the diagram."""
     for x, tag in marks:
         ax.plot([x, x], [0.96, 1.0], color="k", lw=0.8, transform=ax.get_xaxis_transform(), clip_on=False)
-        ax.text(x, 1.0, f"({tag})", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7)
+        ax.text(x, 1.0, f"({tag})", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=paper.SMALL)
 
 
 # ------------------------------------------------------------------------------------------------------------- the figure
 
-SWEEP_SHARE = 0.66  # the share of --height the panels along the sweep take when the spectra are drawn below them
+# the heights of the figure's parts in inches, from the top: the row in (x, y, z), (a), (b), the bands, the spectra
+HEIGHTS = {"space": 1.95, "diagram": 2.05, "exponents": 1.3, "bands": 0.4, "spectra": 2.45}
+# the gaps under them: under the row (the marks above (a)), between two panels on one axis, under an axis' name, and under the
+# axis' name and the legends there (the events', and the bands' above it) when the spectra follow
+GAPS = {"space": 0.6, "shared": 0.07, "axis": 0.62, "events": 1.05, "bands": 1.65}
+LEFT, RIGHT = 0.15, 0.99  # the panels' edges, as fractions of the figure's width (the axes' names to the left)
+
+
+def stack(parts):
+    """The parts of the figure from the top, [(name, height, gap under it)] in inches: the figure's height and each part's
+    (bottom, top) as fractions of it."""
+    total = sum(h + g for _, h, g in parts)
+    where, top = {}, total
+    for name, h, g in parts:
+        where[name] = ((top - h) / total, top / total)
+        top -= h + g
+    return total, where
 
 
 def spectra(fig, spec, d, grid, train_points, marks, method, tags):
     """(c) and (d) side by side in ``spec``; when (d) enlarges a part of (c), that part is framed and joined to (d) (the
     baseline's eigenvalues spread over the whole disc: (d) then shows as much as (c), and nothing is framed)."""
-    bottom = spec.subgridspec(1, 2, wspace=0.34)
+    bottom = spec.subgridspec(1, 2, wspace=0.3)
     axc = fig.add_subplot(bottom[0])
     axd = fig.add_subplot(bottom[1])
     spectrum(axc, d, grid, next(tags))
@@ -499,49 +571,43 @@ def draw(d, truth, method, args, run=None, orbits=()):
     has_bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     has_space = method == "line" and len(orbits) > 0  # the gain's figure has no row in (x, y, z)
     has_spectra = not args.no_spectra
-    # the panels along the sweep and the spectra below them (without the spectra, the share of args.height the sweep's panels had)
-    sweep_height = args.height * (1.0 if has_spectra else SWEEP_SHARE) + (0.55 if has_bands else 0.0)
-    height = sweep_height + (SPACE_HEIGHT if has_space else 0.0)
+    # the lowest panel on the sweep's axis names it, and the legends of the bands and the events are under that name
+    under_lowest = (GAPS["bands"] if has_bands else GAPS["events"]) if has_spectra else GAPS["axis"]
+    parts = [("space", HEIGHTS["space"], GAPS["space"])] if has_space else []
+    parts += [("diagram", HEIGHTS["diagram"], GAPS["shared"])]
+    if has_bands:
+        parts += [("exponents", HEIGHTS["exponents"], GAPS["shared"]), ("bands", HEIGHTS["bands"], under_lowest)]
+    else:
+        parts += [("exponents", HEIGHTS["exponents"], under_lowest)]
+    parts += [("spectra", HEIGHTS["spectra"], GAPS["axis"])] if has_spectra else []
+    height, where = stack(parts)
     fig = plt.figure(figsize=(args.width, height))
+
+    def cell(name, left=LEFT, right=RIGHT):
+        return fig.add_gridspec(1, 1, left=left, right=right, bottom=where[name][0], top=where[name][1])[0]
+
     tags = iter("abcdefghij")
-    below = sweep_height / height  # the top of the sweep's panels, as a fraction of the figure
-    if (
-        has_space
-    ):  # the row in (x, y, z) above the diagram, over the figure's whole width (the diagram's labels included)
-        row = fig.add_gridspec(1, 1, left=0.0, right=0.94, bottom=below + 0.005, top=1.0)[0]
-        orbit_marks = space_row(fig, row, d, run, orbits, grid, tags, args)
-    else:
-        orbit_marks = []
-    sweep = fig.add_gridspec(1, 1, bottom=0.11 * below, top=0.95 * below)[0]
-    if has_spectra:
-        outer = sweep.subgridspec(2, 1, height_ratios=[3.45 if has_bands else 2.9, 2.0], hspace=0.33 if has_bands else 0.2)
-        on_sweep = outer[0]
-    else:
-        on_sweep = sweep
-    top = on_sweep.subgridspec(
-        3 if has_bands else 2, 1, height_ratios=[1.6, 1.25, 0.34] if has_bands else [1.6, 1.25], hspace=0.08
-    )
-    axa = fig.add_subplot(top[0])
-    axb = fig.add_subplot(top[1], sharex=axa)
-    axl = fig.add_subplot(top[2], sharex=axa) if has_bands else None
+    # the row in (x, y, z) above the diagram, over the figure's whole width (the diagram's labels included)
+    orbit_marks = space_row(fig, cell("space", 0.025, 0.95), d, run, orbits, grid, tags, args) if has_space else []
+    axa = fig.add_subplot(cell("diagram"))
+    axb = fig.add_subplot(cell("exponents"), sharex=axa)
+    axl = fig.add_subplot(cell("bands"), sharex=axa) if has_bands else None
+    if method == "gain":  # eps above 1, where the RC's attractors are, drawn wider than below it
+        gain_scale(axa, grid.min(), grid.max())
+    axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))  # before (b) places its legend
     diagram(axa, d, truth, method, grid, train_points, marks, next(tags))
     mark_orbits(axa, orbit_marks)
     exponents(axb, d, truth, method, train_points, next(tags))
     plt.setp(axa.get_xticklabels(), visible=False)
     if has_bands:
         plt.setp(axb.get_xticklabels(), visible=False)
-        bands(axl, d, truth, train_points, xlabel)
+        keys = bands(axl, d, truth, train_points, xlabel)
     else:  # without the bands the exponents' panel is the lowest on the sweep's axis and names it
         axb.set_xlabel(xlabel)
-    axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
-    if has_spectra:
-        spectra(fig, outer[1], d, grid, train_points, marks, method, tags)
-    if random_input_layer(d):
-        axa.set_title(
-            f"baseline: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
-            fontsize=8.5,
-            pad=13,
-        )
+        keys = set()
+    if has_spectra:  # the colour bar's name to the right of the panels
+        spectra(fig, cell("spectra", right=0.9), d, grid, train_points, marks, method, tags)
+    figure_legends(axl if has_bands else axb, keys, event_lines(d, truth, method))  # the last: put where the panels are
     return fig
 
 
@@ -562,8 +628,7 @@ def main() -> int:
     ap.add_argument("--elev", type=float, default=22.0, help="the view of the panels in (x, y, z): elevation")
     ap.add_argument("--azim", type=float, default=-58.0, help="the view of the panels in (x, y, z): azimuth")
     ap.add_argument("--no-spectra", action="store_true", help="leave out (c) and (d), the closed loop's eigenvalues")
-    ap.add_argument("--width", type=float, default=7.0)
-    ap.add_argument("--height", type=float, default=7.0)
+    ap.add_argument("--width", type=float, default=paper.WIDTH, help="inches (the heights of the parts: HEIGHTS)")
     ap.add_argument(
         "--out-file",
         default=None,
@@ -575,9 +640,7 @@ def main() -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update(
-        {"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5}
-    )
+    paper.use(plt)
     out = figure_dir(args.out)
     # the target is laid under a line (both run along rho), its maxima on the line's section; the gain has no target along its axis
     drawn = [(m, run) for m, run in (("line", args.line), ("gain", args.gain)) if load(run)]

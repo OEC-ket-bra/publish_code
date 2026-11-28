@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting import space  # noqa: E402
+from plotting import paper, space  # noqa: E402
 from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 
 COLOUR = "#1b9e77"  # the record's colour
@@ -49,27 +49,34 @@ def main() -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5})
-    fig = plt.figure(figsize=(7.0, 4.2))
-    grid = fig.add_gridspec(2, len(rhos), height_ratios=[2.6, 1.0], hspace=0.25, wspace=0.25)
+    paper.use(plt)
+    fig = plt.figure(figsize=(paper.WIDTH, 4.8))
+    grid = fig.add_gridspec(
+        2, len(rhos), height_ratios=[2.5, 1.0], hspace=0.36, wspace=0.12, left=0.12, right=0.965, bottom=0.1, top=0.95
+    )
+    first, present, panels = None, [], []  # the series share one ordinate; whether each equilibrium drawn is stable
     for j, rho in enumerate(rhos):
         U, n_warm = records[rho]
         ax = fig.add_subplot(grid[0, j], projection="3d")
+        panels.append(ax)
         ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.5, color=COLOUR, ls=":")
         ax.plot(U[n_warm:, 0], U[n_warm:, 1], U[n_warm:, 2], lw=0.3, color=COLOUR)
-        space.target_equilibria(ax, rho, beta, sigma)
-        space.set_box(ax, box, args.elev, args.azim, zoom=1.0, zlabel=j == len(rhos) - 1)
-        ax.set_title(f"({'ab'[j]}) target, $\\rho$ = {rho:g}: $(x, y, z)$", fontsize=7.5, pad=-2)
-        if j == 0:
-            space.fixed_point_legend(ax)
-        bx = fig.add_subplot(grid[1, j])
+        present += space.target_equilibria(ax, rho, beta, sigma)
+        space.set_box(ax, box, args.elev, args.azim, zoom=1.25, zlabel=j == len(rhos) - 1)
+        ax.set_title(f"({'ab'[j]}) target, $\\rho$ = {rho:g}: $(x, y, z)$", pad=-2)
+        bx = fig.add_subplot(grid[1, j], sharey=first)
+        first = first or bx
         t = np.arange(U.shape[0]) * dt
         bx.plot(t[: n_warm + 1], U[: n_warm + 1, 0], lw=0.5, color=COLOUR, ls=":")
         bx.plot(t[n_warm:], U[n_warm:, 0], lw=0.5, color=COLOUR)
-        bx.set_xlabel("$t$")
-        bx.set_ylabel("$x$ (given to the RC)")
+        bx.set_xlabel("$t$", labelpad=1)
+        if j == 0:  # the series side by side share the ordinate and its name
+            bx.set_ylabel("$x$")
+        else:
+            bx.tick_params(labelleft=False)
         bx.set_xlim(t[0], t[-1])
-        bx.text(0.01, 0.95, f"({'cd'[j]})", transform=bx.transAxes, va="top", fontsize=8)
+        bx.text(0.01, 0.95, f"({'cd'[j]})", transform=bx.transAxes, va="top")
+    space.fixed_point_legend(panels[0], present, bbox_to_anchor=(-0.12, 1.02))  # on the first panel, clear of the orbit
     saved = save_figure(
         fig,
         figure_dir(args.run.split("/")[0]) / "records",

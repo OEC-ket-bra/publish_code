@@ -69,6 +69,45 @@ def sweep_axis(d, method):
         raise ValueError(f"unknown method {method!r}")
 
 
+GAIN_BREAK, GAIN_SHARE = (
+    1.0,
+    0.5,
+)  # the gain's axis: eps above 1 takes this share of the width (its attractors are there)
+GAIN_TICKS = (0.05, 0.01)  # the ticks' spacing below eps = 1 and above it
+
+
+def gain_scale(ax, lo, hi, ticks=GAIN_TICKS):
+    """The axis of the gain eps on ``ax`` (and the panels sharing it): linear on each side of eps = 1, the stretch from 1 to ``hi``
+    taking GAIN_SHARE of the width and the stretch from ``lo`` to 1 the rest, each with its own ticks (``ticks``: their spacing
+    below 1 and above it; wider in a narrow panel). Only the drawing: the grid of the sweep is what its run has."""
+    from matplotlib.ticker import FormatStrFormatter, NullLocator
+
+    below, above = GAIN_BREAK - lo, hi - GAIN_BREAK
+
+    def forward(x):
+        x = np.asarray(x, float)
+        return np.where(
+            x <= GAIN_BREAK,
+            (x - lo) / below * (1.0 - GAIN_SHARE),
+            1.0 - GAIN_SHARE + (x - GAIN_BREAK) / above * GAIN_SHARE,
+        )
+
+    def inverse(y):
+        y = np.asarray(y, float)
+        return np.where(
+            y <= 1.0 - GAIN_SHARE,
+            lo + y / (1.0 - GAIN_SHARE) * below,
+            GAIN_BREAK + (y - 1.0 + GAIN_SHARE) / GAIN_SHARE * above,
+        )
+
+    ax.set_xscale("function", functions=(forward, inverse))
+    step_below, step_above = ticks
+    ticks = np.concatenate([np.arange(lo, GAIN_BREAK - 1e-9, step_below), np.arange(GAIN_BREAK, hi + 1e-9, step_above)])
+    ax.set_xticks(np.round(ticks, 6))
+    ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
+    ax.xaxis.set_minor_locator(NullLocator())
+
+
 def sweep_name(method):
     """The RC's sweep variable alone (the colour bar of the eigenvalues, a title): rho-hat along the line, eps along the gain."""
     if method == "line":

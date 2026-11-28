@@ -22,7 +22,7 @@ FIGURES = (
     ("fig1", "plot_lorenz_route.py", ["--gain", "none", "--orbits", "24.4", "28", "--no-spectra"]),
     # Sec. IV-A: Lorenz, method 2 (the gain)
     ("fig2", "plot_lorenz_route.py", ["--line", "none"]),
-    # Sec. IV-B: Rossler, the (a, c) plane
+    # Sec. IV-B: Rossler, the (a, c) planes: the target's and the RC's with their corners, the baseline's, and two return maps
     ("fig3", "plot_rossler_plane.py", []),
     # Sec. IV-C: Lorenz observed through x, the line (the target is Fig. 1's)
     (
@@ -43,24 +43,10 @@ FIGURES = (
     ("fig5", "plot_lorenz_separatrix.py", []),
     ("fig6", "plot_lorenz_route.py", ["--line", "lorenz_full_observe/line_random", "--gain", "none", "--no-spectra"]),
     ("fig7", "plot_lorenz_seed_routes.py", []),
-    # Appendix C: the Rossler training data, the baseline's plane (no corners)
+    # Appendix C: the Rossler training data (the baseline's plane is in Fig. 3)
     ("fig8", "plot_rossler_records.py", []),
-    (
-        "fig9",
-        "plot_rossler_plane.py",
-        [
-            "--mixture",
-            "rossler_full_observe/plane_mixture_random",
-            "--sections-mixture",
-            "rossler_full_observe/sections_plane_mixture_random",
-            "--zh-truth",
-            "none",
-            "--zh-mixture",
-            "none",
-        ],
-    ),
     # Appendix D: the training data of the Lorenz system observed through x
-    ("fig10", "plot_lorenz_partial_records.py", []),
+    ("fig9", "plot_lorenz_partial_records.py", []),
 )
 
 

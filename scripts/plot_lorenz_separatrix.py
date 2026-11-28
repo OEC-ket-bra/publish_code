@@ -17,12 +17,16 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting import space  # noqa: E402
+from plotting import paper, space  # noqa: E402
 from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 from plotting.lorenz import RHO_HAT  # noqa: E402
+from plotting.placement import below  # noqa: E402
 from plotting.style import LEG  # noqa: E402
 
 BRANCH_NAMES = {"+": "plus", "-": "minus"}  # the name of a branch in raw/branches.npz
+TITLE_WIDTH = (
+    36  # characters: the line of the branches' sides in a panel's title is broken between the branches beyond this
+)
 
 
 def branches_at(run, k, steps):
@@ -71,29 +75,26 @@ def main() -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7})
+    paper.use(plt)
     box = space.box_of(
         [U for bs in branches for U in bs.values()] + [r for x in xs for r, _ in fixed_points_at(fps, x)]
     )
-    fig = plt.figure(figsize=(3.4 * len(xs), 3.5))
+    fig = plt.figure(figsize=(paper.WIDTH, 3.6))
     where = {0: "below", len(xs) - 1: "above"}
     for k, (x, bs) in enumerate(zip(xs, branches)):
         ax = fig.add_subplot(1, len(xs), k + 1, projection="3d")
         space.draw_branches(ax, bs)
         for r, stable in fixed_points_at(fps, x):
             space.fixed_point(ax, r, stable)
-        space.set_box(ax, box, args.elev, args.azim)
-        ax.set_title(
-            f"({'abcdefgh'[k]}) {RHO_HAT} = {x:g}"
-            + (f", {where[k]} the explosion" if k in where else "")
-            + "\n"
-            + sides_text(rows, x),
-            fontsize=8.5,
-        )
+        space.set_box(ax, box, args.elev, args.azim, zoom=1.3, zlabel=k == len(xs) - 1)
+        head = f"({'abcdefgh'[k]}) {RHO_HAT} = {x:g}" + (f", {where[k]} the explosion" if k in where else "")
+        ax.set_title(head + "\n" + paper.wrap(sides_text(rows, x), TITLE_WIDTH, ",  "), pad=-2)
         if k == 0:
-            ax.plot([], [], "o", color="k", ms=3.2, label="stable fixed point ($C_\\pm$)")
-            ax.plot([], [], "o", color="k", mfc="white", ms=3.2, mew=0.7, label="unstable fixed point (origin)")
-            ax.legend(loc="upper left", bbox_to_anchor=(-0.02, 1.0), **LEG)
+            ax.plot([], [], "o", color="k", ms=4, label="stable fixed point ($C_\\pm$)")
+            ax.plot([], [], "o", color="k", mfc="white", ms=4, mew=0.8, label="unstable fixed point (origin)")
+    fig.subplots_adjust(left=0.03, right=0.93, bottom=0.0, top=0.86, wspace=0.08)
+    # under the panels, clear of the orbits: the branches' colours and the fixed points' dots
+    below(fig, *fig.axes[0].get_legend_handles_labels(), ncol=2, **LEG)
     saved = save_figure(
         fig,
         figure_dir(args.run.split("/")[0]) / "separatrix",

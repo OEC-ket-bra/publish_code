@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting import space  # noqa: E402
+from plotting import paper, space  # noqa: E402
 from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 
 COLOUR = "#1b9e77"  # the record's colour
@@ -63,8 +63,9 @@ def main() -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5})
-    fig = plt.figure(figsize=(7.0, 2.6))
+    paper.use(plt)
+    fig = plt.figure(figsize=(paper.WIDTH, 2.6))
+    present = []  # whether each equilibrium drawn is stable
     for j, (a, c) in enumerate(vertices):
         U, n_warm = record_at(rows, a, c)
         eq = equilibria_at(truth_rows, a, c)
@@ -75,11 +76,11 @@ def main() -> int:
         box = space.box_of([U])
         for _, r, stable in eq:
             if all(lo <= v <= hi for v, (lo, hi) in zip(r, box)):  # an equilibrium off the record's box is not drawn
-                space.fixed_point(ax, r, stable)
-        space.set_box(ax, box, args.elev, args.azim, zoom=1.0, to_scale=False)
-        ax.set_title(f"({'abc'[j]}) $(a, c)$ = ({a:g}, {c:g})", fontsize=7.5, pad=-2)
-        if j == 0:
-            space.fixed_point_legend(ax)
+                present.append(space.fixed_point(ax, r, stable))
+        space.set_box(ax, box, args.elev, args.azim, zoom=1.15, to_scale=False)
+        ax.set_title(f"({'abc'[j]}) $(a, c)$ = ({a:g}, {c:g})", pad=-2)
+    space.fixed_point_legend(fig.axes[0], present)
+    fig.subplots_adjust(left=0.02, right=0.95, bottom=0.0, top=0.9, wspace=0.12)
     saved = save_figure(
         fig,
         figure_dir(args.run.split("/")[0]) / "records",
