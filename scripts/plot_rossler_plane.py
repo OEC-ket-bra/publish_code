@@ -307,7 +307,8 @@ def draw_planes(panels, letters, t):
 
 
 RETURN_MAPS = "spiral:0.23,4 screw:0.33,4"  # the points of the return maps, kind:a,c (both planes give them that kind)
-RETURN_COLOURS = {"target": "0.45", "RC": "#c0392b"}  # the target's map under the RC's
+# the target's map (grey dots) under the RC's (red crosses): told apart by the marker as well as the colour
+RETURN_STYLES = {"target": ("0.45", "o"), "RC": ("#c0392b", "x")}
 
 
 def return_points(text, letters):
@@ -331,7 +332,7 @@ def draw_return_maps(axes, points, args):
             minima, found = return_maps.sequence(OUTPUTS / run, a, c)
             if found != kind:
                 print(f"note: the {who}'s map at ({a:g}, {c:g}) is {found}, not {kind}")
-            series.append((minima, RETURN_COLOURS[who], f"return map: {who}"))
+            series.append((minima, RETURN_STYLES[who], f"return map: {who}"))
         entries = return_maps.draw(ax, series)
         ax.set_title(f"({letter}) {kind}\n({a:g}, {c:g})")
         ax.set_xlabel("$y_n$")  # the n-th local minimum of y

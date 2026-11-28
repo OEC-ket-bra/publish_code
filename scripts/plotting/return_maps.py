@@ -25,17 +25,23 @@ def sequence(base, a, c):
 
 
 def draw(ax, series):
-    """The return maps of ``series`` [(s, colour, label)] laid over one another, in that order, with the diagonal: a square panel
-    with the same range and the same ticks on both axes (whole numbers where the range allows: short labels), the range taking
-    every map in. Returns the legend's entries, [(handle, label)] (a dot larger than the maps' own)."""
+    """The return maps of ``series`` [(s, (colour, marker), label)] laid over one another, in that order, with the diagonal: a
+    square panel with the same range and the same ticks on both axes (whole numbers where the range allows: short labels), the
+    range taking every map in. Each map has its own colour and marker (told apart without the colour too). Returns the legend's
+    entries, [(handle, label)] (a mark larger than the maps' own)."""
     from matplotlib.lines import Line2D
     from matplotlib.ticker import MaxNLocator
 
     drawn = [(np.asarray(s, float), col, lab) for s, col, lab in series if s is not None and len(s) > 1]
     lo = min(s.min() for s, _, _ in drawn)
     hi = max(s.max() for s, _, _ in drawn)
-    for s, col, _ in drawn:
-        ax.scatter(s[:-1], s[1:], s=2.0, color=col, linewidths=0, alpha=0.7, rasterized=True)
+    for s, (col, marker), _ in drawn:
+        if marker == "o":  # a filled dot
+            ax.scatter(s[:-1], s[1:], s=2.0, color=col, marker="o", linewidths=0, alpha=0.7, rasterized=True)
+        elif marker == "x":  # a thin cross
+            ax.scatter(s[:-1], s[1:], s=6.0, color=col, marker="x", linewidths=0.4, alpha=0.8, rasterized=True)
+        else:
+            raise ValueError(f"unknown marker {marker!r}")
     ax.plot([lo, hi], [lo, hi], color="0.6", lw=0.5)
     pad = 0.04 * (hi - lo)
     locator = MaxNLocator(nbins=TICKS, steps=[1, 2, 5, 10], integer=hi - lo > 2 * TICKS)
@@ -45,4 +51,7 @@ def draw(ax, series):
     ax.set_xticks(ticks)
     ax.set_yticks(ticks)
     ax.set_aspect("equal")
-    return [(Line2D([], [], ls="", marker="o", ms=4, mew=0, color=col), lab) for _, col, lab in drawn]
+    return [
+        (Line2D([], [], ls="", marker=marker, ms=5, mew=0 if marker == "o" else 1.0, color=col), lab)
+        for _, (col, marker), lab in drawn
+    ]

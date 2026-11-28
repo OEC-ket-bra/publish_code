@@ -88,10 +88,20 @@ def draw_orbit(ax, U, colour, lw=0.25):
     ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=lw, color=colour, alpha=0.9)
 
 
+BRANCH_LINES = {
+    "+": "-",
+    "-": "--",
+}  # the branches told apart by the line as well as the colour (for every reader's eyes)
+
+
 def draw_branches(ax, branches):
-    """The two branches of the origin's unstable manifold, {'+': orbit, '-': orbit}, each in its colour."""
+    """The two branches of the origin's unstable manifold, {'+': orbit, '-': orbit}, each in its colour and line."""
     for b, U in branches.items():
-        ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=0.6, color=BRANCHES[b], label=f"branch {BRANCH_NAMES[b]}")
+        if b not in BRANCH_LINES:
+            raise ValueError(f"unknown branch {b!r}")
+        ax.plot(
+            U[:, 0], U[:, 1], U[:, 2], BRANCH_LINES[b], lw=0.7, color=BRANCHES[b], label=f"branch {BRANCH_NAMES[b]}"
+        )
 
 
 def box_of(orbits, pad=0.04):
