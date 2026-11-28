@@ -3,10 +3,8 @@
 unstable manifold). The loop reads out x alone; everything else is as in Fig. 1.
 
 * the line (:func:`measure_line`): the models of two training points rho_A, rho_B mixed as (1 - s) Phi_A + s Phi_B
-  (:class:`rcbif.closed_loop.CloopMix`), read at rho(s) = rho_A + s (rho_B - rho_A);
-* the target (:func:`measure_truth`): the same procedure on its time-dt map, from states of its record;
-* the maxima of |x| on an orbit (:func:`abs_x_maxima`): what the bifurcation diagram of a loop that reads out x is drawn over (the
-  two wings fold onto each other).
+  (:class:`rcbif.closed_loop.CloopMix`), read at rho(s) = rho_A + s (rho_B - rho_A); the target it is set against is Fig. 1's
+  (lorenz_full_observe/truth), its diagram drawn over the maxima of |x| (:func:`rcbif.lorenz_route.point.abs_x_maxima`).
 """
 
 from __future__ import annotations
@@ -14,20 +12,11 @@ from __future__ import annotations
 import numpy as np
 
 from rcbif import multistart
-from rcbif.classify import section
 from rcbif.closed_loop import CloopMix
 from rcbif.lorenz_partial_observe.setup import Setup
-from rcbif.lorenz_route.point import read_point, read_target
+from rcbif.lorenz_route.point import read_point
 from rcbif.run_reservoir import even_rows, listen_seed
 from rcbif.systems import integrate, stable_equilibria
-
-
-def abs_x_maxima(tail):
-    """The maxima of |x| along an orbit (x is its first coordinate), refined as every section of the repository
-    (:func:`rcbif.classify.section`); none for no orbit."""
-    if tail is None:
-        return np.zeros(0, np.float32)
-    return section(np.abs(np.asarray(tail, float)[:, :1]), 0)[0].astype(np.float32)
 
 
 def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
@@ -62,8 +51,3 @@ def target_bounds(setup: Setup, rho):
     us += [integrate(setup.system(rho), np.asarray(s, float), n, setup.dt, substeps=setup.substeps) for s in setup.target_starts]
     return multistart.TargetBounds([u[setup.warm :, :1] for u in us], setup.th.target_margin)
 
-
-def measure_truth(setup: Setup, rho):
-    """The target at rho, from ``n_starts`` states of its record from the record's start (warm-up and training rows, nothing
-    discarded: the transient gives the reach where the target settles on a fixed point)."""
-    return read_target(setup, setup.system(rho), setup.record(rho, setup.warm + setup.rows))

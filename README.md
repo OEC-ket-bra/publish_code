@@ -8,7 +8,7 @@ A reservoir computer is trained on a few time series of a parametrised dynamical
 | --- | --- | --- | --- | --- |
 | Fig. 1 | Lorenz (sigma = 10, beta = 8/3) along rho | x, y, z | the models of the records at rho = 10 and 20 mixed along rho (the line); the rho = 20 model at feedback gain eps (the gain); both over 20 reservoir seeds | the same runs with a random input layer |
 | Fig. 2 | Rossler (b = 0.2), the (a, c) plane | x, y, z | the three vertex models of the triangle (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (the plane) | the same with a random input layer (its readout has a ridge of 1e-14) |
-| Fig. 3 | Lorenz along rho | x only | the models of the records at rho = 25 and 30 mixed along rho (the line); the same over 50 reservoir seeds | the same runs with a random input layer and no preshaping |
+| Fig. 3 | Lorenz along rho | x only | the models of the records at rho = 25 and 30 mixed along rho (the line); the same over 20 reservoir seeds; the target is Fig. 1's | the same runs with a random input layer and no preshaping |
 
 ## Reproducing the figures
 
@@ -72,19 +72,18 @@ A sections run reads the orbits of its plane run, and the curves read every plan
 
 | run | command | CPU hours |
 | --- | --- | --- |
-| the target | `python scripts/run.py configs/lorenz_partial_observe/line.json truth` | 2.7 |
 | the line | `python scripts/run.py configs/lorenz_partial_observe/line.json line` | 1.1 |
 | the line, baseline | `python scripts/run.py configs/lorenz_partial_observe/line.json line_random` | 0.8 |
-| 50 seeds | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds` | 36.8 |
-| 50 seeds, baseline | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds_random` | 29.7 |
+| 20 seeds | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds` | 36.8 |
+| 20 seeds, baseline | `python scripts/run.py configs/lorenz_partial_observe/seeds.json seeds_random` | 29.7 |
 
 | figure | command |
 | --- | --- |
-| `fig3_line.png` | `python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth --out lorenz_partial_observe --prefix fig3` |
+| `fig3_line.png` | `python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --out lorenz_partial_observe --prefix fig3` (the target is Fig. 1's) |
 | `records.png` (the training data: the target in (x, y, z) and the x the loop is given) | `python scripts/plot_lorenz_partial_records.py` |
 | `fig3_line_random.png` | the same with `--line lorenz_partial_observe/line_random` |
-| `line.gif` | `python scripts/gif_lorenz_route.py --run lorenz_partial_observe/line --truth lorenz_partial_observe/truth` |
-| `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py --experiments "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random" --truth lorenz_partial_observe/truth` |
+| `line.gif` | `python scripts/gif_lorenz_route.py --run lorenz_partial_observe/line` |
+| `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py --experiments "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random"` |
 
 ## What is where
 

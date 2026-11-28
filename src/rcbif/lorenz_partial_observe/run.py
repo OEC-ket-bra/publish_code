@@ -1,8 +1,8 @@
 """Fig. 3 -- the Lorenz system observed through x alone (configs/lorenz_partial_observe/): the kinds
 
-* ``lorenz_partial``       -- one sweep along rho, ``method`` line (the models of two training points mixed along rho) or truth (the
-  target along rho), every grid point read by the one procedure of the Lorenz route, as in Fig. 1; for the line, also whether its
-  two training-point models reproduce their training points, and the class of its route;
+* ``lorenz_partial``       -- one sweep along rho, ``method`` line (the models of two training points mixed along rho), every grid
+  point read by the one procedure of the Lorenz route, as in Fig. 1; also whether its two training-point models reproduce their
+  training points, and the class of its route (the target is Fig. 1's: lorenz_full_observe/truth);
 * ``lorenz_partial_seeds`` -- the line over reservoir seeds (A_0 and the direction of W_in change, nothing else), each seed run by
   the same code and laid out as a run in outputs/<group>/<run>/s<kk>/line/ (not committed), and their events, verdicts and classes.
 """
@@ -21,7 +21,7 @@ from rcbif.lorenz_partial_observe import pred_point, routes, tables, train_point
 from rcbif.lorenz_partial_observe.setup import Setup
 from rcbif.lorenz_route import events
 from rcbif.lorenz_route import tables as route_tables
-from rcbif.lorenz_route.point import point_row
+from rcbif.lorenz_route.point import abs_x_maxima, point_row
 from rcbif.run_reservoir import even_rows, reach_of
 
 # the Hopf point of C+ / C- a seed study reports of every seed: the crossing nearest the target's (the training points lie above it)
@@ -31,13 +31,11 @@ _F = {}  # the setup, the reservoir and the training-point models of the current
 
 
 def _init(cfg, models):
-    """In each process of a sweep: the setup and, for the line, the reservoir and the two training-point models (W_out, the
-    training states, the samples they predict) -- trained once, by the caller."""
+    """In each process of a sweep: the setup, the reservoir and the two training-point models (W_out, the training states, the
+    samples they predict) -- trained once, by the caller."""
     _F.clear()
     _F["method"] = cfg["method"]
     _F["setup"] = Setup.from_config(cfg)
-    if cfg["method"] == "truth":
-        return
     _F["res"] = build_reservoir(cfg["rc"]["reservoir"], n_inputs=1)
     _F["train_points"] = [float(v) for v in cfg["train_points"]]
     _F["models"] = models
@@ -48,34 +46,30 @@ def _job(x):
     of the rank-1 attractor and its tail."""
     setup = _F["setup"]
     t0 = time.time()
-    if _F["method"] not in ("truth", "line"):
-        raise ValueError(f"unknown method {_F['method']!r}")
-    if _F["method"] == "truth":
-        out = pred_point.measure_truth(setup, x)
-        me = []
-    elif _F["method"] == "line":
-        res = _F["res"]
-        rA, rB = _F["train_points"]
-        (WA, SA, TA), (WB, SB, TB) = _F["models"][rA], _F["models"][rB]
-        out = pred_point.measure_line(
-            setup,
-            res,
-            WA,
-            WB,
-            rA,
-            rB,
-            x,
-            even_rows(np.vstack([SA, SB]), setup.n_starts),
-            max(reach_of(TA), reach_of(TB)),
-            np.vstack([TA, TB]),
-        )
-        s_ = (x - rA) / (rB - rA)
-        me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
+    if _F["method"] != "line":
+        raise ValueError(f"unknown method {_F['method']!r}; Fig. 3 sweeps the line (its target is Fig. 1's)")
+    res = _F["res"]
+    rA, rB = _F["train_points"]
+    (WA, SA, TA), (WB, SB, TB) = _F["models"][rA], _F["models"][rB]
+    out = pred_point.measure_line(
+        setup,
+        res,
+        WA,
+        WB,
+        rA,
+        rB,
+        x,
+        even_rows(np.vstack([SA, SB]), setup.n_starts),
+        max(reach_of(TA), reach_of(TB)),
+        np.vstack([TA, TB]),
+    )
+    s_ = (x - rA) / (rB - rA)
+    me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
     row, _, tail = point_row(out, x)
     row["moving_eigs"] = [complex(v) for v in me]
     row["seconds"] = round(time.time() - t0, 1)
     row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
-    return row, pred_point.abs_x_maxima(tail), (None if tail is None else np.asarray(tail, np.float32))
+    return row, abs_x_maxima(tail), (None if tail is None else np.asarray(tail, np.float32))
 
 
 def nearest(xs, x0):
@@ -84,9 +78,9 @@ def nearest(xs, x0):
 
 
 def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
-    """Lorenz observed through x along rho: ``method`` line (the two training-point models mixed along rho) or truth (the target
-    along rho); every point read by the one procedure. Writes points.csv, fixed_points.csv, maxima.csv (|x| maxima of the rank-1
-    attractor), root_locus.csv, events.json, separatrix.csv; for the line spectrum.csv
+    """Lorenz observed through x along rho: ``method`` line (the two training-point models mixed along rho); every point read by
+    the one procedure. Writes points.csv, fixed_points.csv, maxima.csv (|x| maxima of the rank-1 attractor), root_locus.csv,
+    events.json, separatrix.csv, spectrum.csv
     (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`), records.csv (the target's records at the two training points,
     :func:`rcbif.lorenz_partial_observe.tables.write_records`) and train_point_models.csv / .json (the two models: their
     checks and whether each reproduces its training point), and in events.json the class of the route; raw/tails.npz (the rank-1
@@ -96,36 +90,32 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
     if smoke:  # a few grid points around the training points, and a short horizon for the target's exponents there
         xs = make_grid(rA - 2.0, rB + 1.0, 1.0)
         cfg = dict(cfg, rc=dict(cfg["rc"], records=dict(cfg["rc"]["records"], truth_tu=100.0)))
+    if cfg["method"] != "line":
+        raise ValueError(f"unknown method {cfg['method']!r}; Fig. 3 sweeps the line (its target is Fig. 1's)")
     setup = Setup.from_config(cfg)
-    truth = cfg["method"] == "truth"
     extra = {
         "transient_steps": setup.transient_steps,
         "n_points": len(xs),
         "workers": workers,
         "smoke": smoke,
     }
-    models, model_rows, checks = {}, [], {}
-    if not truth:
-        for rho in (rA, rB):  # a training-point model is judged by the sweep's reading at its rho
-            if not np.any(np.abs(xs - rho) < 1e-9):
-                raise ValueError(f"the training point rho = {rho:g} is not a point of the grid")
-        res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=1)
-        for rho in (rA, rB):
-            t0 = time.time()
-            row, w_out, S, T = train_point.train(setup, res, rho)
-            row["seconds"] = round(time.time() - t0, 1)
-            models[rho] = (w_out, S, T)
-            model_rows.append(row)
-        checks = {f"{r['rho']:g}": {"fit": r["fit"], "reach": r["reach"], "readout": r["readout"]} for r in model_rows}
-        extra.update(reservoir=res.hp, checks=checks)
+    models, model_rows = {}, []
+    for rho in (rA, rB):  # a training-point model is judged by the sweep's reading at its rho
+        if not np.any(np.abs(xs - rho) < 1e-9):
+            raise ValueError(f"the training point rho = {rho:g} is not a point of the grid")
+    res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=1)
+    for rho in (rA, rB):
+        t0 = time.time()
+        row, w_out, S, T = train_point.train(setup, res, rho)
+        row["seconds"] = round(time.time() - t0, 1)
+        models[rho] = (w_out, S, T)
+        model_rows.append(row)
+    checks = {f"{r['rho']:g}": {"fit": r["fit"], "reach": r["reach"], "readout": r["readout"]} for r in model_rows}
+    extra.update(reservoir=res.hp, checks=checks)
     out.snapshot(cfg, extra)
     print(
         f"Lorenz, x observed, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g})"
-        + (
-            ""
-            if truth
-            else f", training points {cfg['train_points']}, fits { {k: v['fit'] for k, v in checks.items()} }"
-        ),
+        + f", training points {cfg['train_points']}, fits { {k: v['fit'] for k, v in checks.items()} }",
         flush=True,
     )
     t0 = time.time()
@@ -137,34 +127,32 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
             if tail is not None:
                 tails[f"tail_{k:05d}"] = tail
     ev = events.full_events(rows, setup.pitchfork_radius, setup.th.saturation)
-    route = None
-    if not truth:
-        for r in model_rows:
-            k = int(np.argmin(np.abs(xs - r["rho"])))
-            train_point.judge(r, rows[k], tails.get(f"tail_{k:05d}"), setup.reproduction)
-        cls, description, flags = routes.route_class(rows, rA, rB, setup.end_of_chaos, setup.chaos_end_tol)
-        route = {
-            "class": cls,
-            "description": description,
-            "flags": flags,
-            "route": routes.route_string(routes.segments(rows)),
-        }
-        ev.update(route_class=cls, route_description=description, route_flags=flags, route=route["route"])
+    for r in model_rows:
+        k = int(np.argmin(np.abs(xs - r["rho"])))
+        train_point.judge(r, rows[k], tails.get(f"tail_{k:05d}"), setup.reproduction)
+    cls, description, flags = routes.route_class(rows, rA, rB, setup.end_of_chaos, setup.chaos_end_tol)
+    route = {
+        "class": cls,
+        "description": description,
+        "flags": flags,
+        "route": routes.route_string(routes.segments(rows)),
+    }
+    ev.update(route_class=cls, route_description=description, route_flags=flags, route=route["route"])
     ev["seconds"] = round(time.time() - t0, 1)
     route_tables.write_sweep_tables(out, rows, secs)
     out.write_json("events.json", ev)
     np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
-    if not truth:  # the reservoir's spectrum and the two training-point models
-        out.write_csv("spectrum.csv", res.spectrum_rows([models[rA][0], models[rB][0]]))
-        out.write_json("train_point_models.json", {"rows": model_rows})
-        out.write_csv("train_point_models.csv", [{**tables.model_row(r), "seconds": r["seconds"]} for r in model_rows])
-        tables.write_records(out, setup, (rA, rB))
-        for r in model_rows:
-            print(
-                f"  training-point model at rho {r['rho']:g}: {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, "
-                f"readout rank {r['readout']['rank']}, fit {r['fit']:.2e}, VPT from the training start {r['vpt_from_start_LT']:.1f} LT",
-                flush=True,
-            )
+    # the reservoir's spectrum and the two training-point models
+    out.write_csv("spectrum.csv", res.spectrum_rows([models[rA][0], models[rB][0]]))
+    out.write_json("train_point_models.json", {"rows": model_rows})
+    out.write_csv("train_point_models.csv", [{**tables.model_row(r), "seconds": r["seconds"]} for r in model_rows])
+    tables.write_records(out, setup, (rA, rB))
+    for r in model_rows:
+        print(
+            f"  training-point model at rho {r['rho']:g}: {'reproduces' if r['success'] else 'FAILS'}, label {r['label']}, "
+            f"readout rank {r['readout']['rank']}, fit {r['fit']:.2e}, VPT from the training start {r['vpt_from_start_LT']:.1f} LT",
+            flush=True,
+        )
     print("labels: " + ", ".join(f"{k} {v}" for k, v in Counter(r["label"] for r in rows).most_common()), flush=True)
     losses = [
         f"{d['between']} {d['kind']} ({d['multiplier']}, continued {d['continued']}, near: "
@@ -179,7 +167,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
     print(
         f"events: origin unstable {ev['origin_unstable']}, pitchfork {ev['pitchfork']}, C+- from {ev['mirror_pair_from']}, homoclinic {ev['homoclinic']}, the branches chaotic from {ev['branch_chaos_+']} (+) {ev['branch_chaos_-']} (-), Hopf {ev['hopf']},"
         f" chaos from {ev['chaos_from']}, leaves from {ev['leaves_from']}"
-        + ("" if truth else f"; route {ev['route_class']}: {ev['route_description']}")
+        + f"; route {ev['route_class']}: {ev['route_description']}"
         + f"; {ev['seconds']} s",
         flush=True,
     )
