@@ -19,7 +19,7 @@ from rcbif.closed_loop import CloopMix
 from rcbif.lorenz_partial_observe.setup import Setup
 from rcbif.lorenz_route.point import read_point, read_target
 from rcbif.run_reservoir import even_rows, listen_seed
-from rcbif.systems import stable_equilibria
+from rcbif.systems import integrate, stable_equilibria
 
 
 def abs_x_maxima(tail):
@@ -53,10 +53,14 @@ def measure_line(setup: Setup, res, WA, WB, rA, rB, rho, starts, reach, T):
 
 
 def target_bounds(setup: Setup, rho):
-    """Where a model of the target has left it at rho: outside the box of the x of the target's own record at rho (from the
-    record's start, the rows after the warm-up), widened by ``target_margin`` (:class:`rcbif.multistart.TargetBounds`)."""
-    u = setup.record(rho, setup.warm + setup.rows)
-    return multistart.TargetBounds([u[setup.warm :, :1]], setup.th.target_margin)
+    """Where a model of the target has left it at rho: outside the box of the x of the target's records at rho -- its own record
+    and one from each of ``target_starts`` (Fig. 1's four), the record's length each, the rows after the warm-up --, widened by
+    ``target_margin`` (:class:`rcbif.multistart.TargetBounds`). Below the onset of chaos one record settles on one of C+-: alone,
+    its box would hold neither the other nor the origin, nor the loop the origin's unstable manifold makes (the separatrix method)."""
+    n = setup.warm + setup.rows
+    us = [setup.record(rho, n)]
+    us += [integrate(setup.system(rho), np.asarray(s, float), n, setup.dt, substeps=setup.substeps) for s in setup.target_starts]
+    return multistart.TargetBounds([u[setup.warm :, :1] for u in us], setup.th.target_margin)
 
 
 def measure_truth(setup: Setup, rho):
