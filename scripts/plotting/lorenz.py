@@ -22,22 +22,34 @@ SHOWS_SEPARATRIX = {
 }
 
 
-def load(name):
+def load(name, section=None):
     """The tables of the run outputs/<name>/ (None when it has none): the points, the maxima, the fixed points, the root locus, the
-    events, the configuration snapshot, and the spectrum where the run has one."""
+    events, the configuration snapshot, and the spectrum where the run has one. ``section``: the section the maxima are wanted on
+    when it is not the run's own -- the target of Fig. 1 laid under Fig. 3's line, whose diagram is drawn over |x| (``x``):
+    maxima_<section>.csv instead of maxima.csv."""
     m = OUTPUTS / name / "metrics"
     if not (m / "points.csv").exists():
         return None
+    snap = read_json(m / "config_snapshot.json")
+    own = snap["config"]["classifier"]["section"]
+    maxima = m / ("maxima.csv" if section in (None, own) else f"maxima_{section}.csv")
+    if not maxima.exists():
+        raise FileNotFoundError(f"{name} has no maxima on the section {section!r} ({maxima.name})")
     d = {
         "points": read_csv(m / "points.csv"),
-        "maxima": read_csv(m / "maxima.csv"),
+        "maxima": read_csv(maxima),
         "fps": read_csv(m / "fixed_points.csv"),
         "locus": read_csv(m / "root_locus.csv"),
         "events": read_json(m / "events.json"),
-        "snap": read_json(m / "config_snapshot.json"),
+        "snap": snap,
     }
     d["spectrum"] = read_csv(m / "spectrum.csv") if (m / "spectrum.csv").exists() else []
     return d
+
+
+def line_section(d):
+    """The section a run's diagram is drawn over: z, or x (|x|) for a loop that reads out x alone."""
+    return d["snap"]["config"]["classifier"]["section"]
 
 
 # the line's parameter: the RC's, rho-hat = rho_a + s (rho_b - rho_a), which sets the weights of the two models, is told apart from

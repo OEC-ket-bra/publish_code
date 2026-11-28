@@ -23,7 +23,7 @@ from rcbif.lorenz_full_observe import pred_point, tables, train_point
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_route import events
 from rcbif.lorenz_route import tables as route_tables
-from rcbif.lorenz_route.point import point_row
+from rcbif.lorenz_route.point import abs_x_maxima, point_row
 from rcbif.run_reservoir import even_rows, reach_of
 
 # the Hopf point of C+ / C- a seed study reports of every seed: the first crossing above the training points
@@ -110,8 +110,8 @@ def _job_full(spec):
 def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     """Lorenz fully observed along one axis: ``method`` line (the two training points' models mixed along rho), gain (the first training point's
     model at feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv,
-    fixed_points.csv, maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the line and
-    the gain spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer
+    fixed_points.csv, maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the target
+    maxima_x.csv (the maxima of |x|: Fig. 3 lays this target under its line); for the line and the gain spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer
     root_locus.csv holds, at every point, the eigenvalues outside the disc of A_0, and events.json their fewest and most) and
     records.csv (the records
     of the training points, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
@@ -157,6 +157,9 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         n_moved = [len(r["moving_eigs"]) for r in rows]
         ev["moved_count"] = [min(n_moved), max(n_moved)]
     route_tables.write_sweep_tables(out, rows, secs)
+    if truth:  # the target is laid under Fig. 3's line too, whose diagram is drawn over the maxima of |x|
+        absx = {f"sec_{k:05d}": abs_x_maxima(tails.get(f"tail_{k:05d}")) for k in range(len(rows))}
+        route_tables.write_maxima(out, "maxima_x.csv", rows, absx)
     out.write_json("events.json", ev)
     np.savez_compressed(out.raw / "tails.npz", x=xs, **tails)
     if not truth:  # the reservoir's spectrum and the records the models were trained on

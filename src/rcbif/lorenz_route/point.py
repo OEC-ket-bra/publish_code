@@ -6,7 +6,9 @@
   unstable fixed point go (:func:`leads_to`), and the two branches of the origin's unstable manifold
   (:mod:`rcbif.lorenz_route.separatrix`);
 * :func:`read_target` -- the same for the target at a rho, from states of a record of it;
-* :func:`point_row` -- a reading as the row the events are read off and the tables are written from.
+* :func:`point_row` -- a reading as the row the events are read off and the tables are written from;
+* :func:`abs_x_maxima` -- the maxima of |x| on an orbit: the ordinate of the diagram of a loop that reads out x alone (Fig. 3),
+  over which the target is laid too.
 
 ``setup`` is the figure's (:class:`rcbif.lorenz_full_observe.setup.Setup`, :class:`rcbif.lorenz_partial_observe.setup.Setup`):
 its windows, thresholds, section channel, long-transient test and separatrix settings.
@@ -19,6 +21,7 @@ from functools import partial
 import numpy as np
 
 from rcbif import analysis, multistart
+from rcbif.classify import section
 from rcbif.lorenz_route.names import namer, within_target_pair
 from rcbif.lorenz_route.separatrix import separatrix_branches
 from rcbif.reference_map import ReferenceMap
@@ -47,6 +50,14 @@ def leads_to(k, fixed_point, attractors, tails, x_origin):
         if a["label"].startswith("period-") and side != 0 and np.all(np.sign(x) == side):
             cycle = True
     return "|".join(sorted(set(labels))), cycle
+
+
+def abs_x_maxima(tail):
+    """The maxima of |x| along an orbit (x is its first coordinate), refined as every section of the repository
+    (:func:`rcbif.classify.section`); none for no orbit. The two wings of the Lorenz attractor fold onto each other."""
+    if tail is None:
+        return np.zeros(0, np.float32)
+    return section(np.abs(np.asarray(tail, float)[:, :1]), 0)[0].astype(np.float32)
 
 
 def origin_geometry(model, fps, starts):

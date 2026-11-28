@@ -156,7 +156,7 @@ A list in a cell is joined by `|`. The grid point of a sweep is `x` (rho along a
 * `mod1`, `mod2`, `mod3`: the moduli of the three leading multipliers; `pair_mod`: of the leading complex pair; `mu1_re`, `mu1_im`: the leading multiplier.
 * `leads_to`: for an unstable fixed point, the labels of the attractors reached by the orbits started along its unstable directions (empty when none reached one); `cycle_around`: whether one of them is a periodic orbit around it.
 
-`maxima.csv`: the maxima of z (Fig. 3: of |x|) along the rank-1 attractor at every grid point (`values`); `source` names the attractor (`rank1`).
+`maxima.csv`: the maxima of z (Fig. 3: of |x|) along the rank-1 attractor at every grid point (`values`); `source` names the attractor (`rank1`). Fig. 1's target also has `maxima_x.csv`, the same with the maxima of |x|: Fig. 3 lays this target under its line.
 
 `root_locus.csv`: the eigenvalues of the closed loop that training moves, at every grid point (`re`, `im`). For the baseline, which moves every eigenvalue: those outside the disc of A_0.
 

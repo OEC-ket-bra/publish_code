@@ -22,10 +22,10 @@ The line's figure also carries two bands under (b): the rank-1 label at every gr
 by its name: C+-, the origin, other), so that the diverged and unresolved points are seen too. The panels are lettered in
 order, (a) the first of the row in (x, y, z) when there is one.
     python scripts/plot_lorenz_route.py [--line lorenz_full_observe/line --gain lorenz_full_observe/gain --truth lorenz_full_observe/truth]
-        [--orbits 24.4 28] [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf (<run> = the
-        run's name: line, gain, line_random, ...)
-    python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --truth lorenz_partial_observe/truth
-        --out lorenz_partial_observe --prefix fig3        (Fig. 3)
+        [--orbits 24.4 28] [--no-spectra] [--out lorenz_full_observe] [--prefix fig1]  ->  figures/<out>/<prefix>_<run>.png and .pdf
+        (<run> = the run's name: line, gain, line_random, ...; --no-spectra leaves out (c) and (d))
+    python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --out lorenz_partial_observe --prefix fig3
+        (Fig. 3: the target is Fig. 1's, laid under the line by its maxima of |x|)
 """
 
 from __future__ import annotations
@@ -48,6 +48,7 @@ from plotting.lorenz import (  # noqa: E402
     event_marks,
     events_text,
     height,
+    line_section,
     load,
     model_exponent,
     not_far,
@@ -91,13 +92,17 @@ def draw_maxima(ax, d):
     return labels
 
 
+C_PM_MARK = {"ms": 1.4, "mew": 0.3}  # the RC's C+-: small, with a thin edge, so that neighbouring grid points stay apart
+
+
 def draw_c_pm(ax, d, grid, section):
-    """The RC's C+ and C- at every grid point: filled = stable, hollow = unstable. Returns the heights they are drawn at."""
+    """The RC's C+ and C- at every grid point: filled black = stable, filled white = unstable. Returns the heights they are
+    drawn at."""
     saturation = saturation_limit(d)
     heights = []
     for x in grid:
         for r, stable in c_pm(d["fps"], x, saturation):
-            ax.plot(x, height(r, section), "o", color="k", mfc="k" if stable else "none", ms=2.0, mew=0.5)
+            ax.plot(x, height(r, section), "o", color="k", mfc="k" if stable else "w", **C_PM_MARK)
             heights.append(height(r, section))
     return heights
 
@@ -135,8 +140,8 @@ def diagram_legend_entries(ax, d, labels, truth, method):
             shown.append(name)
     if truth is not None:
         ax.scatter([], [], s=8, color="0.72", label="target")
-    ax.plot([], [], "ko", mfc="k", ms=2.6, label="RC's $C_\\pm$ (stable)")
-    ax.plot([], [], "ko", mfc="none", ms=2.6, mew=0.7, label="RC's $C_\\pm$ (unstable)")
+    ax.plot([], [], "ko", mfc="k", ms=2.6, mew=0.4, label="RC's $C_\\pm$ (stable)")
+    ax.plot([], [], "ko", mfc="w", ms=2.6, mew=0.4, label="RC's $C_\\pm$ (unstable)")
     if method == "line" and truth is not None:
         ax.plot(
             [],
@@ -466,18 +471,36 @@ def mark_orbits(ax, marks):
 
 # ------------------------------------------------------------------------------------------------------------- the figure
 
+SWEEP_SHARE = 0.66  # the share of --height the panels along the sweep take when the spectra are drawn below them
+
+
+def spectra(fig, spec, d, grid, train_points, marks, method, tags):
+    """(c) and (d) side by side in ``spec``; when (d) enlarges a part of (c), that part is framed and joined to (d) (the
+    baseline's eigenvalues spread over the whole disc: (d) then shows as much as (c), and nothing is framed)."""
+    bottom = spec.subgridspec(1, 2, wspace=0.34)
+    axc = fig.add_subplot(bottom[0])
+    axd = fig.add_subplot(bottom[1])
+    spectrum(axc, d, grid, next(tags))
+    root_locus(fig, axd, d, grid, train_points, marks, sweep_name(method), next(tags))
+    (c0, c1), (d0, d1) = axc.get_xlim(), axd.get_xlim()
+    (e0, e1), (f0, f1) = axc.get_ylim(), axd.get_ylim()
+    if c0 <= d0 and d1 <= c1 and e0 <= f0 and f1 <= e1:
+        axc.indicate_inset_zoom(axd, edgecolor="0.25", alpha=0.9, lw=0.6)
+
 
 def draw(d, truth, method, args, run=None, orbits=()):
     """The figure of one sweep (``d``, a line or a gain, read from outputs/``run``; ``truth``, the target laid under a line, or
     None): the row in (x, y, z) above a line when ``orbits`` are given, (a) and (b) on the sweep's axis, the bands under them for
-    a line, (c) and (d) below."""
+    a line, (c) and (d) below unless ``args.no_spectra``."""
     import matplotlib.pyplot as plt
 
     xlabel, train_points, marks = sweep_axis(d, method)
     grid = np.array(sorted({p["x"] for p in d["points"]}))
     has_bands = method == "line"  # the line's figure carries the bands of the rank-1 label, the target's above the RC's
     has_space = method == "line" and len(orbits) > 0  # the gain's figure has no row in (x, y, z)
-    sweep_height = args.height + (0.55 if has_bands else 0.0)  # the panels along the sweep and the spectra below them
+    has_spectra = not args.no_spectra
+    # the panels along the sweep and the spectra below them (without the spectra, the share of args.height the sweep's panels had)
+    sweep_height = args.height * (1.0 if has_spectra else SWEEP_SHARE) + (0.55 if has_bands else 0.0)
     height = sweep_height + (SPACE_HEIGHT if has_space else 0.0)
     fig = plt.figure(figsize=(args.width, height))
     tags = iter("abcdefghij")
@@ -490,16 +513,17 @@ def draw(d, truth, method, args, run=None, orbits=()):
     else:
         orbit_marks = []
     sweep = fig.add_gridspec(1, 1, bottom=0.11 * below, top=0.95 * below)[0]
-    outer = sweep.subgridspec(2, 1, height_ratios=[3.45 if has_bands else 2.9, 2.0], hspace=0.33 if has_bands else 0.2)
-    top = outer[0].subgridspec(
+    if has_spectra:
+        outer = sweep.subgridspec(2, 1, height_ratios=[3.45 if has_bands else 2.9, 2.0], hspace=0.33 if has_bands else 0.2)
+        on_sweep = outer[0]
+    else:
+        on_sweep = sweep
+    top = on_sweep.subgridspec(
         3 if has_bands else 2, 1, height_ratios=[1.6, 1.25, 0.34] if has_bands else [1.6, 1.25], hspace=0.08
     )
-    bottom = outer[1].subgridspec(1, 2, wspace=0.34)
     axa = fig.add_subplot(top[0])
     axb = fig.add_subplot(top[1], sharex=axa)
     axl = fig.add_subplot(top[2], sharex=axa) if has_bands else None
-    axc = fig.add_subplot(bottom[0])
-    axd = fig.add_subplot(bottom[1])
     diagram(axa, d, truth, method, grid, train_points, marks, next(tags))
     mark_orbits(axa, orbit_marks)
     exponents(axb, d, truth, method, train_points, next(tags))
@@ -510,14 +534,8 @@ def draw(d, truth, method, args, run=None, orbits=()):
     else:  # without the bands the exponents' panel is the lowest on the sweep's axis and names it
         axb.set_xlabel(xlabel)
     axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))
-    spectrum(axc, d, grid, next(tags))
-    root_locus(fig, axd, d, grid, train_points, marks, sweep_name(method), next(tags))
-    (c0, c1), (d0, d1) = axc.get_xlim(), axd.get_xlim()
-    (e0, e1), (f0, f1) = axc.get_ylim(), axd.get_ylim()
-    if c0 <= d0 and d1 <= c1 and e0 <= f0 and f1 <= e1:  # (d) enlarges a part of (c): that part framed, joined to (d)
-        axc.indicate_inset_zoom(axd, edgecolor="0.25", alpha=0.9, lw=0.6)
-    else:  # the baseline's eigenvalues spread over the whole disc: (d) shows as much as (c), and nothing is framed
-        pass
+    if has_spectra:
+        spectra(fig, outer[1], d, grid, train_points, marks, method, tags)
     if random_input_layer(d):
         axa.set_title(
             f"baseline: random input layer (W_in dense uniform, column norm {d['snap']['reservoir'].get('input_scale'):g})",
@@ -543,6 +561,7 @@ def main() -> int:
     )
     ap.add_argument("--elev", type=float, default=22.0, help="the view of the panels in (x, y, z): elevation")
     ap.add_argument("--azim", type=float, default=-58.0, help="the view of the panels in (x, y, z): azimuth")
+    ap.add_argument("--no-spectra", action="store_true", help="leave out (c) and (d), the closed loop's eigenvalues")
     ap.add_argument("--width", type=float, default=7.0)
     ap.add_argument("--height", type=float, default=7.0)
     ap.add_argument(
@@ -551,7 +570,6 @@ def main() -> int:
         help="write the figure to this path (without the extension) instead of figures/<out>/",
     )
     args = ap.parse_args()
-    truth = load(args.truth)
     import matplotlib
 
     matplotlib.use("Agg")
@@ -561,12 +579,13 @@ def main() -> int:
         {"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5}
     )
     out = figure_dir(args.out)
-    # the target is laid under a line (both run along rho); the gain has no target along its axis
-    drawn = [(m, run, under) for m, run, under in (("line", args.line, truth), ("gain", args.gain, None)) if load(run)]
+    # the target is laid under a line (both run along rho), its maxima on the line's section; the gain has no target along its axis
+    drawn = [(m, run) for m, run in (("line", args.line), ("gain", args.gain)) if load(run)]
     if args.out_file and len(drawn) != 1:
         raise SystemExit("--out-file names one figure: draw one run (the other 'none')")
-    for method, run, under in drawn:
+    for method, run in drawn:
         d = load(run)
+        under = load(args.truth, line_section(d)) if method == "line" else None
         fig = draw(d, under, method, args, run=run, orbits=args.orbits)
         z_names = [a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")]  # the tight box leaves out a 3D axis's name
         saved = save_figure(fig, out / f"{args.prefix}_{Path(run).name}", args.out_file, extra_artists=z_names)

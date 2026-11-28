@@ -38,18 +38,23 @@ def write_sweep_tables(out, rows, secs):
             for f in r["fixed_points"]
         ],
     )
-    out.write_csv(
-        "maxima.csv",
-        [
-            {"x": r["x"], "label": r["label"], "source": "rank1", "values": np.asarray(secs[f"sec_{k:05d}"], float)}
-            for k, r in enumerate(rows)
-        ],
-    )
+    write_maxima(out, "maxima.csv", rows, secs)
     out.write_csv(
         "root_locus.csv",
         [{"x": r["x"], "k": j, "re": v.real, "im": v.imag} for r in rows for j, v in enumerate(r["moving_eigs"])],
     )
     out.write_csv("separatrix.csv", [b for r in rows for b in r.get("separatrix", [])])
+
+
+def write_maxima(out, name, rows, secs):
+    """A table of maxima on the rank-1 attractor (``secs``, by grid point), one row per grid point: x, label, source, values."""
+    out.write_csv(
+        name,
+        [
+            {"x": r["x"], "label": r["label"], "source": "rank1", "values": np.asarray(secs[f"sec_{k:05d}"], float)}
+            for k, r in enumerate(rows)
+        ],
+    )
 
 
 def count(ev, lab):

@@ -9,7 +9,8 @@ coordinates (x(t), x(t - tau), x(t - 2 tau)), the maxima are those of |x|), one 
                  spectrum.csv) and the three it moves (enlarged; their moduli in the legend), the unit circle; with a random input layer
                  (which moves every eigenvalue) the disc of A_0, the closed loop at the training points inside it (grey) and this point's
                  eigenvalues outside it (enlarged), as in fig1_<run>'s (c)
-    middle       the bifurcation diagram along the sweep (z maxima; the target grey, the RC by label, its C+-), the training points, the cursor
+    middle       the bifurcation diagram along the sweep (z maxima, or |x| for Fig. 3, whose target is Fig. 1's; the target grey, the RC
+                 by label, its C+-), the training points, the cursor
     bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
     python scripts/gif_lorenz_route.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
         -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png); a seed of the seed study,
@@ -36,6 +37,7 @@ from plotting.lorenz import (  # noqa: E402
     event_marks,
     events_text,
     height,
+    line_section,
     load,
     maxima_of,
     model_exponent,
@@ -461,8 +463,8 @@ def main() -> int:
     args = ap.parse_args()
     d = load(args.run)
     method = d["snap"]["config"]["method"]
-    if method == "line":  # the target runs along the same axis and is laid under the line
-        truth = load(args.truth)
+    if method == "line":  # the target runs along the same axis and is laid under the line, its maxima on the line's section
+        truth = load(args.truth, line_section(d))
     elif method == "gain":
         truth = None
     else:

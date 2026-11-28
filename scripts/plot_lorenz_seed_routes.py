@@ -8,7 +8,7 @@ pitchfork -- a stable fixed point born on each side of the origin --, hollow oth
 over to the other side (the homoclinic explosion; Fig. 1 only -- the figures of Fig. 3 do not show the separatrix method's reading,
 plotting.lorenz.SHOWS_SEPARATRIX). A run without committed tables is skipped.
     python scripts/plot_lorenz_seed_routes.py [--experiments "lorenz_full_observe/seeds lorenz_full_observe/seeds_random"]
-        [--truth lorenz_full_observe/truth]        (Fig. 3: the two runs and the truth of lorenz_partial_observe)
+        [--truth lorenz_full_observe/truth]        (Fig. 3: the two runs of lorenz_partial_observe; the target is Fig. 1's)
         ->  figures/<group>/seed_routes.png
 """
 
@@ -77,10 +77,11 @@ def draw_run(axes, exp, d, truth):
         xs = np.array(sorted({x for r in rows.values() for x, _ in r["events"]["labels"]}))
         step = float(np.min(np.diff(xs))) if xs.size > 1 else 1.0
         y = len(seeds)
-        if m == "line":  # the target along the same axis (its own, finer grid)
-            tx = np.array([x for x, _ in truth["labels"]])
+        if m == "line":  # the target along the same axis (on its own grid -- Fig. 1's for Fig. 3 --, within the line's range)
+            shown = dict(truth, labels=[(x, q) for x, q in truth["labels"] if xs.min() - 1e-9 <= x <= xs.max() + 1e-9])
+            tx = np.array([x for x, _ in shown["labels"]])
             tstep = float(np.min(np.diff(tx))) if tx.size > 1 else step
-            strip(ax, y, truth, tstep, separatrix)
+            strip(ax, y, shown, tstep, separatrix)
             ax.text(xs.min() - 0.02 * np.ptp(xs), y, "target", ha="right", va="center", fontsize=8)
         for i, s in enumerate(seeds):
             if s in rows:

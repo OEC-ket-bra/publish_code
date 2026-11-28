@@ -18,13 +18,13 @@ PAPER = REPO / "figures" / "paper"
 
 # the paper's figures: (name, script, its arguments)
 FIGURES = (
-    # Sec. IV-A: Lorenz, method 1 (the line), with the training data and the RC's attractors at rho-hat = 24.4 and 28
-    ("fig1", "plot_lorenz_route.py", ["--gain", "none", "--orbits", "24.4", "28"]),
+    # Sec. IV-A: Lorenz, method 1 (the line), with the training data and the RC's attractors at rho-hat = 24.4 and 28; no eigenvalues
+    ("fig1", "plot_lorenz_route.py", ["--gain", "none", "--orbits", "24.4", "28", "--no-spectra"]),
     # Sec. IV-A: Lorenz, method 2 (the gain)
     ("fig2", "plot_lorenz_route.py", ["--line", "none"]),
     # Sec. IV-B: Rossler, the (a, c) plane
     ("fig3", "plot_rossler_plane.py", []),
-    # Sec. IV-C: Lorenz observed through x, the line
+    # Sec. IV-C: Lorenz observed through x, the line (the target is Fig. 1's)
     (
         "fig4",
         "plot_lorenz_route.py",
@@ -33,8 +33,6 @@ FIGURES = (
             "lorenz_partial_observe/line",
             "--gain",
             "none",
-            "--truth",
-            "lorenz_partial_observe/truth",
             "--out",
             "lorenz_partial_observe",
             "--prefix",

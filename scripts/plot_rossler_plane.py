@@ -2,10 +2,11 @@
 same two for the barycentric mixture of the triangle's three vertex models -- the RC's corner being the window where its own fold, the
 Hopf curve of its inner fixed point and its own Zero-Hopf point lie (tracked by the ``rossler_fixed_points`` run). The chaotic points are
 coloured by the kind of their first-return map (spiral / screw / funnel; banded, scattered or monotone as 'other') from the sections runs. The
-target's panels carry its Hopf curves of P2 and P1, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the RC's panels
-carry only what is the RC's own: the Hopf crossings of P2 in the mixture's census, its tracked fold, Hopf curve and Zero-Hopf point, and
-the triangle (its vertices -- the three records -- emphasised). Nothing of the target is drawn on the RC. Without the corners (``--zh-truth
-none --zh-mixture none``, as for the baseline with a random input layer) the figure has the two planes only.
+target's panels carry the Hopf curve of its inner fixed point P2, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the
+RC's panels carry only what is the RC's own: its tracked fold, Hopf curve (of its inner fixed point) and Zero-Hopf point, and the
+triangle (its vertices -- the training parameter values -- emphasised). The curves are drawn alike on both (one style for the Hopf
+curve, one for the fold). Nothing of the target is drawn on the RC. Without the corners (``--zh-truth none --zh-mixture none``, as for
+the baseline with a random input layer) the figure has the two planes only.
     python scripts/plot_rossler_plane.py [--mixture rossler_full_observe/plane_mixture] [--name planes]
         ->  figures/rossler_full_observe/<name>.png and .pdf
     python scripts/plot_rossler_plane.py --mixture rossler_full_observe/plane_mixture_random --sections-mixture
@@ -102,15 +103,29 @@ def label_image(rows, kinds=None):
     return a, c, img
 
 
+# the curves, drawn alike on the target's panels and the RC's: the Hopf curve of the inner fixed point (P2) and the fold of the two
+CURVE_STYLE = {"hopf": ("-", "Hopf"), "fold": ("--", "fold")}
+
+
+def draw_curve(ax, pts, kind):
+    """One curve (``kind`` hopf or fold) through the points ``pts`` (a, c): white with a black edge, legible on every colour."""
+    import matplotlib.patheffects as pe
+
+    if kind not in CURVE_STYLE:
+        raise ValueError(f"unknown curve {kind!r}")
+    ls, lab = CURVE_STYLE[kind]
+    ax.plot(
+        pts[:, 0], pts[:, 1], ls, color="w", lw=1.1, path_effects=[pe.withStroke(linewidth=2.6, foreground="k")], label=lab
+    )
+
+
 def draw_target_curves(ax, curves, zoom):
-    """The target's own curves: the Hopf curves of P2 and P1, the fold, the Zero-Hopf point (analytic)."""
-    for key, ls, lab in (("hopf_P2", "--", "Hopf of P$_2$"), ("hopf_P1", ":", "Hopf of P$_1$")):
-        p = np.array(curves[key])
-        if p.size:
-            p = p[np.argsort(p[:, 1])]
-            ax.plot(p[:, 0], p[:, 1], ls, color="k", lw=0.9, label=f"target: {lab}")
-    f = np.array(curves["fold"])
-    ax.plot(f[:, 0], f[:, 1], "-.", color="k", lw=0.9, label="target: fold of P$_1$, P$_2$")
+    """The target's own curves (analytic): the Hopf curve of its inner fixed point P2, the fold, the Zero-Hopf point. The Hopf curve
+    of the outer fixed point P1 is not drawn: the RC's panels have no counterpart of it."""
+    p = np.array(curves["hopf_P2"])
+    if p.size:
+        draw_curve(ax, p[np.argsort(p[:, 1])], "hopf")
+    draw_curve(ax, np.array(curves["fold"]), "fold")
     ax.plot(
         *curves["zero_hopf"],
         "*",
@@ -123,37 +138,16 @@ def draw_target_curves(ax, curves, zoom):
     )
 
 
-def draw_census(ax, census, zoom):
-    """The Hopf crossings of P2 in the RC's census of fixed points."""
-    p = np.array(census["hopf_P2"])
-    if p.size:
-        ax.plot(
-            p[:, 0],
-            p[:, 1],
-            "o",
-            color="w",
-            mec="k",
-            ms=2.6 if zoom else 2.0,
-            mew=0.5,
-            label="RC: Hopf of P$_2$ (census)",
-        )
-
-
 def draw_own(ax, own):
     """The RC's own fixed points tracked on its corner: the Hopf curve of its inner fixed point, the fold of its two fixed points
     and its Zero-Hopf point."""
-    import matplotlib.patheffects as pe
-
     cols = own["columns"]
-    edge = [pe.withStroke(linewidth=2.6, foreground="k")]
     hopf = np.array([[e["a"], min(e["hopf"])] for e in cols if e["hopf"]])
     fold = np.array([[e["a"], e["fold"]] for e in cols if e["fold"] is not None])
-    for pts, ls, lab in (
-        (hopf, "-", "RC: Hopf of its inner fixed point (tracked)"),
-        (fold, "--", "RC: fold of its two fixed points (tracked)"),
-    ):
-        if pts.size:
-            ax.plot(pts[:, 0], pts[:, 1], ls, color="w", lw=1.1, path_effects=edge, label=lab)
+    if hopf.size:
+        draw_curve(ax, hopf, "hopf")
+    if fold.size:
+        draw_curve(ax, fold, "fold")
     if own.get("zero_hopf"):
         draw_zero_hopf_star(ax, own["zero_hopf"])
 
@@ -171,22 +165,18 @@ def draw_triangle(ax, triangle):
         ms=7,
         mew=1.4,
         zorder=6,
-        label="records (the triangle's vertices)",
+        label="training parameter values",
     )
 
 
 def draw_zero_hopf_star(ax, point):
     """The RC's Zero-Hopf point (tracked on its corner), a black star."""
-    ax.plot(
-        *point, "*", color="k", mec="w", ms=11, mew=0.9, zorder=5, clip_on=False, label="RC: Zero-Hopf point (tracked)"
-    )
+    ax.plot(*point, "*", color="k", mec="w", ms=11, mew=0.9, zorder=5, clip_on=False, label="RC: Zero-Hopf point")
 
 
-def draw_plane(
-    ax, rows, title, curves=None, census=None, triangle=None, kinds=None, own=None, star=None, zoom=False, hat=False
-):
-    """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``census`` / ``triangle`` / ``own`` (the RC's:
-    the Hopf crossings of its census, the records, the fixed points tracked on its corner -- its Hopf curve, fold and Zero-Hopf point);
+def draw_plane(ax, rows, title, curves=None, triangle=None, kinds=None, own=None, star=None, zoom=False, hat=False):
+    """One plane: the labels, and ``curves`` (the target's; on the target's panels only) or ``triangle`` / ``own`` (the RC's: the
+    training parameter values, the fixed points tracked on its corner -- its Hopf curve, fold and Zero-Hopf point);
     ``star``, the RC's Zero-Hopf point alone (on the RC's full plane). ``hat``: the axes are the RC's parameters (a-hat, c-hat, the
     values that set the weights of the three models), told apart from the target's (a, c). Returns the indices into ORDER of the
     labels present."""
@@ -208,8 +198,6 @@ def draw_plane(
     )
     if curves is not None:
         draw_target_curves(ax, curves, zoom)
-    if census:
-        draw_census(ax, census, zoom)
     if own is not None:
         draw_own(ax, own)
     if star is not None:
@@ -246,8 +234,7 @@ def draw_planes(axes, t, args, corners):
             ("(b)" if not corners else "(c)")
             + " RC"
             + (" (random input layer)" if random_layer else "")
-            + ": three records mixed",
-            census=curves.get(args.mixture),
+            + ": three training-point models mixed",
             triangle=t["snap"]["config"]["triangle"],
             kinds=kinds["mixture"],
             star=own.get("zero_hopf") if own and t["own_is_mixtures"] else None,
@@ -257,10 +244,7 @@ def draw_planes(axes, t, args, corners):
         present |= draw_plane(
             axes[1, 1],
             planes["zh_mixture"],
-            "(d) RC: its own fold, Hopf curve and Zero-Hopf point"
-            if own
-            else "(d) RC, where its Hopf curve of P$_2$ reaches the target's fold",
-            census=None if own else curves.get(args.zh_mixture[0]),
+            "(d) RC: its own fold, Hopf curve and Zero-Hopf point" if own else "(d) RC, enlarged",
             own=own,
             zoom=True,
             hat=True,
@@ -268,12 +252,18 @@ def draw_planes(axes, t, args, corners):
     return present
 
 
+def legend_order(labels):
+    """The labels in ORDER's order, the periods among them in their natural order (period-1, period-2, period-3, ...)."""
+    periods = iter(sorted((k for k in labels if k.startswith("period-")), key=lambda k: int(k.split("-")[1])))
+    return [next(periods) if k.startswith("period-") else k for k in labels]
+
+
 def figure_legend(fig, axes, present, corners):
-    """The legend above the panels: the labels present, then the target's curves (from (a)) and the RC's own marks (from its
-    panels), each once."""
+    """The legend above the panels: the labels present, then the curves and marks of the panels (from (a) and the RC's), each
+    once."""
     import matplotlib.pyplot as plt
 
-    labels = [ORDER[i] for i in sorted(present)]
+    labels = legend_order([ORDER[i] for i in sorted(present)])
     patches = [plt.Rectangle((0, 0), 1, 1, color=COLOURS[k]) for k in labels]
     handles, names = [], []
     for ax in (axes[0, 0], axes[1, 0], axes[1, 1]):
