@@ -111,10 +111,10 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     """Lorenz fully observed along one axis: ``method`` line (the two training points' models mixed along rho), gain (the first training point's
     model at feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv,
     fixed_points.csv, maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the target
-    maxima_x.csv (the maxima of |x|: Fig. 3 lays this target under its line); for the line and the gain spectrum.csv (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer
-    root_locus.csv holds, at every point, the eigenvalues outside the disc of A_0, and events.json their fewest and most) and
-    records.csv (the records
-    of the training points, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
+    maxima_x.csv (the maxima of |x|: Fig. 3 lays this target under its line); for the line and the gain spectrum.csv
+    (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer root_locus.csv holds, at every
+    point, the eigenvalues outside the disc of A_0, and events.json their fewest and most) and records.csv (the records of the
+    training points, the warm-up rows flagged); raw/tails.npz (the rank-1 attractor's orbit at every grid point)."""
     xs = make_grid(**cfg["grid"])
     if smoke:
         xs = xs[:: max(1, len(xs) // 10)][:10]
