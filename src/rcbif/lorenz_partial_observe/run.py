@@ -188,7 +188,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
 
 def run_lorenz_partial_seeds(cfg, out: OutputDir, workers, smoke):
     """Fig. 3 over reservoir seeds: A_0 changes, and with it the direction of W_in; nothing else. For every seed, each of the
-    ``methods`` (the line, on a grid coarser than Fig. 3's) run by the same code as Fig. 3 (run_lorenz_partial) with the run's
+    ``methods`` (the line, on Fig. 3's grid) run by the same code as Fig. 3 (run_lorenz_partial) with the run's
     configs, each laid out as a Fig. 3 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed). Writes seeds.csv (the
     events, the verdicts of the two training-point models and the route of every seed), seeds.json (the same with the label of
     every grid point), train_point_models.csv (the two models of every seed) and summary.json (each event over the seeds, the
