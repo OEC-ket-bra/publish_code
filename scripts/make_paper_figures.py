@@ -45,8 +45,13 @@ FIGURES = (
     ("fig7", "plot_lorenz_seed_routes.py", []),
     # Appendix C: the Rossler training data (the baseline's plane is in Fig. 3)
     ("fig8", "plot_rossler_records.py", []),
-    # Appendix D: the training data of the Lorenz system observed through x
+    # Appendix D: the training data of the Lorenz system observed through x, and its trials
     ("fig9", "plot_lorenz_partial_records.py", []),
+    (
+        "fig10",
+        "plot_lorenz_seed_routes.py",
+        ["--experiments", "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random"],
+    ),
 )
 
 
