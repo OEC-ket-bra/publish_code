@@ -4,7 +4,7 @@ Hopf curve of its inner fixed point and its own Zero-Hopf point lie (tracked by 
 coloured by the kind of their first-return map (spiral / screw / funnel; banded, scattered or monotone as 'other') from the sections runs. The
 target's panels carry the Hopf curve of its inner fixed point P2, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the
 RC's panels carry only what is the RC's own: its tracked fold, Hopf curve (of its inner fixed point) and Zero-Hopf point, and the
-triangle (its vertices -- the training parameter values -- emphasised). The curves are drawn alike on both (one style for the Hopf
+training parameter values (the triangle's vertices, hollow). The curves are drawn alike on both (one style for the Hopf
 curve, one for the fold). Nothing of the target is drawn on the RC. Without the corners (``--zh-truth none --zh-mixture none``, as for
 the baseline with a random input layer) the figure has the two planes only.
     python scripts/plot_rossler_plane.py [--mixture rossler_full_observe/plane_mixture] [--name planes]
@@ -153,9 +153,8 @@ def draw_own(ax, own):
 
 
 def draw_triangle(ax, triangle):
-    """The triangle of the three training parameter values, its vertices emphasised (hollow: the label under them shows)."""
+    """The three training parameter values (the triangle's vertices; its edges are not drawn), hollow: the label under them shows."""
     t = np.array(triangle)
-    ax.plot(*np.vstack([t, t[:1]]).T, "-", color="k", lw=1.2)
     ax.plot(
         t[:, 0],
         t[:, 1],
