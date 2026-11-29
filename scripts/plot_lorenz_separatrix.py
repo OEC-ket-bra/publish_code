@@ -35,12 +35,16 @@ def branches_at(run, k, steps):
     return {b: np.asarray(z[f"branch_{k}_{name}"], float)[:steps] for b, name in BRANCH_NAMES.items()}
 
 
+# the classes of fixed_points.csv drawn, as plotting.space names their kinds
+KINDS = {"origin": "origin", "mirror pair": "C+-"}
+
+
 def fixed_points_at(fps, x):
-    """The RC's origin and mirror pair at the point x: [(readout, stable)]."""
+    """The RC's origin and mirror pair at the point x: [(kind, readout, stable)]."""
     return [
-        (np.atleast_1d(f["readout"]).astype(float), bool(f["stable"]))
+        (KINDS[f["class"]], np.atleast_1d(f["readout"]).astype(float), bool(f["stable"]))
         for f in fps
-        if f["x"] == x and f["class"] in ("origin", "mirror pair")
+        if f["x"] == x and f["class"] in KINDS
     ]
 
 
@@ -77,21 +81,30 @@ def main() -> int:
 
     paper.use(plt)
     box = space.box_of(
-        [U for bs in branches for U in bs.values()] + [r for x in xs for r, _ in fixed_points_at(fps, x)]
+        [U for bs in branches for U in bs.values()] + [r for x in xs for _, r, _ in fixed_points_at(fps, x)]
     )
     fig = plt.figure(figsize=(paper.WIDTH, 3.6))
     where = {0: "below", len(xs) - 1: "above"}
     for k, (x, bs) in enumerate(zip(xs, branches)):
         ax = fig.add_subplot(1, len(xs), k + 1, projection="3d")
         space.draw_branches(ax, bs)
-        for r, stable in fixed_points_at(fps, x):
-            space.fixed_point(ax, r, stable)
+        for kind, r, stable in fixed_points_at(fps, x):
+            space.fixed_point(ax, r, stable, kind)
         space.set_box(ax, box, args.elev, args.azim, zoom=1.3, zlabel=k == len(xs) - 1)
         head = f"({'abcdefgh'[k]}) {RHO_HAT} = {x:g}" + (f", {where[k]} the explosion" if k in where else "")
         ax.set_title(head + "\n" + paper.wrap(sides_text(rows, x), TITLE_WIDTH, ",  "), pad=-2)
         if k == 0:
-            ax.plot([], [], "o", color="k", ms=4, label="stable fixed point ($C_\\pm$)")
-            ax.plot([], [], "o", color="k", mfc="white", ms=4, mew=0.8, label="unstable fixed point (origin)")
+            ax.plot([], [], space.marker_of("C+-"), color="k", ms=4, label="stable fixed point ($C_\\pm$)")
+            ax.plot(
+                [],
+                [],
+                space.marker_of("origin"),
+                color="k",
+                mfc="white",
+                ms=4,
+                mew=0.8,
+                label="unstable fixed point (origin)",
+            )
     fig.subplots_adjust(left=0.03, right=0.93, bottom=0.0, top=0.86, wspace=0.08)
     # under the panels, clear of the orbits: the branches' colours and the fixed points' dots
     below(fig, *fig.axes[0].get_legend_handles_labels(), ncol=2, **LEG)

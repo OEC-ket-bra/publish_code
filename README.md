@@ -23,6 +23,8 @@ The time of a run is given in CPU hours: its wall-clock time times its processes
 
 ### Fig. 1: Lorenz, fully observed
 
+The models' runs read the box they are held to from the target's run (Fig. 3's too): run the target first.
+
 | run | command | CPU hours |
 | --- | --- | --- |
 | the target | `python scripts/run.py configs/lorenz_full_observe/line.json truth` | 8.3 |
@@ -30,6 +32,7 @@ The time of a run is given in CPU hours: its wall-clock time times its processes
 | the line, baseline | `python scripts/run.py configs/lorenz_full_observe/line.json line_random` | 2.1 |
 | the gain | `python scripts/run.py configs/lorenz_full_observe/gain.json gain` | 0.7 |
 | the gain, baseline | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_random` | 0.3 |
+| the gain's reference: the Lorenz system at rho = 20 plus kappa times the Euler field E(u) = u, kappa = ln(eps) / dt, read as the target is | `python scripts/run.py configs/lorenz_full_observe/gain.json gain_reference` | 3.8 |
 | the line's two branches of the separatrix method, at rho = 13.8 and 13.9 | `python scripts/run.py configs/lorenz_full_observe/branches.json` | < 0.1 |
 | 20 seeds | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds` | 65.3 |
 | 20 seeds, baseline | `python scripts/run.py configs/lorenz_full_observe/seeds.json seeds_random` | 45.9 |
@@ -38,13 +41,14 @@ The time of a run is given in CPU hours: its wall-clock time times its processes
 | --- | --- |
 | `fig1_line.png` (with the training data and the RC's attractors at rho = 24.4 and 28 in (x, y, z)), `fig1_gain.png` | `python scripts/plot_lorenz_route.py --orbits 24.4 28` |
 | `fig1_line_random.png`, `fig1_gain_random.png` | `python scripts/plot_lorenz_route.py --line lorenz_full_observe/line_random --gain lorenz_full_observe/gain_random` |
+| `fig1_gain_reference.png` (the gain's reference, drawn as the gain is) | `python scripts/plot_lorenz_route.py --line none --gain none --reference lorenz_full_observe/gain_reference --no-spectra` |
 | `line.gif` (one frame per second grid point, 60 ms each; `--every 1` for every one) | `python scripts/gif_lorenz_route.py --run lorenz_full_observe/line` |
 | `seed_routes.png` | `python scripts/plot_lorenz_seed_routes.py` |
 | `separatrix.png` (the branches below and above the homoclinic explosion) | `python scripts/plot_lorenz_separatrix.py` |
 
 ### Fig. 2: Rossler, the (a, c) plane
 
-A sections run reads the orbits of its plane run, and the curves read every plane and corner: run them after those.
+The RC's runs read the box they are held to from the target's runs (the plane's target for the plane and the corner, the line's target for the line c = 5), a sections run reads the orbits of its plane run, and the curves read every plane and corner: run each after those it reads.
 
 | run | command | CPU hours |
 | --- | --- | --- |
@@ -145,12 +149,12 @@ A list in a cell is joined by `|`. The grid point of a sweep is `x` (rho along a
 * `fixed_point_class`: for a fixed point, its name (below).
 * `period`, `lambda1`, `lambda2`, `lambda3`: its period and Lyapunov exponents (per time unit).
 * `rank2_label`, `labels` (the labels of all its attractors, in rank order), `n_attractors`.
-* `n_starts`, `n_diverged`: the orbits started (from states of the training records, evenly spread -- eight in all (`n_starts`), or for Fig. 2's RC four from each vertex's records (`starts_per_vertex`) --; for a model of the target, also from the states its reservoir reaches by listening to each of the target's stable equilibria at the same parameter value, a constant input for the warm-up length -- an attractor reached only from these ranks below those the training starts reach --; and on both sides of every unsaturated fixed point along its unstable directions), and how many of them left the target (diverged). A model of the target has left it when a sample of its orbit lies outside the box of the target's own records at the same parameter value -- the training records' starts and lengths, the rows after the warm-up; for the gain, the records at its training point; for Fig. 3, the x of its own record and of records from Fig. 1's four starts (`target_starts`: below the onset of chaos one record settles on one of C+- and would bound neither the other nor the origin) -- widened on every side by `target_margin` (0.5) of the box's size, or when its reservoir is pinned at the rails of tanh. Where the target's record itself leaves but one of its equilibria is stable (Fig. 2, just above the fold), the box is that of the stable equilibria, widened by `target_margin` of the training data's reach at least; where the record leaves and no equilibrium is stable (the target has nothing bounded there), the box is that of the training data -- Fig. 2's records at the triangle's vertices --, widened likewise. The target itself has left when it lies farther than `runaway` (10) reaches from its data.
+* `n_starts`, `n_diverged`: the orbits started (from states of the training records, evenly spread -- eight in all (`n_starts`), or for Fig. 2's RC four from each vertex's records (`starts_per_vertex`) --; for a model of the target, also from the states its reservoir reaches by listening to each of the target's stable equilibria at the same parameter value, a constant input for the warm-up length -- an attractor reached only from these ranks below those the training starts reach --; and on both sides of every unsaturated fixed point along its unstable directions), and how many of them left the target (diverged). A model of the target has left it when a sample of its orbit lies outside the box of its run (`src/rcbif/target_box.py`), or when its reservoir is pinned at the rails of tanh. The box is the target's own extent over the parameter values the run explores: the target's run (`box_from` in the experiment's config) writes, at every point, the smallest and largest value of each observed coordinate over the orbits of all its attractors, after their transient (`x_min`, `x_max`, ... in its points.csv or plane.csv); the box takes the smallest and the largest of these over the points within the run's grid (for Fig. 3, the x of Fig. 1's target over rho = 0 ... 45; for the corners of the Zero-Hopf points, the plane's target over the RC's corner), each side then widened at both ends by `box_margin` (0.1) of its length. The gain, whose variable the target does not have, takes the line's box (Fig. 1's target over rho = 0 ... 60, `box_rho`). The target itself has left when it lies farther than `runaway` (10) reaches from its data. A model's runs read the target's table: run the target first.
 * `reach`: the scale the thresholds are fractions of; `state_scale`: the largest per-coordinate extent of the starts in the model's state space (the scale of the pitchfork's neighbourhood). `seconds`.
 
 `fixed_points.csv`, one row per fixed point and grid point:
 
-* `class`: the name, from its readout -- `origin` (the one fixed point nearest 0, within 2 % of the reach), `z-axis` (its own mirror image), `mirror pair` (C+-: its mirror image -- (-x, -y, z), or -x of x alone -- is another fixed point, and along rho every coordinate lies within 50 % of that of the target's own C+-), `other`.
+* `class`: the name, from its readout -- `origin` (the one fixed point nearest 0, within 2 % of the reach), `mirror pair` (C+-: along rho, the fixed point every coordinate of which lies within 50 % of that of the target's own C+- on its side of x = 0 -- of 0.5 where that coordinate is below 1 --, the nearest to it when there are several, with no symmetry asked of the pair; along the gain, which has no target to compare with, a fixed point whose mirror image -- (-x, -y, z), or -x of x alone -- is another fixed point within 5 % of its size), `z-axis` (its own mirror image), `other`.
 * `stable`, `saturation` (the fraction of reservoir units at the rails), `readout`.
 * `mod1`, `mod2`, `mod3`: the moduli of the three leading multipliers; `pair_mod`: of the leading complex pair; `mu1_re`, `mu1_im`: the leading multiplier.
 * `leads_to`: for an unstable fixed point, the labels of the attractors reached by the orbits started along its unstable directions (empty when none reached one); `cycle_around`: whether one of them is a periodic orbit around it.

@@ -1,6 +1,6 @@
 """What the figures of the Lorenz route (Figs. 1 and 3) read off a run: its committed tables (:func:`load`), the orbits of raw/
 (:func:`tails_of`), the maxima at every grid point (:func:`maxima_of`), which fixed points are drawn and where (:func:`c_pm`,
-:func:`other_stable`, :func:`height`), the exponents along the sweep, the legend line of the events -- the RC's and the target's,
+:func:`height`), the exponents along the sweep, the legend line of the events -- the RC's and the target's,
 both read off their runs by the one procedure (:func:`event_marks`). Nothing is computed here: every number comes from a table.
 """
 
@@ -56,15 +56,38 @@ def line_section(d):
 # the target's rho; the target laid under the RC is drawn at rho = rho-hat
 RHO_HAT = r"$\hat\rho$"
 LINE_AXIS = r"$\hat\rho$ (RC), $\rho$ (target)"
+# the names of a line's two training points, by the kind of its run: rho_a, rho_b fully observed (10, 20); rho_c, rho_d observed
+# through x (25, 30), so that the two pairs are not taken for one
+TRAIN_POINT_NAMES = {
+    "lorenz_full": (r"$\rho_a$", r"$\rho_b$"),
+    "lorenz_partial": (r"$\rho_c$", r"$\rho_d$"),
+}
+
+
+# the name of what a run sweeps, in the figures' labels: the RC, or the reference of the gain (the Lorenz system plus kappa E)
+MODEL_NAMES = {"line": "RC", "gain": "RC", "reference": "reference"}
+
+
+def model_name(d):
+    """What the run ``d`` sweeps, as the figures name it (:data:`MODEL_NAMES`)."""
+    method = d["snap"]["config"]["method"]
+    if method not in MODEL_NAMES:
+        raise ValueError(f"no name for the runs of method {method!r}")
+    return MODEL_NAMES[method]
 
 
 def sweep_axis(d, method):
     """The sweep variable of a run's figures: the label of its axis, where the training points sit on it and how they are named."""
     if method == "line":
-        rA, rB = (float(v) for v in d["snap"]["config"]["train_points"])
-        return LINE_AXIS, (rA, rB), (r"$\rho_a$", r"$\rho_b$")  # the training points, a lower-case index
+        config = d["snap"]["config"]
+        if config["kind"] not in TRAIN_POINT_NAMES:
+            raise ValueError(f"no names of the training points of a run of kind {config['kind']!r}")
+        rA, rB = (float(v) for v in config["train_points"])
+        return LINE_AXIS, (rA, rB), TRAIN_POINT_NAMES[config["kind"]]
     elif method == "gain":
         return r"feedback gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",)
+    elif method == "reference":  # the gain's eps, for the Lorenz system plus kappa E
+        return r"$\varepsilon$ ($\kappa = \ln\varepsilon / \Delta t$)", (1.0,), (r"$\varepsilon = 1$",)
     else:
         raise ValueError(f"unknown method {method!r}")
 
@@ -112,7 +135,7 @@ def sweep_name(method):
     """The RC's sweep variable alone (the colour bar of the eigenvalues, a title): rho-hat along the line, eps along the gain."""
     if method == "line":
         return RHO_HAT
-    elif method == "gain":
+    elif method in ("gain", "reference"):
         return r"$\varepsilon$"
     else:
         raise ValueError(f"unknown method {method!r}")
@@ -196,20 +219,6 @@ def c_pm(fps, x, saturation):
     return out
 
 
-def other_stable(d, ylim, section):
-    """The RC's stable, unsaturated fixed points that are neither the origin nor of the mirror pair (e.g. the members of a pair the
-    census does not name C+-, being too asymmetric), within the axis. [(x, height)]."""
-    saturation = saturation_limit(d)
-    return [
-        (f["x"], height(readout(f), section))
-        for f in d["fps"]
-        if f["stable"]
-        and f["saturation"] <= saturation
-        and f["class"] not in ("origin", "mirror pair")
-        and ylim[0] <= height(readout(f), section) <= ylim[1]
-    ]
-
-
 def target_exponent(points, k):
     """The target's k-th Lyapunov exponent along the sweep, rows of (x, value) in the order of x: NaN where the target has none
     (a fixed point), so that a line drawn through them breaks there."""
@@ -230,13 +239,15 @@ def model_exponent(points, k):
 
 
 def event_marks(ev):
-    """Where a run's events are marked along the sweep (its events.json): the homoclinic explosion (the middle of the first
-    interval where the origin's unstable branch starts to go over to the other side), the onset of chaos (the first grid point
-    whose rank-1 attractor is chaotic) and the Hopf points; an event the run lacks is left out. For the target, these are read
-    by the procedure that reads the RC's, so the two compare on one footing: its chaos is read a little below the 24.06 at which
-    the chaotic set starts to attract, because just below 24.06 the chaos is a transient that outlives the long-transient test
-    (classifier.json)."""
+    """Where a run's events are marked along the sweep (its events.json): the pitchfork of the origin, the homoclinic explosion
+    (the middle of the first interval where the origin's unstable branch starts to go over to the other side), the onset of chaos
+    (the first grid point whose rank-1 attractor is chaotic) and the Hopf points; an event the run lacks is left out. For the
+    target, these are read by the procedure that reads the RC's, so the two compare on one footing: its chaos is read a little
+    below the 24.06 at which the chaotic set starts to attract, because just below 24.06 the chaos is a transient that outlives
+    the long-transient test (classifier.json)."""
     marks = []
+    if ev.get("pitchfork") is not None:
+        marks.append(float(ev["pitchfork"]))
     hom = ev.get("homoclinic") or []
     if hom:
         marks.append(0.5 * (hom[0][0] + hom[0][1]))
@@ -271,13 +282,31 @@ def interval_text(a, b, k):
     return f"{a:.{k}f}–{b:.{k}f}"
 
 
+def chaotic_attractor_text(ev, grid, k):
+    """Where a chaotic attractor is first found along the sweep, as the legend writes it: between the grid point below the first
+    one whose rank-1 attractor is chaotic (``chaos_from``) and that one; 'at or below' it when it is the sweep's first grid point;
+    'none' when no grid point is chaotic. (The chaotic invariant set is born earlier, at the homoclinic explosion; what is marked
+    here is the first grid point where it is found attracting.) ``k``: the decimals of the grid."""
+    c = ev.get("chaos_from")
+    if c is None:
+        return "chaotic attractor none"
+    g = np.asarray(grid, float)
+    below = g[g < float(c) - 1e-9]
+    if below.size:
+        return f"chaotic attractor {interval_text(float(below.max()), float(c), k)}"
+    return f"chaotic attractor at or below {float(c):.{k}f}"
+
+
 def events_text(ev, separatrix, grid):
     """The events of a run as one legend entry, each between the grid points it is read between (``grid``, the run's: no
-    interpolation is shown): the homoclinic explosion (the separatrix method's first interval, joined with the intervals that
-    touch it) when ``separatrix``, the first grid point of chaos, and the Hopf points (each crossing's grid interval; C+ and C-
-    in one interval written once)."""
+    interpolation is shown): the pitchfork of the origin (the last grid point where the origin is stable and the next) when the
+    run has one, the homoclinic explosion (the separatrix method's first interval, joined with the intervals that touch it) when
+    ``separatrix``, the first chaotic attractor (:func:`chaotic_attractor_text`), and the Hopf points (each crossing's grid
+    interval; C+ and C- in one interval written once)."""
     parts = []
     k = grid_decimals(grid)
+    if ev.get("pitchfork_between") is not None:
+        parts.append(f"pitchfork {interval_text(*ev['pitchfork_between'], k)}")
     hom = sorted((ev.get("homoclinic") or []) if separatrix else [])
     if hom:
         a, b = hom[0]
@@ -287,7 +316,7 @@ def events_text(ev, separatrix, grid):
             else:  # a later interval, apart from the first
                 break
         parts.append(f"homoclinic {interval_text(a, b, k)}")
-    parts.append(f"chaos from {'none' if ev.get('chaos_from') is None else format(ev['chaos_from'], f'.{k}f')}")
+    parts.append(chaotic_attractor_text(ev, grid, k))
     cells = sorted({grid_cell(float(v), grid) for v in ev.get("hopf") or []})
     parts.append("Hopf " + ("/".join(interval_text(a, b, k) for a, b in cells) if cells else "none"))
     return ", ".join(parts)

@@ -1,7 +1,8 @@
 """The panels in (x, y, z) of the Lorenz figures: the records the models are trained on, an orbit of a model with its fixed points,
 the two branches of the origin's unstable manifold -- set in one box when they stand side by side, so that they share their scale.
-A fixed point is a black dot, filled when it is stable and hollow when it is not, as in the bifurcation diagrams. Nothing is
-computed here: the orbits come from records.csv and raw/, the fixed points from fixed_points.csv or the target's formula.
+A fixed point is black, filled when it is stable and hollow when it is not, its mark by its kind (:data:`MARKERS`: the origin a
+diamond, C+- and the Rossler system's fixed points a dot), as in the bifurcation diagrams. Nothing is computed here: the orbits
+come from records.csv and raw/, the fixed points from fixed_points.csv or the target's formula.
 """
 
 from __future__ import annotations
@@ -18,25 +19,52 @@ BRANCHES = {"+": "#c0392b", "-": "#1f4e9c"}  # the branch that leaves the origin
 BRANCH_NAMES = {"+": "+", "-": "−"}  # a branch as the figures name it (a minus sign, not a hyphen)
 
 
-def fixed_point(ax, r, stable, ms=3.2):
-    """A fixed point at its readout ``r``: a black dot, filled when it is stable, hollow when it is not. Returns whether it is
-    stable (for the legend: :func:`fixed_point_legend`)."""
-    ax.plot([r[0]], [r[1]], [r[2]], "o", color="k", mfc="k" if stable else "white", ms=ms, mew=0.7, zorder=5)
-    return bool(stable)
+# a fixed point's kind: its mark, and its name in a legend. The origin and C+- are told apart by the mark, not by the colour alone
+MARKERS = {"C+-": "o", "fixed point": "o", "origin": "D"}
+KIND_NAMES = {"C+-": "$C_\\pm$", "fixed point": "fixed point", "origin": "origin"}
 
 
-def fixed_point_legend(ax, present, names=("stable fixed point", "unstable fixed point"), **kw):
-    """The legend of the fixed points' dots, for a row of panels (put on its first one): an entry for each kind ``present`` on
-    the row (True: stable, False: unstable; a kind not drawn has none); ``names``: the entries' text, stable then unstable. Its
-    text smaller than the other legends', each entry on one line inside a narrow panel (FIXED_LEGEND_SIZE)."""
+def marker_of(kind):
+    """The mark of a fixed point of ``kind`` (:data:`MARKERS`): the origin, C+-, or a fixed point of the Rossler system."""
+    if kind not in MARKERS:
+        raise ValueError(f"unknown kind of fixed point {kind!r}")
+    return MARKERS[kind]
+
+
+def fixed_point(ax, r, stable, kind, ms=3.2):
+    """A fixed point of ``kind`` at its readout ``r``: black, filled when it is stable, hollow when it is not, its mark by its kind
+    (:func:`marker_of`). Returns (kind, whether it is stable), for the legend (:func:`fixed_point_legend`)."""
+    ax.plot(
+        [r[0]], [r[1]], [r[2]], marker_of(kind), color="k", mfc="k" if stable else "white", ms=ms, mew=0.7, zorder=5
+    )
+    return kind, bool(stable)
+
+
+def fixed_point_legend(ax, present, **kw):
+    """The legend of the fixed points' marks, for a row of panels (put on its first one): an entry for each (kind, stable)
+    ``present`` on the row (one not drawn has none), C+- or the Rossler system's fixed points first, then the origin; stable
+    before unstable. Its text smaller than the other legends', each entry on one line inside a narrow panel
+    (FIXED_LEGEND_SIZE)."""
     from matplotlib.lines import Line2D
 
     from plotting.style import LEG
 
+    drawn = set(present)
     handles = [
-        Line2D([], [], ls="", marker="o", color="k", mfc="k" if stable else "white", ms=4, mew=0.8, label=name)
-        for stable, name in zip((True, False), names)
-        if stable in set(present)
+        Line2D(
+            [],
+            [],
+            ls="",
+            marker=marker_of(kind),
+            color="k",
+            mfc="k" if stable else "white",
+            ms=4,
+            mew=0.8,
+            label=f"{'stable' if stable else 'unstable'} {KIND_NAMES[kind]}",
+        )
+        for kind in ("C+-", "fixed point", "origin")
+        for stable in (True, False)
+        if (kind, stable) in drawn
     ]
     if handles:
         where = {
@@ -52,13 +80,13 @@ def fixed_point_legend(ax, present, names=("stable fixed point", "unstable fixed
 def target_equilibria(ax, rho, beta, sigma=10.0):
     """The target's equilibria at rho: the origin (stable below rho = 1) and C+- = (+-c, +-c, rho - 1), c = sqrt(beta (rho - 1)),
     stable below their Hopf point sigma (sigma + beta + 3) / (sigma - beta - 1) (24.74 at sigma = 10, beta = 8/3). Returns
-    whether each is stable."""
-    drawn = [fixed_point(ax, (0.0, 0.0, 0.0), rho < 1.0)]
+    (kind, whether it is stable) of each."""
+    drawn = [fixed_point(ax, (0.0, 0.0, 0.0), rho < 1.0, "origin")]
     if rho > 1.0:
         c = np.sqrt(beta * (rho - 1.0))
         stable = rho < sigma * (sigma + beta + 3.0) / (sigma - beta - 1.0)
         for s in (1.0, -1.0):
-            drawn.append(fixed_point(ax, (s * c, s * c, rho - 1.0), stable))
+            drawn.append(fixed_point(ax, (s * c, s * c, rho - 1.0), stable, "C+-"))
     return drawn
 
 
@@ -74,7 +102,7 @@ def records_at(rows, rho):
 def draw_records(ax, records, rho, beta):
     """The records at one training point, each in the colour of its start (a dot; the same four colours at every training
     point): the warm-up rows, which only wash the reservoir out, dotted; the rows the readout is fitted on solid. The target's
-    equilibria at that rho; returns whether each is stable."""
+    equilibria at that rho; returns (kind, whether it is stable) of each."""
     for k, (U, n_warm) in enumerate(records):
         col = STARTS[k % len(STARTS)]
         ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.6, color=col, ls=":")

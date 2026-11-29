@@ -6,7 +6,8 @@ The routines for fixed points and exponents take a model with the Map interface 
 and for the Jacobian and the exponents also the target's map :class:`~rcbif.reference_map.ReferenceMap`. The routines for a
 branch take a family of maps as one function (see that section). There is one Newton (:func:`newton`, for any system of
 equations) and one Benettin routine in the repository. Where Newton starts from is the experiment's choice: each experiment
-writes its own list of seeds (:func:`linear_seed` here, :func:`rcbif.run_reservoir.listen_seed`).
+writes its own list of seeds (the origin of state space, training states, and the states the reservoir reaches by listening to
+the target's equilibria, :func:`rcbif.run_reservoir.listen_seed`).
 """
 
 from __future__ import annotations
@@ -16,6 +17,10 @@ import numpy as np
 from rcbif.run_reservoir import state_saturation
 
 MERGE_TOL = 1e-6  # two fixed points closer than this (state space) are one (every census in the repository)
+# a fixed point is found when its residual max |F(s) - s| is below this. Fine enough that the points Newton reaches from different
+# seeds for one fixed point lie within MERGE_TOL of each other even where a multiplier is near 1 (next to a pitchfork); at 1e-10
+# they do not, and the copies are counted as fixed points of their own
+FIXED_POINT_TOL = 1e-12
 
 # ---------------------------------------------------------------------------
 # fixed points
@@ -57,10 +62,11 @@ def newton(system, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200):
             else:
                 return y, False, residual
             y, g, dg, residual = trial, trial_g, trial_dg, trial_residual
-    return y, False, residual
+    # the last step's residual is judged too (the loop judges a residual only before the next step)
+    return y, bool(np.isfinite(residual) and residual < tol), residual
 
 
-def fixed_point(model, guess: np.ndarray, tol: float = 1e-12, max_iter: int = 200):
+def fixed_point(model, guess: np.ndarray, tol: float = FIXED_POINT_TOL, max_iter: int = 200):
     """Newton for a fixed point F(s) = s of the model's map from ``guess``: (state, converged, residual).
 
     Newton rather than iteration of the map, so unstable fixed points are found too. The system is G(s) = F(s) - s with
@@ -105,22 +111,6 @@ def leading_multipliers(multipliers: np.ndarray, count: int) -> np.ndarray:
     """The ``count`` multipliers of largest modulus, largest first."""
     mu = np.asarray(multipliers)
     return mu[np.argsort(-np.abs(mu))][:count]
-
-
-# -- a Newton seed (a reservoir state)
-
-
-def linear_seed(w_cl: np.ndarray, bias: np.ndarray) -> np.ndarray:
-    """The solution of the linearised equation (I - W_cl) s = b of one closed-loop matrix, rescaled into tanh's box."""
-    n = w_cl.shape[0]
-    try:
-        guess = np.linalg.solve(np.eye(n) - w_cl, bias)
-    except np.linalg.LinAlgError:
-        return np.zeros(n)
-    peak = float(np.max(np.abs(guess))) if np.all(np.isfinite(guess)) else np.inf
-    if not np.isfinite(peak):
-        return np.zeros(n)
-    return guess * (0.9 / peak) if peak >= 0.9 else guess
 
 
 # ---------------------------------------------------------------------------

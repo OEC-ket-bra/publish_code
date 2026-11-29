@@ -6,9 +6,10 @@ set at feedback gain eps) -> fig1_gain. With ``--orbits``, the line's figure ope
 the records at each training point (the target's equilibria on them) and the RC's rank-1 attractor at each rho of ``--orbits`` (raw/
 tails.npz; the RC's origin and C+- on it), those rho marked above the diagram. Then four panels:
     (a) the bifurcation diagram: z maxima of the rank-1 attractor (colour = label), the target's (grey:
-        the attractor's maxima, or z of its stable C+- below the chaos), the RC's C+ and C- at their z (filled = stable, hollow = unstable;
-        a stable fixed point that is neither of them nor the origin, hollow diamond),
-        the training points (black lines), the target's homoclinic explosion, chaotic attractor and Hopf (dashed), the RC's (dotted; its
+        the attractor's maxima, or z of its stable origin or C+- below the chaos), the RC's origin (diamonds), C+ and C- (dots)
+        at their z (filled = stable, hollow = unstable; its other fixed points are not drawn),
+        the training points (black lines), the target's pitchfork, homoclinic explosion, chaotic attractor and Hopf (dashed), the
+        RC's (dotted; its
         homoclinic explosion shaded between the grid points where the origin's unstable branch changes side -- Fig. 1 only: the
         figures of Fig. 3 do not show the separatrix method's reading, plotting.lorenz.SHOWS_SEPARATRIX)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
@@ -26,6 +27,8 @@ order, (a) the first of the row in (x, y, z) when there is one.
         (<run> = the run's name: line, gain, line_random, ...; --no-spectra leaves out (c) and (d))
     python scripts/plot_lorenz_route.py --line lorenz_partial_observe/line --gain none --out lorenz_partial_observe --prefix fig3
         (Fig. 3: the target is Fig. 1's, laid under the line by its maxima of |x|)
+    python scripts/plot_lorenz_route.py --line none --gain none --reference lorenz_full_observe/gain_reference --no-spectra
+        (the gain's reference, the Lorenz system plus kappa E along eps, drawn as the gain is)
 """
 
 from __future__ import annotations
@@ -52,8 +55,8 @@ from plotting.lorenz import (  # noqa: E402
     line_section,
     load,
     model_exponent,
+    model_name,
     not_far,
-    other_stable,
     random_input_layer,
     readout,
     run_grid,
@@ -70,13 +73,18 @@ from plotting.style import LE_STYLE, LEG, band_legend, colour, label_band  # noq
 
 
 def draw_target(ax, truth, section):
-    """The target, laid under the RC in grey: the maxima of its rank-1 attractor and, where it rests on them, its stable C+-."""
+    """The target, laid under the RC in grey: the maxima of its rank-1 attractor and, where it rests on them, its stable origin
+    and C+-."""
     for q in truth["maxima"]:
         v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
         if v.size and q["source"] == "rank1" and q["label"] != "fixed point":
             ax.scatter(np.full(v.size, q["x"]), v, s=1.0, color="0.72", linewidths=0, rasterized=True)
     for f in truth["fps"]:
-        if f["class"] == "mirror pair" and f["stable"]:
+        if not f["stable"]:
+            continue
+        if f["class"] == "origin":  # a diamond, as the RC's origin
+            ax.plot(f["x"], height(readout(f), section), space.marker_of("origin"), color="0.72", ms=1.6, mew=0)
+        elif f["class"] == "mirror pair":
             ax.plot(f["x"], height(readout(f), section), ".", color="0.72", ms=2.5)
 
 
@@ -94,35 +102,46 @@ def draw_maxima(ax, d):
     return labels
 
 
-C_PM_MARK = {
+FIXED_POINT_MARK = {
     "ms": 1.4,
     "mew": 0.3,
-}  # the RC's C+-: small, with a thin edge, so that neighbouring grid points stay apart
+}  # the RC's origin and C+-: small, with a thin edge, so that neighbouring grid points stay apart
 
 
-def draw_c_pm(ax, d, grid, section):
-    """The RC's C+ and C- at every grid point: filled black = stable, filled white = unstable. Returns the heights they are
-    drawn at."""
-    saturation = saturation_limit(d)
-    heights = []
+def rc_fixed_points(d, x):
+    """The RC's fixed points drawn at the grid point x, in the diagram and on its attractor: its origin and its C+- (:func:`c_pm`).
+    [(kind, readout, stable)], the kinds as plotting.space names them (the origin, C+-)."""
+    origin = [("origin", readout(f), bool(f["stable"])) for f in d["fps"] if f["x"] == x and f["class"] == "origin"]
+    return origin + [("C+-", r, stable) for r, stable in c_pm(d["fps"], x, saturation_limit(d))]
+
+
+def draw_fixed_points(ax, d, grid, section):
+    """The RC's origin (diamonds) and its C+ and C- (dots) at every grid point: filled black = stable, filled white = unstable.
+    Returns the heights they are drawn at, and the set of (kind, stable) drawn (for the legend: :func:`fixed_point_entries`)."""
+    heights, drawn = [], set()
     for x in grid:
-        for r, stable in c_pm(d["fps"], x, saturation):
-            ax.plot(x, height(r, section), "o", color="k", mfc="k" if stable else "w", **C_PM_MARK)
+        for kind, r, stable in rc_fixed_points(d, x):
+            ax.plot(
+                x, height(r, section), space.marker_of(kind), color="k", mfc="k" if stable else "w", **FIXED_POINT_MARK
+            )
             heights.append(height(r, section))
-    return heights
+            drawn.add((kind, stable))
+    return heights, drawn
 
 
 def reference_lines(ax, d, truth, method, train_points):
     """The vertical marks of a panel along the sweep: the training points (black), along rho the target's events read off its own
     run (``truth``, when it is laid under the sweep; dashed, :func:`event_marks`),
-    the RC's Hopf points and onset of chaos (dotted) and, in the figures that show it, the RC's homoclinic explosion (shaded
-    between the grid points where the origin's unstable branch changes side)."""
+    the RC's pitchfork, Hopf points and onset of chaos (dotted) and, in the figures that show it, the RC's homoclinic explosion
+    (shaded between the grid points where the origin's unstable branch changes side)."""
     ev = d["events"]
     for v in train_points:
         ax.axvline(v, color="k", lw=0.8)
     if method == "line" and truth is not None:
         for v in event_marks(truth["events"]):
             ax.axvline(v, color="0.45", lw=0.6, ls="--")
+    if ev.get("pitchfork") is not None:
+        ax.axvline(ev["pitchfork"], color=RC_EVENTS_BLUE, lw=0.6, ls=":")
     for v in ev.get("hopf") or []:
         ax.axvline(v, color=RC_EVENTS_BLUE, lw=0.6, ls=":")
     if ev.get("chaos_from") is not None:
@@ -145,25 +164,52 @@ def event_lines(d, truth, method):
         text = f"target: {events_text(truth['events'], True, run_grid(truth))}"
         lines.append(Line2D([], [], color="0.45", lw=0.8, ls="--", label=paper.wrap(text, EVENTS_WIDTH, ", ")))
     separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
-    text = f"RC: {events_text(d['events'], separatrix, run_grid(d))}"
+    text = f"{model_name(d)}: {events_text(d['events'], separatrix, run_grid(d))}"
     lines.append(Line2D([], [], color=RC_EVENTS_BLUE, lw=0.8, ls=":", label=paper.wrap(text, EVENTS_WIDTH, ", ")))
     return lines
 
 
-def diagram_legend_entries(ax, labels, truth):
-    """The legend entries of (a) that no drawn mark carries: one per label of the RC (the periods together; a diverged point has
-    no maxima), the target and the RC's C+-."""
+def legend_prefix(d, truth):
+    """What starts a legend entry of (a) for the swept system: its name (the RC, or the gain's reference) where the target is laid
+    under it, so that the two are told apart; nothing where it is drawn alone."""
+    return f"{model_name(d)}: " if truth is not None else ""
+
+
+def label_entries(labels, truth, prefix):
+    """The legend entries of (a) for the attractors: one per label of the swept system (the periods together; a diverged point has
+    no maxima; ``prefix``, :func:`legend_prefix`, starts them), and the target. [(handle, text)]."""
+    from matplotlib.lines import Line2D
+
     order = ("chaotic", "fixed point", "unresolved", "diverged")
-    shown = []
+    entries, shown = [], []
     for lab in sorted(labels, key=lambda v: order.index(v) if v in order else 1.5):
         name = "period-k" if str(lab).startswith("period") else lab  # the periods share one colour, so one entry
         if lab != "diverged" and name not in shown:
-            ax.plot([], [], "s", color=colour(lab), ms=6, label=f"RC: {name}")
+            entries.append((Line2D([], [], ls="", marker="s", color=colour(lab), ms=6), f"{prefix}{name}"))
             shown.append(name)
     if truth is not None:
-        ax.scatter([], [], s=12, color="0.72", label="target")
-    ax.plot([], [], "ko", mfc="k", ms=3.5, mew=0.5, label="RC's $C_\\pm$ (stable)")
-    ax.plot([], [], "ko", mfc="w", ms=3.5, mew=0.5, label="RC's $C_\\pm$ (unstable)")
+        entries.append((Line2D([], [], ls="", marker="o", color="0.72", ms=3.5, mew=0), "target"))
+    return entries
+
+
+def fixed_point_entries(drawn, prefix):
+    """The legend entries of (a) for the swept system's origin and C+- (``drawn``, the (kind, stable) of the marks drawn:
+    :func:`draw_fixed_points`): one per kind, the origin first, its marks side by side -- stable then unstable, those drawn --
+    and named in the same order; ``prefix`` (:func:`legend_prefix`) starts them. [(handle, text)]."""
+    from matplotlib.lines import Line2D
+
+    entries = []
+    for kind in ("origin", "C+-"):
+        states = [stable for stable in (True, False) if (kind, stable) in drawn]
+        if not states:
+            continue
+        marks = tuple(
+            Line2D([], [], ls="", marker=space.marker_of(kind), color="k", mfc="k" if s else "w", ms=3.5, mew=0.5)
+            for s in states
+        )
+        names = ", ".join("stable" if s else "unstable" for s in states)
+        entries.append((marks, f"{prefix}{space.KIND_NAMES[kind]} ({names})"))
+    return entries
 
 
 HEADROOM = (
@@ -173,7 +219,9 @@ HEADROOM = (
 
 def set_diagram_height(ax, d, truth, heights):
     """The range of the ordinate, from the maxima of the attractors that do not lie far above the rest (the RC's and the target's)
-    and from the RC's C+-: a far attractor or fixed point is marked at the top edge instead (:func:`mark_far`). Returns the top."""
+    and from the RC's C+-; where every attractor of the sweep is a fixed point, from the heights of the fixed points drawn
+    (``heights``) that do not lie far above the rest. A far attractor or fixed point is marked at the top edge instead
+    (:func:`mark_far`). Returns the top."""
     sets = [
         np.atleast_1d(q["values"])
         for dd in (d, truth)
@@ -181,15 +229,19 @@ def set_diagram_height(ax, d, truth, heights):
         for q in dd["maxima"]
         if q["values"] is not None and np.size(q["values"]) and q["label"] != "fixed point"
     ]
-    near = [float(np.max(v)) for v in not_far(sets)] or [1.0]
-    zmax = max(max(near), max([z for z in heights if z < 1.5 * max(near)], default=1.0))
+    if sets:
+        near = [float(np.max(v)) for v in not_far(sets)]
+        zmax = max(max(near), max([z for z in heights if z < 1.5 * max(near)], default=1.0))
+    else:  # no attractor but fixed points: the fixed points set the scale (the origin, at 0, does not)
+        zmax = max([float(v[0]) for v in not_far([np.atleast_1d(z) for z in heights if z > 0.0])], default=1.0)
     ytop = HEADROOM * zmax
     ax.set_ylim(min(-2.0, min(heights, default=0.0) - 1.0), ytop)
     return ytop
 
 
-def mark_far(ax, d, grid, section, ytop):
-    """A triangle at the top edge at every grid point where the RC's attractor or one of its C+- lies above the axis."""
+def mark_far(ax, d, grid, section, ytop, prefix):
+    """A triangle at the top edge at every grid point where the RC's attractor or one of its C+- lies above the axis; ``prefix``
+    starts its legend entry (:func:`legend_prefix`). Returns the entry, [(handle, text)] (none when nothing is above)."""
     saturation = saturation_limit(d)
     far = [
         (q["x"], float(np.median(np.atleast_1d(q["values"]))))
@@ -202,34 +254,14 @@ def mark_far(ax, d, grid, section, ytop):
     far += [
         (x, height(r, section)) for x in grid for r, _ in c_pm(d["fps"], x, saturation) if height(r, section) > ytop
     ]
-    if far:
-        fx = sorted({x for x, _ in far})
-        fz = [z for _, z in far]
-        ax.plot(
-            fx,
-            np.full(len(fx), 0.985 * ytop),
-            "^",
-            color="k",
-            ms=4,
-            label=paper.wrap(f"RC: attractor above the axis ({ORDINATE[section]} {min(fz):.0f}-{max(fz):.0f})", 20),
-        )
-
-
-def mark_other_stable(ax, d, section):
-    """A hollow diamond at every stable fixed point of the RC that is neither C+- nor the origin (e.g. the members of an
-    asymmetric pair)."""
-    other = other_stable(d, ax.get_ylim(), section)
-    if other:
-        ax.plot(
-            [x for x, _ in other],
-            [z for _, z in other],
-            "D",
-            color="0.25",
-            mfc="none",
-            ms=2.2,
-            mew=0.6,
-            label="RC: other stable\nfixed point",
-        )
+    if not far:
+        return []
+    fx = sorted({x for x, _ in far})
+    fz = [z for _, z in far]
+    (mark,) = ax.plot(fx, np.full(len(fx), 0.985 * ytop), "^", color="k", ms=4)
+    return [
+        (mark, paper.wrap(f"{prefix}attractor above the axis ({ORDINATE[section]} {min(fz):.0f}-{max(fz):.0f})", 20))
+    ]
 
 
 def diagram(ax, d, truth, method, grid, train_points, marks, tag):
@@ -239,17 +271,28 @@ def diagram(ax, d, truth, method, grid, train_points, marks, tag):
     section = d["snap"]["config"]["classifier"]["section"]
     if truth is not None:
         draw_target(ax, truth, section)
+    from matplotlib.legend_handler import HandlerTuple
+
     labels = draw_maxima(ax, d)
-    heights = draw_c_pm(ax, d, grid, section)
+    heights, drawn = draw_fixed_points(ax, d, grid, section)
     reference_lines(ax, d, truth, method, train_points)
-    diagram_legend_entries(ax, labels, truth)
+    prefix = legend_prefix(d, truth)
     ax.set_ylabel(f"{ORDINATE[section]} maxima")
     panel_letter(ax, tag)
     ytop = set_diagram_height(ax, d, truth, heights)
-    mark_far(ax, d, grid, section, ytop)
-    mark_other_stable(ax, d, section)
-    # the line's legend in two columns above the attractors; the gain's in one, left of them (they fill eps above 1)
-    legend = ax.legend(ncol={"line": 2, "gain": 1}[method], labelspacing=0.25, borderaxespad=0.0, **LEG)
+    entries = label_entries(labels, truth, prefix) + fixed_point_entries(drawn, prefix)
+    entries += mark_far(ax, d, grid, section, ytop, prefix)
+    # the line's legend in two columns above the attractors; the gain's in one, left of them (they fill eps above 1). An entry of
+    # two marks (stable, unstable) draws them side by side
+    legend = ax.legend(
+        [h for h, _ in entries],
+        [t for _, t in entries],
+        handler_map={tuple: HandlerTuple(ndivide=None)},
+        ncol={"line": 2, "gain": 1, "reference": 1}[method],
+        labelspacing=0.25,
+        borderaxespad=0.0,
+        **LEG,
+    )
     emptiest(
         ax, legend, data_points(ax), avoid=[LETTER_BOX], prefer="top"
     )  # where the data leave room, as high as can be
@@ -284,15 +327,16 @@ def exponents(ax, d, truth, method, train_points, tag):
                 xy.append(tl)
         ml = model_exponent(d["points"], j + 1)
         if ml.size:
-            # the RC's exponents told apart from the target's by a hat, as its parameter is
-            models += ax.plot(ml[:, 0], ml[:, 1], marker, color=c, ms=1.8, mew=0.3, label=f"$\\hat\\lambda_{j + 1}$")
+            # the RC's exponents told apart from the target's by a hat, as its parameter is; the gain's reference is a flow's
+            name = f"$\\hat\\lambda_{j + 1}$" if model_name(d) == "RC" else f"$\\lambda_{j + 1}$"
+            models += ax.plot(ml[:, 0], ml[:, 1], marker, color=c, ms=1.8, mew=0.3, label=name)
             xy.append(ml)
     ax.set_yscale("symlog", linthresh=1.0, linscale=1.2)
     ax.set_ylim(-40, 2.5)
     ax.set_yticks([-30, -10, -3, -1, 0, 1, 2])
     ax.axhline(0.0, color="0.85", lw=0.5, zorder=0)
     ax.set_ylabel(paper.wrap("Lyapunov exponents", 10))
-    rows = [("target", targets), ("RC", models)] if targets else [("RC", models)]
+    rows = [("target", targets), (model_name(d), models)] if targets else [(model_name(d), models)]
     heads = [Line2D([], [], ls="", marker="", label=name) for name, _ in rows]  # a row's name, in the first column
     columns = [heads] + [list(col) for col in zip(*(hs for _, hs in rows))]
     legend = ax.legend(
@@ -473,13 +517,6 @@ def on_grid(grid, x):
     return g
 
 
-def rc_fixed_points(d, x):
-    """The RC's fixed points drawn on its attractor at the grid point x: its origin and its C+- (:func:`c_pm`). [(readout,
-    stable)]."""
-    origin = [(readout(f), bool(f["stable"])) for f in d["fps"] if f["x"] == x and f["class"] == "origin"]
-    return origin + c_pm(d["fps"], x, saturation_limit(d))
-
-
 def space_row(fig, spec, d, run, orbits, grid, tags, args):
     """The row of panels in (x, y, z), in one box: the records at each training point, then the RC's rank-1 attractor at each rho
     of ``orbits`` with the RC's origin and C+-. Returns [(rho, letter)] of the attractors' panels, to mark them on the diagram."""
@@ -504,11 +541,11 @@ def space_row(fig, spec, d, run, orbits, grid, tags, args):
         first = first or ax
         present += space.draw_records(ax, rs, rho, beta)
         space.set_box(ax, box, args.elev, args.azim, zoom=SPACE_ZOOM, zlabel=not attractors and j == len(records) - 1)
-        ax.set_title(f"({next(tags)}) teacher\n$\\rho$ = {rho:g}", pad=SPACE_TITLE_PAD)
+        ax.set_title(f"({next(tags)}) training\n$\\rho$ = {rho:g}", pad=SPACE_TITLE_PAD)
     for j, (x, U) in enumerate(attractors.items()):
         ax = fig.add_subplot(cells[len(records) + j], projection="3d")
         space.draw_orbit(ax, U, colour("chaotic"))
-        present += [space.fixed_point(ax, r, stable) for r, stable in rc_fixed_points(d, x)]
+        present += [space.fixed_point(ax, r, stable, kind) for kind, r, stable in rc_fixed_points(d, x)]
         space.set_box(ax, box, args.elev, args.azim, zoom=SPACE_ZOOM, zlabel=j == len(attractors) - 1)
         tag = next(tags)
         ax.set_title(f"({tag}) RC\n{RHO_HAT} = {x:g}", pad=SPACE_TITLE_PAD)
@@ -592,8 +629,10 @@ def draw(d, truth, method, args, run=None, orbits=()):
     axa = fig.add_subplot(cell("diagram"))
     axb = fig.add_subplot(cell("exponents"), sharex=axa)
     axl = fig.add_subplot(cell("bands"), sharex=axa) if has_bands else None
-    if method == "gain":  # eps above 1, where the RC's attractors are, drawn wider than below it
+    if method in ("gain", "reference"):  # eps above 1, where the attractors are, drawn wider than below it
         gain_scale(axa, grid.min(), grid.max())
+    elif method != "line":
+        raise ValueError(f"unknown method {method!r}")
     axa.set_xlim(grid.min() - 0.01 * np.ptp(grid), grid.max() + 0.01 * np.ptp(grid))  # before (b) places its legend
     diagram(axa, d, truth, method, grid, train_points, marks, next(tags))
     mark_orbits(axa, orbit_marks)
@@ -616,6 +655,11 @@ def main() -> int:
     ap.add_argument("--line", default="lorenz_full_observe/line")
     ap.add_argument("--gain", default="lorenz_full_observe/gain")
     ap.add_argument("--truth", default="lorenz_full_observe/truth")
+    ap.add_argument(
+        "--reference",
+        default="none",
+        help="the gain's reference (the Lorenz system plus kappa E along eps), drawn as the gain is: lorenz_full_observe/gain_reference",
+    )
     ap.add_argument("--out", default="lorenz_full_observe")
     ap.add_argument("--prefix", default="fig1", help="the figure's name starts with this (fig3 for the runs of Fig. 3)")
     ap.add_argument(
@@ -643,7 +687,9 @@ def main() -> int:
     paper.use(plt)
     out = figure_dir(args.out)
     # the target is laid under a line (both run along rho), its maxima on the line's section; the gain has no target along its axis
-    drawn = [(m, run) for m, run in (("line", args.line), ("gain", args.gain)) if load(run)]
+    drawn = [
+        (m, run) for m, run in (("line", args.line), ("gain", args.gain), ("reference", args.reference)) if load(run)
+    ]
     if args.out_file and len(drawn) != 1:
         raise SystemExit("--out-file names one figure: draw one run (the other 'none')")
     for method, run in drawn:
@@ -654,7 +700,7 @@ def main() -> int:
         saved = save_figure(fig, out / f"{args.prefix}_{Path(run).name}", args.out_file, extra_artists=z_names)
         plt.close(fig)
         shown = events_text(d["events"], SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]], run_grid(d))
-        print("saved", saved[0], "| RC:", shown.replace("–", "-"))  # any console
+        print("saved", saved[0], f"| {model_name(d)}:", shown.replace("–", "-"))  # any console
     return 0
 
 

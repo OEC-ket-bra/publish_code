@@ -37,7 +37,7 @@ def separatrix_branches(
     nowhere to come to rest, and the two rows say ``applies`` False and nothing more.
 
     A branch is read only while it stays with the target. From its first sample outside the bounds of the point (``bounds``,
-    :class:`rcbif.multistart.TargetBounds` for a model of the target; :class:`rcbif.multistart.DataBounds` -- ``runaway`` times
+    :class:`rcbif.target_box.Box` for a model of the target; :class:`rcbif.multistart.DataBounds` -- ``runaway`` times
     the reach from the data's centre -- when None) it has ``diverged``: its changes of side are counted up to there, it is never ``chaotic``, and the events of a
     sweep read nothing off it. (A model can throw the branch far out and take it back; what it does out there is not the
     target's route.)

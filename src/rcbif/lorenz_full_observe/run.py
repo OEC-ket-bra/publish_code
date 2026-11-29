@@ -1,7 +1,8 @@
 """Fig. 1 -- the Lorenz system fully observed (configs/lorenz_full_observe/): the kinds
 
 * ``lorenz_full``       -- one sweep, ``method`` line (the models of two training points mixed along rho), gain (the first training point's model at
-  feedback gain eps) or truth (the target along rho), every grid point read by the one procedure;
+  feedback gain eps), truth (the target along rho) or reference (the reference of the gain along eps: the Lorenz system at the
+  training point plus kappa E, kappa = ln(eps) / dt), every grid point read by the one procedure;
 * ``lorenz_full_seeds`` -- the line and the gain over reservoir seeds (A_0 changes, and with it the eigenvectors that make W_in;
   nothing else), each seed laid out as a Fig. 1 run in outputs/<group>/<run>/s<kk>/<method>/ (not committed), and their events;
 * ``lorenz_full_branches`` -- the line at a few rho with the two branches of the origin's unstable manifold kept whole (the
@@ -18,33 +19,53 @@ import numpy as np
 
 from rcbif.closed_loop import CloopEps
 from rcbif.configuration_reservoir import build_reservoir
-from rcbif.io import OutputDir, make_grid
+from rcbif.io import OUTPUTS, OutputDir, make_grid
 from rcbif.lorenz_full_observe import pred_point, tables, train_point
 from rcbif.lorenz_full_observe.setup import Setup
 from rcbif.lorenz_route import events
 from rcbif.lorenz_route import tables as route_tables
 from rcbif.lorenz_route.point import abs_x_maxima, point_row
 from rcbif.run_reservoir import even_rows, reach_of
+from rcbif.target_box import box_of_table
 
 # the Hopf point of C+ / C- a seed study reports of every seed: the first crossing above the training points
 HOPF_KEYS = ("hopf_C+_above", "hopf_C-_above")
 
-_F = {}  # the reservoir and the training points' models of the current configuration, in each process
+_F = {}  # the reservoir, the training points' models and the box of the current configuration, in each process
+
+
+def model_box(cfg, setup):
+    """The box a model of ``cfg`` is held to (:mod:`rcbif.target_box`): the target's extent over a range of rho, read from the
+    target's run (``box_from``: its points.csv) -- for the line, the range of its grid; for the gain, whose variable the target
+    does not have, the line's (``box_rho``)."""
+    if cfg["method"] == "line":
+        lo, hi = float(cfg["grid"]["lo"]), float(cfg["grid"]["hi"])
+    elif cfg["method"] == "gain":
+        lo, hi = float(cfg["box_rho"]["lo"]), float(cfg["box_rho"]["hi"])
+    else:
+        raise ValueError(f"no box for method {cfg['method']!r}")
+    return box_of_table(
+        OUTPUTS / cfg["box_from"] / "metrics" / "points.csv",
+        lambda r: lo - 1e-9 <= float(r["x"]) <= hi + 1e-9,
+        3,
+        setup.th.box_margin,
+    )
 
 
 def _init_full(cfg):
-    """The reservoir and the models of the training points (W_out, fit, training states, the samples they predict, solve info) for ``cfg``; the target's
-    run (method truth) holds none."""
+    """The reservoir, the models of the training points (W_out, fit, training states, the samples they predict, solve info) and the
+    box (:func:`model_box`) for ``cfg``; the target's run (method truth) and the gain's reference (method reference) hold none."""
     if _F.get("key") == cfg["experiment"]:
         return
     _F.clear()
     _F["key"] = cfg["experiment"]
     _F["setup"] = setup = Setup.from_config(cfg)
-    if cfg["method"] == "truth":
+    if cfg["method"] in ("truth", "reference"):
         return
     res = build_reservoir(cfg["rc"]["reservoir"], n_inputs=3)
     _F["res"] = res
     _F["models"] = {float(rho): train_point.train(setup, res, float(rho)) for rho in cfg["train_points"]}
+    _F["box"] = model_box(cfg, setup)
 
 
 def _fits():
@@ -59,10 +80,13 @@ def _job_full(spec):
     _init_full(cfg)
     setup = _F["setup"]
     t0 = time.time()
-    if cfg["method"] not in ("truth", "gain", "line"):
+    if cfg["method"] not in ("truth", "reference", "gain", "line"):
         raise ValueError(f"unknown method {cfg['method']!r}")
     if cfg["method"] == "truth":
         out = pred_point.measure_truth(setup, x)
+        me = []
+    elif cfg["method"] == "reference":  # x is eps; the system is the training point's
+        out = pred_point.measure_reference(setup, float(cfg["train_points"][0]), x)
         me = []
     elif cfg["method"] == "gain":
         res = _F["res"]
@@ -77,7 +101,7 @@ def _job_full(spec):
             training_series=T,
             eps=float(x),
         )
-        out = pred_point.measure_gain(setup, loop, float(cfg["train_points"][0]))
+        out = pred_point.measure_gain(setup, res, loop, float(cfg["train_points"][0]), _F["box"])
         me = res.moving_eigs(x * W)
     elif cfg["method"] == "line":
         res = _F["res"]
@@ -97,6 +121,7 @@ def _job_full(spec):
             even_rows(S, setup.n_starts),
             max(reach_of(TA), reach_of(TB)),
             T,
+            _F["box"],
         )
         s_ = (x - rA) / (rB - rA)
         me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
@@ -109,7 +134,8 @@ def _job_full(spec):
 
 def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     """Lorenz fully observed along one axis: ``method`` line (the two training points' models mixed along rho), gain (the first training point's
-    model at feedback gain eps) or truth (the target along rho); every point read by the one procedure. Writes points.csv,
+    model at feedback gain eps), truth (the target along rho) or reference (the gain's reference along eps); every point read by
+    the one procedure. Writes points.csv,
     fixed_points.csv, maxima.csv (z maxima of the rank-1 attractor), root_locus.csv, events.json, separatrix.csv; for the target
     maxima_x.csv (the maxima of |x|: Fig. 3 lays this target under its line); for the line and the gain spectrum.csv
     (:meth:`rcbif.configuration_reservoir.Reservoir.spectrum_rows`; for the random input layer root_locus.csv holds, at every
@@ -120,7 +146,12 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         xs = xs[:: max(1, len(xs) // 10)][:10]
     _init_full(cfg)
     setup = _F["setup"]
-    truth = cfg["method"] == "truth"
+    if cfg["method"] in ("line", "gain"):  # a model: its reservoir, checks, box, spectrum and records
+        truth = False
+    elif cfg["method"] in ("truth", "reference"):  # read as the target is
+        truth = True
+    else:
+        raise ValueError(f"unknown method {cfg['method']!r}")
     extra = {
         "transient_steps": setup.transient_steps,
         "n_points": len(xs),
@@ -131,7 +162,7 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
     if not truth:
         res = _F["res"]
         checks = _fits()
-        extra.update(reservoir=res.hp, checks=checks)
+        extra.update(reservoir=res.hp, checks=checks, box=_F["box"].as_dict())
     out.snapshot(cfg, extra)
     print(
         f"Lorenz, full observation, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g})"
@@ -157,7 +188,8 @@ def run_lorenz_full(cfg, out: OutputDir, workers, smoke):
         n_moved = [len(r["moving_eigs"]) for r in rows]
         ev["moved_count"] = [min(n_moved), max(n_moved)]
     route_tables.write_sweep_tables(out, rows, secs)
-    if truth:  # the target is laid under Fig. 3's line too, whose diagram is drawn over the maxima of |x|
+    # the target is laid under Fig. 3's line too, whose diagram is drawn over the maxima of |x|
+    if cfg["method"] == "truth":
         absx = {f"sec_{k:05d}": abs_x_maxima(tails.get(f"tail_{k:05d}")) for k in range(len(rows))}
         route_tables.write_maxima(out, "maxima_x.csv", rows, absx)
     out.write_json("events.json", ev)
@@ -274,7 +306,15 @@ def run_lorenz_full_branches(cfg, out: OutputDir, workers, smoke):
     )
     _init_full(cfg)
     out.snapshot(
-        cfg, {"n_points": len(xs), "workers": workers, "smoke": smoke, "reservoir": _F["res"].hp, "checks": _fits()}
+        cfg,
+        {
+            "n_points": len(xs),
+            "workers": workers,
+            "smoke": smoke,
+            "reservoir": _F["res"].hp,
+            "checks": _fits(),
+            "box": _F["box"].as_dict(),
+        },
     )
     print(f"Lorenz, full observation, the branches of the line at rho {[float(x) for x in xs]}", flush=True)
     t0 = time.time()

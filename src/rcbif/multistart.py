@@ -11,9 +11,9 @@ are fixed when the model is built:
 2. **orbits** -- one batched rollout from the training starts and from +- delta along every unstable direction of
    every unsaturated fixed point (a start next to a stable fixed point only falls back onto it), so coexisting
    attractors are found rather than assumed away. Orbits that left the target are counted as diverged and set aside: a
-   sample outside the bounds of the point (:class:`TargetBounds` for a model of the target -- the box of the target's own
-   records at the same parameter value, widened --; :class:`DataBounds` for the target itself -- ``runaway`` times the reach
-   from the data's centre), or the reservoir pinned at the rails of tanh; only the remaining tails go on.
+   sample outside the bounds of the point (:class:`rcbif.target_box.Box` for a model of the target -- the target's own extent
+   over the parameter values its sweep explores, widened --; :class:`DataBounds` for the target itself -- ``runaway`` times the
+   reach from the data's centre), or the reservoir pinned at the rails of tanh; only the remaining tails go on.
 3. **attractors** -- every remaining orbit is first brought to a readable state on its own (:func:`settle_orbits`): a tail
    that is a point, or small or still shrinking with a stable fixed point found by Newton from its end state, is at that
    fixed point; a tail that has settled (the amplitude and the section spread of its two halves agree within
@@ -34,6 +34,9 @@ are fixed when the model is built:
 4. **the long-transient test** (optional, ``transient_steps``) -- every chaotic attractor is followed for a long time from up to
    eight of its orbits (:func:`_check_transients`); a chaos that some of them leave -- for a fixed point, a periodic orbit or
    infinity -- is not an attractor: it is dropped, and the attractor its orbits land on is counted instead.
+
+The point's ``extent`` is the smallest and largest value of each observed coordinate over the tails of all its attractors
+(:func:`rcbif.target_box.extent`): the target's, over the points of its run, make the box its models are held to.
 """
 
 from __future__ import annotations
@@ -54,6 +57,7 @@ from rcbif.classify import (
 )
 from rcbif.reference_map import ReferenceMap
 from rcbif.run_reservoir import state_saturation
+from rcbif.target_box import extent
 
 DELTA = 1e-3  # fixed-point neighbourhood perturbation (state space)
 
@@ -133,31 +137,8 @@ class DataBounds:
         return ~np.all(np.isfinite(x), axis=1) | (np.max(np.abs(x - self.centre), axis=1) > self.limit)
 
 
-class TargetBounds:
-    """Where a model of the target has left it: a sample that is not finite or lies outside the box of the target's own records
-    at the same parameter value (``records``: their rows, in the readout's coordinates), widened on every side by ``margin`` times
-    the box's size (its largest per-coordinate extent; no smaller than ``floor``: the box of a single point, a stable equilibrium
-    the records do not reach, still has a neighbourhood). Where the target's records themselves leave (``records`` None, or not
-    finite), the target has nothing bounded there and every sample is outside."""
-
-    def __init__(self, records, margin: float, floor: float = 0.0):
-        U = None if records is None else np.vstack([np.asarray(u, float).reshape(-1, np.shape(u)[-1]) for u in records])
-        if U is None or not np.all(np.isfinite(U)):
-            self.lo = self.hi = None
-        else:
-            lo, hi = U.min(axis=0), U.max(axis=0)
-            widen = margin * max(float(np.max(hi - lo)), floor)
-            self.lo, self.hi = lo - widen, hi + widen
-
-    def outside(self, observations) -> np.ndarray:
-        x = np.asarray(observations, float)
-        if self.lo is None:  # the target has nothing bounded here
-            return np.ones(x.shape[0], bool)
-        return ~np.all(np.isfinite(x), axis=1) | np.any((x < self.lo) | (x > self.hi), axis=1)
-
-
 def left_target(model, tail, final, th: Thresholds, bounds) -> str | None:
-    """'diverged' when an orbit has left the target -- a sample of its tail is outside ``bounds`` (:class:`TargetBounds`,
+    """'diverged' when an orbit has left the target -- a sample of its tail is outside ``bounds`` (:class:`rcbif.target_box.Box`,
     :class:`DataBounds`), or the reservoir is pinned at the rails of tanh (more than ``saturation`` of its units) -- or None."""
     if bounds.outside(tail).any():
         return "diverged"
@@ -298,15 +279,16 @@ def measure_point(
     ``seeds``: where the search for fixed points starts from (states of the model), the experiment's list. ``namer`` names the
     fixed points (the experiment's). ``transient_steps`` > 0 runs the long-transient test of every chaotic attractor
     (:func:`_check_transients`): a chaos that some of its orbits leave within that many steps is not an attractor and is
-    dropped; where its orbits land is counted instead. ``bounds``: where an orbit has left the target (:class:`TargetBounds`
-    for a model of the target); None for the target itself (:class:`DataBounds`). ``eq_starts``: states standing for the target's stable equilibria at this point
-    (the reservoir driven by each of them as a constant input): orbits from them find the model's fixed point that stands for
-    such an equilibrium, where it is stable and within the bounds, even when no training start reaches it; an attractor reached
-    only from them ranks below those the training starts reach.
+    dropped; where its orbits land is counted instead. ``bounds``: where an orbit has left the target
+    (:class:`rcbif.target_box.Box` for a model of the target); None for the target itself (:class:`DataBounds`). ``eq_starts``:
+    states standing for the target's stable equilibria at this point (the reservoir driven by each of them as a constant input):
+    orbits from them find the model's fixed point that stands for such an equilibrium, where it is stable and within the bounds,
+    even when no training start reaches it; an attractor reached only from them ranks below those the training starts reach.
 
     Returns ``point`` (the counts and the reading of the first two attractors in rank order), ``attractors`` (every
-    attractor's record), ``fixed_points`` (the census), ``section`` (the section values of the rank-1 attractor's tail) and
-    ``tails`` (the tails of the first ``keep_tails`` attractors, all of them when None).
+    attractor's record), ``fixed_points`` (the census), ``section`` (the section values of the rank-1 attractor's tail),
+    ``tails`` (the tails of the first ``keep_tails`` attractors, all of them when None) and ``extent`` (the smallest and largest
+    value of each observed coordinate over the tails of all the attractors, :func:`rcbif.target_box.extent`; None without one).
     """
     reach = model.reach
     fps = _fixed_points(model, seeds)
@@ -454,6 +436,7 @@ def measure_point(
         "fixed_points": fps,
         "section": section(rep_tails[0], channel)[0].astype(np.float32) if attractors else np.zeros(0, np.float32),
         "tails": rep_tails if keep_tails is None else rep_tails[:keep_tails],
+        "extent": extent(rep_tails),
     }
 
 

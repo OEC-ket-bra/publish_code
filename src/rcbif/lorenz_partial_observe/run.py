@@ -16,29 +16,43 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from rcbif.configuration_reservoir import build_reservoir
-from rcbif.io import OutputDir, make_grid
+from rcbif.io import OUTPUTS, OutputDir, make_grid
 from rcbif.lorenz_partial_observe import pred_point, routes, tables, train_point
 from rcbif.lorenz_partial_observe.setup import Setup
 from rcbif.lorenz_route import events
 from rcbif.lorenz_route import tables as route_tables
 from rcbif.lorenz_route.point import abs_x_maxima, point_row
 from rcbif.run_reservoir import even_rows, reach_of
+from rcbif.target_box import box_of_table
 
 # the Hopf point of C+ / C- a seed study reports of every seed: the crossing nearest the target's (the training points lie above it)
 HOPF_KEYS = ("hopf_C+_nearest", "hopf_C-_nearest")
 
-_F = {}  # the setup, the reservoir and the training-point models of the current sweep, in each process
+_F = {}  # the setup, the reservoir, the training-point models and the box of the current sweep, in each process
 
 
-def _init(cfg, models):
-    """In each process of a sweep: the setup, the reservoir and the two training-point models (W_out, the training states, the
-    samples they predict) -- trained once, by the caller."""
+def model_box(cfg, setup):
+    """The box a model of ``cfg`` is held to (:mod:`rcbif.target_box`): the x of the target's extent over the line's grid, read
+    from the target's run (``box_from``, Fig. 1's: its points.csv)."""
+    lo, hi = float(cfg["grid"]["lo"]), float(cfg["grid"]["hi"])
+    return box_of_table(
+        OUTPUTS / cfg["box_from"] / "metrics" / "points.csv",
+        lambda r: lo - 1e-9 <= float(r["x"]) <= hi + 1e-9,
+        1,
+        setup.th.box_margin,
+    )
+
+
+def _init(cfg, models, box):
+    """In each process of a sweep: the setup, the reservoir, the two training-point models (W_out, the training states, the
+    samples they predict) and the box -- made once, by the caller."""
     _F.clear()
     _F["method"] = cfg["method"]
     _F["setup"] = Setup.from_config(cfg)
     _F["res"] = build_reservoir(cfg["rc"]["reservoir"], n_inputs=1)
     _F["train_points"] = [float(v) for v in cfg["train_points"]]
     _F["models"] = models
+    _F["box"] = box
 
 
 def _job(x):
@@ -62,6 +76,7 @@ def _job(x):
         even_rows(np.vstack([SA, SB]), setup.n_starts),
         max(reach_of(TA), reach_of(TB)),
         np.vstack([TA, TB]),
+        _F["box"],
     )
     s_ = (x - rA) / (rB - rA)
     me = res.moving_eigs((1.0 - s_) * WA + s_ * WB)
@@ -93,6 +108,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
     if cfg["method"] != "line":
         raise ValueError(f"unknown method {cfg['method']!r}; Fig. 3 sweeps the line (its target is Fig. 1's)")
     setup = Setup.from_config(cfg)
+    box = model_box(cfg, setup)
     extra = {
         "transient_steps": setup.transient_steps,
         "n_points": len(xs),
@@ -111,7 +127,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
         models[rho] = (w_out, S, T)
         model_rows.append(row)
     checks = {f"{r['rho']:g}": {"fit": r["fit"], "reach": r["reach"], "readout": r["readout"]} for r in model_rows}
-    extra.update(reservoir=res.hp, checks=checks)
+    extra.update(reservoir=res.hp, checks=checks, box=box.as_dict())
     out.snapshot(cfg, extra)
     print(
         f"Lorenz, x observed, {cfg['method']}: {len(xs)} points ({xs[0]:g}..{xs[-1]:g})"
@@ -120,7 +136,7 @@ def run_lorenz_partial(cfg, out: OutputDir, workers, smoke):
     )
     t0 = time.time()
     rows, secs, tails = [], {}, {}
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg, models)) as ex:
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(cfg, models, box)) as ex:
         for k, (row, sec, tail) in enumerate(ex.map(_job, [float(x) for x in xs], chunksize=1)):
             rows.append(row)
             secs[f"sec_{k:05d}"] = sec

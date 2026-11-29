@@ -1,7 +1,9 @@
-"""The Lorenz route, the names of the fixed points, from their readouts: the origin, on the z axis, a mirror pair (C+-), other
-(:func:`namer`). The names are geometric -- the symmetry is the Lorenz system's, (x, y, z) -> (-x, -y, z); for a readout of x
-alone, x -> -x (:func:`mirror_image`) -- and, along a sweep in rho, a mirror pair keeps its name only where the target's own
-C+- is (:func:`within_target_pair`): a model can have other mirror pairs, far from the target's.
+"""The Lorenz route, the names of the fixed points, from their readouts: the origin, C+- (named "mirror pair"), on the z axis,
+other (:func:`namer`). Along a sweep in rho, C+- is the fixed point that lies where the target's own C+- is at that rho
+(:func:`target_pair_offset`), the nearest one on its side of x = 0: no symmetry is asked of the model's pair -- it can be
+lopsided, and observed through x alone the model's origin need not sit at 0. Along a sweep that is not in rho (the gain) there
+is no target to compare with, and the names are geometric -- the symmetry is the Lorenz system's, (x, y, z) -> (-x, -y, z); for
+a readout of x alone, x -> -x (:func:`mirror_image`).
 """
 
 from __future__ import annotations
@@ -22,51 +24,84 @@ def mirror_image(readout) -> np.ndarray:
         raise ValueError(f"a readout of {r.size} coordinates: (x, y, z) or x alone")
 
 
-def fixed_point_class(readout, others: list, mirror_fraction: float) -> str:
-    """Name a fixed point that is not the origin by geometry: on the z axis (it is its own mirror image), of a mirror pair (its mirror
-    image is another fixed point of ``others``: C+-), or other; within ``mirror_fraction`` of its size (its largest coordinate). The
-    z axis is tested before the mirror pair. A readout of x alone has no z axis to lie on off the origin."""
+def on_z_axis(readout, fraction: float) -> bool:
+    """Whether a fixed point lies on the z axis: it is its own mirror image within ``fraction`` of its size (its largest
+    coordinate). A readout of x alone has no z axis to lie on off the origin."""
     r = np.asarray(readout, float).ravel()
     scale = max(float(np.max(np.abs(r))), 1e-12)
-    image = mirror_image(r)
-    if float(np.max(np.abs(r - image))) / 2.0 < mirror_fraction * scale:
+    return bool(float(np.max(np.abs(r - mirror_image(r)))) / 2.0 < fraction * scale)
+
+
+def fixed_point_class(readout, others: list, mirror_fraction: float) -> str:
+    """Name a fixed point that is not the origin by geometry (a sweep that is not in rho): on the z axis (:func:`on_z_axis`), of a
+    mirror pair (its mirror image is another fixed point of ``others``: C+-), or other; within ``mirror_fraction`` of its size
+    (its largest coordinate). The z axis is tested before the mirror pair."""
+    r = np.asarray(readout, float).ravel()
+    if on_z_axis(r, mirror_fraction):
         return "z-axis"
+    scale = max(float(np.max(np.abs(r))), 1e-12)
+    image = mirror_image(r)
     for o in others:
         if float(np.max(np.abs(np.asarray(o, float).ravel() - image))) < mirror_fraction * scale:
             return "mirror pair"
     return "other"
 
 
-def within_target_pair(readout, target_plus, fraction) -> bool:
-    """Whether a fixed point lies in the range of the target's own mirror pair: every coordinate within ``fraction`` of the same
-    coordinate of the target's C+ or C- -- the one on its side of x = 0 -- (within ``fraction`` itself where that coordinate is
-    below 1). ``target_plus`` is the target's C+ (its first coordinates are compared with a shorter readout); None where the
-    target has no pair (rho <= 1): nothing is in its range there."""
+def target_pair_offset(readout, target_plus, fraction):
+    """How far a fixed point lies from the target's own C+ or C- -- the one on its side of x = 0 --: the largest over the
+    coordinates of |its coordinate - the target's| / max(1, |the target's|), when that is within ``fraction`` (every coordinate
+    within ``fraction`` of the target's, or of 1 where the target's is below 1); None when it is not, or where the target has no
+    pair (``target_plus`` None: rho <= 1). ``target_plus`` is the target's C+ (its first coordinates are compared with a shorter
+    readout)."""
     if target_plus is None:
-        return False
+        return None
     r = np.asarray(readout, float).ravel()
     c = np.asarray(target_plus, float).ravel()[: r.size]
     c = c if r[0] >= 0 else mirror_image(c)
-    return bool(np.all(np.abs(r - c) <= fraction * np.maximum(1.0, np.abs(c))))
+    offset = float(np.max(np.abs(r - c) / np.maximum(1.0, np.abs(c))))
+    return offset if offset <= fraction else None
 
 
-def namer(reach, th: Thresholds, in_target_range=None):
-    """The names of the fixed points of a point of the sweep: those of :func:`fixed_point_class` (on the z axis, a mirror pair, other),
-    and the origin -- the one fixed point nearest 0 (by its largest coordinate; none where two are equally near), when it lies within
-    ``th.origin_fraction`` x reach of it: a point of the sweep has at most one origin. The pair born at the pitchfork stays within
-    that tolerance for a while after it and is named by the rest of the rules -- a mirror pair, or 'other' when the model breaks the
-    symmetry. ``in_target_range`` (a readout -> bool, :func:`within_target_pair` at the point's rho; None along a sweep that is not
-    in rho) says whether a fixed point is where the target's own C+- is: a mirror pair elsewhere is 'other'."""
+def namer(reach, th: Thresholds, pair_offset=None):
+    """The names of the fixed points of a point of the sweep. The origin first: the one fixed point nearest 0 (by its largest
+    coordinate; none where two are equally near), when it lies within ``th.origin_fraction`` x reach of it -- a point of the sweep
+    has at most one origin. Then:
+
+    * along a sweep in rho (``pair_offset``: a readout -> its offset from the target's C+- at the point's rho, None out of its
+      range: :func:`target_pair_offset`), C+- ("mirror pair") is the fixed point in the range of the target's own C+- on its side
+      of x = 0, the nearest to it when there are several there (the rest are 'other'); a fixed point out of that range is on the
+      z axis (:func:`on_z_axis`) or other. No symmetry is asked of the pair.
+    * along a sweep that is not in rho (``pair_offset`` None: the gain), by geometry (:func:`fixed_point_class`).
+
+    The pair born at the pitchfork stays within the origin's tolerance for a while after it and is named by the rest of the
+    rules."""
+
+    def size_of(readout):
+        return float(np.max(np.abs(np.asarray(readout, float))))
+
+    def is_origin(readout, others):
+        size = size_of(readout)
+        return size < th.origin_fraction * reach and all(size < size_of(o) for o in others)
+
+    def rank(readout):
+        """The order of the candidates for C+- on one side: the nearer to the target's first (ties by the readout)."""
+        return (pair_offset(readout), tuple(np.asarray(readout, float).ravel()))
 
     def name(readout, others):
         r = np.asarray(readout, float).ravel()
-        size = float(np.max(np.abs(r)))
-        other_sizes = [float(np.max(np.abs(np.asarray(o, float)))) for o in others]
-        if size < th.origin_fraction * reach and all(size < s for s in other_sizes):
+        if is_origin(r, others):
             return "origin"
-        cls = fixed_point_class(r, others, th.mirror_fraction)
-        if cls == "mirror pair" and in_target_range is not None and not in_target_range(r):
-            return "other"  # a mirror pair of the model, not the target's
-        return cls
+        if pair_offset is None:  # not along rho: no target to compare with
+            return fixed_point_class(r, others, th.mirror_fraction)
+        if pair_offset(r) is None:  # out of the range of the target's C+-
+            return "z-axis" if on_z_axis(r, th.mirror_fraction) else "other"
+        rivals = [
+            o
+            for o in others
+            if np.sign(np.asarray(o, float).ravel()[0]) == np.sign(r[0])
+            and not is_origin(o, [q for q in others if q is not o] + [r])
+            and pair_offset(o) is not None
+        ]
+        return "mirror pair" if all(rank(r) < rank(o) for o in rivals) else "other"
 
     return name

@@ -1,4 +1,5 @@
-"""The target systems, Lorenz and Rossler (vector field, Jacobian, equilibria), and their time-dt map.
+"""The target systems, Lorenz and Rossler (vector field, Jacobian, equilibria), the Lorenz system plus a multiple of the Euler
+field (the reference of the gain), and their time-dt map.
 
 Every time series in this repository is an orbit of flow_map: SUBSTEPS fixed steps of SciPy's DOP853 per dt, no error control.
 """
@@ -43,6 +44,37 @@ class Lorenz(System):
             c = np.sqrt(b * (r - 1.0))
             out["C+"] = np.array([c, c, r - 1.0])
             out["C-"] = np.array([-c, -c, r - 1.0])
+        return out
+
+
+class LorenzEuler(Lorenz):
+    """The Lorenz system plus kappa times the Euler field E(u) = u -- the reference of the gain eps (kappa = ln(eps) / dt: at the
+    origin its time-dt map has eps times the Jacobian of the Lorenz system's):
+    dx/dt = sigma (y - x) + kappa x,  dy/dt = x (rho - z) - y + kappa y,  dz/dt = x y - beta z + kappa z.
+    Its equilibria: the origin and, where x^2 > 0, C+- at z = rho - (1 - kappa)(sigma - kappa) / sigma,
+    x^2 = sigma (beta - kappa) z / (sigma - kappa), y = (sigma - kappa) x / sigma (kappa = 0: the Lorenz system's)."""
+
+    def __init__(self, sigma: float = 10.0, rho: float = 28.0, beta: float = 8.0 / 3.0, kappa: float = 0.0):
+        super().__init__(sigma, rho, beta)
+        self.kappa = float(kappa)
+
+    def rhs(self, u):
+        return super().rhs(u) + self.kappa * np.asarray(u, float)
+
+    def jacobian(self, u):
+        return super().jacobian(u) + self.kappa * np.eye(3)
+
+    def equilibria(self):
+        s, r, b, k = self.sigma, self.rho, self.beta, self.kappa
+        out = {"origin": np.zeros(3)}
+        if s != k:
+            z = r - (1.0 - k) * (s - k) / s
+            x2 = s * (b - k) * z / (s - k)
+            if x2 > 0.0:
+                x = np.sqrt(x2)
+                y = (s - k) * x / s
+                out["C+"] = np.array([x, y, z])
+                out["C-"] = np.array([-x, -y, z])
         return out
 
 

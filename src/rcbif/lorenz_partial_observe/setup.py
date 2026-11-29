@@ -29,7 +29,6 @@ class Setup:
         float  # r_A, from the literature: the target's chaotic attractor exists above it (the route's reference)
     )
     attractor_start: tuple  # the start of the target's record
-    target_starts: tuple  # the starts of the target's further records that bound a model (Fig. 1's four)
     attractor_transient_tu: float  # the time units dropped before a record on the attractor
     warm: int  # the rows of a record that wash the reservoir out
     rows: int  # the training rows
@@ -68,7 +67,6 @@ class Setup:
             substeps=int(data["substeps"]),
             end_of_chaos=float(data["end_of_chaos"]),
             attractor_start=tuple(float(v) for v in rec["attractor_start"]),
-            target_starts=tuple(tuple(float(v) for v in s) for s in cl["target_starts"]),
             attractor_transient_tu=float(rec["attractor_transient_tu"]),
             warm=int(rec["warm"]),
             rows=int(rec["rows"]),

@@ -76,7 +76,7 @@ def main() -> int:
         box = space.box_of([U])
         for _, r, stable in eq:
             if all(lo <= v <= hi for v, (lo, hi) in zip(r, box)):  # an equilibrium off the record's box is not drawn
-                present.append(space.fixed_point(ax, r, stable))
+                present.append(space.fixed_point(ax, r, stable, "fixed point"))
         space.set_box(ax, box, args.elev, args.azim, zoom=1.15, to_scale=False)
         ax.set_title(f"({'abc'[j]}) $(a, c)$ = ({a:g}, {c:g})", pad=-2)
     space.fixed_point_legend(fig.axes[0], present)

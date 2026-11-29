@@ -86,9 +86,9 @@ class Thresholds:
     runaway: float = (
         10.0  # the target itself: farther than this multiple of the reach from the data's centre, it has left
     )
-    # a model of the target: outside the box of the target's records at the same parameter value, widened on every side by this
-    # fraction of the box's size, it has left (multistart.TargetBounds)
-    target_margin: float = 0.5
+    # a model of the target: outside the target's own extent over the parameter values of its sweep, each side widened at both ends
+    # by this fraction of its length (1.2 times as long), it has left (target_box.Box)
+    box_margin: float = 0.1
     separation: float = 6.0  # group gap / group diameter needed for a period
     min_revisit: float = 3.0  # visits of every group needed for a period
     max_period: int = 8  # periods are counted up to this; a longer one is not resolved ('unresolved')
@@ -104,10 +104,10 @@ class Thresholds:
     same_fixed_point: float = 0.05
     # the fixed point nearest 0, when within this fraction of the reach of it: the origin (the Lorenz route's names)
     origin_fraction: float = 0.02
-    # (-x, -y, z) within this fraction of the point's size: on the z axis, or a mirror pair
+    # (-x, -y, z) within this fraction of the point's size: on the z axis, or (along a sweep not in rho) a mirror pair
     mirror_fraction: float = 0.05
-    # a mirror pair is the target's C+- only when every coordinate of its members lies within this fraction of the same
-    # coordinate of the target's own C+- at the same rho (the Lorenz route's names)
+    # along rho, C+- is a fixed point every coordinate of which lies within this fraction of the same coordinate of the target's
+    # own C+- at the same rho, the nearest there on its side (the Lorenz route's names)
     target_pair_fraction: float = 0.5
     # a fixed point within this fraction of the reach from an equilibrium of the target stands for it (Fig. 2's names)
     equilibrium_fraction: float = 0.05

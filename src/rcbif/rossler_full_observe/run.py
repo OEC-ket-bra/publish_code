@@ -21,8 +21,20 @@ from rcbif.configuration_reservoir import build_reservoir
 from rcbif.io import OUTPUTS, OutputDir, make_grid, read_csv
 from rcbif.rossler_full_observe import continuation, curves, pred_point, return_map, tables
 from rcbif.rossler_full_observe.setup import Setup
+from rcbif.target_box import box_of_table
 
-_T = {}  # the setup and, for the mixture, the triangle (reservoir and vertex models) of the current configuration, in each process
+_T = {}  # the setup and, for the mixture, the triangle (reservoir and vertex models) and the box of the current configuration, in each process
+
+
+def model_box(cfg, setup):
+    """The box a model of ``cfg`` is held to (:mod:`rcbif.target_box`): the target's extent over the run's part of the plane (the
+    rectangle of its grid), read from the target's run (``box_from``: its plane.csv)."""
+    (a0, a1, _), (c0, c1, _) = cfg["grid"]["a"], cfg["grid"]["c"]
+
+    def inside(r):
+        return a0 - 1e-9 <= float(r["a"]) <= a1 + 1e-9 and c0 - 1e-9 <= float(r["c"]) <= c1 + 1e-9
+
+    return box_of_table(OUTPUTS / cfg["box_from"] / "metrics" / "plane.csv", inside, 3, setup.th.box_margin)
 
 
 def _init(cfg):
@@ -31,8 +43,18 @@ def _init(cfg):
     _T.clear()
     _T["key"] = cfg["experiment"]
     _T["setup"] = setup = Setup.from_config(cfg)
-    if cfg["model"] == "mixture":
+    if cfg["model"] == "truth":
+        return
+    elif cfg["model"] == "mixture":
         _T["tri"] = pred_point.Triangle(setup, build_reservoir(cfg["rc"]["reservoir"], n_inputs=3), cfg["triangle"])
+        if cfg["kind"] == "rossler_plane":  # the box of the plane's points
+            _T["box"] = model_box(cfg, setup)
+        elif cfg["kind"] in ("rossler_sections", "rossler_fixed_points"):
+            pass  # no box: the long sections follow a plane run's attractors, the continuation the mixture's own fixed points
+        else:
+            raise ValueError(f"unknown kind {cfg['kind']!r} of a mixture run")
+    else:
+        raise ValueError(f"unknown model {cfg['model']!r}")
 
 
 # ------------------------------------------------------------------------------------------------------------ the plane
@@ -43,7 +65,7 @@ def _job_plane(spec):
     if cfg["model"] == "truth":
         row, end, sec, tail = pred_point.measure_truth_point(_T["setup"], a, c)
     elif cfg["model"] == "mixture":
-        row, end, sec, tail = pred_point.measure_mixture_point(_T["tri"], a, c)
+        row, end, sec, tail = pred_point.measure_mixture_point(_T["tri"], a, c, _T["box"])
         row["moving_eigs"] = [complex(v) for v in _T["tri"].moving_eigs(a, c)]
     else:
         raise ValueError(f"unknown model {cfg['model']!r}")
@@ -72,7 +94,9 @@ def run_rossler_plane(cfg, out: OutputDir, workers, smoke):
     _init(cfg)
     mixture = cfg["model"] == "mixture"
     if mixture:
-        extra.update(reservoir=_T["tri"].res.hp, vertices=_T["tri"].vertex_rows, reach=_T["tri"].reach)
+        extra.update(
+            reservoir=_T["tri"].res.hp, vertices=_T["tri"].vertex_rows, reach=_T["tri"].reach, box=_T["box"].as_dict()
+        )
     out.snapshot(cfg, extra)
     if mixture:
         out.write_csv("spectrum.csv", _T["tri"].res.spectrum_rows(_T["tri"].W))

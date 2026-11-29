@@ -24,7 +24,7 @@ FIGURES = (
     ("fig2", "plot_lorenz_route.py", ["--line", "none"]),
     # Sec. IV-B: Rossler, the (a, c) planes: the target's and the RC's with their corners, the baseline's, and two return maps
     ("fig3", "plot_rossler_plane.py", []),
-    # Sec. IV-C: Lorenz observed through x, the line (the target is Fig. 1's)
+    # Sec. IV-C: Lorenz observed through x, the line (the target is Fig. 1's); no eigenvalues
     (
         "fig4",
         "plot_lorenz_route.py",
@@ -37,18 +37,26 @@ FIGURES = (
             "lorenz_partial_observe",
             "--prefix",
             "fig3",
+            "--no-spectra",
         ],
     ),
-    # Appendix B: the separatrix method, the baseline's line (no eigenvalues), the trials
+    # Appendix B: the separatrix method; the baselines of methods 1 (no eigenvalues, as Fig. 1) and 2 (as Fig. 2); the reference
+    # of method 2 (the Lorenz system at rho = 20 plus kappa E along eps, drawn as Fig. 2 is, without eigenvalues); the trials
     ("fig5", "plot_lorenz_separatrix.py", []),
     ("fig6", "plot_lorenz_route.py", ["--line", "lorenz_full_observe/line_random", "--gain", "none", "--no-spectra"]),
-    ("fig7", "plot_lorenz_seed_routes.py", []),
-    # Appendix C: the Rossler training data (the baseline's plane is in Fig. 3)
-    ("fig8", "plot_rossler_records.py", []),
-    # Appendix D: the training data of the Lorenz system observed through x, and its trials
-    ("fig9", "plot_lorenz_partial_records.py", []),
+    ("fig7", "plot_lorenz_route.py", ["--line", "none", "--gain", "lorenz_full_observe/gain_random"]),
     (
-        "fig10",
+        "fig8",
+        "plot_lorenz_route.py",
+        ["--line", "none", "--gain", "none", "--reference", "lorenz_full_observe/gain_reference", "--no-spectra"],
+    ),
+    ("fig9", "plot_lorenz_seed_routes.py", []),
+    # Appendix C: the Rossler training data (the baseline's plane is in Fig. 3)
+    ("fig10", "plot_rossler_records.py", []),
+    # Appendix D: the training data of the Lorenz system observed through x, and its trials
+    ("fig11", "plot_lorenz_partial_records.py", []),
+    (
+        "fig12",
         "plot_lorenz_seed_routes.py",
         ["--experiments", "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random"],
     ),

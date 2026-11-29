@@ -22,6 +22,7 @@ from rcbif.rossler_full_observe import train_point
 from rcbif.rossler_full_observe.setup import Setup
 from rcbif.run_reservoir import even_rows, listen_seed, reach_of
 from rcbif.systems import stable_equilibria
+from rcbif.target_box import extent_columns
 
 
 def namer(setup: Setup, a, c, reach):
@@ -69,7 +70,8 @@ def fixed_point_summary(fps, name):
 
 
 def point_row(out, a, c):
-    """One measured point: the rank-1 / rank-2 reading, the counts and the P1 / P2 census entries; and, separately, the rank-1
+    """One measured point: the rank-1 / rank-2 reading, the counts, the P1 / P2 census entries and the extent of its attractors
+    (<axis>_min, <axis>_max: the target's make the box its models are held to, :mod:`rcbif.target_box`); and, separately, the rank-1
     attractor's end state (for the long sections), the x maxima of its tail (for the bifurcation diagrams) and the tail itself, in
     (x, y, z) (for the panels of the orbits; None where no orbit settled)."""
     p = out["point"]
@@ -88,6 +90,7 @@ def point_row(out, a, c):
         "n_extensions": p.get("rank1_n_extensions"),
         **fixed_point_summary(out["fixed_points"], "P2"),
         **fixed_point_summary(out["fixed_points"], "P1"),
+        **extent_columns(out["extent"]),
     }
     end = out["attractors"][0].get("end_state") if out["attractors"] else None
     sec = out["section"]
@@ -188,26 +191,15 @@ class Triangle:
         return self.res.moving_eigs(self.w_out(a, c))
 
 
-def measure_mixture_point(tri, a, c):
+def measure_mixture_point(tri, a, c, bounds):
     """The triangle's mixture at (a, c), read by the one procedure from the training starts. Newton starts from the origin of state
     space, four of the starts, and the states the reservoir reaches by listening to each of the target's equilibria at (a, c) (a
-    constant input, for the records' warm-up length). An orbit has left the target outside the box of the target's own record at
-    (a, c) (from the records' start, the rows after the warm-up), widened by ``target_margin``. Where that record leaves but an
-    equilibrium of the target is stable (a fixed point the record does not reach, just above the fold), the box is that of the
-    stable equilibria, widened by ``target_margin`` of the training data's reach at least; where it leaves and none is stable
-    (the target has nothing bounded there: below its fold, or past its Hopf curves), the box of the training data, the records at
-    the triangle's vertices, widened by ``target_margin`` (:class:`rcbif.multistart.TargetBounds`). Orbits also start from the
-    states the reservoir reaches by listening to each of the target's stable equilibria at (a, c)."""
+    constant input, for the records' warm-up length). Orbits also start from the states the reservoir reaches by listening to
+    each of the target's stable equilibria at (a, c). The model is held to ``bounds`` (:class:`rcbif.target_box.Box`: the
+    target's extent over the run's part of the plane)."""
     setup = tri.setup
     loop = tri.loop(a, c)
-    u = train_point.record(setup, a, c)
     stable = stable_equilibria(setup.system(a, c))
-    if u is not None:  # the target's record: its box
-        bounds = multistart.TargetBounds([u[setup.warm :]], setup.th.target_margin)
-    elif stable:  # the record leaves, a stable equilibrium does not: its neighbourhood
-        bounds = multistart.TargetBounds([np.array(stable)], setup.th.target_margin, floor=tri.reach)
-    else:  # the record leaves and no equilibrium is stable, the target has nothing bounded here: the training data's box
-        bounds = multistart.TargetBounds([tri.T], setup.th.target_margin)
     seeds = [np.zeros(loop.size)]
     seeds += list(even_rows(tri.starts, min(4, len(tri.starts))))
     seeds += [listen_seed(tri.res, v, setup.warm) for v in setup.system(a, c).equilibria().values()]
