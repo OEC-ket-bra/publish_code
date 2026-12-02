@@ -358,7 +358,7 @@ def draw_diagram(ax, d, truth, method, grid, train_points):
 EXPONENT_RANGE = (-40, 2.5)
 # the swept system's exponents in the legend: the RC's told apart from the target's by a hat, as its parameter is; the gain's
 # reference is a flow, as the target is
-EXPONENT_SYMBOLS = {"RC": "\\hat\\lambda", "reference": "\\lambda"}
+EXPONENT_SYMBOLS = {"line": "\\hat\\lambda", "gain": "\\hat\\lambda", "reference": "\\lambda"}  # by the run's method
 # the exponents' legend: the legend box, its columns closer than the other legends' (a row's name, then its three exponents)
 LEG_EXPONENTS = {**LEG, "columnspacing": 0.8}
 
@@ -380,7 +380,7 @@ def draw_exponents(ax, d, truth, method, train_points, **where):
                 xy.append(tl)
         ml = model_exponent(d["points"], j + 1)
         if ml.size:
-            name = f"${EXPONENT_SYMBOLS[model_name(d)]}_{j + 1}$"
+            name = f"${EXPONENT_SYMBOLS[d['snap']['config']['method']]}_{j + 1}$"
             models += ax.plot(ml[:, 0], ml[:, 1], marker, color=c, ms=1.8, mew=0.3, label=name)
             xy.append(ml)
     ax.set_yscale("symlog", linthresh=1.0, linscale=1.2)

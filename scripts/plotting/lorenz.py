@@ -71,8 +71,9 @@ TRAIN_POINT_NAMES = {
 }
 
 
-# the name of what a run sweeps, in the figures' labels: the RC, or the reference of the gain (the Lorenz system plus kappa E)
-MODEL_NAMES = {"line": "RC", "gain": "RC", "reference": "reference"}
+# the name of what a run sweeps, in the figures' labels: the RC, or the gain's reference -- the Lorenz system X plus kappa
+# times the Euler field E, named as the paper names that family
+MODEL_NAMES = {"line": "RC", "gain": "RC", "reference": r"$X + \kappa E$"}
 
 
 def model_name(d):
@@ -336,13 +337,13 @@ def shown_hopf(d, truth):
     """The Hopf points the figures of the run ``d`` write and mark: the RC's by fixed point (:func:`model_hopf`; ``truth``, the
     target's tables laid under it, or None); None for the gain's reference, whose C+ and C- lose stability together, as the
     target's do (written as the target's are, :func:`events_text`)."""
-    name = model_name(d)
-    if name == "RC":
+    method = d["snap"]["config"]["method"]
+    if method in ("line", "gain"):  # the RC
         return model_hopf(d["events"], d["snap"]["config"]["kind"], truth["events"] if truth is not None else None)
-    elif name == "reference":
+    elif method == "reference":
         return None
     else:
-        raise ValueError(f"no Hopf points shown for {name!r}")
+        raise ValueError(f"no Hopf points shown for the runs of method {method!r}")
 
 
 def hopf_text(hopf, grid, k):
