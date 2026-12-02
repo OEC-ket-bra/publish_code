@@ -25,7 +25,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import paper  # noqa: E402
 from plotting.files import figure_dir, read_json, save_figure, table_path  # noqa: E402
-from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks, gain_scale  # noqa: E402
+from plotting.lorenz import LINE_AXIS, SHOWS_SEPARATRIX, event_marks, gain_scale, model_hopf  # noqa: E402
 from plotting.placement import below  # noqa: E402
 from plotting.style import LEG, band_entries, label_band  # noqa: E402
 
@@ -42,10 +42,11 @@ LEGEND_WIDTH = 30  # characters: a longer legend entry is broken over lines
 GAIN_TICKS_NARROW = (0.1, 0.02)  # the ticks' spacing of the gain's axis below eps = 1 and above it
 
 
-def strip(ax, y, ev, step, separatrix):
+def strip(ax, y, ev, step, separatrix, hopf):
     """One strip at height ``y``: the rank-1 label at every grid point of a sweep (its events ``ev``; a fixed point painted by the
-    name it is drawn under: plotting.style.label_band), with the pitchfork of the origin, the Hopf points of C+ and C- and, when
-    ``separatrix``, the homoclinic explosion marked on it. Returns the colour classes drawn (plotting.style.band_key)."""
+    name it is drawn under: plotting.style.label_band), with the pitchfork of the origin, the Hopf points of C+ and C- (``hopf``:
+    {'C+': [...], 'C-': [...]}, those shown, plotting.lorenz.model_hopf) and, when ``separatrix``, the homoclinic explosion marked
+    on it. Returns the colour classes drawn (plotting.style.band_key)."""
     # the fixed points' names in the tables (a grid point without one is no fixed point)
     names = {round(float(x), 6): c for x, c in ev["fixed_point_class"]}
     xs = [x for x, _ in ev["labels"]]
@@ -60,9 +61,9 @@ def strip(ax, y, ev, step, separatrix):
             pass
         else:
             raise ValueError(f"unknown kind of the origin's loss of stability {loss['kind']!r}")
-    for v in ev["hopf_C+"]:
+    for v in hopf["C+"]:
         ax.plot([v], [y + 0.25], "kv", ms=MARK["triangle"])
-    for v in ev["hopf_C-"]:
+    for v in hopf["C-"]:
         ax.plot([v], [y - 0.25], "k^", ms=MARK["triangle"])
     # between which grid points the origin's unstable branch starts or stops going over to the other side
     if separatrix:
@@ -93,13 +94,15 @@ def draw_run(axes, d, config, truth, tags):
             shown = dict(truth, labels=[(x, q) for x, q in truth["labels"] if xs.min() - 1e-9 <= x <= xs.max() + 1e-9])
             tx = np.array([x for x, _ in shown["labels"]])
             tstep = float(np.min(np.diff(tx))) if tx.size > 1 else step
-            keys |= strip(ax, len(seeds) + TARGET_GAP, shown, tstep, separatrix)
+            target_hopf = {s: [float(v) for v in truth[f"hopf_{s}"]] for s in ("C+", "C-")}  # every one of the target's
+            keys |= strip(ax, len(seeds) + TARGET_GAP, shown, tstep, separatrix, target_hopf)
             ticks.append(len(seeds) + TARGET_GAP)
             names.append("target")
         for i, s in enumerate(seeds):
             if s in rows:
                 yy = len(seeds) - 1 - i
-                keys |= strip(ax, yy, rows[s]["events"], step, separatrix)
+                ev = rows[s]["events"]
+                keys |= strip(ax, yy, ev, step, separatrix, model_hopf(ev, config["kind"], truth))
                 minor.append(yy)
                 if i % NAMED_EVERY == 0:
                     ticks.append(yy)
@@ -113,7 +116,7 @@ def draw_run(axes, d, config, truth, tags):
         elif m == "gain":  # eps above 1 drawn wider than below it, as in Fig. 2 (fewer ticks: the panel is narrow)
             gain_scale(ax, xs.min(), xs.max(), ticks=GAIN_TICKS_NARROW)
             ax.axvline(1.0, color="k", lw=0.7)
-            ax.set_xlabel(r"feedback gain $\varepsilon$")
+            ax.set_xlabel(r"gain $\varepsilon$")
         else:
             raise ValueError(f"unknown method {m!r}")
         # the random input layer (W_in) on a line of its own: the titles of a row side by side stay apart

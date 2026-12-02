@@ -27,16 +27,35 @@ def use(plt):
     )
 
 
-def wrap(text, width, sep=" "):
+# the commands of a formula that draw no character of their own (an accent, a font): left out of its drawn length
+DECORATIONS = {r"\hat", r"\rm", r"\mathrm"}
+
+
+def drawn_length(text):
+    """About how many characters ``text`` takes when drawn: a formula in $...$ counted by what it shows -- its commands, braces
+    and sub- and superscript marks left out, a command that draws a symbol (\\pm, \\varepsilon) counted as one character."""
+    import re
+
+    n = 0
+    for k, part in enumerate(text.split("$")):
+        if k % 2 == 0:  # outside $...$: as written
+            n += len(part)
+        else:  # inside $...$: what it draws
+            commands = re.findall(r"\\[A-Za-z]+", part)
+            n += len(re.sub(r"\\[A-Za-z]+|[{}^_ ]", "", part)) + sum(1 for c in commands if c not in DECORATIONS)
+    return n
+
+
+def wrap(text, width, sep=" ", length=len):
     """``text`` broken over lines of about ``width`` characters (a piece longer than that keeps its own line), only at ``sep``: a
     space breaks between any two words, ", " between the items of a list (the comma stays at the end of the line); a formula in
-    $...$ is never split."""
+    $...$ is never split. ``length`` measures a line: as written (len), or as drawn (:func:`drawn_length`)."""
     parts = text.split("$")
     held = "$".join(p.replace(sep, "\0") if k % 2 == 0 else p for k, p in enumerate(parts))  # odd parts: inside $...$
     lines, line = [], ""
     for piece in held.split("\0"):
         joined = piece if not line else line + sep + piece
-        if line and len(joined) > width:
+        if line and length(joined) > width:
             lines.append(line + sep.rstrip())
             line = piece
         else:

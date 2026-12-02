@@ -2,7 +2,7 @@
 loop reads out x alone, the ordinate of the bifurcation diagram is then the maxima of |x| and a fixed point is drawn at its |x|), one
 figure per method:
 the line (the models of two record sets mixed along rho-hat, the RC's rho; the target laid under it at rho = rho-hat) -> fig1_line, and the gain (the model of one record
-set at feedback gain eps) -> fig1_gain. With ``--orbits``, the line's figure opens with a row of panels in (x, y, z), all in one box:
+set at gain eps) -> fig1_gain. With ``--orbits``, the line's figure opens with a row of panels in (x, y, z), all in one box:
 the records at each training point (the target's equilibria on them) and the RC's rank-1 attractor at each rho of ``--orbits`` (raw/
 tails.npz; the RC's origin and C+- on it), those rho marked above the diagram. Then four panels (the first two drawn by
 plotting.lorenz_panels, as the animation gif_lorenz_route.py draws them):
@@ -51,6 +51,7 @@ from plotting.lorenz import (  # noqa: E402
     load,
     model_name,
     run_grid,
+    shown_hopf,
     shows_separatrix,
     sweep_axis,
     sweep_name,
@@ -434,7 +435,7 @@ def main() -> int:
         z_names = [a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")]  # the tight box leaves out a 3D axis's name
         saved = save_figure(fig, out / f"{args.prefix}_{Path(run).name}", args.out_file, extra_artists=z_names)
         plt.close(fig)
-        shown = events_text(d["events"], shows_separatrix(d), run_grid(d))
+        shown = events_text(d["events"], shows_separatrix(d), run_grid(d), shown_hopf(d, under))
         print("saved", saved[0], f"| {model_name(d)}:", shown.replace("–", "-"))  # any console
     return 0
 

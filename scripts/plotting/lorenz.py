@@ -92,7 +92,7 @@ def sweep_axis(d, method):
         rA, rB = (float(v) for v in config["train_points"])
         return LINE_AXIS, (rA, rB), TRAIN_POINT_NAMES[config["kind"]]
     elif method == "gain":
-        return r"feedback gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",)
+        return r"gain $\varepsilon$", (1.0,), (r"$\varepsilon = 1$",)
     elif method == "reference":  # the gain's eps, for the Lorenz system plus kappa E
         return r"$\varepsilon$ ($\kappa = \ln\varepsilon / \Delta t$)", (1.0,), (r"$\varepsilon = 1$",)
     else:
@@ -296,12 +296,76 @@ def chaotic_attractor_text(ev, grid, k):
     return f"chaotic attractor at or below {float(c):.{k}f}"
 
 
-def events_text(ev, separatrix, grid):
+# which of the RC's Hopf points of C+ and C- its figures show, by the kind of its run: along the fully observed routes every
+# one; along the line observed through x, of each fixed point only the crossing nearest the target's own Hopf point -- the one
+# its seed study follows (hopf_C+_nearest, hopf_C-_nearest in seeds.csv); the crossings far from it have no counterpart in the
+# target and the paper does not discuss them
+HOPF_SHOWN = {
+    "lorenz_full": "all",
+    "lorenz_full_seeds": "all",
+    "lorenz_partial": "nearest the target's",
+    "lorenz_partial_seeds": "nearest the target's",
+}
+# how the RC's fixed points are named where a Hopf point is written: by the signs of the fixed points crossing in one interval
+HOPF_NAMES = {
+    frozenset({"+"}): r"$\hat C_+$",
+    frozenset({"-"}): r"$\hat C_-$",
+    frozenset({"+", "-"}): r"$\hat C_\pm$",
+}
+
+
+def model_hopf(ev, kind, target_ev):
+    """The RC's Hopf points of C+ and C- its figures show (its events ``ev``; ``kind``, the kind of its run, :data:`HOPF_SHOWN`),
+    as {'C+': [...], 'C-': [...]}. ``target_ev``: the target's events, whose Hopf point the nearest crossing is chosen by (None
+    where every crossing is shown)."""
+    points = {s: sorted(float(v) for v in ev.get(f"hopf_{s}") or []) for s in ("C+", "C-")}
+    if kind not in HOPF_SHOWN:
+        raise ValueError(f"no rule for the Hopf points shown of a run of kind {kind!r}")
+    elif HOPF_SHOWN[kind] == "all":
+        return points
+    elif HOPF_SHOWN[kind] == "nearest the target's":
+        target = [float(v) for v in (target_ev or {}).get("hopf") or []]
+        if not target:
+            raise ValueError("the crossing nearest the target's Hopf point needs the target's events")
+        return {s: [min(vs, key=lambda v: min(abs(v - t) for t in target))] if vs else [] for s, vs in points.items()}
+    else:
+        raise ValueError(f"unknown rule {HOPF_SHOWN[kind]!r}")
+
+
+def shown_hopf(d, truth):
+    """The Hopf points the figures of the run ``d`` write and mark: the RC's by fixed point (:func:`model_hopf`; ``truth``, the
+    target's tables laid under it, or None); None for the gain's reference, whose C+ and C- lose stability together, as the
+    target's do (written as the target's are, :func:`events_text`)."""
+    name = model_name(d)
+    if name == "RC":
+        return model_hopf(d["events"], d["snap"]["config"]["kind"], truth["events"] if truth is not None else None)
+    elif name == "reference":
+        return None
+    else:
+        raise ValueError(f"no Hopf points shown for {name!r}")
+
+
+def hopf_text(hopf, grid, k):
+    """The RC's Hopf points (``hopf``, :func:`model_hopf`) as the legend writes them: each crossing's grid interval after the
+    name of its fixed point (:data:`HOPF_NAMES`; both where C+ and C- cross in one interval), along the sweep."""
+    cells = {}
+    for sign in ("+", "-"):
+        for v in hopf[f"C{sign}"]:
+            cells.setdefault(grid_cell(v, grid), set()).add(sign)
+    if not cells:
+        return "Hopf none"
+    return "Hopf " + ", ".join(
+        f"{HOPF_NAMES[frozenset(s)]} {interval_text(a, b, k)}" for (a, b), s in sorted(cells.items())
+    )
+
+
+def events_text(ev, separatrix, grid, hopf=None):
     """The events of a run as one legend entry, each between the grid points it is read between (``grid``, the run's: no
     interpolation is shown): the pitchfork of the origin (the last grid point where the origin is stable and the next) when the
     run has one, the homoclinic explosion (the separatrix method's first interval, joined with the intervals that touch it) when
-    ``separatrix``, the first chaotic attractor (:func:`chaotic_attractor_text`), and the Hopf points (each crossing's grid
-    interval; C+ and C- in one interval written once)."""
+    ``separatrix``, the first chaotic attractor (:func:`chaotic_attractor_text`), and the Hopf points: the RC's (``hopf``,
+    :func:`shown_hopf`) by fixed point (:func:`hopf_text`); the target's and the gain's reference's (``hopf`` None), whose C+ and
+    C- lose stability together, each crossing's grid interval once."""
     parts = []
     k = grid_decimals(grid)
     if ev.get("pitchfork_between") is not None:
@@ -316,6 +380,9 @@ def events_text(ev, separatrix, grid):
                 break
         parts.append(f"homoclinic {interval_text(a, b, k)}")
     parts.append(chaotic_attractor_text(ev, grid, k))
-    cells = sorted({grid_cell(float(v), grid) for v in ev.get("hopf") or []})
-    parts.append("Hopf " + ("/".join(interval_text(a, b, k) for a, b in cells) if cells else "none"))
+    if hopf is None:  # the target's or the gain's reference's: C+ and C- lose stability together
+        cells = sorted({grid_cell(float(v), grid) for v in ev.get("hopf") or []})
+        parts.append("Hopf " + ("/".join(interval_text(a, b, k) for a, b in cells) if cells else "none"))
+    else:  # the RC's, by fixed point
+        parts.append(hopf_text(hopf, grid, k))
     return ", ".join(parts)

@@ -126,7 +126,7 @@ def sweep_context(d, truth, run, truth_run):
     if method == "line":
         title = f"the line: the models of $\\rho$ = {rhos[0]:g} and {rhos[1]:g} mixed"
     elif method == "gain":
-        title = f"the gain: the model of $\\rho$ = {rhos[0]:g} at feedback gain $\\varepsilon$"
+        title = f"the gain: the model of $\\rho$ = {rhos[0]:g} at gain $\\varepsilon$"
     else:
         raise ValueError(f"unknown method {method!r}")
     if random_input_layer(d["snap"]):

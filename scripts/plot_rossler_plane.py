@@ -7,7 +7,7 @@ target's panels carry the Hopf curve of its inner fixed point P2, its fold and i
 RC's panels carry only what is the RC's own: its tracked fold, Hopf curve (of its inner fixed point) and Zero-Hopf point, and the
 training parameter values (the triangle's vertices, hollow). The curves are drawn alike on both (one style for the Hopf
 curve, one for the fold). Nothing of the target is drawn on the RC. The paper's figure (:func:`layout`): the three planes in a
-row, square -- the target's, the proposed RC's and the baseline's with a random input layer (``--random``) --, and under them,
+row, square -- the target's, the RC's with the anchoring input layer and the baseline's with a random input layer (``--random``) --, and under them,
 smaller, the two corners and the first-return maps of the target and the RC laid over one another at two points of both planes
 (``--return-maps``: a spiral and a screw attractor; marked on the target's plane and the RC's), their legend under them. Without
 the baseline (``--random none``) the planes and their corners in 2 x 2; without the corners (``--zh-truth none --zh-mixture
@@ -265,12 +265,14 @@ def draw_plane(ax, rows, title, curves=None, triangle=None, kinds=None, own=None
 # ------------------------------------------------------------------------------------------------------------- the figure
 
 
-RANDOM_RC = r"RC (random $W_{\rm in}$)"  # the baseline's title: the RC with a random input layer
+# the titles of the RC's planes, by its input layer (the paper's names): the anchoring input layer, and the baseline's random one
+ANCHORED_RC = r"RC (anchoring $W_{\rm in}$)"
+RANDOM_RC = r"RC (random $W_{\rm in}$)"
 
 
 def draw_planes(panels, letters, t):
     """The planes present on their panels (``panels``: the plane's name -> its axes; a plane without a panel is not drawn), each
-    titled by its letter (``letters``): the target's plane, the RC's (the proposed one; the baseline's when the run has a random
+    titled by its letter (``letters``): the target's plane, the RC's (with the anchoring input layer; the baseline's when the run has a random
     input layer), the baseline's, and the two corners at the Zero-Hopf points (their letter alone). Returns the indices into ORDER
     of the labels present on any of them."""
     planes, kinds, curves, own = t["planes"], t["kinds"], t["curves"], t["own"]
@@ -291,13 +293,13 @@ def draw_planes(panels, letters, t):
         present |= draw_plane(
             panels["mixture"],
             planes["mixture"],
-            title("mixture", RANDOM_RC if random_layer else "RC (proposed)"),
+            title("mixture", RANDOM_RC if random_layer else ANCHORED_RC),
             triangle=t["snap"]["config"]["triangle"],
             kinds=kinds["mixture"],
             star=own.get("zero_hopf") if own and t["own_of_this_rc"] else None,
             hat=True,
         )
-    if drawn("random"):  # the baseline's plane beside the proposed RC's
+    if drawn("random"):  # the baseline's plane beside the RC's with the anchoring input layer
         present |= draw_plane(
             panels["random"],
             planes["random"],
@@ -369,7 +371,7 @@ WIDTHS = [1.7, 1.0]  # the 2 x 2 figure: the planes' column and the corners', as
 
 def layout(plt, t):
     """The figure and its panels, by what the tables hold. With the corners and the baseline: the three planes in a row, square
-    (the target's, the proposed RC's, the baseline's), and under them, smaller and square, the two corners and the two return
+    (the target's, the RC's with the anchoring input layer, the baseline's), and under them, smaller and square, the two corners and the two return
     maps. With the corners alone: the target's plane and corner above the RC's. Without them: the two planes side by side.
     Returns (the figure, plane -> axes, plane -> letter, the return maps' axes)."""
     planes = t["planes"]

@@ -29,6 +29,7 @@ from plotting.lorenz import (
     readout,
     run_grid,
     saturation_limit,
+    shown_hopf,
     shows_separatrix,
     target_exponent,
     values_of,
@@ -166,9 +167,9 @@ def draw_fixed_points(ax, d, grid, section):
 
 def reference_lines(ax, d, truth, method, train_points):
     """The vertical marks of a panel along the sweep: the training points (black), along rho the target's events read off its own
-    run (``truth``, when it is laid under the sweep; dashed, plotting.lorenz.event_marks), the RC's pitchfork, Hopf points and
-    onset of chaos (dotted) and, in the figures that show it, the RC's homoclinic explosion (shaded between the grid points where
-    the origin's unstable branch changes side)."""
+    run (``truth``, when it is laid under the sweep; dashed, plotting.lorenz.event_marks), the RC's pitchfork, Hopf points (those
+    its figures show, plotting.lorenz.shown_hopf) and onset of chaos (dotted) and, in the figures that show it, the RC's
+    homoclinic explosion (shaded between the grid points where the origin's unstable branch changes side)."""
     ev = d["events"]
     for v in train_points:
         ax.axvline(v, color="k", lw=0.8)
@@ -177,7 +178,12 @@ def reference_lines(ax, d, truth, method, train_points):
             ax.axvline(v, color="0.45", lw=0.6, ls="--")
     if ev.get("pitchfork") is not None:
         ax.axvline(ev["pitchfork"], color=RC_EVENTS_BLUE, lw=0.6, ls=":")
-    for v in ev.get("hopf") or []:
+    hopf = shown_hopf(d, truth)
+    if hopf is None:  # the gain's reference: every crossing
+        hopf_marks = ev.get("hopf") or []
+    else:  # the RC: the crossings its figures show
+        hopf_marks = sorted(set(hopf["C+"]) | set(hopf["C-"]))
+    for v in hopf_marks:
         ax.axvline(v, color=RC_EVENTS_BLUE, lw=0.6, ls=":")
     if ev.get("chaos_from") is not None:
         ax.axvline(ev["chaos_from"], color=RC_EVENTS_BLUE, lw=0.6, ls=":")
@@ -195,9 +201,17 @@ def event_lines(d, truth, method, chars):
     lines = []
     if method == "line" and truth is not None:
         text = f"target: {events_text(truth['events'], True, run_grid(truth))}"
-        lines.append(Line2D([], [], color="0.45", lw=0.8, ls="--", label=paper.wrap(text, chars, ", ")))
-    text = f"{model_name(d)}: {events_text(d['events'], shows_separatrix(d), run_grid(d))}"
-    lines.append(Line2D([], [], color=RC_EVENTS_BLUE, lw=0.8, ls=":", label=paper.wrap(text, chars, ", ")))
+        lines.append(
+            Line2D(
+                [], [], color="0.45", lw=0.8, ls="--", label=paper.wrap(text, chars, ", ", length=paper.drawn_length)
+            )
+        )
+    text = f"{model_name(d)}: {events_text(d['events'], shows_separatrix(d), run_grid(d), shown_hopf(d, truth))}"
+    lines.append(
+        Line2D(
+            [], [], color=RC_EVENTS_BLUE, lw=0.8, ls=":", label=paper.wrap(text, chars, ", ", length=paper.drawn_length)
+        )
+    )
     return lines
 
 
@@ -312,7 +326,10 @@ def mark_far(ax, d, grid, section, ytop, prefix):
     fz = [z for _, z in far]
     (mark,) = ax.plot(fx, np.full(len(fx), FAR_MARK_AT * ytop), "^", color="k", ms=4)
     return [
-        (mark, paper.wrap(f"{prefix}attractor above the axis ({ORDINATE[section]} {min(fz):.0f}-{max(fz):.0f})", 20))
+        (
+            mark,
+            paper.wrap(f"{prefix}attracting set above the axis ({ORDINATE[section]} {min(fz):.0f}-{max(fz):.0f})", 20),
+        )
     ]
 
 
