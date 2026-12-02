@@ -1,6 +1,6 @@
-"""Fig. 3, the conventions: what a run reads from its configs (:class:`Setup`) -- the target and its sampling (data.json), the record
-a training-point model is trained and checked on and the readout (rc.json), the measurement of a point, the events and the class of
-a route (classifier.json) -- and the target's own records and exponents.
+"""Fig. 3, the conventions: what a run reads from its configs (:class:`Setup`) -- the target and its sampling (data.json), the
+record a training-point model is trained and checked on and the readout (rc.json), the measurement of a point, the events and
+the class of a route (classifier.json) -- and the target's own records and exponents.
 """
 
 from __future__ import annotations
@@ -14,20 +14,27 @@ from rcbif.classify import Thresholds, Windows
 from rcbif.reference_map import LYAPUNOV_REACH, ReferenceMap
 from rcbif.systems import Lorenz, integrate
 
+# the coordinates of (x, y, z) a model is given and reads out: x alone
+N_OBSERVED = 1
+# the record that tells whether the target is on its chaotic attractor (Setup.attractor_regime) is this many times
+# settled_rows long, after the transient: the window tested is its last settled_rows samples, so the orbit runs as long again
+# before that window
+REGIME_RECORD_WINDOWS = 2
+
 
 @dataclass(frozen=True)
 class Setup:
-    """The conventions of a Fig. 3 run, read from its configs: the target and its sampling (data.json), the record the training-point
-    models are trained and checked on and the readout (rc.json), and the measurement of a point, the events and the class of a route
-    (classifier.json)."""
+    """The conventions of a Fig. 3 run, read from its configs: the target and its sampling (data.json), the record the
+    training-point models are trained and checked on and the readout (rc.json), and the measurement of a point, the events and
+    the class of a route (classifier.json)."""
 
     sigma: float
     beta: float
     dt: float
     substeps: int
-    end_of_chaos: (
-        float  # r_A, from the literature: the target's chaotic attractor exists above it (the route's reference)
-    )
+    # the target's end of chaos going down, r_A (data.json's ``end_of_chaos``, from the literature): its chaotic attractor
+    # exists from there up (the reference of a route's class)
+    rho_chaos_end: float
     attractor_start: tuple  # the start of the target's record
     attractor_transient_tu: float  # the time units dropped before a record on the attractor
     warm: int  # the rows of a record that wash the reservoir out
@@ -44,15 +51,13 @@ class Setup:
     separatrix: dict  # delta and horizon of the separatrix method
     # the origin's pitchfork: a stable fixed point on each side of it, nearer than this times the state scale (in state space)
     pitchfork_radius: float
-    lambda1_gate: float  # the target's lambda_1 at lambda1_gate_at: what the classifier's exponent gates scale with
     lambda1_floor: float  # a Lyapunov time is taken from a lambda_1 no smaller than this
     gate_time_units: float  # the time units the gate is recomputed over (scripts/check_gates.py)
-    settled_rows: (
-        int  # an x series of the target whose last settled_rows samples swing by less than settled_swing has settled
-    )
+    # an x series of the target whose last settled_rows samples swing by less than settled_swing has settled
+    settled_rows: int
     settled_swing: float
     reproduction: dict  # the limits within which a training-point model reproduces its training point
-    chaos_end_tol: float  # the route's class: how far from end_of_chaos the model's chaos may end
+    chaos_end_tol: float  # the route's class: how far from rho_chaos_end the model's chaos may end
 
     @staticmethod
     def from_config(cfg: dict) -> "Setup":
@@ -65,7 +70,7 @@ class Setup:
             beta=float(data["beta"]),
             dt=float(data["dt"]),
             substeps=int(data["substeps"]),
-            end_of_chaos=float(data["end_of_chaos"]),
+            rho_chaos_end=float(data["end_of_chaos"]),
             attractor_start=tuple(float(v) for v in rec["attractor_start"]),
             attractor_transient_tu=float(rec["attractor_transient_tu"]),
             warm=int(rec["warm"]),
@@ -81,7 +86,6 @@ class Setup:
             transient_steps=int(round(float(cl["transient_check_tu"]) / float(data["dt"]))),
             separatrix=cl["separatrix"],
             pitchfork_radius=float(cl["events"]["pitchfork_radius"]),
-            lambda1_gate=float(cl["lambda1_gate"]),
             lambda1_floor=float(cl["lambda1_floor"]),
             gate_time_units=float(cl["lambda1_gate_at"]["time_units"]),
             settled_rows=int(cl["settled"]["rows"]),
@@ -120,10 +124,10 @@ class Setup:
         return bool(np.ptp(np.asarray(x, float)[-self.settled_rows :]) >= self.settled_swing)
 
     def attractor_regime(self, rho):
-        """True when the target has a chaotic attractor at rho (rho not below ``end_of_chaos``) and its record is on it."""
-        if rho < self.end_of_chaos:
+        """True when the target has a chaotic attractor at rho (rho not below ``rho_chaos_end``) and its record is on it."""
+        if rho < self.rho_chaos_end:
             return False
-        return self.on_attractor(self.attractor_record(rho, 2 * self.settled_rows)[:, 0])
+        return self.on_attractor(self.attractor_record(rho, REGIME_RECORD_WINDOWS * self.settled_rows)[:, 0])
 
     def true_lyapunov(self, rho, u0, total_tu):
         """The target's three Lyapunov exponents per time unit from u0 over ``total_tu`` time units

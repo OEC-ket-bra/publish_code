@@ -1,6 +1,7 @@
 """The paper's sizes: every figure is drawn at the width it is printed at (the journal's two columns, 7 inches) with its text at one
 set of sizes, so that the figures read alike side by side; a long legend entry is broken over lines rather than run over the
-panel (:func:`wrap`)."""
+panel (:func:`wrap`). One exception: the paper's Fig. 1 is drawn 9.5 inches wide (scripts/make_paper_figures.py passes
+plot_lorenz_route.py --width 9.5), so that its legends run on one line each."""
 
 from __future__ import annotations
 

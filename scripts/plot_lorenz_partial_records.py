@@ -17,16 +17,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import paper, space  # noqa: E402
 from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 
-COLOUR = "#1b9e77"  # the record's colour
-
-
-def record_at(rows, rho):
-    """The record at the training point rho: (its rows in order, the number of warm-up rows)."""
-    q = sorted((r for r in rows if r["rho"] == rho), key=lambda r: r["step"])
-    return np.array([[r["x"], r["y"], r["z"]] for r in q]), int(sum(bool(r["warm"]) for r in q))
+COLOUR = space.STARTS[0]  # the record's colour: a record alone, as the first start's in Fig. 1
 
 
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="lorenz_partial_observe/line")
     ap.add_argument(
@@ -34,21 +33,16 @@ def main() -> int:
         default=None,
         help="write the figure to this path (without the extension) instead of figures/<group>/",
     )
-    ap.add_argument("--elev", type=float, default=22.0)
-    ap.add_argument("--azim", type=float, default=-58.0)
     args = ap.parse_args()
     m = OUTPUTS / args.run / "metrics"
     rows = read_csv(m / "records.csv")
     config = read_json(m / "config_snapshot.json")["config"]
     beta, sigma, dt = (float(config["data"][k]) for k in ("beta", "sigma", "dt"))
     rhos = sorted({r["rho"] for r in rows})
-    records = {rho: record_at(rows, rho) for rho in rhos}
+    records = {}
+    for rho in rhos:
+        (records[rho],) = space.records_at(rows, rho)  # one record at each training point (an error if there are more)
     box = space.box_of([U for U, _ in records.values()])
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     paper.use(plt)
     fig = plt.figure(figsize=(paper.WIDTH, 4.8))
     grid = fig.add_gridspec(
@@ -62,7 +56,7 @@ def main() -> int:
         ax.plot(U[: n_warm + 1, 0], U[: n_warm + 1, 1], U[: n_warm + 1, 2], lw=0.5, color=COLOUR, ls=":")
         ax.plot(U[n_warm:, 0], U[n_warm:, 1], U[n_warm:, 2], lw=0.3, color=COLOUR)
         present += space.target_equilibria(ax, rho, beta, sigma)
-        space.set_box(ax, box, args.elev, args.azim, zoom=1.25, zlabel=j == len(rhos) - 1)
+        space.set_box(ax, box, *space.LORENZ_VIEW, zoom=1.25, zlabel=j == len(rhos) - 1)
         ax.set_title(f"({'ab'[j]}) target, $\\rho$ = {rho:g}: $(x, y, z)$", pad=-2)
         bx = fig.add_subplot(grid[1, j], sharey=first)
         first = first or bx

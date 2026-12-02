@@ -20,6 +20,8 @@ from plotting.files import OUTPUTS, figure_dir, read_csv  # noqa: E402
 from plotting.rossler import ORDER, colour  # noqa: E402
 
 OUTSIDE_GREY = "0.93"  # the shade of the stretches of a line that lie outside the triangle
+# the coordinates of a panel, by whose plane it is: the RC's parameters (a-hat, c-hat) are told apart from the target's
+HATS = {"target": "", "RC": r"\hat "}
 
 
 def spans(cs, outside, half):
@@ -86,6 +88,11 @@ def figure_legend(fig, present):
 
 
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--truth", default="rossler_full_observe/plane_truth")
     ap.add_argument("--mixture", default="rossler_full_observe/plane_mixture")
@@ -107,11 +114,6 @@ def main() -> int:
         for k, v in (("target", args.truth), ("RC", args.mixture))
     }
     inside = {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("inside") for r in runs["RC"][0]}
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     plt.rcParams.update(
         {"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 6.5, "xtick.labelsize": 7, "ytick.labelsize": 7}
     )
@@ -123,9 +125,7 @@ def main() -> int:
             ax = axes[i, j]
             rows, maxima = runs[who]
             present |= draw_line(ax, line_of(rows, var, fixed, v0, args.cmax), maxima, var, inside)
-            hat = {"target": "", "RC": r"\hat "}[
-                who
-            ]  # the RC's parameters (a-hat, c-hat) are told apart from the target's
+            hat = HATS[who]
             ax.text(0.01, 0.95, f"${hat}{fixed}$ = {v0:g}", transform=ax.transAxes, va="top", fontsize=8)
             if i == 0:
                 ax.set_title({"target": "target", "RC": "RC: three records mixed"}[who], fontsize=8.5)

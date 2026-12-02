@@ -17,13 +17,12 @@ import os
 import sys
 from pathlib import Path
 
-for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
-    os.environ.setdefault(_v, "1")
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):  # single-threaded BLAS, as scripts/run.py
+    os.environ[_v] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif.io import REPO, load_group  # noqa: E402
 from rcbif.lorenz_partial_observe.setup import Setup as LorenzSetup  # noqa: E402
 from rcbif.rossler_full_observe.setup import Setup as RosslerSetup  # noqa: E402
-from rcbif.rossler_full_observe.train_point import measure_lambda1_gate  # noqa: E402
 
 if __name__ == "__main__":
     cfg = load_group(REPO / "configs" / "lorenz_partial_observe")
@@ -35,7 +34,7 @@ if __name__ == "__main__":
     )
     cfg = load_group(REPO / "configs" / "rossler_full_observe")
     at, gate = cfg["classifier"]["lambda1_gate_at"], float(cfg["classifier"]["lambda1_gate"])
-    v = measure_lambda1_gate(RosslerSetup.from_config(cfg), at["a"], at["c"])
+    v = RosslerSetup.from_config(cfg).measure_lambda1_gate(at["a"], at["c"])
     print(
         f"Rossler lambda_1({at['a']:g}, {at['c']:g}): measured {v:.6f}, constant {gate:.6f}, difference {v - gate:+.6f}",
         flush=True,

@@ -3,7 +3,8 @@ of its homoclinic explosion (the run ``lorenz_full_branches``: raw/branches.npz,
 the panels in one box. Below the explosion each branch comes back to its own side and comes to rest on the C+- there; above it,
 each goes over to the other side at its first return and comes to rest on the C+- there. The RC's origin and C+- are drawn
 (filled: stable, hollow: unstable), and each panel names the sides of the origin the branches' first maxima of z lie on
-(separatrix.csv: R where x is above the origin's, L below). Each branch is drawn over its first ``--show`` time units.
+(separatrix.csv: R where x is above the origin's, L below) and which side of the explosion the point is on (no branch changes
+side: below; every branch does: above). Each branch is drawn over its first ``--show`` time units.
     python scripts/plot_lorenz_separatrix.py [--run lorenz_full_observe/branches] [--show 20]  ->  figures/<group>/separatrix.png
         and .pdf
 """
@@ -23,29 +24,35 @@ from plotting.lorenz import RHO_HAT  # noqa: E402
 from plotting.placement import below  # noqa: E402
 from plotting.style import LEG  # noqa: E402
 
-BRANCH_NAMES = {"+": "plus", "-": "minus"}  # the name of a branch in raw/branches.npz
-TITLE_WIDTH = (
-    36  # characters: the line of the branches' sides in a panel's title is broken between the branches beyond this
-)
+BRANCH_KEYS = {"+": "plus", "-": "minus"}  # a branch's name in the keys of raw/branches.npz
+# characters: the line of the branches' sides in a panel's title is broken between the branches beyond this
+TITLE_WIDTH = 36
 
 
 def branches_at(run, k, steps):
     """The two branches at the k-th point of the run, over their first ``steps`` samples: {'+': orbit, '-': orbit}."""
     z = np.load(OUTPUTS / run / "raw" / "branches.npz")
-    return {b: np.asarray(z[f"branch_{k}_{name}"], float)[:steps] for b, name in BRANCH_NAMES.items()}
+    return {b: np.asarray(z[f"branch_{k}_{key}"], float)[:steps] for b, key in BRANCH_KEYS.items()}
 
 
-# the classes of fixed_points.csv drawn, as plotting.space names their kinds
+# the classes of fixed_points.csv drawn, as plotting.space names their kinds; those of the other classes are not drawn
 KINDS = {"origin": "origin", "mirror pair": "C+-"}
+NOT_DRAWN = ("other", "z-axis")
 
 
 def fixed_points_at(fps, x):
     """The RC's origin and mirror pair at the point x: [(kind, readout, stable)]."""
-    return [
-        (KINDS[f["class"]], np.atleast_1d(f["readout"]).astype(float), bool(f["stable"]))
-        for f in fps
-        if f["x"] == x and f["class"] in KINDS
-    ]
+    drawn = []
+    for f in fps:
+        if f["x"] != x:
+            continue
+        if f["class"] in KINDS:
+            drawn.append((KINDS[f["class"]], np.atleast_1d(f["readout"]).astype(float), bool(f["stable"])))
+        elif f["class"] in NOT_DRAWN:
+            pass
+        else:
+            raise ValueError(f"unknown class of fixed point {f['class']!r}")
+    return drawn
 
 
 def sides_text(rows, x, n=6):
@@ -56,12 +63,30 @@ def sides_text(rows, x, n=6):
     )
 
 
+def side_of_explosion(rows, x):
+    """Which side of the homoclinic explosion the point x lies on, as separatrix.csv reads it (as the line's events read it,
+    rcbif.lorenz_route.events): 'below' where no branch the method applies to changes side (``switches`` 0), 'above' where every
+    one does. A point where the branches disagree lies on neither: an error."""
+    switched = {r["switches"] > 0 for r in rows if r["x"] == x and r["applies"] and not r["diverged"]}
+    if switched == {False}:
+        return "below"
+    elif switched == {True}:
+        return "above"
+    else:
+        raise ValueError(
+            f"the branches at {x:g} do not agree on the side of the explosion (changes of side: {switched})"
+        )
+
+
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="lorenz_full_observe/branches")
     ap.add_argument("--show", type=float, default=20.0, help="the time units of each branch drawn, from its start")
-    ap.add_argument("--elev", type=float, default=22.0)
-    ap.add_argument("--azim", type=float, default=-58.0)
     ap.add_argument(
         "--out-file",
         default=None,
@@ -74,24 +99,18 @@ def main() -> int:
     steps = int(round(args.show / float(snap["data"]["dt"])))
     branches = [branches_at(args.run, k, steps) for k in range(len(xs))]
     fps, rows = read_csv(m / "fixed_points.csv"), read_csv(m / "separatrix.csv")
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     paper.use(plt)
     box = space.box_of(
         [U for bs in branches for U in bs.values()] + [r for x in xs for _, r, _ in fixed_points_at(fps, x)]
     )
     fig = plt.figure(figsize=(paper.WIDTH, 3.6))
-    where = {0: "below", len(xs) - 1: "above"}
     for k, (x, bs) in enumerate(zip(xs, branches)):
         ax = fig.add_subplot(1, len(xs), k + 1, projection="3d")
         space.draw_branches(ax, bs)
         for kind, r, stable in fixed_points_at(fps, x):
             space.fixed_point(ax, r, stable, kind)
-        space.set_box(ax, box, args.elev, args.azim, zoom=1.3, zlabel=k == len(xs) - 1)
-        head = f"({'abcdefgh'[k]}) {RHO_HAT} = {x:g}" + (f", {where[k]} the explosion" if k in where else "")
+        space.set_box(ax, box, *space.LORENZ_VIEW, zoom=1.3, zlabel=k == len(xs) - 1)
+        head = f"({'abcdefgh'[k]}) {RHO_HAT} = {x:g}, {side_of_explosion(rows, x)} the explosion"
         ax.set_title(head + "\n" + paper.wrap(sides_text(rows, x), TITLE_WIDTH, ",  "), pad=-2)
         if k == 0:
             ax.plot([], [], space.marker_of("C+-"), color="k", ms=4, label="stable fixed point ($C_\\pm$)")

@@ -3,6 +3,9 @@ from the committed section metrics (``rossler_sections`` runs of the target and 
 the section -y at the local minima of y, s_n -> s_{n+1}, with the binned medians and the extrema counted. Every
 panel is square, with the same range and ticks on both axes.
 The three points, all on the plane's grid: the spiral (0.23, 4) and the screw (0.33, 4) on the line c = 4, and (0.38, 3.0).
+A known exception to "nothing is computed in a figure": the binned medians and the extrema counted on them are computed here,
+by the sections run's own routine (rcbif.rossler_full_observe.return_map.return_map_extrema, with the run's settings), from the
+sequence in raw/; a table of them would let the figure read them instead.
     python scripts/plot_rossler_returnmaps.py [--points "spiral:sections_plane:0.23,4 screw:sections_plane:0.33,4 funnel:sections_plane:0.38,3"]
         ->  figures/rossler_full_observe/return_maps.png and .pdf
 """
@@ -18,10 +21,11 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from rcbif.rossler_full_observe.return_map import return_map_extrema  # noqa: E402
 
 POINTS = "spiral:sections_plane:0.23,4 screw:sections_plane:0.33,4 funnel:sections_plane:0.38,3"
+# the point of a panel's map, by whose map it is: the RC's parameters are told apart from the target's
+POINT_NAMES = {"target": "$(a, c)$", "RC": r"$(\hat a, \hat c)$"}
 
 
 def draw_return_map(ax, base, a, c, kind, who, col):
@@ -47,11 +51,7 @@ def draw_return_map(ax, base, a, c, kind, who, col):
     lo, hi = s.min(), s.max()
     ax.plot([lo, hi], [lo, hi], color="0.7", lw=0.5)
     ax.set_title(
-        f"{who}: {r.get('kind')} ({res['count']} extrema)\n"
-        + {"target": "$(a, c)$", "RC": r"$(\hat a, \hat c)$"}[
-            who
-        ]  # the RC's parameters are told apart from the target's
-        + f" = ({r['a']:.3f}, {r['c']:.2f})",
+        f"{who}: {r['kind']} ({res['count']} extrema)\n" + f"{POINT_NAMES[who]} = ({r['a']:.3f}, {r['c']:.2f})",
         fontsize=7.5,
     )
     # a square panel: the same range and the same ticks on both axes
@@ -64,11 +64,16 @@ def draw_return_map(ax, base, a, c, kind, who, col):
     ax.set_aspect("equal")
     ax.set_xlabel("$s_n = -y_n$")
     ax.set_ylabel("$s_{n+1} = -y_{n+1}$")
-    if r.get("kind") != kind:
-        print(f"note: {who} at ({a:g}, {c:g}) is {r.get('kind')}, not {kind}")
+    if r["kind"] != kind:
+        print(f"note: {who} at ({a:g}, {c:g}) is {r['kind']}, not {kind}")
 
 
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--points", default=POINTS, help="kind:sections run (without _truth / _mixture):a,c, space-separated"
@@ -79,24 +84,17 @@ def main() -> int:
         help="write the figure to this path (without the extension) instead of figures/<group>/",
     )
     ap.add_argument("--group", default="rossler_full_observe")
-    ap.add_argument("--truth-group", default=None, help="the group of the target's runs (default: --group)")
     args = ap.parse_args()
     points = []
     for item in args.points.split():
         kind, run, ac = item.split(":")
         a, c = (float(v) for v in ac.split(","))
         points.append((kind, run, a, c))
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7})
     fig, axes = plt.subplots(2, len(points), figsize=(2.4 * len(points), 4.8))
     for j, (kind, run, a, c) in enumerate(points):
         for row, (model, who, col) in enumerate((("truth", "target", "0.35"), ("mixture", "RC", "#c0392b"))):
-            group = {"truth": args.truth_group or args.group, "mixture": args.group}[model]
-            draw_return_map(axes[row, j], OUTPUTS / group / f"{run}_{model}", a, c, kind, who, col)
+            draw_return_map(axes[row, j], OUTPUTS / args.group / f"{run}_{model}", a, c, kind, who, col)
     fig.tight_layout()
     saved = save_figure(fig, figure_dir(args.group) / "return_maps", args.out_file)
     plt.close(fig)

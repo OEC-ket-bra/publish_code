@@ -1,5 +1,5 @@
 """The Lorenz route, the tables of a run: what a sweep and a seed study write (metrics/*.csv, summary.json), from the rows the
-runner has measured. Nothing is computed here.
+run has measured. Nothing is measured here: a seed study's summary only counts, and takes medians and ranges.
 """
 
 from __future__ import annotations
@@ -57,17 +57,32 @@ def write_maxima(out, name, rows, secs):
     )
 
 
-def count(ev, lab):
-    return sum(1 for _, q in ev["labels"] if q == lab)
+def first_above(crossings, x0):
+    """The first of the Hopf crossings ``crossings`` above ``x0``, or None: the one a seed study of lorenz_full_observe follows
+    (``x0``, the training points' end of the sweep)."""
+    return next((x for x in sorted(crossings) if x > x0), None)
 
 
-def first(intervals):  # the lowest interval where a branch starts to go over to the other side, or None
+def nearest(crossings, x0):
+    """The one of the Hopf crossings ``crossings`` nearest ``x0``, or None: the one a seed study of lorenz_partial_observe
+    follows (``x0``, the target's Hopf point; the training points lie above it)."""
+    return min(crossings, key=lambda x: abs(x - x0)) if crossings else None
+
+
+def label_count(ev, label):
+    """How many grid points of a sweep have the rank-1 label ``label`` (read off the events' ``labels``)."""
+    return sum(1 for _, q in ev["labels"] if q == label)
+
+
+def lowest_interval(intervals):
+    """The lowest of the intervals over which a branch starts to go over to the other side (the events' ``homoclinic_+`` or
+    ``homoclinic_-``, in increasing x), or None."""
     return intervals[0] if intervals else None
 
 
 def seed_row(r, hopf_keys):
-    """One seed and method of a seed study as a row of seeds.csv: its fit and its events. ``hopf_keys`` name the two entries of the
-    seed that hold the Hopf point of C+ and of C- the study follows (the figure's choice among the crossings)."""
+    """One seed and method of a seed study as a row of seeds.csv: its fit and its events. ``hopf_keys`` name the two entries
+    of the seed that hold the Hopf point of C+ and of C- the study follows (the figure's choice among the crossings)."""
     return {
         "seed": r["seed"],
         "method": r["method"],
@@ -79,8 +94,8 @@ def seed_row(r, hopf_keys):
         "pitchfork": r["events"]["pitchfork"],
         "pitchfork_between": np.asarray(r["events"]["pitchfork_between"] or [], float),
         "mirror_pair_from": r["events"]["mirror_pair_from"],
-        "homoclinic_+": np.asarray(first(r["events"]["homoclinic_+"]) or [], float),
-        "homoclinic_-": np.asarray(first(r["events"]["homoclinic_-"]) or [], float),
+        "homoclinic_+": np.asarray(lowest_interval(r["events"]["homoclinic_+"]) or [], float),
+        "homoclinic_-": np.asarray(lowest_interval(r["events"]["homoclinic_-"]) or [], float),
         "branch_chaos_+": r["events"]["branch_chaos_+"],
         "branch_chaos_-": r["events"]["branch_chaos_-"],
         "hopf_C+": np.asarray(r["events"]["hopf_C+"], float),
@@ -93,9 +108,9 @@ def seed_row(r, hopf_keys):
         hopf_keys[1]: r[hopf_keys[1]],
         "chaos_from": r["events"]["chaos_from"],
         "leaves_from": r["events"]["leaves_from"],
-        "n_chaotic": count(r["events"], "chaotic"),
-        "n_diverged": count(r["events"], "diverged"),
-        "n_unresolved": count(r["events"], "unresolved"),
+        "n_chaotic": label_count(r["events"], "chaotic"),
+        "n_diverged": label_count(r["events"], "diverged"),
+        "n_unresolved": label_count(r["events"], "unresolved"),
         **({"moved_count": np.asarray(r["events"]["moved_count"], float)} if "moved_count" in r["events"] else {}),
         "seconds": r["events"]["seconds"],
     }
@@ -107,8 +122,8 @@ def getters(hopf_keys):
     return (
         ("origin_unstable", lambda r: r["events"]["origin_unstable"]),
         ("pitchfork", lambda r: r["events"]["pitchfork"]),
-        ("homoclinic_+", lambda r: (first(r["events"]["homoclinic_+"]) or [None, None])[1]),
-        ("homoclinic_-", lambda r: (first(r["events"]["homoclinic_-"]) or [None, None])[1]),
+        ("homoclinic_+", lambda r: (lowest_interval(r["events"]["homoclinic_+"]) or [None, None])[1]),
+        ("homoclinic_-", lambda r: (lowest_interval(r["events"]["homoclinic_-"]) or [None, None])[1]),
         ("branch_chaos_+", lambda r: r["events"]["branch_chaos_+"]),
         ("branch_chaos_-", lambda r: r["events"]["branch_chaos_-"]),
         (hopf_keys[0], lambda r: r[hopf_keys[0]]),
@@ -125,28 +140,30 @@ def kind_at(ev, name, crossing):
     return ev[f"hopf_{name}_kind"][ev[f"hopf_{name}"].index(crossing)]
 
 
-def method_summary(rr, hopf_keys):
-    """One method of a seed study in summary.json: over its seeds ``rr``, how many never have a stable origin, how the origin
-    first loses stability, and each quantity of :func:`getters` (how many seeds have it, its median and range, its value by seed)."""
-    summary = {"origin_never_stable": sum(1 for r in rr if not r["events"]["origin_stable"])}
+def method_summary(seed_rows, hopf_keys):
+    """One method of a seed study in summary.json: over its seeds ``seed_rows``, how many never have a stable origin, how the
+    origin first loses stability, and each quantity of :func:`getters` (how many seeds have it, its median and range, its value
+    by seed)."""
+    summary = {"origin_never_stable": sum(1 for r in seed_rows if not r["events"]["origin_stable"])}
     summary["first_origin_loss_kind"] = {
-        r["seed"]: (r["events"]["origin_losses"][0]["kind"] if r["events"]["origin_losses"] else None) for r in rr
+        r["seed"]: (r["events"]["origin_losses"][0]["kind"] if r["events"]["origin_losses"] else None)
+        for r in seed_rows
     }
     for name, key in zip(("C+", "C-"), hopf_keys):  # the kind of the Hopf point the study follows, by seed
-        kinds = {r["seed"]: kind_at(r["events"], name, r[key]) for r in rr}
+        kinds = {r["seed"]: kind_at(r["events"], name, r[key]) for r in seed_rows}
         summary[f"{key}_kind"] = {
             "counts": dict(sorted(Counter(v for v in kinds.values() if v is not None).items())),
             "by_seed": kinds,
         }
     for key, get in getters(hopf_keys):
-        v = {r["seed"]: get(r) for r in rr}
-        f = [x for x in v.values() if x is not None]
+        by_seed = {r["seed"]: get(r) for r in seed_rows}
+        found = [x for x in by_seed.values() if x is not None]
         summary[key] = {
-            "found": len(f),
-            "of": len(rr),
-            "median": float(np.median(f)) if f else None,
-            "min": min(f) if f else None,
-            "max": max(f) if f else None,
-            "by_seed": v,
+            "found": len(found),
+            "of": len(seed_rows),
+            "median": float(np.median(found)) if found else None,
+            "min": min(found) if found else None,
+            "max": max(found) if found else None,
+            "by_seed": by_seed,
         }
     return summary

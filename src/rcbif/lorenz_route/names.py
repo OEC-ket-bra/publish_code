@@ -1,9 +1,13 @@
-"""The Lorenz route, the names of the fixed points, from their readouts: the origin, C+- (named "mirror pair"), on the z axis,
-other (:func:`namer`). Along a sweep in rho, C+- is the fixed point that lies where the target's own C+- is at that rho
-(:func:`target_pair_offset`), the nearest one on its side of x = 0: no symmetry is asked of the model's pair -- it can be
-lopsided, and observed through x alone the model's origin need not sit at 0. Along a sweep that is not in rho (the gain) there
-is no target to compare with, and the names are geometric -- the symmetry is the Lorenz system's, (x, y, z) -> (-x, -y, z); for
-a readout of x alone, x -> -x (:func:`mirror_image`).
+"""The Lorenz route, the names of the fixed points, from their readouts: the origin, C+- (named "mirror pair"), on the z axis
+("z-axis"), other (:func:`namer`).
+
+* Where the C+- of a target is known at the point, C+- is the fixed point that lies where that C+- is
+  (:func:`target_pair_offset`), the nearest one on its side of x = 0: no symmetry is asked of the model's pair -- it can be
+  lopsided, and observed through x alone the model's origin need not sit at 0. Along rho, a model's fixed points and the
+  target's own are named against the Lorenz system's C+- at that rho; the gain's reference (along eps) against its own C+-,
+  that of :class:`rcbif.systems.LorenzEuler`.
+* A model along the gain has no target to compare with (the gain is not a variable of the target): its names are by geometry
+  -- the symmetry is the Lorenz system's, (x, y, z) -> (-x, -y, z); for a readout of x alone, x -> -x (:func:`mirror_image`).
 """
 
 from __future__ import annotations
@@ -33,7 +37,7 @@ def on_z_axis(readout, fraction: float) -> bool:
 
 
 def fixed_point_class(readout, others: list, mirror_fraction: float) -> str:
-    """Name a fixed point that is not the origin by geometry (a sweep that is not in rho): on the z axis (:func:`on_z_axis`), of a
+    """Name a fixed point that is not the origin by geometry (a model along the gain): on the z axis (:func:`on_z_axis`), of a
     mirror pair (its mirror image is another fixed point of ``others``: C+-), or other; within ``mirror_fraction`` of its size
     (its largest coordinate). The z axis is tested before the mirror pair."""
     r = np.asarray(readout, float).ravel()
@@ -41,8 +45,8 @@ def fixed_point_class(readout, others: list, mirror_fraction: float) -> str:
         return "z-axis"
     scale = max(float(np.max(np.abs(r))), 1e-12)
     image = mirror_image(r)
-    for o in others:
-        if float(np.max(np.abs(np.asarray(o, float).ravel() - image))) < mirror_fraction * scale:
+    for other in others:
+        if float(np.max(np.abs(np.asarray(other, float).ravel() - image))) < mirror_fraction * scale:
             return "mirror pair"
     return "other"
 
@@ -64,14 +68,15 @@ def target_pair_offset(readout, target_plus, fraction):
 
 def namer(reach, th: Thresholds, pair_offset=None):
     """The names of the fixed points of a point of the sweep. The origin first: the one fixed point nearest 0 (by its largest
-    coordinate; none where two are equally near), when it lies within ``th.origin_fraction`` x reach of it -- a point of the sweep
-    has at most one origin. Then:
+    coordinate; none where two are equally near), when it lies within ``th.origin_fraction`` x reach of it -- a point of the
+    sweep has at most one origin. Then:
 
-    * along a sweep in rho (``pair_offset``: a readout -> its offset from the target's C+- at the point's rho, None out of its
-      range: :func:`target_pair_offset`), C+- ("mirror pair") is the fixed point in the range of the target's own C+- on its side
-      of x = 0, the nearest to it when there are several there (the rest are 'other'); a fixed point out of that range is on the
-      z axis (:func:`on_z_axis`) or other. No symmetry is asked of the pair.
-    * along a sweep that is not in rho (``pair_offset`` None: the gain), by geometry (:func:`fixed_point_class`).
+    * where the C+- of a target is known (``pair_offset``: a readout -> its offset from that C+-, None out of its range:
+      :func:`target_pair_offset`; along rho the Lorenz system's at the point's rho, for the gain's reference its own), C+-
+      ("mirror pair") is the fixed point in the range of that C+- on its side of x = 0, the nearest to it when there are
+      several there (the rest are 'other'); a fixed point out of that range is on the z axis (:func:`on_z_axis`) or other. No
+      symmetry is asked of the pair.
+    * where none is (``pair_offset`` None: a model along the gain), by geometry (:func:`fixed_point_class`).
 
     The pair born at the pitchfork stays within the origin's tolerance for a while after it and is named by the rest of the
     rules."""
@@ -91,7 +96,7 @@ def namer(reach, th: Thresholds, pair_offset=None):
         r = np.asarray(readout, float).ravel()
         if is_origin(r, others):
             return "origin"
-        if pair_offset is None:  # not along rho: no target to compare with
+        if pair_offset is None:  # a model along the gain: no target's C+- to compare with
             return fixed_point_class(r, others, th.mirror_fraction)
         if pair_offset(r) is None:  # out of the range of the target's C+-
             return "z-axis" if on_z_axis(r, th.mirror_fraction) else "other"

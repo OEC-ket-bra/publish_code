@@ -1,6 +1,6 @@
-"""The Lorenz route, Sparrow's separatrix method: the two branches of the origin's unstable manifold followed at a point, a rollout
-apart from the classification (:func:`separatrix_branches`). The branches are followed in the model's own state space, so the
-method is the same whatever the model reads out.
+"""The Lorenz route, Sparrow's separatrix method: the two branches of the origin's unstable manifold followed at a point, a
+rollout apart from the classification (:func:`separatrix_branches`). The branches are followed in the model's own state space,
+so the method is the same whatever the model reads out.
 """
 
 from __future__ import annotations
@@ -9,6 +9,10 @@ import numpy as np
 
 from rcbif import analysis, multistart
 from rcbif.classify import Thresholds, Windows, section
+from rcbif.target_box import DataBounds, data_centre
+
+# the first maxima of a branch whose sides are written (``sides``): enough to see its first return and a few turns after it
+SIDES_KEPT = 12
 
 
 def separatrix_branches(
@@ -19,10 +23,11 @@ def separatrix_branches(
     The two orbits that leave the origin along its leading unstable direction, at ``+-delta`` (branch '+' is the one that
     leaves towards larger x, '-' the other), are followed for ``horizon_time_units`` and read at the maxima of the section
     channel (z; x for a readout of x alone): on which side of the origin each maximum lies, 'R' (x above the origin's) or 'L'.
+    A row's ``horizon`` is the time the branch was followed: the whole horizon, or up to where it diverged.
 
     * The homoclinic explosion. Below it a branch stays on its own side (the '+' branch reads RRRR...); above it the branch
       goes over to the other side at its first return (RLLL...). ``switches`` counts the changes of side along the whole
-      orbit, ``sides`` keeps the first 12 maxima.
+      orbit, ``sides`` keeps the first :data:`SIDES_KEPT` maxima.
     * The chaotic attractor. Below its onset a branch comes to rest on one of C+-; from it on the branch wanders. A branch
       is ``chaotic`` when, at the end of the horizon, it is not at rest (its last window, the tail a sweep reads, is wider
       than ``point_fraction`` of the reach), still changes side in that window (``late_switches``), and its largest Lyapunov
@@ -37,10 +42,10 @@ def separatrix_branches(
     nowhere to come to rest, and the two rows say ``applies`` False and nothing more.
 
     A branch is read only while it stays with the target. From its first sample outside the bounds of the point (``bounds``,
-    :class:`rcbif.target_box.Box` for a model of the target; :class:`rcbif.multistart.DataBounds` -- ``runaway`` times
-    the reach from the data's centre -- when None) it has ``diverged``: its changes of side are counted up to there, it is never ``chaotic``, and the events of a
-    sweep read nothing off it. (A model can throw the branch far out and take it back; what it does out there is not the
-    target's route.)
+    :class:`rcbif.target_box.Box` for a model of the target; :class:`rcbif.target_box.DataBounds` -- ``runaway`` times
+    the reach from the data's centre -- when None) it has ``diverged``: its changes of side are counted up to there, it is
+    never ``chaotic``, and the events of a sweep read nothing off it. (A model can throw the branch far out and take it back;
+    what it does out there is not the target's route.)
 
     ``fps`` is the census of the point (:func:`rcbif.multistart.measure_point`), ``cfg`` the classifier's ``separatrix``
     entry, ``windows`` and ``th`` the windows and thresholds of the classifier. Nothing here feeds the classification: it is
@@ -68,7 +73,7 @@ def separatrix_branches(
     obs = np.asarray(rolled["observations"])
     x_origin = float(origin["readout"][0])
     if bounds is None:  # the target itself
-        bounds = multistart.DataBounds(th, model.reach, multistart.data_centre(model))
+        bounds = DataBounds(th, model.reach, data_centre(model))
     rows = []
     for j, (branch, own_side) in enumerate((("+", 1.0), ("-", -1.0))):
         orbit = obs[:, j, :]
@@ -82,7 +87,7 @@ def separatrix_branches(
             "delta": delta,
             "horizon": float(n * model.dt),
             "diverged": bool(n < steps),
-            "sides": "".join("R" if s > 0 else "L" for s in sides[:12]),
+            "sides": "".join("R" if s > 0 else "L" for s in sides[:SIDES_KEPT]),
             # the changes of side, counted from the branch's own side
             "switches": int(np.count_nonzero(np.diff(np.concatenate([[own_side], sides])) != 0)),
             "late_switches": None,
@@ -90,9 +95,8 @@ def separatrix_branches(
             "chaotic": False,
         }
         tail = orbit[-window:]
-        if (
-            not row["diverged"] and float(np.max(np.ptp(tail, axis=0))) >= th.point_fraction * model.reach
-        ):  # not at rest
+        # not at rest: a branch followed to the end whose last window is wider than point_fraction of the reach
+        if not row["diverged"] and float(np.max(np.ptp(tail, axis=0))) >= th.point_fraction * model.reach:
             late = np.sign(section(tail, channel)[1][:, 0] - x_origin)
             exponents = analysis.lyapunov_spectrum(model, rolled["final_states"][j], count=3, steps=windows.le_steps)
             row["late_switches"] = int(np.count_nonzero(np.diff(late) != 0))

@@ -3,10 +3,8 @@
 :func:`build_reservoir` makes a reservoir from the hyperparameters of a configuration's ``"reservoir"`` block:
 
     seed, n                the seed (A_0 from its first stream, W_in from its second) and the number of units
-    matrix                 "random_matrix" (entries uniform in [-1, 1]) or "er" (Erdos-Renyi: an edge with probability
-                           connection_prob, its weight uniform in [-1, 1])
-    connection_prob        "er" only
-    symmetric              symmetrise A_0 (for "er" the edges are drawn on the upper triangle and mirrored)
+    matrix                 "random_matrix" (entries uniform in [-1, 1])
+    symmetric              symmetrise A_0
     spectral_radius        A_0 is scaled to it
     bias                   b = bias * (1, ..., 1)
     preshaping             null, or {"eigvals_selection": ..., "eigenvalues": [...]}: the eigenvalues of A_0 picked by the
@@ -14,7 +12,7 @@
                            "angle_over_pi": t}: the pair m e^{+-i pi t})
     input_layer            "anchoring" (W_in in the invariant subspace of the eigenvalues picked by eigvals_selection, of
                            dimension subspace_dim) or "random" (entries uniform in [-1, 1])
-    eigvals_selection      "real_high", "real_low", "modulus_high" or "modulus_low": the order the eigenvalues are picked in
+    eigvals_selection      "real_high" or "real_low": the eigenvalues are picked by decreasing or increasing real part
     subspace_dim           anchoring only
     input_coefficients     anchoring only: "identity" (W_in = the basis itself, one vector per input; as many inputs as
                            subspace_dim) or "gaussian" (W_in = the basis times Gaussian coefficients)
@@ -23,14 +21,17 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import numpy as np
 from scipy.linalg import block_diag
 
-SELECTIONS = ("real_high", "real_low", "modulus_high", "modulus_low")
+# the disc of A_0's eigenvalues is widened by this fraction of its radius (Reservoir.disc): an eigenvalue of the random input
+# layer's loop outside it is one training moved out, and one on the rim that is off it by rounding alone stays inside
+DISC_MARGIN = 1e-6
+# an eigenvalue of A within this of an eigenvalue of R lies in the anchored subspace: training moves it
+SAME_EIGENVALUE = 1e-8
+REAL_IMAG = 1e-10  # an eigenvalue whose imaginary part is below this in size is real
 
 
 @dataclass
@@ -51,7 +52,12 @@ class Reservoir:
         self.n = self.A.shape[0]
         self.R = self.Q.T @ self.A @ self.Q
         self.C = self.Q.T @ self.W_in
-        self.invariant_residual = float(np.linalg.norm(self.A @ self.Q - self.Q @ self.R))
+
+    @property
+    def disc(self) -> float:
+        """The radius of the disc of A_0's eigenvalues, widened by ``DISC_MARGIN``: outside it are the eigenvalues the random input
+        layer's training moved out."""
+        return float(np.max(np.abs(self.lam0))) * (1.0 + DISC_MARGIN)
 
     def M(self, W_out):
         """The readout in the subspace, M = W_out Q."""
@@ -61,12 +67,10 @@ class Reservoir:
         """The eigenvalues of A + W_in W_out that training moves."""
         if self.hp["input_layer"] == "anchoring":  # those of R + C M; the others stay where A has them
             return np.linalg.eigvals(self.R + self.C @ self.M(W_out))
-        elif (
-            self.hp["input_layer"] == "random"
-        ):  # every one moves: those outside the disc of A_0, by decreasing modulus
+        # every one moves: those outside the disc of A_0, by decreasing modulus
+        elif self.hp["input_layer"] == "random":
             mu = np.linalg.eigvals(self.A + self.W_in @ np.asarray(W_out, float))
-            disc = float(np.max(np.abs(self.lam0))) * (1.0 + 1e-6)
-            mu = mu[np.abs(mu) > disc]
+            mu = mu[np.abs(mu) > self.disc]
             return mu[np.argsort(-np.abs(mu), kind="stable")]
         else:
             raise ValueError(f"input_layer: {self.hp['input_layer']!r}")
@@ -78,11 +82,15 @@ class Reservoir:
         if self.hp["input_layer"] == "anchoring":
             r_eigs = np.linalg.eigvals(self.R)
             return [
-                {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < 1e-8)}
+                {
+                    "re": float(v.real),
+                    "im": float(v.imag),
+                    "moved_by_training": bool(np.min(np.abs(r_eigs - v)) < SAME_EIGENVALUE),
+                }
                 for v in np.linalg.eigvals(self.A)
             ]
         elif self.hp["input_layer"] == "random":
-            disc = float(np.max(np.abs(self.lam0))) * (1.0 + 1e-6)
+            disc = self.disc
             return [
                 {"re": float(v.real), "im": float(v.imag), "moved_by_training": bool(abs(v) > disc), "model": k}
                 for k, W in enumerate(W_outs)
@@ -90,10 +98,6 @@ class Reservoir:
             ]
         else:
             raise ValueError(f"input_layer: {self.hp['input_layer']!r}")
-
-    def save(self, fn):
-        Path(fn).parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(fn, A=self.A, W_in=self.W_in, b=self.b, Q=self.Q, hp=json.dumps(self.hp))
 
 
 @dataclass(eq=False)
@@ -147,14 +151,8 @@ def scaled_matrix(hp, rng):
     n = int(hp["n"])
     if hp["matrix"] == "random_matrix":
         raw = rng.uniform(-1.0, 1.0, (n, n))
-    elif hp["matrix"] == "er":
-        edges = rng.random((n, n)) < float(hp["connection_prob"])
-        if hp["symmetric"]:  # the edges of the upper triangle, mirrored
-            edges = np.triu(edges)
-            edges = edges | edges.T
-        raw = edges * rng.uniform(-1.0, 1.0, (n, n))
     else:
-        raise ValueError(f"matrix: {hp['matrix']!r}")
+        raise ValueError(f"matrix: {hp['matrix']!r} (random_matrix)")
 
     if hp["symmetric"]:
         raw = (raw + raw.T) / 2.0
@@ -181,7 +179,7 @@ def real_spectrum(lam, V):
     L = np.linalg.inv(V)
     columns, rows, spaces = [], [], []
     for k in range(lam.size):
-        if abs(lam[k].imag) < 1e-10:
+        if abs(lam[k].imag) < REAL_IMAG:
             spaces.append(Eigenspace(np.array([lam[k].real]), [len(columns)]))
             columns.append(V[:, k].real)
             rows.append(L[k].real)
@@ -200,19 +198,15 @@ def fix_signs(V):
 
 
 def pick(spaces, selection, dim):
-    """The subspaces taken in the order of ``selection`` until their dimensions add up to ``dim`` (a pair that would overshoot
-    is passed over)."""
-    if selection not in SELECTIONS:
-        raise ValueError(f"eigvals_selection: {selection!r} (one of {SELECTIONS})")
-    part, side = selection.split("_")
-    if part == "real":
-        key = np.array([s.mu[0].real for s in spaces])
-    elif part == "modulus":
-        key = np.array([abs(s.mu[0]) for s in spaces])
-    if side == "high":
+    """The subspaces taken in the order of ``selection`` -- by decreasing ("real_high") or increasing ("real_low") real part of
+    their eigenvalue -- until their dimensions add up to ``dim`` (a pair that would overshoot is passed over)."""
+    key = np.array([s.mu[0].real for s in spaces])
+    if selection == "real_high":
         order = np.argsort(-key, kind="stable")
-    elif side == "low":
+    elif selection == "real_low":
         order = np.argsort(key, kind="stable")
+    else:
+        raise ValueError(f"eigvals_selection: {selection!r} (real_high or real_low)")
     picked, total = [], 0
     for k in order:
         d = len(spaces[k].cols)
@@ -236,9 +230,11 @@ def preshape(A0, spectrum, spec):
             m = float(e["modulus"])
             blocks.append(np.array([[m * np.cos(theta), m * np.sin(theta)], [-(m * np.sin(theta)), m * np.cos(theta)]]))
             mus.append(np.array([m * np.exp(1j * theta), m * np.exp(-1j * theta)]))
-        else:  # a real eigenvalue
+        elif isinstance(e, (int, float)):  # a real eigenvalue
             blocks.append(np.array([[float(e)]]))
             mus.append(np.array([float(e)]))
+        else:
+            raise ValueError(f"preshaping eigenvalue {e!r}: a number, or a pair {{'modulus', 'angle_over_pi'}}")
     B = block_diag(*blocks)
 
     picked = pick(spectrum.spaces, spec["eigvals_selection"], B.shape[0])

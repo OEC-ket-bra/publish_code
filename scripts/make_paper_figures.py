@@ -18,8 +18,9 @@ PAPER = REPO / "figures" / "paper"
 
 # the paper's figures: (name, script, its arguments)
 FIGURES = (
-    # Sec. IV-A: Lorenz, method 1 (the line), with the training data and the RC's attractors at rho-hat = 24.4 and 28; no eigenvalues
-    ("fig1", "plot_lorenz_route.py", ["--gain", "none", "--orbits", "24.4", "28", "--no-spectra"]),
+    # Sec. IV-A: Lorenz, method 1 (the line), with the training data and the RC's attractors at rho-hat = 24.4 and 28; no eigenvalues;
+    # wider than the others (it spans the two columns), so that its legends run on one line each
+    ("fig1", "plot_lorenz_route.py", ["--gain", "none", "--orbits", "24.4", "28", "--no-spectra", "--width", "9.5"]),
     # Sec. IV-A: Lorenz, method 2 (the gain)
     ("fig2", "plot_lorenz_route.py", ["--line", "none"]),
     # Sec. IV-B: Rossler, the (a, c) planes: the target's and the RC's with their corners, the baseline's, and two return maps
@@ -40,23 +41,23 @@ FIGURES = (
             "--no-spectra",
         ],
     ),
-    # Appendix B: the separatrix method; the baselines of methods 1 (no eigenvalues, as Fig. 1) and 2 (as Fig. 2); the reference
-    # of method 2 (the Lorenz system at rho = 20 plus kappa E along eps, drawn as Fig. 2 is, without eigenvalues); the trials
+    # Appendix B: the separatrix method; the baseline of method 1 (no eigenvalues, as Fig. 1); the reference of method 2 (the
+    # Lorenz system at rho = 20 plus kappa E along eps, drawn as Fig. 2 is, without eigenvalues); the trials (method 2's baseline is
+    # shown there only)
     ("fig5", "plot_lorenz_separatrix.py", []),
     ("fig6", "plot_lorenz_route.py", ["--line", "lorenz_full_observe/line_random", "--gain", "none", "--no-spectra"]),
-    ("fig7", "plot_lorenz_route.py", ["--line", "none", "--gain", "lorenz_full_observe/gain_random"]),
     (
-        "fig8",
+        "fig7",
         "plot_lorenz_route.py",
         ["--line", "none", "--gain", "none", "--reference", "lorenz_full_observe/gain_reference", "--no-spectra"],
     ),
-    ("fig9", "plot_lorenz_seed_routes.py", []),
+    ("fig8", "plot_lorenz_seed_routes.py", []),
     # Appendix C: the Rossler training data (the baseline's plane is in Fig. 3)
-    ("fig10", "plot_rossler_records.py", []),
+    ("fig9", "plot_rossler_records.py", []),
     # Appendix D: the training data of the Lorenz system observed through x, and its trials
-    ("fig11", "plot_lorenz_partial_records.py", []),
+    ("fig10", "plot_lorenz_partial_records.py", []),
     (
-        "fig12",
+        "fig11",
         "plot_lorenz_seed_routes.py",
         ["--experiments", "lorenz_partial_observe/seeds lorenz_partial_observe/seeds_random"],
     ),

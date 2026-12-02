@@ -1,11 +1,11 @@
-"""The Lorenz route, one point of a sweep: a model or the target read by the one procedure
-(:func:`rcbif.multistart.measure_point`, the settings of classifier.json), and the reading as a row.
+"""The Lorenz route, one point of a sweep: a model or the target read by :func:`rcbif.multistart.measure_point` with the
+settings of classifier.json, the same way for every model, and the reading as a row.
 
 * :func:`read_point` -- a model (a closed loop, or the target's map) from its starts: the census of fixed points with their
-  geometric names (:func:`rcbif.lorenz_route.names.namer`), the attractors and their labels, where the orbits that leave each
-  unstable fixed point go (:func:`leads_to`), and the two branches of the origin's unstable manifold
-  (:mod:`rcbif.lorenz_route.separatrix`);
-* :func:`read_target` -- the same for the target at a rho, from states of a record of it;
+  names (:func:`rcbif.lorenz_route.names.namer`: C+- by the target's own C+- where it is known, by geometry along the gain),
+  the attractors and their labels, where the orbits that leave each unstable fixed point go (:func:`leads_to`), and the two
+  branches of the origin's unstable manifold (:mod:`rcbif.lorenz_route.separatrix`);
+* :func:`read_target` -- the same for the target, or the gain's reference, from states of a record of it;
 * :func:`point_row` -- a reading as the row the events are read off and the tables are written from;
 * :func:`abs_x_maxima` -- the maxima of |x| on an orbit: the ordinate of the diagram of a loop that reads out x alone (Fig. 3),
   over which the target is laid too.
@@ -16,19 +16,21 @@ its windows, thresholds, section channel, long-transient test and separatrix set
 
 from __future__ import annotations
 
+import time
 from functools import partial
 
 import numpy as np
 
 from rcbif import analysis, multistart
-from rcbif.classify import section
+from rcbif.classify import reach_of, section
 from rcbif.lorenz_route.names import namer, target_pair_offset
 from rcbif.lorenz_route.separatrix import separatrix_branches
+from rcbif.multistart import even_rows
 from rcbif.reference_map import ReferenceMap
-from rcbif.run_reservoir import even_rows, reach_of
 from rcbif.target_box import extent_columns
 
-# the reach of a target that rests on the origin (rho < 1) is 0; the thresholds are fractions of the reach and need a positive one
+# a guard: the thresholds are fractions of the reach and need a positive one. A record at rest would have reach 0; the target's
+# records start away from its equilibria and still move after the warm-up, so this never binds on the runs here
 REACH_FLOOR = 1e-3
 
 
@@ -65,8 +67,8 @@ def origin_geometry(model, fps, starts):
     """Where every fixed point of the census lies from the origin, in the model's own state space: ``origin_distance`` (the
     norm of the difference of the states, over ``state_scale``) and ``side`` (+1 or -1: the sign of that difference along the
     origin's leading eigenvector -- its real part --, the direction its pitchfork pair is born along; 0 for the origin
-    itself). ``state_scale`` is the largest per-coordinate extent of the starts (training states). Nothing is recorded without an
-    origin. Returns ``state_scale``."""
+    itself). ``state_scale`` is the largest per-coordinate extent of the starts (training states). Nothing is recorded without
+    an origin. Returns ``state_scale``."""
     S = np.asarray(starts, float)
     scale = max(float(np.max(np.ptp(S, axis=0))) if S.shape[0] > 1 else 0.0, 1e-12)
     origin = next((f for f in fps if f["class"] == "origin"), None)
@@ -83,15 +85,17 @@ def origin_geometry(model, fps, starts):
 
 
 def read_point(setup, model, starts, seeds, rho=None, bounds=None, eq_starts=None, target_system=None):
-    """A model at one point, read by the one procedure (:func:`rcbif.multistart.measure_point`, the settings of classifier.json),
-    with, for every unstable fixed point, where the orbits that leave it go (:func:`leads_to`), the two branches of the origin's
-    unstable manifold (:func:`separatrix_branches`), where each fixed point lies from the origin in state space
-    (:func:`origin_geometry`) and the model's reach. ``rho`` is the target's parameter at this point when the sweep runs along
-    it (None along a gain): C+- is then the fixed point nearest the target's own C+- there, within its range
-    (:func:`rcbif.lorenz_route.names.target_pair_offset`, ``target_pair_fraction``); along a gain the names are geometric.
-    ``bounds``: where an orbit has left the target (:class:`rcbif.target_box.Box` for a model of the target; None for the target
-    itself); ``eq_starts``, states standing for the target's stable equilibria (:func:`rcbif.multistart.measure_point`);
-    ``target_system``, the system whose C+- the fixed points are named against (the Lorenz system at ``rho`` when None)."""
+    """A model at one point, read by :func:`rcbif.multistart.measure_point` with the settings of classifier.json, the same way
+    for every model, with, for every unstable fixed point, where the orbits that leave it go (:func:`leads_to`), the two
+    branches of the origin's unstable manifold (:func:`separatrix_branches`), where each fixed point lies from the origin in
+    state space (:func:`origin_geometry`) and the model's reach.
+
+    ``rho`` (None for a model along the gain): the fixed points are named against the C+- of ``target_system`` -- the Lorenz
+    system at ``rho`` when None (along rho, the target at this point) --, C+- being the fixed point nearest it, within its range
+    (:func:`rcbif.lorenz_route.names.target_pair_offset`, ``target_pair_fraction``); with ``rho`` None the names are by
+    geometry. ``bounds``: where an orbit has left the target (:class:`rcbif.target_box.Box` for a model of the target; None for
+    the target itself); ``eq_starts``, states standing for the target's stable equilibria
+    (:func:`rcbif.multistart.measure_point`)."""
     pair_offset = None
     if rho is not None:
         system = setup.system(rho) if target_system is None else target_system
@@ -127,9 +131,10 @@ def read_point(setup, model, starts, seeds, rho=None, bounds=None, eq_starts=Non
 
 
 def read_target(setup, system, record):
-    """The target ``system`` read by the same procedure on its time-dt map (:class:`rcbif.reference_map.ReferenceMap`), from
-    ``setup.n_starts`` states of ``record`` (a series of the target there; its extent is the reach). No Newton seeds: its fixed
-    points are its equilibria, and its mirror pair is named against its own C+- (the reference of the gain has its own)."""
+    """The target ``system`` read as a model is (:func:`read_point`), on its time-dt map
+    (:class:`rcbif.reference_map.ReferenceMap`), from ``setup.n_starts`` states of ``record`` (a series of the target there;
+    its extent is the reach, at least :data:`REACH_FLOOR`). No Newton seeds: its fixed points are its equilibria, and its
+    mirror pair is named against its own C+- (the gain's reference, :class:`rcbif.systems.LorenzEuler`, against its own)."""
     ref = ReferenceMap(
         system=system,
         dt=setup.dt,
@@ -140,13 +145,15 @@ def read_target(setup, system, record):
     return read_point(setup, ref, even_rows(record, setup.n_starts), [], rho=system.rho, target_system=system)
 
 
-def point_row(out, x):
-    """One measured point: the rank-1 / rank-2 reading (for a fixed point, its name), the labels of all its attractors in rank order,
-    the counts, the reach, the fixed points (class, stability, the moduli of the three leading multipliers and the leading one
-    itself, where the orbits that leave it go, and -- for the events, not written to the tables -- its state, its distance from
-    the origin in state space and its side, :func:`origin_geometry`), and the extent of its attractors (<axis>_min, <axis>_max:
-    the target's make the box its models are held to, :mod:`rcbif.target_box`). Returns the row, the maxima of the section
-    channel on the rank-1 attractor and its tail."""
+def point_row(out, x, moving_eigs, t0):
+    """One measured grid point ``x`` (``out``, :func:`read_point`) as a row: the rank-1 / rank-2 reading (for a fixed point, its
+    name), the labels of all its attractors in rank order, the counts, the reach, the fixed points (class, stability, the
+    moduli of the three leading multipliers and the leading one itself, where the orbits that leave it go, and -- for the
+    events, not written to the tables -- its state, its distance from the origin in state space and its side,
+    :func:`origin_geometry`), the extent of its attractors (<axis>_min, <axis>_max: the target's make the box its models are
+    held to, :mod:`rcbif.target_box`), the eigenvalues training moves (``moving_eigs``, the root locus; none for the target),
+    the seconds since ``t0`` and the separatrix rows, each with its x. Returns the row, the maxima of the section channel on the
+    rank-1 attractor and its tail."""
     p = out["point"]
     fps = []
     for f in out["fixed_points"]:
@@ -168,10 +175,14 @@ def point_row(out, x):
                 "side": f.get("side"),
             }
         )
+    if p["rank1_label"] == "fixed point":
+        fixed_point_class = p.get("rank1_fixed_point_class")
+    else:  # every other rank-1 label (chaotic, period-k, torus, unresolved, diverged): no fixed point to name
+        fixed_point_class = None
     row = {
         "x": float(x),
         "label": p["rank1_label"],
-        "fixed_point_class": p.get("rank1_fixed_point_class") if p["rank1_label"] == "fixed point" else None,
+        "fixed_point_class": fixed_point_class,
         "period": p.get("rank1_period"),
         "lambda1": p.get("rank1_lambda1"),
         "lambda2": p.get("rank1_lambda2"),
@@ -186,4 +197,7 @@ def point_row(out, x):
         **extent_columns(out["extent"]),
         "fixed_points": fps,
     }
+    row["moving_eigs"] = [complex(v) for v in moving_eigs]
+    row["seconds"] = round(time.time() - t0, 1)
+    row["separatrix"] = [dict(r, x=float(x)) for r in out.get("separatrix", [])]
     return row, out["section"], (out["tails"][0] if out["tails"] else None)

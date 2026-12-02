@@ -1,14 +1,22 @@
 """Fig. 2, the conventions: what a run reads from its configs (:class:`Setup`) -- the target dx/dt = -y - z, dy/dt = x + a y,
 dz/dt = b + z (x - c) with b of data.json and its sampling, the record of a point and the readout (rc.json), the measurement
-of a point (classifier.json).
+of a point (classifier.json) -- and, from them, the target's record at one (a, c) (:meth:`Setup.record`) and its lambda_1, the
+constant the classifier's gates scale with (:meth:`Setup.measure_lambda1_gate`).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+
+from rcbif import analysis
 from rcbif.classify import Thresholds, Windows
-from rcbif.systems import Rossler
+from rcbif.reference_map import BLOWUP, LYAPUNOV_REACH, ReferenceMap
+from rcbif.systems import Rossler, integrate
+
+# lambda_1 is small at the gate's point (about 0.07 per time unit), so its estimate needs a long run: this many time units
+GATE_TIME_UNITS = 10000.0
 
 
 @dataclass(frozen=True)
@@ -57,3 +65,22 @@ class Setup:
 
     def system(self, a, c):
         return Rossler(a=float(a), b=self.b, c=float(c))
+
+    def record(self, a, c):
+        """The target's record at (a, c): the series from ``start``, nothing discarded (it holds the departure from the inner
+        equilibrium and the arrival on the attractor): warm-up + training + check rows; None when it leaves (not finite or
+        beyond ``BLOWUP``)."""
+        u = integrate(
+            self.system(a, c), self.start, self.warm + self.rows + self.check, self.dt, substeps=self.substeps
+        )
+        return u if np.all(np.isfinite(u)) and float(np.max(np.abs(u))) < BLOWUP else None
+
+    def measure_lambda1_gate(self, a, c, total_tu=GATE_TIME_UNITS):
+        """Recompute the gate: the target's lambda_1 at (a, c) (classifier.json's ``lambda1_gate_at``) from the end of its record
+        over ``total_tu`` time units, by the repository's routine (the time-dt map, its Jacobian by central differences, Benettin
+        QR)."""
+        u = self.record(a, c)
+        ref = ReferenceMap(system=self.system(a, c), dt=self.dt, substeps=self.substeps, reach=LYAPUNOV_REACH)
+        return float(
+            analysis.lyapunov_spectrum(ref, u[-1], count=3, steps=int(round(total_tu / self.dt)))["per_time"][0]
+        )

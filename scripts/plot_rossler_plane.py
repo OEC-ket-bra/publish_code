@@ -1,7 +1,8 @@
 """The bifurcation planes of Fig. 2 from the committed metrics: the target's (a, c) plane and its corner at its Zero-Hopf point, and the
 same two for the barycentric mixture of the triangle's three vertex models -- the RC's corner being the window where its own fold, the
 Hopf curve of its inner fixed point and its own Zero-Hopf point lie (tracked by the ``rossler_fixed_points`` run). The chaotic points are
-coloured by the kind of their first-return map (spiral / screw / funnel; banded, scattered or monotone as 'other') from the sections runs. The
+coloured by the kind of their first-return map (spiral / screw / funnel; banded, scattered or monotone as 'other', and so for now
+a point whose sections run found no section or lost the orbit: plotting.rossler.CHAOS_KINDS) from the sections runs. The
 target's panels carry the Hopf curve of its inner fixed point P2, its fold and its Zero-Hopf point (analytic; ``rossler_curves``); the
 RC's panels carry only what is the RC's own: its tracked fold, Hopf curve (of its inner fixed point) and Zero-Hopf point, and the
 training parameter values (the triangle's vertices, hollow). The curves are drawn alike on both (one style for the Hopf
@@ -10,7 +11,7 @@ row, square -- the target's, the proposed RC's and the baseline's with a random 
 smaller, the two corners and the first-return maps of the target and the RC laid over one another at two points of both planes
 (``--return-maps``: a spiral and a screw attractor; marked on the target's plane and the RC's), their legend under them. Without
 the baseline (``--random none``) the planes and their corners in 2 x 2; without the corners (``--zh-truth none --zh-mixture
-none``) the two planes only.
+none``) the two planes only. A run is left out by naming it 'none'; any other name must be a run with committed tables.
     python scripts/plot_rossler_plane.py [--mixture rossler_full_observe/plane_mixture] [--random none] [--name planes]
         ->  figures/rossler_full_observe/<name>.png and .pdf
     python scripts/plot_rossler_plane.py --mixture rossler_full_observe/plane_mixture_random --sections-mixture
@@ -27,7 +28,16 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plotting import paper, return_maps  # noqa: E402
-from plotting.files import OUTPUTS, figure_dir, read_csv, read_json, save_figure  # noqa: E402
+from plotting.files import (  # noqa: E402
+    NONE,
+    OUTPUTS,
+    figure_dir,
+    random_input_layer,
+    read_csv,
+    read_json,
+    save_figure,
+    table_path,
+)
 from plotting.placement import below  # noqa: E402
 from plotting.rossler import CHAOS_KINDS, COLOURS, ORDER  # noqa: E402
 
@@ -35,37 +45,34 @@ from plotting.rossler import CHAOS_KINDS, COLOURS, ORDER  # noqa: E402
 
 
 def read_kinds(experiment):
-    """(a, c) -> the kind of the first-return map of each chaotic point of a sections run, if it exists."""
-    path = OUTPUTS / experiment / "metrics" / "sections.csv"
-    if not path.exists():
+    """(a, c) -> the kind of the first-return map of each chaotic point of a sections run ({} for 'none': no kinds)."""
+    if experiment == NONE:
         return {}
-    return {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r.get("kind") for r in read_csv(path)}
+    rows = read_csv(table_path(experiment, "sections.csv"))
+    return {(round(float(r["a"]), 6), round(float(r["c"]), 6)): r["kind"] for r in rows}
 
 
 def read_tables(args):
-    """Everything the figure draws, by the runs named on the command line: the planes present (truth, mixture, zh_truth,
-    zh_mixture -- the RC's corner may be several runs on one regular grid --, random), the kinds of the chaotic points of the
-    full planes, the curves, the RC's own tracked fixed points (or None), and the snapshots of the mixture's and the random
-    layer's runs."""
-    named = (("truth", args.truth), ("mixture", args.mixture), ("zh_truth", args.zh_truth), ("random", args.random))
+    """Everything the figure draws, by the runs named on the command line (one named 'none' is left out; any other must be
+    there): the planes present (truth, mixture, zh_truth, zh_mixture -- the RC's corner may be several runs on one regular grid
+    --, random), the kinds of the chaotic points of the full planes, the curves, the RC's own tracked fixed points (or None),
+    and the snapshots of the mixture's and the random layer's runs."""
     planes = {
-        k: read_csv(OUTPUTS / v / "metrics" / "plane.csv")
-        for k, v in named
-        if (OUTPUTS / v / "metrics" / "plane.csv").exists()
+        "truth": read_csv(table_path(args.truth, "plane.csv")),
+        "mixture": read_csv(table_path(args.mixture, "plane.csv")),
     }
-    zh_rows = [
-        r
-        for v in args.zh_mixture
-        if (OUTPUTS / v / "metrics" / "plane.csv").exists()
-        for r in read_csv(OUTPUTS / v / "metrics" / "plane.csv")
-    ]
+    for k, v in (("zh_truth", args.zh_truth), ("random", args.random)):
+        if v != NONE:
+            planes[k] = read_csv(table_path(v, "plane.csv"))
+    zh_rows = [r for v in args.zh_mixture if v != NONE for r in read_csv(table_path(v, "plane.csv"))]
     if zh_rows:
         planes["zh_mixture"] = zh_rows
-    own_path = OUTPUTS / args.zh_fixed_points / "metrics" / "events.json"
-    snap = read_json(OUTPUTS / args.mixture / "metrics" / "config_snapshot.json")
-    own = read_json(own_path) if own_path.exists() else None
-    own_snap = read_json(own_path.parent / "config_snapshot.json") if own_path.exists() else None
-    random_snap = OUTPUTS / args.random / "metrics" / "config_snapshot.json"
+    snap = read_json(table_path(args.mixture, "config_snapshot.json"))
+    if args.zh_fixed_points == NONE:
+        own, own_snap = None, None
+    else:
+        own = read_json(table_path(args.zh_fixed_points, "events.json"))
+        own_snap = read_json(table_path(args.zh_fixed_points, "config_snapshot.json"))
     return {
         "planes": planes,
         "kinds": {
@@ -73,12 +80,12 @@ def read_tables(args):
             "mixture": read_kinds(args.sections_mixture),
             "random": read_kinds(args.sections_random),
         },
-        "random_snap": read_json(random_snap) if random_snap.exists() else None,
-        "curves": read_json(OUTPUTS / args.curves / "metrics" / "curves.json"),
+        "random_snap": read_json(table_path(args.random, "config_snapshot.json")) if args.random != NONE else None,
+        "curves": read_json(table_path(args.curves, "curves.json")),
         "own": own,
         # whether the tracked fixed points are those of the plane's own RC (the same reservoir, input layer and readout):
         # only then is its Zero-Hopf point marked on the plane
-        "own_is_mixtures": own_snap is not None and own_snap["config"]["rc"] == snap["config"]["rc"],
+        "own_of_this_rc": own_snap is not None and own_snap["config"]["rc"] == snap["config"]["rc"],
         "snap": snap,
     }
 
@@ -87,18 +94,18 @@ def read_tables(args):
 
 
 def plane_label(label):
-    """The entry of ORDER a label of plane.csv is drawn as: itself, period-8 for a longer period, unresolved for any other."""
+    """The entry of ORDER a label of plane.csv is drawn as: itself, period-8 for a longer period."""
     if label in ORDER:
         return label
     elif str(label).startswith("period"):
         return "period-8"
-    else:  # a label the planes have no colour for
-        return "unresolved"
+    else:
+        raise ValueError(f"no colour for the label {label!r}")
 
 
 def label_image(rows, kinds=None):
     """The plane's labels as an image on its regular grid: (a values, c values, index array into ORDER); a chaotic point takes the kind of
-    its first-return map when ``kinds`` has one (banded, scattered or monotone: 'other')."""
+    its first-return map when ``kinds`` has one (plotting.rossler.CHAOS_KINDS: banded, scattered or monotone as 'other')."""
     a = np.array(sorted({float(r["a"]) for r in rows}))
     c = np.array(sorted({float(r["c"]) for r in rows}))
     for v in (a, c):  # several runs may be joined: they must form one regular grid
@@ -110,9 +117,11 @@ def label_image(rows, kinds=None):
     for r in rows:
         lab = plane_label(r["label"])
         if lab == "chaotic" and kinds:
-            kd = kinds.get((round(float(r["a"]), 6), round(float(r["c"]), 6)))
+            kd = kinds.get((round(float(r["a"]), 6), round(float(r["c"]), 6)))  # None: not a point of the sections run
             if kd is not None:
-                lab = CHAOS_KINDS.get(kd, "chaotic: other")
+                if kd not in CHAOS_KINDS:
+                    raise ValueError(f"unknown kind of return map {kd!r}")
+                lab = CHAOS_KINDS[kd]
         img[ic[round(float(r["c"]), 6)], ia[round(float(r["a"]), 6)]] = ORDER.index(lab)
     return a, c, img
 
@@ -265,7 +274,7 @@ def draw_planes(panels, letters, t):
     input layer), the baseline's, and the two corners at the Zero-Hopf points (their letter alone). Returns the indices into ORDER
     of the labels present on any of them."""
     planes, kinds, curves, own = t["planes"], t["kinds"], t["curves"], t["own"]
-    random_layer = t["snap"].get("reservoir", {}).get("input_layer") == "random"
+    random_layer = random_input_layer(t["snap"])
 
     def drawn(name):
         return name in planes and name in panels
@@ -285,7 +294,7 @@ def draw_planes(panels, letters, t):
             title("mixture", RANDOM_RC if random_layer else "RC (proposed)"),
             triangle=t["snap"]["config"]["triangle"],
             kinds=kinds["mixture"],
-            star=own.get("zero_hopf") if own and t["own_is_mixtures"] else None,
+            star=own.get("zero_hopf") if own and t["own_of_this_rc"] else None,
             hat=True,
         )
     if drawn("random"):  # the baseline's plane beside the proposed RC's
@@ -323,8 +332,8 @@ def return_points(text, letters):
 
 def draw_return_maps(axes, points, args):
     """The first-return maps at ``points``, one panel each: the target's (sections of the target's plane) under the RC's (the
-    sections of the RC's plane), titled by the kind the point was chosen for and the point (a note is printed when a table
-    gives it another kind). The panels side by side share the ordinate's name. Returns the legend's entries of the maps."""
+    sections of the RC's plane), titled by the kind the point was chosen for (the point itself is marked on the planes; a note
+    is printed when a table gives it another kind). The panels side by side share the ordinate's name. Returns the legend's entries of the maps."""
     entries = []
     for k, (ax, (letter, kind, a, c)) in enumerate(zip(axes, points)):
         series = []
@@ -334,7 +343,7 @@ def draw_return_maps(axes, points, args):
                 print(f"note: the {who}'s map at ({a:g}, {c:g}) is {found}, not {kind}")
             series.append((minima, RETURN_STYLES[who], f"return map: {who}"))
         entries = return_maps.draw(ax, series)
-        ax.set_title(f"({letter}) {kind}\n({a:g}, {c:g})")
+        ax.set_title(f"({letter}) {kind}")
         ax.set_xlabel("$y_n$")  # the n-th local minimum of y
         ax.tick_params(labelsize=paper.SMALL)
         if k == 0:
@@ -348,17 +357,13 @@ def legend_order(labels):
     return [next(periods) if k.startswith("period-") else k for k in labels]
 
 
-LEGEND_COLUMNS, LEGEND_SIZE = (
-    6,
-    9.5,
-)  # the legend above the panels: smaller than the paper's other legends, the planes larger
+# the legend above the panels: smaller than the paper's other legends, the planes larger
+LEGEND_COLUMNS, LEGEND_SIZE = 6, 9.5
 # inches, by the panels: the three planes over the corners and the return maps, the planes over the corners (2 x 2), the two
 # planes alone (1 x 2)
-SIZES = {"full": (paper.WIDTH, 5.6), "corners": (paper.WIDTH, 6.6), "planes": (paper.WIDTH, 4.1)}
-ROWS = [
-    1.3,
-    1.0,
-]  # the full figure: the planes' row and the row of the corners and the return maps, as shares of the height
+SIZES = {"full": (paper.WIDTH, 5.3), "corners": (paper.WIDTH, 6.6), "planes": (paper.WIDTH, 4.1)}
+# the full figure: the planes' row and the row of the corners and the return maps, as shares of the height
+ROWS = [1.3, 1.0]
 WIDTHS = [1.7, 1.0]  # the 2 x 2 figure: the planes' column and the corners', as shares of the width
 
 
@@ -434,7 +439,7 @@ def figure_legend(fig, panels, present, apart=()):
             if name not in names and name not in apart:
                 handles.append(h)
                 names.append(name)
-    # above the panels' titles, the layout making room for it
+    # above the panels' titles, the layout making room for it; no wider than the panels
     fig.legend(
         patches + handles,
         labels + names,
@@ -446,10 +451,15 @@ def figure_legend(fig, panels, present, apart=()):
         handletextpad=0.4,
         columnspacing=0.6,
         markerscale=1.4,
-    )  # no wider than the panels
+    )
 
 
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--truth", default="rossler_full_observe/plane_truth")
     ap.add_argument("--mixture", default="rossler_full_observe/plane_mixture")
@@ -471,7 +481,8 @@ def main() -> int:
     ap.add_argument(
         "--random",
         default="rossler_full_observe/plane_mixture_random",
-        help="the baseline's plane, under the RC's when the corners are drawn ('none': no third row)",
+        help="the baseline's plane (a random input layer), the third of the row of planes when the corners are drawn ('none': "
+        "the planes and the corners in 2 x 2)",
     )
     ap.add_argument("--sections-random", default="rossler_full_observe/sections_plane_mixture_random")
     ap.add_argument("--return-maps", default=RETURN_MAPS, help="the points of the return maps beside it, kind:a,c ...")
@@ -484,11 +495,6 @@ def main() -> int:
     )
     args = ap.parse_args()
     t = read_tables(args)
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     paper.use(plt)
     fig, panels, letters, maps = layout(plt, t)
     present = draw_planes(panels, letters, t)

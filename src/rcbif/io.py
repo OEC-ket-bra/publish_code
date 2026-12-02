@@ -17,16 +17,17 @@ OUTPUTS = REPO / "outputs"
 def load_run(path: str | Path, run: str | None = None) -> dict:
     """The configuration of one run: the experiment's JSON ``path`` with the entry ``run`` of its ``runs`` merged in (``run`` may
     be left out when there is one), and, from the same directory, data.json, classifier.json and the RC file the run names
-    (``"rc"``, rc.json unless it says otherwise). The run's output is ``<directory>/<run>`` under outputs/."""
+    (``"rc"``, rc.json unless it says otherwise). The run's output is ``<directory>/<run>`` under outputs/. A ValueError when
+    the run is not named and the file has several, or the file has no such run."""
     path = Path(path)
     exp = json.loads(path.read_text(encoding="utf-8"))
     runs = exp.pop("runs")
     if run is None:
         if len(runs) != 1:
-            raise SystemExit(f"{path}: name the run, one of {', '.join(runs)}")
+            raise ValueError(f"{path}: name the run, one of {', '.join(runs)}")
         run = next(iter(runs))
     if run not in runs:
-        raise SystemExit(f"{path}: no run {run!r}; the runs are {', '.join(runs)}")
+        raise ValueError(f"{path}: no run {run!r}; the runs are {', '.join(runs)}")
     spec = dict(runs[run])
     rc_file = spec.pop("rc", "rc.json")
     cfg = {"experiment": f"{path.parent.name}/{run}", "run": run, **exp, **spec, **load_group(path.parent, rc_file)}
@@ -80,11 +81,10 @@ class OutputDir:
                 writer.writerow({k: _cell(v) for k, v in r.items()})
         return path
 
-    def write_json(self, name: str, payload: dict, raw: bool = False) -> Path:
-        """Into ``metrics/`` (indented), or with ``raw=True`` into ``raw/`` (compact: the heavy detail that is not tracked). A number
-        that is not finite is written as null (JSON has no NaN)."""
-        path = (self.raw if raw else self.metrics) / name
-        path.write_text(json.dumps(_json_value(payload), indent=None if raw else 2, allow_nan=False), encoding="utf-8")
+    def write_json(self, name: str, payload: dict) -> Path:
+        """Into ``metrics/``, indented (:func:`_json_value`: a number that is not finite is written as null, JSON has no NaN)."""
+        path = self.metrics / name
+        path.write_text(json.dumps(_json_value(payload), indent=2, allow_nan=False), encoding="utf-8")
         return path
 
     def snapshot(self, config: dict, extra: dict | None = None) -> Path:
@@ -104,8 +104,11 @@ class OutputDir:
 
 
 def read_csv(path) -> list[dict]:
-    """The rows of a table written by :meth:`OutputDir.write_csv`, as dicts: numbers as floats, '|'-joined lists as arrays,
-    'True' / 'False' as bools, '' as None."""
+    """The rows of a table written by :meth:`OutputDir.write_csv`, as dicts: numbers as floats, '|'-joined lists as arrays
+    (of floats, of complex numbers, or a list of words), 'True' / 'False' as bools, '' as None.
+
+    A list does not always come back as a list: one of one element is written as that element alone and read back as a single
+    value, not a list, and an empty one is written as '' and read back as None."""
     with open(path, newline="", encoding="utf-8") as fh:
         return [{k: _parse(v) for k, v in r.items()} for r in csv.DictReader(fh)]
 
@@ -151,7 +154,7 @@ def _parse(v):
 
 def _json_value(v):
     """A payload as JSON can hold it: arrays as lists, NumPy numbers as Python's, complex numbers as {"re", "im"}, a number that
-    is not finite as None, anything else that is not a number, a string, a list or a dict as its string."""
+    is not finite as None. A value of any other type than these, a string, None, a list, a tuple or a dict is a TypeError."""
     if isinstance(v, dict):
         return {str(k): _json_value(w) for k, w in v.items()}
     if isinstance(v, (list, tuple)):
@@ -168,4 +171,4 @@ def _json_value(v):
         return {"re": _json_value(v.real), "im": _json_value(v.imag)}
     if v is None or isinstance(v, str):
         return v
-    return str(v)
+    raise TypeError(f"no JSON for a {type(v).__name__}: {v!r}")

@@ -1,6 +1,8 @@
-"""Fig. 3, the tables only Fig. 3 writes: the training-point models (train_point_models.csv) and, in a seed study, the verdicts and
-the route of every seed and the share of each class. The tables of a sweep and the events of a seed study are those of
-:mod:`rcbif.lorenz_route.tables`. Nothing is computed here.
+"""Fig. 3, the tables only Fig. 3 writes: the records of the training points (records.csv), the training-point models
+(train_point_models.csv) and, in a seed study, the verdicts and the route of every seed and the share of each class. The tables
+of a sweep and the events of a seed study are those of :mod:`rcbif.lorenz_route.tables`. No measurement here: records.csv
+integrates the target's records again (the same orbits the models were trained on), the rest is written from what the run
+measured.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ def write_records(out, setup, train_points):
     out.write_csv("records.csv", rows)
 
 
-# the single values of a training-point model: its verdict, what the verdict is made of, the fit and the sizes
+# the scalar entries of a training-point model's row: its verdict, what the verdict is made of, the fit and the sizes
 MODEL_VALUES = (
     "rho",
     "success",
@@ -58,8 +60,8 @@ def model_row(r):
 
 
 def route_columns(models, route):
-    """What a seed study adds to a seed's row of seeds.csv: whether its two training-point models reproduce their training points,
-    the flags its route is classified by, the class and the route."""
+    """What a seed study adds to a seed's row of seeds.csv: whether its two training-point models reproduce their training
+    points, the flags its route is classified by, the class and the route."""
     return {
         "train_point_A_ok": models[0]["success"],
         "train_point_B_ok": models[1]["success"],
@@ -70,22 +72,22 @@ def route_columns(models, route):
     }
 
 
-def class_summary(rr):
-    """What a seed study adds to summary.json: the seeds of each class, the seeds whose two training-point models both reproduce
-    their training points, the share of class A over all seeds and over those."""
+def class_summary(seed_rows):
+    """What a seed study adds to summary.json: over the seeds ``seed_rows`` of one method, the seeds of each class, the seeds
+    whose two training-point models both reproduce their training points, the share of class A over all seeds and over those."""
     classes = {}
-    for r in rr:
+    for r in seed_rows:
         classes.setdefault(r["route"]["class"], []).append(r["seed"])
-    both = [r["seed"] for r in rr if all(m["success"] for m in r["models"])]
-    A = [r["seed"] for r in rr if r["route"]["class"] == "A"]
+    both = [r["seed"] for r in seed_rows if all(m["success"] for m in r["models"])]
+    A = [r["seed"] for r in seed_rows if r["route"]["class"] == "A"]
     A_both = [s for s in A if s in both]
     return {
-        "n_seeds": len(rr),
+        "n_seeds": len(seed_rows),
         "classes": dict(sorted(classes.items())),
         "both_train_point_models_pass": both,
         "n_both_train_point_models_pass": len(both),
         "class_A": A,
-        "rate_all": len(A) / len(rr),
+        "rate_all": len(A) / len(seed_rows),
         "class_A_given_train_point_pass": A_both,
         "rate_given_train_point_pass": (len(A_both) / len(both)) if both else None,
     }

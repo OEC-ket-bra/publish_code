@@ -13,9 +13,22 @@ SUBSTEPS = 2  # fixed DOP853 steps per dt in the map
 
 
 class System:
-    """A 3-D autonomous flow du/dt = f(u); ``rhs`` takes a state or a stack of states (the state on the last axis)."""
+    """A 3-D autonomous flow du/dt = f(u). Each system writes its own:
+
+    * ``rhs`` -- f, for a state or a stack of states (the state on the last axis): all that :func:`flow_map` and
+      :func:`integrate` need;
+    * ``jacobian`` -- Df at one state, and ``equilibria`` -- the zeros of f by name, from their closed forms: what the target's
+      fixed points need (:meth:`rcbif.reference_map.ReferenceMap.fixed_points`, :func:`stable_equilibria`). A system that is
+      only integrated may leave these two out.
+    """
 
     def rhs(self, u: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def jacobian(self, u: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def equilibria(self) -> dict[str, np.ndarray]:
         raise NotImplementedError
 
 

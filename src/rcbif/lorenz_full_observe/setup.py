@@ -1,5 +1,5 @@
-"""Fig. 1, the conventions: what a run reads from its configs (:class:`Setup`) -- the target and its sampling (data.json), the records
-the models are trained on and the readout (rc.json), the measurement of a point and the events (classifier.json).
+"""Fig. 1, the conventions: what a run reads from its configs (:class:`Setup`) -- the target and its sampling (data.json), the
+records the models are trained on and the readout (rc.json), the measurement of a point and the events (classifier.json).
 """
 
 from __future__ import annotations
@@ -9,11 +9,14 @@ from dataclasses import dataclass
 from rcbif.classify import Thresholds, Windows
 from rcbif.systems import Lorenz
 
+# the coordinates of (x, y, z) a model is given and reads out: all three
+N_OBSERVED = 3
+
 
 @dataclass(frozen=True)
 class Setup:
-    """The conventions of a Fig. 1 run, read from its configs: the target and its sampling (data.json), the records the models are
-    trained on and the readout (rc.json), and the measurement of a point and the events (classifier.json)."""
+    """The conventions of a Fig. 1 run, read from its configs: the target and its sampling (data.json), the records the models
+    are trained on and the readout (rc.json), and the measurement of a point and the events (classifier.json)."""
 
     sigma: float
     beta: float

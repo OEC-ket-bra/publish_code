@@ -1,59 +1,83 @@
-"""The animated sweep of a run of the Lorenz route (``lorenz_full``, Fig. 1: the line, with the target laid under it, or the gain;
-``lorenz_partial``, Fig. 3: the line of a loop that reads out x alone -- its orbits and the target's are then drawn in delay
-coordinates (x(t), x(t - tau), x(t - 2 tau)), the maxima are those of |x|), one frame per grid point
-(every ``--every``-th), from the committed metrics and the orbit tails in raw/tails.npz:
-    top left     the orbits in (x, y, z): the target's (grey; the line only) and the RC's rank-1 attractor (coloured by its label) overlaid,
-                 the RC's C+ and C- (filled = stable, hollow = unstable)
-    top middle   the first-return map of the z maxima (z_n -> z_{n+1}, the Lorenz map): the target grey, the RC coloured, the diagonal
-    top right    the eigenvalues of the closed loop A + W_in W_out at this point: the N - 3 that training leaves where A_0 has them (grey,
-                 spectrum.csv) and the three it moves (enlarged; their moduli in the legend), the unit circle; with a random input layer
-                 (which moves every eigenvalue) the disc of A_0, the closed loop at the training points inside it (grey) and this point's
-                 eigenvalues outside it (enlarged), as in fig1_<run>'s (c)
-    middle       the bifurcation diagram along the sweep (z maxima, or |x| for Fig. 3, whose target is Fig. 1's; the target grey, the RC
-                 by label, its C+-), the training points, the cursor
-    bottom       the three Lyapunov exponents along the sweep (the RC's markers, the target's grey lines; symlog), the cursor
-    python scripts/gif_lorenz_route.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2] [--frames "24 30"] [--dpi 80]
-        -> figures/<group>/<run>.gif, or one png per value of --frames (figures/<group>/<run>_<value>.png); a seed of the seed study,
-        --run lorenz_full_observe/seeds/s01/line, -> figures/lorenz_full_observe/seeds_s01_line.gif
+"""The animated sweep of a run of the Lorenz route, one frame per grid point, from the committed metrics and the orbit tails in raw/
+tails.npz: a run of ``lorenz_full`` (Fig. 1: the line, with the target laid under it, or the gain) or of ``lorenz_partial`` (Fig. 3:
+the line of a loop that reads out x alone -- its orbits and the target's are drawn in delay coordinates (x(t), x(t - tau),
+x(t - 2 tau)), the maxima are those of |x|, and the target is Fig. 1's). Frames at every ``--every``-th grid point; along the gain,
+whose axis gives eps above 1 as much width as the longer stretch below it (as fig1_gain's does), the stretch below is thinned in
+proportion, so that the cursor moves at one speed. Each frame is shown 60 ms (plotting.animation). The lower panels are the
+figure's (a) and (b), drawn by the same code (plotting.lorenz_panels, as plot_lorenz_route.py draws them), with a cursor at the
+frame's point and their legends right of them:
+    top left     the orbits in (x, y, z) at the frame's point: the target's rank-1 attractor (grey; the line only) and the RC's
+                 (coloured by its label), each an orbit, or a dot where its orbit comes to rest on a fixed point (as the table labels
+                 it), the RC's label alone where it diverged; the RC's origin (a diamond) and C+- (dots), filled when stable, hollow
+                 when not, as the figure draws them
+    top middle   the first-return map of the maxima (z_n -> z_{n+1}, the Lorenz map; |x| for Fig. 3): the target grey, the RC
+                 coloured, the diagonal; square, one range on both axes
+    top right    the eigenvalues of the closed loop A + W_in W_out at the frame's point: those training leaves where A_0 has them
+                 (grey, as in the figure's (c)), the unit circle, and the frame's shifted ones (enlarged, their moduli in the legend);
+                 with a random input layer (which moves every eigenvalue) the disc of A_0, the closed loop at the training points
+                 inside it (grey) and the frame's eigenvalues outside it (enlarged)
+    middle       the bifurcation diagram along the sweep, as the figure's (a), and the cursor
+    bottom       the three Lyapunov exponents along the sweep, as the figure's (b), and the cursor
+    python scripts/gif_lorenz_route.py [--run lorenz_full_observe/line] [--truth lorenz_full_observe/truth] [--every 2]
+        [--frames "24 30"] [--dpi 80]
+        -> figures/<group>/<run>.gif, or one png per grid point of --frames (figures/<group>/<run>_<value>.png; a value off the
+        grid is an error); a trial of a study over reservoirs, --run lorenz_full_observe/seeds/s01/line, ->
+        figures/lorenz_full_observe/seeds_s01_line.gif. make_gifs.py draws the animations of every run that has one.
 """
 
 from __future__ import annotations
 
 import argparse
-import io
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plotting.files import figure_dir  # noqa: E402
+from plotting import space  # noqa: E402
+from plotting.animation import write_frame, write_gif  # noqa: E402
+from plotting.files import figure_dir, on_grid, random_input_layer  # noqa: E402
 from plotting.lorenz import (  # noqa: E402
+    GAIN_BREAK,
+    GAIN_SHARE,
     ORDINATE,
-    RC_EVENTS_BLUE,
-    RHO_HAT,
-    SHOWS_SEPARATRIX,
-    c_pm,
-    event_marks,
-    events_text,
-    height,
     line_section,
     load,
     maxima_of,
-    model_exponent,
-    not_far,
-    random_input_layer,
     run_grid,
-    saturation_limit,
     sweep_axis,
+    sweep_name,
     tails_of,
-    target_exponent,
 )
-from plotting.style import LE_STYLE, PERIOD_COLOUR, colour  # noqa: E402
+from plotting.lorenz_panels import (  # noqa: E402
+    draw_diagram,
+    draw_exponents,
+    eigenvalue_disc,
+    eigenvalue_extent,
+    event_lines,
+    moving_eigenvalues,
+    rc_fixed_points,
+    sweep_scale,
+    unit_circle,
+    unshifted_eigenvalues,
+)
+from plotting.style import LEG, colour, is_orbit  # noqa: E402
 
-VIEW = (22.0, -58.0)  # the elevation and the azimuth of the orbit panel
 TAU = 5  # the delay, in samples, of the delay coordinates a loop that reads out x alone is drawn in
-FRAME_MS = 60  # how long a frame of the animation is shown, in milliseconds
+SIZE = (13.5, 10.6)  # inches: a frame
+TOP_ROW_BOTTOM = 0.573  # the top row's lower edge, as a fraction of the frame's height
+LOWER_RIGHT = 0.8  # the lower panels' right edge, as a fraction of the frame's width: their legends right of it
+LEGEND_SIZE = 7.5  # points: the text of the lower panels' legends and of the orbits' legend
+EVENTS_WIDTH = 42  # characters: a line of the events' legend entries, in the margin right of the diagram
+SPECTRUM_WIDTH = 40  # characters: a line of the eigenvalues' legend
+TARGET_GREY = "0.4"  # the target's attractor in the orbit panel
+# the orbit panel's box where the run has no orbit stored to set it (every point diverged): about the Lorenz attractor's extent
+NO_ORBIT_BOX = ((-25.0, 25.0), (-30.0, 30.0), (0.0, 70.0))
+BOX_MARGIN = 1.0  # the orbit panel's box reaches this far beyond the orbits and the fixed points it holds
+MAP_MARGIN = 1.0  # the return map's range reaches this far beyond the maxima it holds
+FIXED_POINT_MS = 6.0  # the RC's origin and C+- in the orbit panel
+# the frames by default: every other grid point of the line, every one of the gain's above eps = 1
+LINE_EVERY, GAIN_EVERY = 2, 1
 
 
 def delay(x):
@@ -72,134 +96,150 @@ def limits(tails):
     """The limits of the orbit panel's three axes, shared by every frame: from the 2nd and the 98th percentile of the orbits'
     extents (an orbit far outside them widens its own frame only)."""
     if not tails:
-        return (-25, 25), (-30, 30), (0, 70)
+        return NO_ORBIT_BOX
     lo = np.array([t.min(axis=0) for t in tails])
     hi = np.array([t.max(axis=0) for t in tails])
-    L = np.percentile(lo, 2, axis=0) - 1.0
-    H = np.percentile(hi, 98, axis=0) + 1.0
+    L = np.percentile(lo, 2, axis=0) - BOX_MARGIN
+    H = np.percentile(hi, 98, axis=0) + BOX_MARGIN
     return (L[0], H[0]), (L[1], H[1]), (min(0.0, L[2]), H[2])
 
 
+def widened(lims, points):
+    """The limits ``lims`` widened to hold ``points`` (rows of (x, y, z)) as well, BOX_MARGIN beyond them."""
+    if not len(points):
+        return lims
+    p = np.asarray(points, float)
+    return tuple(
+        (min(lo, float(p[:, k].min()) - BOX_MARGIN), max(hi, float(p[:, k].max()) + BOX_MARGIN))
+        for k, (lo, hi) in enumerate(lims)
+    )
+
+
 def sweep_context(d, truth, run, truth_run):
-    """What every frame of a run shares, read once: the grid and the sweep's axis, the title, the orbits (in delay coordinates for
-    a loop that reads out x alone), the maxima at every grid point, the limits of the panels, the eigenvalues training leaves in
-    place. ``truth`` is the target's tables, or None for a sweep the target is not laid under."""
+    """What every frame of a run shares, read once: the grid and the sweep's axis, the title, the rows of the points, the orbits
+    (in delay coordinates for a loop that reads out x alone), the maxima at every grid point, the limits of the orbit panel and
+    of the eigenvalues' panel. ``truth`` is the target's tables, or None for a sweep the target is not laid under."""
     method = d["snap"]["config"]["method"]
-    grid = np.array(sorted({float(q["x"]) for q in d["points"]}))
+    grid = run_grid(d)
     xlabel, train_points, marks = sweep_axis(d, method)
     rhos = [float(v) for v in d["snap"]["config"]["train_points"]]
     if method == "line":
-        var, title = RHO_HAT, f"the line: the models of rho = {rhos[0]:g} and {rhos[1]:g} mixed"
+        title = f"the line: the models of $\\rho$ = {rhos[0]:g} and {rhos[1]:g} mixed"
     elif method == "gain":
-        var, title = "eps", f"the gain: the model of rho = {rhos[0]:g} at feedback gain eps"
+        title = f"the gain: the model of $\\rho$ = {rhos[0]:g} at feedback gain $\\varepsilon$"
     else:
         raise ValueError(f"unknown method {method!r}")
-    rsv = d["snap"].get("reservoir", {})
-    random_layer = random_input_layer(d)
-    if random_layer:
-        title = (
-            f"baseline, random input layer (seed {rsv.get('seed')}, W_in dense uniform, column norm {rsv.get('input_scale'):g}); "
-            + title
-        )
+    if random_input_layer(d["snap"]):
+        title = "baseline, random input layer; " + title
     tails = tails_of(run)
     truth_tails = tails_of(truth_run) if truth is not None else {}
-    axes3 = ("$x$", "$y$", "$z$")
-    if (
-        tails and next(iter(tails.values())).shape[1] == 1
-    ):  # a loop that reads out x alone: delay coordinates, the target's from its x
+    section = line_section(d)
+    if section == "z":  # the loop reads out (x, y, z)
+        axes3 = ("$x$", "$y$", "$z$")
+    elif section == "x":  # a loop that reads out x alone: its orbits in delay coordinates, the target's from its x
         tails = {k: delay(t[:, 0]) for k, t in tails.items()}
         truth_tails = {k: delay(t[:, 0]) for k, t in truth_tails.items()}
         axes3 = ("$x(t)$", f"$x(t - {TAU}\\,\\Delta t)$", f"$x(t - {2 * TAU}\\,\\Delta t)$")
-    maxima = maxima_of(d)
-    truth_maxima = maxima_of(truth) if truth is not None else {}
-    sets = [v for mx in maxima.values() for lb, v in mx.values() if lb != "fixed point" and v.size] + [
-        v for mx in truth_maxima.values() for lb, v in mx.values() if lb != "fixed point" and v.size
-    ]
-    zvals = np.concatenate(not_far(sets) or [np.zeros(1)])
-    moving = np.array([complex(q["re"], q["im"]) for q in d["locus"]])
-    spec = d["spectrum"]
-    section = d["snap"]["config"]["classifier"]["section"]
+    else:
+        raise ValueError(f"unknown section {section!r}")
+    lims = limits([t for t in list(tails.values()) + list(truth_tails.values()) if np.all(np.isfinite(t))])
+    # widened to hold the RC's fixed points drawn as well (where its attractors are fixed points, they may lie outside the orbits)
+    lims = widened(lims, [point3(r) for x in grid for _, r, _ in rc_fixed_points(d, x)])
     return {
         "grid": grid,
         "method": method,
         "train_points": train_points,
         "marks": marks,
         "xlabel": xlabel,
-        "var": var,
+        "var": sweep_name(method),
         "title": title,
+        "points": {round(float(p["x"]), 6): p for p in d["points"]},
+        "truth_labels": {round(float(p["x"]), 6): p["label"] for p in truth["points"]} if truth is not None else {},
         "tails": tails,
         "truth_tails": truth_tails,
         "axes3": axes3,
-        "section": section,
         "ordinate": ORDINATE[section],
-        "saturation": saturation_limit(d),
-        "max": maxima,
-        "truth_max": truth_maxima,
-        "lims": limits([t for t in list(tails.values()) + list(truth_tails.values()) if np.all(np.isfinite(t))]),
-        "zlim": (min(0.0, float(np.min(zvals)) - 2.0), 1.3 * float(np.max(zvals)) + 4.0),
-        "dx": 0.3 * (grid[1] - grid[0]) if grid.size > 1 else 0.0,
-        "fixed": np.array([complex(r["re"], r["im"]) for r in spec if not r["moved_by_training"]])
-        if spec
-        else np.zeros(0, complex),
-        "R": max(1.12, float(np.max(np.abs(moving))) + 0.06) if moving.size else 1.12,
-        "rnd": random_layer,
-        "sr": float(rsv.get("spectral_radius", 0.0)),
+        "max": maxima_of(d),
+        "truth_max": maxima_of(truth) if truth is not None else {},
+        "lims": lims,
+        "R": eigenvalue_extent(moving_eigenvalues(d)[1]),
     }
 
 
 # ---------------------------------------------------------------------------------------------------- the panels of a frame
 
 
-def orbits(ax, d, truth, p, ctx):
-    """Top left: the orbits at the grid point ``p`` -- the target's (grey) and the RC's rank-1 attractor (coloured by its label; a
-    dot where it rests on a fixed point), and the RC's C+ and C-."""
-    key = round(float(p["x"]), 6)
+def draw_attractor(ax, orbit, label, col, who, lw):
+    """An attractor in the orbit panel in the colour ``col``, as its table labels it (``label``): an attractor that moves drawn as
+    its orbit (``lw`` wide), one at rest on a fixed point as a dot where its orbit ends. Named in the legend by ``who`` and what
+    is drawn."""
+    if label == "fixed point":
+        q = orbit[-1]
+        ax.plot(
+            [q[0]],
+            [q[1]],
+            [q[2]],
+            "o",
+            color=col,
+            ms=8,
+            label=f"{who}: fixed point at ({q[0]:.1f}, {q[1]:.1f}, {q[2]:.1f})",
+        )
+    elif is_orbit(label):
+        ax.plot(orbit[:, 0], orbit[:, 1], orbit[:, 2], lw=lw, color=col, alpha=0.9, label=f"{who}: {label}")
+    else:
+        raise ValueError(f"no orbit is drawn for the label {label!r}")
+
+
+def orbit_panel(ax, d, truth, p, ctx):
+    """Top left: the attractors at the grid point ``p`` -- the target's (grey) and the RC's (coloured by its label), each an orbit
+    or a dot where it comes to rest (:func:`draw_attractor`), the RC's label alone where it diverged -- and the RC's origin and
+    C+- (plotting.lorenz_panels.rc_fixed_points, marked as plotting.space marks them). The legend names what is drawn."""
+    x = float(p["x"])
+    key = round(x, 6)
     lab = p["label"]
-    col = colour(lab)
     xl, yl, zl = ctx["lims"]
-    tt = ctx["truth_tails"].get(key) if truth is not None else None
-    tr = ctx["tails"].get(key)
-    if tt is not None:
-        ax.plot(tt[:, 0], tt[:, 1], tt[:, 2], lw=0.45, color="0.4", alpha=0.85, label="target")
-    if tr is not None and np.all(np.isfinite(tr)):
-        xl = (min(xl[0], tr[:, 0].min() - 1), max(xl[1], tr[:, 0].max() + 1))
-        yl = (min(yl[0], tr[:, 1].min() - 1), max(yl[1], tr[:, 1].max() + 1))
-        zl = (min(zl[0], tr[:, 2].min() - 1), max(zl[1], tr[:, 2].max() + 1))
-        if np.ptp(tr, axis=0).max() >= 1e-3:
-            ax.plot(tr[:, 0], tr[:, 1], tr[:, 2], lw=0.55, color=col, alpha=0.9, label=f"RC: {lab}")
-        else:  # the orbit sits on a fixed point: mark it
-            ax.plot(
-                [tr[-1, 0]],
-                [tr[-1, 1]],
-                [tr[-1, 2]],
-                "o",
-                color=col,
-                ms=8,
-                label=f"RC: fixed point at ({tr[-1, 0]:.1f}, {tr[-1, 1]:.1f}, {tr[-1, 2]:.1f})",
-            )
-    else:  # the RC has no orbit to draw here (it diverged): its label alone
-        ax.text2D(0.5, 0.5, f"RC: {lab}", transform=ax.transAxes, ha="center", fontsize=11, color="0.4")
-    for r, stable in c_pm(d["fps"], p["x"], ctx["saturation"]):
-        q3 = point3(r)
-        ax.plot([q3[0]], [q3[1]], [q3[2]], "o", color="k", mfc="k" if stable else "none", mew=1.4, ms=7)
-    ax.plot([], [], "ko", mfc="k", ms=6, label="RC's $C_\\pm$: stable")
-    ax.plot([], [], "ko", mfc="none", mew=1.4, ms=6, label="RC's $C_\\pm$: unstable")
+    # the target's attractor where it has an orbit stored at this point (the line only: the gain has no target)
+    if truth is not None and key in ctx["truth_tails"]:
+        draw_attractor(ax, ctx["truth_tails"][key], ctx["truth_labels"][key], TARGET_GREY, "target", 0.45)
+    tail = ctx["tails"].get(key)  # None where the run stored no orbit: it diverged there
+    if lab == "diverged":  # no orbit to draw: its label alone
+        ax.text2D(0.5, 0.5, "RC: diverged", transform=ax.transAxes, ha="center", fontsize=11, color="0.4")
+    elif tail is None:
+        raise SystemExit(f"no orbit of the RC at {x:g} in raw/tails.npz, which is labelled {lab!r}")
+    elif lab == "fixed point" or is_orbit(lab):
+        draw_attractor(ax, tail, lab, colour(lab), "RC", 0.55)
+        if np.all(np.isfinite(tail)):  # an orbit outside the shared box widens this frame's
+            xl, yl, zl = widened((xl, yl, zl), tail)
+    else:
+        raise ValueError(f"unknown label {lab!r}")
+    present = [
+        space.fixed_point(ax, point3(r), stable, kind, ms=FIXED_POINT_MS) for kind, r, stable in rc_fixed_points(d, x)
+    ]
     ax.set_xlim(*xl)
     ax.set_ylim(*yl)
     ax.set_zlim(*zl)
-    ax.view_init(elev=VIEW[0], azim=VIEW[1])
+    ax.view_init(*space.LORENZ_VIEW)
     ax.set_box_aspect((1.0, 1.0, 1.0), zoom=1.15)
     ax.set_xlabel(ctx["axes3"][0], labelpad=1)
     ax.set_ylabel(ctx["axes3"][1], labelpad=1)
     ax.set_zlabel(ctx["axes3"][2], labelpad=1)
     ax.tick_params(labelsize=7, pad=0)
-    leg = ax.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 1.0))
-    for h in leg.get_lines():
-        h.set_linewidth(2.0)  # the orbits are drawn thin; their legend keys need not be
+    handles, names = ax.get_legend_handles_labels()
+    marks = space.fixed_point_handles(present)  # the RC's fixed points drawn in this frame
+    if handles or marks:  # (none where the RC diverged and nothing else is drawn)
+        leg = ax.legend(
+            handles + marks,
+            names + [f"RC: {h.get_label()}" for h in marks],
+            fontsize=LEGEND_SIZE,
+            loc="upper left",
+            bbox_to_anchor=(0.0, 1.0),
+        )
+        for h in leg.get_lines():
+            h.set_linewidth(2.0)  # the orbits are drawn thin; their legend keys need not be
     target_label = ""
     if truth is not None:
-        tp = next((q for q in truth["points"] if round(float(q["x"]), 6) == key), None)
-        target_label = f"target: {tp['label'] if tp else '-'};  "
+        tp = ctx["truth_labels"].get(key)  # None where the target has no point here
+        target_label = f"target: {tp if tp is not None else '-'};  "
     ax.set_title(f"{target_label}RC: {lab}", fontsize=10)
 
 
@@ -207,19 +247,19 @@ def return_map(ax, truth, p, ctx):
     """Top middle: the first-return map of the maxima at the grid point ``p`` (the Lorenz map), the target's (grey) and the RC's
     (coloured by its label), with the diagonal; a square panel with the same range on both axes."""
     key = round(float(p["x"]), 6)
+    maps = []  # (label, maxima), colour, mark size, opacity, whose
+    if truth is not None and key in ctx["truth_max"]:
+        maps.append((ctx["truth_max"][key], "0.45", 3.0, 0.75, "target"))
+    if key in ctx["max"]:
+        maps.append((ctx["max"][key], colour(p["label"]), 2.4, 0.9, "RC"))
     allv = []
-    for mx, cc, ms, who in (
-        (ctx["truth_max"].get(key, {}) if truth is not None else {}, "0.45", 3.0, "target"),
-        (ctx["max"].get(key, {}), colour(p["label"]), 2.4, "RC"),
-    ):
-        lv = mx.get("rank1")
-        if lv is not None and lv[0] != "fixed point" and lv[1].size > 2:
-            v = lv[1]
-            ax.plot(v[:-1], v[1:], ".", color=cc, ms=ms, alpha={"target": 0.75, "RC": 0.9}[who], label=who)
+    for (label, v), cc, ms, alpha, who in maps:
+        if label != "fixed point" and v.size > 2:  # a map needs a few maxima: an attractor at rest has none
+            ax.plot(v[:-1], v[1:], ".", color=cc, ms=ms, alpha=alpha, label=who)
             allv.append(v)
     if allv:
         v = np.concatenate(allv)
-        lo, hi = v.min() - 1.0, v.max() + 1.0
+        lo, hi = v.min() - MAP_MARGIN, v.max() + MAP_MARGIN
         ax.plot([lo, hi], [lo, hi], color="0.8", lw=0.6)
         ax.set_xlim(lo, hi)
         ax.set_ylim(lo, hi)
@@ -241,35 +281,22 @@ def return_map(ax, truth, p, ctx):
     ax.set_title(f"the Lorenz map of the {ctx['ordinate']} maxima", fontsize=9.5)
 
 
-def spectrum(ax, d, p, ctx):
-    """Top right: the eigenvalues of the closed loop at the grid point ``p`` -- those training leaves in place (grey) and those it
-    moves (enlarged, their moduli in the legend); with a random input layer, as in the figure's panel (c)."""
+def eigenvalues(ax, d, p, ctx):
+    """Top right: the eigenvalues of the closed loop at the grid point ``p`` -- the unit circle and those training leaves in place
+    (grey; with a random input layer the disc of A_0 and the closed loop inside it at the training points), as the figure's (c)
+    draws them (plotting.lorenz_panels), and this point's that training moves, enlarged, their moduli in the legend."""
     key = round(float(p["x"]), 6)
     me = np.array([complex(q["re"], q["im"]) for q in d["locus"] if round(float(q["x"]), 6) == key])
-    fixed = ctx["fixed"]
-    th = np.linspace(0, 2 * np.pi, 400)
-    ax.plot(np.cos(th), np.sin(th), color="0.78", lw=0.7)
-    if ctx["rnd"]:  # a random input layer moves every eigenvalue; drawn as fig1_<run>'s (c)
-        ax.plot(
-            ctx["sr"] * np.cos(th),
-            ctx["sr"] * np.sin(th),
-            color="0.3",
-            lw=0.6,
-            ls="--",
-            label=f"disc of $A_0$ ($|\\mu|$ = {ctx['sr']:g})",
-        )
-    ax.scatter(
-        fixed.real,
-        fixed.imag,
-        s=3,
-        color="0.55",
-        linewidths=0,
-        label="inside the disc ($W_{\\rm cl}$ at the training points)"
-        if ctx["rnd"]
-        else f"{fixed.size} not shifted by training",
-    )
-    if me.size:
+    unit_circle(ax)
+    eigenvalue_disc(ax, d)
+    unshifted_eigenvalues(ax, d, SPECTRUM_WIDTH)
+    if me.size:  # named as in the figure's (c); the moduli, which move from frame to frame, added
         top = ", ".join(f"{abs(v):.3f}" for v in sorted(me, key=abs, reverse=True)[:3])
+        more = ", ..." if me.size > 3 else ""
+        if random_input_layer(d["snap"]):
+            name = f"{me.size} outside the disc"
+        else:
+            name = f"{me.size} shifted eigenvalues"
         ax.scatter(
             me.real,
             me.imag,
@@ -277,9 +304,7 @@ def spectrum(ax, d, p, ctx):
             color="#1f77b4",
             edgecolors="k",
             linewidths=0.6,
-            label=f"{me.size} outside the disc: |.| = {top}" + (", ..." if me.size > 3 else "")
-            if ctx["rnd"]
-            else "the 3 shifted: |.| = " + top,
+            label=f"{name}: $|\\mu|$ = {top}{more}",
         )
     ax.set_aspect("equal")
     ax.set_xlim(-ctx["R"], ctx["R"])
@@ -290,88 +315,36 @@ def spectrum(ax, d, p, ctx):
     ax.legend(fontsize=7, loc="lower left")
 
 
+# the lower panels' legends, right of them: their upper left corner at the panel's upper right, a little apart
+RIGHT_OF_PANEL = {"loc": "upper left", "bbox_to_anchor": (1.01, 1.0), "fontsize": LEGEND_SIZE}
+
+
 def diagram(ax, d, truth, ctx):
-    """Middle: the bifurcation diagram along the whole sweep -- the target (grey), the RC's maxima by label and its C+-, the
-    training points, the target's events (along rho) and the RC's Hopf points."""
-    if truth is not None:
-        for kx, mx in ctx["truth_max"].items():
-            lv = mx.get("rank1")
-            if lv is not None and lv[0] != "fixed point" and lv[1].size:
-                ax.scatter(np.full(lv[1].size, kx), lv[1], s=0.8, color="0.75", linewidths=0, rasterized=True)
-        for f in truth["fps"]:
-            if f["class"] == "mirror pair" and f["stable"]:
-                ax.plot(f["x"], height(f["readout"], ctx["section"]), ".", color="0.75", ms=2.0)
-    for kx, mx in ctx["max"].items():
-        for src, (lb, v) in mx.items():
-            if v.size and lb != "fixed point":
-                ax.scatter(np.full(v.size, kx), v, s=1.0, color=colour(lb), linewidths=0, rasterized=True)
-    for gx in ctx["grid"]:
-        for r, stable in c_pm(d["fps"], gx, ctx["saturation"]):
-            ax.plot(gx, height(r, ctx["section"]), "o", color="k", mfc="k" if stable else "none", ms=1.8, mew=0.4)
-    for v in ctx["train_points"]:
-        ax.axvline(v, color="k", lw=0.9)
-    if ctx["method"] == "line" and truth is not None:  # the target's events, read off its own run
-        for v in event_marks(truth["events"]):
-            ax.axvline(v, color="0.5", lw=0.6, ls="--")
-    for v in d["events"].get("hopf") or []:
-        ax.axvline(v, color=RC_EVENTS_BLUE, lw=0.6, ls=":")
-    diagram_legend_entries(ax, d, truth)
-    ytop = ctx["zlim"][1]
-    far = sorted(
-        {
-            kx
-            for kx, mx in ctx["max"].items()
-            for src, (lb, v) in mx.items()
-            if src == "rank1" and v.size and float(np.max(v)) > ytop
-        }
-    )
-    if far:  # a far attractor of the RC: marked at the top edge, not allowed to set the scale
-        ax.plot(far, np.full(len(far), 0.985 * ytop), "^", color="k", ms=3, label="RC: attractor above the axis")
-    ax.legend(fontsize=7, ncol=5, loc="upper left")
-    ax.set_ylabel(f"{ctx['ordinate']} maxima")
-    ax.set_ylim(*ctx["zlim"])
+    """Middle: the bifurcation diagram along the whole sweep, as the figure's (a) (plotting.lorenz_panels.draw_diagram), the
+    training points named above it; its legend, with the events' lines, right of it."""
+    from matplotlib.legend_handler import HandlerTuple
 
-
-def diagram_legend_entries(ax, d, truth):
-    """The legend entries of the diagram that no drawn mark carries: the RC's labels, its C+-, the target and its events (when
-    the target is laid under the sweep), the RC's events."""
-    for lb in ("chaotic", "unresolved"):
-        ax.plot([], [], "s", color=colour(lb), label=f"RC: {lb}")
-    ax.plot([], [], "s", color=PERIOD_COLOUR, label="RC: period-k")
-    ax.plot([], [], "ko", mfc="k", ms=3, label="RC's $C_\\pm$ stable")
-    ax.plot([], [], "ko", mfc="none", ms=3, label="RC's $C_\\pm$ unstable")
-    if truth is not None:
-        ax.scatter([], [], s=6, color="0.75", label="target")
-        ax.plot(
-            [],
-            [],
-            color="0.5",
-            lw=0.6,
-            ls="--",
-            label=f"target: {events_text(truth['events'], True, run_grid(truth))}",
-        )
-    separatrix = SHOWS_SEPARATRIX[d["snap"]["config"]["kind"]]
-    ax.plot(
-        [], [], color=RC_EVENTS_BLUE, lw=0.6, ls=":", label=f"RC: {events_text(d['events'], separatrix, run_grid(d))}"
+    entries = draw_diagram(ax, d, truth, ctx["method"], ctx["grid"], ctx["train_points"])
+    events = event_lines(d, truth, ctx["method"], EVENTS_WIDTH)
+    ax.legend(
+        [h for h, _ in entries] + events,
+        [t for _, t in entries] + [h.get_label() for h in events],
+        handler_map={tuple: HandlerTuple(ndivide=None)},
+        labelspacing=0.25,
+        borderaxespad=0.0,
+        **RIGHT_OF_PANEL,
+        **LEG,
     )
+    for v, mark in zip(ctx["train_points"], ctx["marks"]):
+        ax.text(v, 1.0, mark, transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=9)
 
 
 def exponents(ax, d, truth, ctx):
-    """Bottom: the three Lyapunov exponents along the whole sweep, the RC's (markers) and the target's (grey lines); symlog."""
-    for j, (c, marker, line) in enumerate(LE_STYLE):
-        if truth is not None:
-            tl = target_exponent(truth["points"], j + 1)
-            if np.isfinite(tl[:, 1]).any():
-                ax.plot(tl[:, 0], tl[:, 1], line, color="0.6", lw=1.1, label=f"target $\\lambda_{j + 1}$")
-        ml = model_exponent(d["points"], j + 1)
-        if ml.size:
-            ax.plot(ml[:, 0], ml[:, 1], marker, color=c, ms=2.6, mew=0.4, label=f"RC $\\lambda_{j + 1}$")
-    ax.set_yscale("symlog", linthresh=1.0, linscale=1.2)
-    ax.set_ylim(-40, 2.5)
-    ax.set_yticks([-30, -10, -3, -1, 0, 1, 2])
-    ax.axhline(0, color="0.85", lw=0.5, zorder=0)
-    ax.set_ylabel("Lyapunov exponents")
-    ax.legend(fontsize=7, ncol=6, loc="lower left", bbox_to_anchor=(0.0, 0.28))
+    """Bottom: the three Lyapunov exponents along the whole sweep, as the figure's (b) (plotting.lorenz_panels.draw_exponents),
+    their legend right of the panel -- none where no attractor of the sweep has exponents (every one a fixed point)."""
+    legend, xy = draw_exponents(ax, d, truth, ctx["method"], ctx["train_points"], **RIGHT_OF_PANEL)
+    if not xy:  # nothing drawn for the legend to name
+        legend.remove()
     ax.set_xlabel(ctx["xlabel"])
 
 
@@ -380,38 +353,28 @@ def draw(d, truth, x, ctx):
     below with the cursor at ``x``."""
     import matplotlib.pyplot as plt
 
-    grid = ctx["grid"]
-    key = round(float(x), 6)
-    p = next(q for q in d["points"] if round(float(q["x"]), 6) == key)
-    fig = plt.figure(figsize=(13.5, 10.6))
-    gs = fig.add_gridspec(
-        3,
-        3,
-        height_ratios=[1.75, 1.0, 0.8],
-        width_ratios=[1.6, 1.0, 1.0],
-        hspace=0.3,
-        wspace=0.42,
-        left=0.05,
-        right=0.98,
-        top=0.93,
-        bottom=0.06,
+    p = ctx["points"][round(float(x), 6)]
+    fig = plt.figure(figsize=SIZE)
+    top = fig.add_gridspec(
+        1, 3, width_ratios=[1.6, 1.0, 1.0], wspace=0.42, left=0.05, right=0.98, top=0.93, bottom=TOP_ROW_BOTTOM
     )
-    ax3 = fig.add_subplot(gs[0, 0], projection="3d")
-    axr = fig.add_subplot(gs[0, 1])
-    axc = fig.add_subplot(gs[0, 2])
-    axa = fig.add_subplot(gs[1, :])
-    axb = fig.add_subplot(gs[2, :], sharex=axa)
-    orbits(ax3, d, truth, p, ctx)
+    low = fig.add_gridspec(
+        2, 1, height_ratios=[1.2, 1.0], hspace=0.08, left=0.06, right=LOWER_RIGHT, top=0.5, bottom=0.07
+    )
+    ax3 = fig.add_subplot(top[0], projection="3d")
+    axr = fig.add_subplot(top[1])
+    axc = fig.add_subplot(top[2])
+    axa = fig.add_subplot(low[0])
+    axb = fig.add_subplot(low[1], sharex=axa)
+    sweep_scale(axa, ctx["method"], ctx["grid"])  # before the diagram thins its marks along it
+    orbit_panel(ax3, d, truth, p, ctx)
     return_map(axr, truth, p, ctx)
-    spectrum(axc, d, p, ctx)
+    eigenvalues(axc, d, p, ctx)
     diagram(axa, d, truth, ctx)
     exponents(axb, d, truth, ctx)
     for ax in (axa, axb):
         ax.axvline(p["x"], color="k", lw=2.4, alpha=0.45)
     plt.setp(axa.get_xticklabels(), visible=False)
-    axa.set_xlim(grid.min() - 3 * ctx["dx"], grid.max() + 3 * ctx["dx"])
-    for v, mark in zip(ctx["train_points"], ctx["marks"]):
-        axa.text(v, 1.0, mark, transform=axa.get_xaxis_transform(), ha="center", va="bottom", fontsize=9)
     fig.suptitle(f"{ctx['title']}: {ctx['var']} = {p['x']:g}", fontsize=11)
     return fig
 
@@ -419,51 +382,48 @@ def draw(d, truth, x, ctx):
 # --------------------------------------------------------------------------------------------------------------- the files
 
 
-def save_frames(d, truth, ctx, values, out, name, dpi):
-    """One png per value: the frame at the grid point nearest to it."""
-    import matplotlib.pyplot as plt
-
+def frame_points(ctx, every):
+    """The grid points the animation shows, one frame each: every ``every``-th. Along the gain, whose axis gives eps above 1 the
+    same share of the width as the longer stretch below it (gain_scale), the stretch below is thinned in proportion, so that the
+    cursor moves at one speed across the axis."""
     grid = ctx["grid"]
-    for v in values:
-        x = grid[int(np.argmin(np.abs(grid - v)))]
-        fig = draw(d, truth, x, ctx)
-        fn = out / f"{name}_{x:g}.png"
-        fig.savefig(fn, dpi=dpi)
-        plt.close(fig)
-        print("saved", fn)
-
-
-def save_animation(d, truth, ctx, every, out, name, dpi):
-    """The animation: one frame per ``every``-th grid point, each shown FRAME_MS milliseconds, looping."""
-    import matplotlib.pyplot as plt
-    from PIL import Image
-
-    frames = []
-    for x in ctx["grid"][::every]:
-        fig = draw(d, truth, x, ctx)
-        buf = io.BytesIO()
-        fig.savefig(buf, format="png", dpi=dpi)
-        plt.close(fig)
-        buf.seek(0)
-        frames.append(Image.open(buf).convert("P", palette=Image.ADAPTIVE))
-    fn = out / f"{name}.gif"
-    frames[0].save(fn, save_all=True, append_images=frames[1:], duration=FRAME_MS, loop=0)
-    print("saved", fn, len(frames), "frames")
+    if ctx["method"] == "line":
+        return grid[::every]
+    elif ctx["method"] == "gain":
+        below, above = grid[grid < GAIN_BREAK], grid[grid >= GAIN_BREAK]
+        if not below.size or not above.size:  # the grid on one side of eps = 1 only: nothing to even out
+            return grid[::every]
+        thin = max(1, round((below.size / (1.0 - GAIN_SHARE)) / (above.size / GAIN_SHARE)))
+        return np.concatenate([below[:: every * thin], above[::every]])
+    else:
+        raise ValueError(f"unknown method {ctx['method']!r}")
 
 
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="lorenz_full_observe/line")
     ap.add_argument("--truth", default="lorenz_full_observe/truth")
     ap.add_argument(
-        "--every", type=int, default=0, help="every n-th grid point (default: 2 on the line, 1 on the gain)"
+        "--every",
+        type=int,
+        default=0,
+        help=f"every n-th grid point (default: {LINE_EVERY} on the line, {GAIN_EVERY} on the gain, whose stretch below eps = 1 "
+        "is thinned further)",
     )
-    ap.add_argument("--frames", default="", help="space-separated values: save those frames as png and no gif")
+    ap.add_argument(
+        "--frames",
+        default="",
+        help="space-separated grid points: save those frames as png and no gif (each must be on the grid)",
+    )
     ap.add_argument("--dpi", type=int, default=80)
     args = ap.parse_args()
     d = load(args.run)
     method = d["snap"]["config"]["method"]
-    if method == "line":  # the target runs along the same axis and is laid under the line, its maxima on the line's section
+    # the target runs along the line's axis and is laid under it, its maxima on the line's section; the gain has no target
+    if method == "line":
         truth = load(args.truth, line_section(d))
     elif method == "gain":
         truth = None
@@ -472,13 +432,17 @@ def main() -> int:
     ctx = sweep_context(d, truth, args.run, args.truth)
     group, name = args.run.split("/")[0], "_".join(args.run.split("/")[1:])
     out = figure_dir(group)  # named by the run (line, line_random, seeds_s01_line, ...)
-    import matplotlib
-
-    matplotlib.use("Agg")
     if args.frames:
-        save_frames(d, truth, ctx, [float(s) for s in args.frames.split()], out, name, args.dpi)
+        for v in args.frames.split():
+            x = on_grid(ctx["grid"], float(v), "--frames")
+            path = out / f"{name}_{x:g}.png"
+            write_frame(draw(d, truth, x, ctx), path, args.dpi)
+            print("saved", path)
     else:  # no frames named: the whole animation
-        save_animation(d, truth, ctx, args.every or {"line": 2, "gain": 1}[method], out, name, args.dpi)
+        every = args.every or {"line": LINE_EVERY, "gain": GAIN_EVERY}[method]
+        path = out / f"{name}.gif"
+        n = write_gif((draw(d, truth, x, ctx) for x in frame_points(ctx, every)), path, args.dpi)
+        print("saved", path, n, "frames")
     return 0
 
 

@@ -6,8 +6,7 @@ The reservoir is driven by the series (teacher forcing),
 
 and the readout W_out is fitted by least squares so that W_out s_t predicts u_t, without intercept (the paper's protocol; an
 intercept would put a constant into each model's tanh in the mixture). The trained reservoir run on its own output is
-:mod:`rcbif.closed_loop`. A point is read from the training rows: their reach (the divergence rule's unit) and starts evenly spread
-over them.
+:mod:`rcbif.closed_loop`.
 """
 
 from __future__ import annotations
@@ -26,12 +25,6 @@ def drive(res, u):
     return states
 
 
-def state_saturation(state: np.ndarray, threshold: float = 0.99) -> float:
-    """Fraction of reservoir units pinned at tanh's rails (|s| > threshold): a closed loop that has run to the rails sits at a
-    fixed point that says nothing about the target (the label 'saturated')."""
-    return float(np.mean(np.abs(state) > threshold))
-
-
 def listen_seed(res, v, steps: int) -> np.ndarray:
     """The state of the reservoir ``res`` after listening to the constant input ``v`` (an equilibrium of the target) for
     ``steps`` steps from the zero state (:func:`drive` with v repeated): the fixed point of the driven reservoir,
@@ -48,8 +41,8 @@ def fit_readout(
     The system solved is the ridge system with ``sqrt(regularization) I`` stacked under the design matrix (and zeros under the
     targets); the paper's runs use regularization 0 (all but the baseline of Fig. 2, rossler_full_observe/rc_random.json), so the N
     stacked rows are zero and the solution is the minimum-norm least-squares one. ``numpy.linalg.lstsq`` drops the singular
-    values below ``rcond`` times the largest; with ``rcond=None`` (the paper's runs) NumPy's default, eps * max(rows + N, N)
-    for the stacked system of rows + N rows. The design matrix of a short
+    values below ``rcond`` times the largest; with ``rcond=None`` (the paper's runs) NumPy's default, eps times the larger
+    dimension of the matrix: eps * (rows + N) for the stacked system of rows + N rows and N columns. The design matrix of a short
     transient is numerically rank-deficient, so this cut-off decides which directions the readout uses; ``info`` records it:
     ``rows`` (the training rows), ``stacked_rows``, ``rcond`` (the cut-off relative to the largest singular value), ``rank``
     (the singular values kept), ``sv_max``, ``kept_min`` / ``dropped_max`` (the smallest kept and the largest dropped singular
@@ -83,14 +76,3 @@ def fit(pairs, regularization=0.0, rcond=None):
     w_out, info = fit_readout(S, T, regularization, rcond)
     nrmse = float(np.sqrt(np.mean((S @ w_out.T - T) ** 2) / np.mean(np.var(T, axis=0))))
     return w_out, nrmse, S, T, info
-
-
-def reach_of(series):
-    """The largest per-coordinate extent of a series (the training rows): the scale of the fitted attractor, the divergence rule's
-    unit."""
-    return float(np.max(np.ptp(series, axis=0)))
-
-
-def even_rows(X, k):
-    """``k`` rows of ``X`` evenly spread from the first to the last: the starts of a point."""
-    return X[np.linspace(0, X.shape[0] - 1, k).astype(int)]

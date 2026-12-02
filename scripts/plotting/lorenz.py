@@ -1,14 +1,15 @@
 """What the figures of the Lorenz route (Figs. 1 and 3) read off a run: its committed tables (:func:`load`), the orbits of raw/
-(:func:`tails_of`), the maxima at every grid point (:func:`maxima_of`), which fixed points are drawn and where (:func:`c_pm`,
-:func:`height`), the exponents along the sweep, the legend line of the events -- the RC's and the target's,
+(:func:`tails_of`), the maxima at every grid point (:func:`maxima_of`, :func:`values_of`), which fixed points are drawn and where
+(:func:`c_pm`, :func:`height`), the exponents along the sweep, the legend line of the events -- the RC's and the target's,
 both read off their runs by the one procedure (:func:`event_marks`). Nothing is computed here: every number comes from a table.
+How the panels are drawn from these: plotting.lorenz_panels.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from plotting.files import OUTPUTS, read_csv, read_json
+from plotting.files import OUTPUTS, read_csv, read_json, table_path
 
 RC_EVENTS_BLUE = "#1f4e9c"  # the lines that mark the RC's own events
 ORDINATE = {"z": "$z$", "x": "$|x|$"}  # the ordinate of the bifurcation diagram, by the section of the run
@@ -23,13 +24,11 @@ SHOWS_SEPARATRIX = {
 
 
 def load(name, section=None):
-    """The tables of the run outputs/<name>/ (None when it has none): the points, the maxima, the fixed points, the root locus, the
-    events, the configuration snapshot, and the spectrum where the run has one. ``section``: the section the maxima are wanted on
-    when it is not the run's own -- the target of Fig. 1 laid under Fig. 3's line, whose diagram is drawn over |x| (``x``):
-    maxima_<section>.csv instead of maxima.csv."""
-    m = OUTPUTS / name / "metrics"
-    if not (m / "points.csv").exists():
-        return None
+    """The tables of the run outputs/<name>/ (a run without them is an error: plotting.files.table_path): the points, the maxima,
+    the fixed points, the root locus, the events, the configuration snapshot, and the spectrum where the run has one.
+    ``section``: the section the maxima are wanted on when it is not the run's own -- the target of Fig. 1 laid under Fig. 3's
+    line, whose diagram is drawn over |x| (``x``): maxima_<section>.csv instead of maxima.csv."""
+    m = table_path(name, "points.csv").parent
     snap = read_json(m / "config_snapshot.json")
     own = snap["config"]["classifier"]["section"]
     maxima = m / ("maxima.csv" if section in (None, own) else f"maxima_{section}.csv")
@@ -50,6 +49,14 @@ def load(name, section=None):
 def line_section(d):
     """The section a run's diagram is drawn over: z, or x (|x|) for a loop that reads out x alone."""
     return d["snap"]["config"]["classifier"]["section"]
+
+
+def shows_separatrix(d):
+    """Whether the figures of the run ``d`` show the separatrix method's reading, by the kind of the run (:data:`SHOWS_SEPARATRIX`)."""
+    kind = d["snap"]["config"]["kind"]
+    if kind not in SHOWS_SEPARATRIX:
+        raise ValueError(f"no rule for the separatrix of a run of kind {kind!r}")
+    return SHOWS_SEPARATRIX[kind]
 
 
 # the line's parameter: the RC's, rho-hat = rho_a + s (rho_b - rho_a), which sets the weights of the two models, is told apart from
@@ -92,10 +99,8 @@ def sweep_axis(d, method):
         raise ValueError(f"unknown method {method!r}")
 
 
-GAIN_BREAK, GAIN_SHARE = (
-    1.0,
-    0.5,
-)  # the gain's axis: eps above 1 takes this share of the width (its attractors are there)
+# the gain's axis: eps above GAIN_BREAK = 1 takes the share GAIN_SHARE of the width (its attractors are there)
+GAIN_BREAK, GAIN_SHARE = 1.0, 0.5
 GAIN_TICKS = (0.05, 0.01)  # the ticks' spacing below eps = 1 and above it
 
 
@@ -141,11 +146,6 @@ def sweep_name(method):
         raise ValueError(f"unknown method {method!r}")
 
 
-def random_input_layer(d):
-    """Whether the run is a baseline with a random input layer (which moves every eigenvalue of the closed loop)."""
-    return d["snap"].get("reservoir", {}).get("input_layer") == "random"
-
-
 def tails_of(name):
     """The orbit of the rank-1 attractor at the grid points of the run outputs/<name>/ that have one (raw/tails.npz): {x: orbit};
     empty when the run has no raw/."""
@@ -161,15 +161,14 @@ def tails_of(name):
     }
 
 
+def values_of(q):
+    """The maxima of a row of maxima.csv (those of the rank-1 attractor at one grid point) as an array, empty where it has none."""
+    return np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
+
+
 def maxima_of(d):
-    """The maxima of the rank-1 attractor at every grid point of a run: {x: {'rank1': (label, values)}}."""
-    out = {}
-    for q in d["maxima"]:
-        if q["source"] != "rank1":  # the rank-1 attractor's maxima only
-            continue
-        v = np.atleast_1d(q["values"]) if q["values"] is not None else np.zeros(0)
-        out.setdefault(round(float(q["x"]), 6), {})[q["source"]] = (q["label"], v)
-    return out
+    """The maxima of the rank-1 attractor at every grid point of a run: {x: (label, values)}."""
+    return {round(float(q["x"]), 6): (q["label"], values_of(q)) for q in d["maxima"]}
 
 
 def not_far(sets):

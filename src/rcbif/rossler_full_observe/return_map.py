@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif.rossler_full_observe.setup import Setup
 from rcbif.reference_map import BLOWUP
+from rcbif.rossler_full_observe.setup import Setup
 from rcbif.systems import System, flow_map
 
-
-CHUNK = 4000  # the target's orbit is read in pieces of this many steps (the sequences do not depend on it)
+# the target's orbit is read in chunks of this many steps (:func:`truth_sections`). The section values do not depend on it, but
+# the rule that an orbit is not turning is applied to each chunk on its own, and the integration stops at the end of a chunk
+CHUNK = 4000
 
 
 class BatchRossler(System):
@@ -37,7 +38,10 @@ def minima_minus_y(series, min_steps_per_minimum):
 
     An orbit with more than one minimum per ``min_steps_per_minimum`` samples is not turning (one turn of the Rossler orbit takes
     about 120 samples): it flickers from sample to sample, or rests on a fixed point and its minima are rounding errors. It has
-    no section (an empty sequence)."""
+    no section (an empty sequence). The rule is applied to ``series`` as a whole: for the target, to each chunk of ``CHUNK``
+    steps of its orbit on its own (:func:`truth_sections`: a chunk that is not turning gives no minima, and the other chunks
+    still give theirs); for a closed loop, to its whole orbit after the discard (:func:`loop_sections`: all of its minima are
+    kept, or none)."""
     w = -series[:, 1]
     j = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1
     if j.size * min_steps_per_minimum > series.shape[0]:
@@ -130,19 +134,31 @@ def kind_of(count, gap, thickness, settings):
     extrema: 0 monotone, 1 spiral, 2 screw, 3 or more funnel."""
     if count is None:
         return "no section"
-    if gap > settings["gap_banded"]:
+    elif gap > settings["gap_banded"]:
         return "banded"
-    if thickness > settings["thick_scattered"]:
+    elif thickness > settings["thick_scattered"]:
         return "scattered"
-    return {0: "monotone", 1: "spiral", 2: "screw"}.get(count, "funnel")
+    elif count == 0:
+        return "monotone"
+    elif count == 1:
+        return "spiral"
+    elif count == 2:
+        return "screw"
+    elif count >= 3:
+        return "funnel"
+    else:
+        raise ValueError(f"a negative count of extrema: {count}")
 
 
 def truth_sections(setup: Setup, a, c, starts):
     """The section sequence (:func:`minima_minus_y`) of the target at a batch of points (a_i, c_i) from ``starts`` (k x 3),
     integrated as one batch until every surviving point has ``minima`` section points (``max_time_units`` at most) after
-    ``discard_time_units`` (classifier.json's ``sections``). The orbit is read in chunks of ``CHUNK`` steps, each opened by the last state of the one before and preceded by
-    the state before that, so that no minimum is lost or repeated between two chunks. Returns the sequences and which points
-    diverged (not finite, or beyond ``BLOWUP``)."""
+    ``discard_time_units`` (classifier.json's ``sections``). The orbit is read in chunks of ``CHUNK`` steps, each opened by the
+    last state of the one before and preceded by the state before that, so that no minimum is lost or repeated between two
+    chunks; the rule that the orbit is not turning is applied to each chunk on its own. The batch stops at the end of the first
+    chunk after which every surviving point has enough section points, so a point's sequence is as long as the slowest point of
+    its batch needs: its length depends on the batch it is in. Returns the sequences and which points diverged (not finite, or
+    beyond ``BLOWUP``)."""
     sections, chunk = setup.sections, CHUNK
     target, t_max, t_discard = (
         int(sections["minima"]),
@@ -189,7 +205,8 @@ def truth_sections(setup: Setup, a, c, starts):
 
 def loop_sections(loop, start, sections):
     """The section sequence (:func:`minima_minus_y`) of a loop's orbit from ``start`` (a reservoir state): ``loop_steps`` steps,
-    the first ``loop_discard`` dropped (classifier.json's ``sections``). None if the orbit diverges."""
+    the first ``loop_discard`` dropped (classifier.json's ``sections``); the rule that the orbit is not turning is applied to all
+    the steps after the discard at once. None if the orbit diverges."""
     steps, discard = int(sections["loop_steps"]), int(sections["loop_discard"])
     with np.errstate(all="ignore"):
         res = loop.rollout(np.asarray(start, float)[None, :], steps)

@@ -25,8 +25,10 @@ class ReferenceMap:
     dt: float
     substeps: int = SUBSTEPS
     reach: float = 1.0  # the scale of the training data, for the classifier
-    training_series: np.ndarray | None = None
-    blowup: float = BLOWUP  # applied to |x| and |z|
+    training_series: np.ndarray | None = None  # the data the target is read from: their centre (target_box.data_centre)
+    # a state has run away beyond this: in |x| or |z| in rollout, in any coordinate in fixed_points (an equilibrium left
+    # out) and in rcbif.analysis.lyapunov_spectrum (the run is invalid)
+    blowup: float = BLOWUP
 
     @property
     def size(self) -> int:
@@ -50,7 +52,14 @@ class ReferenceMap:
         return np.asarray(states, float)
 
     def rollout(self, starts: np.ndarray, steps: int) -> dict:
-        """Same contract as :meth:`rcbif.closed_loop.CloopEps.rollout`; a state beyond ``blowup`` in |x| or |z| is set to NaN."""
+        """Iterate the map from a stack of states (or one).
+
+        Returns ``observations`` (steps x n_starts x 3): the state *before* each update, as a closed loop's rollout reads out
+        its state (:func:`rcbif.closed_loop._rollout`); ``final_states``; and ``diverged_at``, the first step at which a start
+        ran away (-1 when none did). Unlike a closed loop's, the stack does not stop there: a start that runs away -- a state
+        not finite, or beyond ``blowup`` in |x| or |z| -- is set to NaN and stays NaN, its later observations are NaN, and the
+        others go on (``observations`` keeps all ``steps`` rows; the rows after every start has run away are NaN).
+        """
         states = np.array(starts, float, copy=True)
         if states.ndim == 1:
             states = states[None, :]

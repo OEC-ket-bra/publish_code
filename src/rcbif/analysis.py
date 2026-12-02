@@ -14,13 +14,17 @@ from __future__ import annotations
 
 import numpy as np
 
-from rcbif.run_reservoir import state_saturation
+from rcbif.closed_loop import state_saturation
 
 MERGE_TOL = 1e-6  # two fixed points closer than this (state space) are one (every census in the repository)
 # a fixed point is found when its residual max |F(s) - s| is below this. Fine enough that the points Newton reaches from different
 # seeds for one fixed point lie within MERGE_TOL of each other even where a multiplier is near 1 (next to a pitchfork); at 1e-10
 # they do not, and the copies are counted as fixed points of their own
 FIXED_POINT_TOL = 1e-12
+# a multiplier whose imaginary part is at most this in size is real (the fold's); above it, one of a complex pair (the Hopf point's)
+REAL_IMAG = 1e-9
+# Newton's iterations for one step along a branch: a step that has not converged within them is tried again at half the arclength
+BRANCH_NEWTON_ITER = 20
 
 # ---------------------------------------------------------------------------
 # fixed points
@@ -138,7 +142,9 @@ def unit_crossings(points, step):
 # F along a vector) are central differences of that function, below. They enter only Newton's matrices: the equations are
 # evaluated without them, so a solution is accurate to Newton's tolerance, not to the differences' error.
 
-DIFFERENCE_STEP = 1e-6  # the step of the central differences, in a parameter and along a unit vector of state space
+# the step of the central differences: in a parameter, and along a vector of state space as a multiple of that vector (the
+# vectors are eigenvectors scaled against a reference, not unit vectors: the step in state space is this times their length)
+DIFFERENCE_STEP = 1e-6
 
 
 def parameter_derivatives(family, state: np.ndarray, parameters: np.ndarray, which: int):
@@ -224,7 +230,7 @@ def continue_branch(
             residual, matrix = bordered(y_next, t)
             return np.append(residual, t @ (y_next - y) - h), matrix
 
-        y_next, converged, _ = newton(system, y + h * t, max_iter=20)
+        y_next, converged, _ = newton(system, y + h * t, max_iter=BRANCH_NEWTON_ITER)
         if not converged:
             h *= 0.5
             if h < smallest_step:
@@ -258,7 +264,8 @@ def bifurcation_point(
     in the unknowns (s, parameters, the conditions' own). One parameter and ``["fold"]`` or ``["hopf"]``: the fold or the Hopf
     point of a branch (:func:`continue_branch`). Two parameters and both: a Zero-Hopf point. v0 and w0 are the unit
     eigenvectors of DF(state; parameters) Newton starts from: of the real multiplier nearest 1, and of the complex multiplier
-    whose modulus is nearest 1 (theta starts at its argument).
+    whose modulus is nearest 1 (theta starts at its argument); a multiplier is real when its imaginary part is at most
+    ``REAL_IMAG`` in size.
 
     Returns ``{"state", "parameters", "angle", "converged", "residual"}``; ``angle`` is theta (None without "hopf").
     """
@@ -269,25 +276,26 @@ def bifurcation_point(
     mu, vectors = np.linalg.eig(family(state, *parameters)[1])
     start, references, angle_at = [state, parameters], [], None
     for condition in conditions:
-        if condition == "fold":  # the real multipliers
-            chosen = np.flatnonzero(np.abs(mu.imag) <= 1e-9)
-        elif condition == "hopf":  # one of each complex pair (positive imaginary part)
-            chosen = np.flatnonzero(mu.imag > 1e-9)
-        else:
-            raise ValueError(f"unknown condition {condition!r} (fold or hopf)")
-        if chosen.size == 0:
-            return failed
-        if condition == "fold":
+        if condition == "fold":  # among the real multipliers, the one nearest 1
+            chosen = np.flatnonzero(np.abs(mu.imag) <= REAL_IMAG)
+            if chosen.size == 0:
+                return failed
             v0 = vectors[:, chosen[np.argmin(np.abs(mu[chosen] - 1.0))]].real
             v0 = v0 / np.linalg.norm(v0)
             references.append(v0)
             start.append(v0)
+        # among the complex pairs (one of each: positive imaginary part), the one nearest the circle
         elif condition == "hopf":
+            chosen = np.flatnonzero(mu.imag > REAL_IMAG)
+            if chosen.size == 0:
+                return failed
             k = chosen[np.argmin(np.abs(np.abs(mu[chosen]) - 1.0))]
             w0 = vectors[:, k] / np.linalg.norm(vectors[:, k])
             references.append(w0)
             start += [w0.real, w0.imag, [np.angle(mu[k])]]
             angle_at = sum(len(part) for part in start) - 1
+        else:
+            raise ValueError(f"unknown condition {condition!r} (fold or hopf)")
 
     def system(y):
         s, p = y[:n], y[n : n + m]
@@ -336,6 +344,8 @@ def bifurcation_point(
                 matrix[row + 2 * n + 1, cols_re] = -reference.imag
                 matrix[row + 2 * n + 1, cols_im] = reference.real
                 row, col = row + 2 * n + 2, col + 2 * n + 1
+            else:
+                raise ValueError(f"unknown condition {condition!r} (fold or hopf)")
         return np.concatenate(equations), matrix
 
     y, converged, residual = newton(system, np.concatenate(start), tol, max_iter)

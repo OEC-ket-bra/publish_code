@@ -9,10 +9,11 @@ The section
     The local maxima of one coordinate (classifier.json's ``section``: ``z`` in Fig. 1, ``x`` in Figs. 2 and 3)
     are located from the sampled orbit and refined with a cubic spline
     through the series; the spline's state at the refined maximum (the
-    maximum itself and the other two coordinates interpolated there) is the
-    section point. At a maximum the flow is tangent to the surface
-    ``dw/dt = 0``, so this is a genuine Poincare section; the points are kept
-    in 3-D because that surface can be degenerate in a projection (at an
+    maximum itself and every other observed coordinate interpolated there) is
+    the section point. At a maximum the flow is tangent to the surface
+    ``dw/dt = 0``, so this is a genuine Poincare section; the points keep
+    every observed coordinate (all three, or x alone for a loop that reads out
+    x alone) because that surface can be degenerate in a projection (at an
     ``x`` maximum of Rossler ``z = -y``, so the (y, z) points lie on a line
     and the splittings visible in ``x`` would be lost).
 
@@ -53,6 +54,12 @@ from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import cdist, pdist, squareform
 
 COINCIDE = 2e-3  # section points within this fraction of the amplitude coincide (period 1; the settledness floor)
+MIN_SAMPLES = 4  # a series of fewer samples than this has no section (four samples determine a cubic)
+EDGE = 4  # maxima closer than this to either end of the tail are dropped (the spline is less accurate there)
+# maxima fewer samples apart than this (the median spacing) come too fast for the spline to refine: the samples are used
+MIN_SPACING = 4
+MIN_HALVES = 4  # section points needed before the spreads of the section's two halves are compared (two per half)
+NIL_SWING = 1e-14  # a first half whose widest swing is below this has none: the ratio of the halves is taken as 1
 
 
 @dataclass(frozen=True)
@@ -73,7 +80,7 @@ class Windows:
 
 @dataclass(frozen=True)
 class Thresholds:
-    """The constants the classifier uses; the three exponent gates scale with the teacher's lambda_1."""
+    """The constants the classifier uses; the three exponent gates scale with the target's lambda_1."""
 
     chaos_high: float  # lambda_1 above this (per time unit): chaotic, no section test needed
     chaos_low: float  # lambda_1 above this after the section test found no period: chaotic
@@ -83,9 +90,8 @@ class Thresholds:
     coincide: float = COINCIDE
     settling_fraction: float = 0.02  # amplitude below this (or any amplitude if still shrinking): Newton from the end decides whether it is settling onto a stable fixed point
     saturation: float = 0.5  # fraction of units at the rails above this: the orbit has left the target (diverged); the fixed point is not used
-    runaway: float = (
-        10.0  # the target itself: farther than this multiple of the reach from the data's centre, it has left
-    )
+    # the target itself: farther than this multiple of the reach from the data's centre, it has left (target_box.DataBounds)
+    runaway: float = 10.0
     # a model of the target: outside the target's own extent over the parameter values of its sweep, each side widened at both ends
     # by this fraction of its length (1.2 times as long), it has left (target_box.Box)
     box_margin: float = 0.1
@@ -113,10 +119,10 @@ class Thresholds:
     equilibrium_fraction: float = 0.05
 
     @staticmethod
-    def from_config(classifier: dict, lambda1: float | None = None) -> "Thresholds":
+    def from_config(classifier: dict) -> "Thresholds":
         """The thresholds of a classifier.json: ``thresholds`` with the three exponent gates given as fractions of ``lambda1_gate``
-        (the target's lambda_1 at its reference point), or of ``lambda1`` when given."""
-        gate = float(classifier["lambda1_gate"]) if lambda1 is None else float(lambda1)
+        (the target's lambda_1 at its reference point)."""
+        gate = float(classifier["lambda1_gate"])
         t = dict(classifier["thresholds"])
         return Thresholds(
             chaos_high=t.pop("chaos_high") * gate,
@@ -126,7 +132,17 @@ class Thresholds:
         )
 
 
-EDGE = 4  # maxima closer than this to either end of the tail are dropped (the spline is less accurate there)
+def widest_swing(samples) -> float:
+    """The widest coordinate swing of ``samples`` (samples x coordinates): the largest, over the coordinates, of the largest
+    value less the smallest. A tail's amplitude, the spread of a section and the reach of a series are each this."""
+    return float(np.max(np.ptp(samples, axis=0)))
+
+
+def reach_of(series) -> float:
+    """The reach of a series (a model's training rows, a record of the target): its widest coordinate swing, the scale of the
+    attractor. The fractions of :class:`Thresholds` are fractions of it, and the target's bounds
+    (:class:`rcbif.target_box.DataBounds`) a multiple."""
+    return widest_swing(series)
 
 
 def section(series: np.ndarray, channel: int) -> tuple[np.ndarray, np.ndarray]:
@@ -143,14 +159,14 @@ def section(series: np.ndarray, channel: int) -> tuple[np.ndarray, np.ndarray]:
     """
     v = np.asarray(series, float)
     n, d_ = v.shape
-    if n < 4:
+    if n < MIN_SAMPLES:
         return np.empty(0), np.empty((0, d_))
     w = v[:, channel]
     hit = np.flatnonzero((w[1:-1] > w[:-2]) & (w[1:-1] >= w[2:])) + 1  # sample-level maxima
     hit = hit[(hit >= EDGE) & (hit <= n - 1 - EDGE)]  # the spline's ends are less accurate
     if hit.size == 0:
         return np.empty(0), np.empty((0, d_))
-    if hit.size > 1 and np.median(np.diff(hit)) < 4:
+    if hit.size > 1 and np.median(np.diff(hit)) < MIN_SPACING:
         return w[hit], v[hit]  # a maximum every few samples: too fast to refine, the samples are used
     t = np.arange(n, dtype=float)
     splines = [CubicSpline(t, v[:, k]) for k in range(d_)]
@@ -158,11 +174,13 @@ def section(series: np.ndarray, channel: int) -> tuple[np.ndarray, np.ndarray]:
     roots = roots[np.isfinite(roots)]
     roots = np.sort(roots[splines[channel](roots, 2) < 0])  # maxima only
     where = hit.astype(float)
-    if roots.size:
-        j = np.clip(np.searchsorted(roots, where), 1, roots.size - 1)
-        cand = np.where(np.abs(roots[j] - where) < np.abs(roots[j - 1] - where), roots[j], roots[j - 1])
-        near = np.abs(cand - where) <= 1.0
-        where = np.where(near, cand, where)
+    if roots.size:  # each sample maximum moves to the nearest maximum of the spline, if that lies within one step
+        if roots.size == 1:  # the one there is
+            nearest = np.full_like(where, roots[0])
+        else:  # the nearer of the two on either side of the sample maximum (roots j - 1 and j)
+            j = np.clip(np.searchsorted(roots, where), 1, roots.size - 1)
+            nearest = np.where(np.abs(roots[j] - where) < np.abs(roots[j - 1] - where), roots[j], roots[j - 1])
+        where = np.where(np.abs(nearest - where) <= 1.0, nearest, where)
     points = np.column_stack([s(where) for s in splines])
     return points[:, channel], points
 
@@ -211,16 +229,16 @@ def orbit_stats(tail: np.ndarray, channel: int, coincide: float = COINCIDE) -> t
     amplitude over the first half's and ``section_decay`` the same ratio for
     the spread of the section points (both 1 for a settled orbit; the second
     sees a small modulation on a large cycle, next to a period-doubling point,
-    that the first cannot). Returns the record (with the section's size and
-    range) and the section points.
+    that the first cannot). Returns the record (with the section's size) and
+    the section points.
     """
     tail = np.asarray(tail, float)
-    amplitude = float(np.max(np.ptp(tail, axis=0)))
+    amplitude = widest_swing(tail)
     decay = _half_ratio(tail)
     values, points = section(tail, channel)
     # a section whose whole spread is within the period-1 tolerance (``coincide`` of the amplitude, the
     # same test period_of_section applies) has nothing left to settle
-    if points.shape[0] >= 4 and section_spread(points) > coincide * amplitude:
+    if points.shape[0] >= MIN_HALVES and section_spread(points) > coincide * amplitude:
         section_decay = _half_ratio(points)
     else:
         section_decay = 1.0
@@ -229,8 +247,6 @@ def orbit_stats(tail: np.ndarray, channel: int, coincide: float = COINCIDE) -> t
         "decay": decay,
         "section_decay": section_decay,
         "n_section": int(values.size),
-        "section_min": float(values.min()) if values.size else float("nan"),
-        "section_max": float(values.max()) if values.size else float("nan"),
         "period": 0,
     }
     return rec, points
@@ -238,14 +254,14 @@ def orbit_stats(tail: np.ndarray, channel: int, coincide: float = COINCIDE) -> t
 
 def section_spread(points: np.ndarray) -> float:
     """The widest coordinate swing of a set of section points (the measure the period-1 test and the settledness floor share)."""
-    return float(np.max(np.ptp(points, axis=0))) if points.shape[0] else 0.0
+    return widest_swing(points) if points.shape[0] else 0.0
 
 
 def _half_ratio(samples: np.ndarray) -> float:
     """Widest coordinate swing of the second half of ``samples`` over the first half's (1 if the first is nil)."""
     half = samples.shape[0] // 2
-    first = float(np.max(np.ptp(samples[:half], axis=0)))
-    return float(np.max(np.ptp(samples[half:], axis=0)) / first) if first > 1e-14 else 1.0
+    first = widest_swing(samples[:half])
+    return widest_swing(samples[half:]) / first if first > NIL_SWING else 1.0
 
 
 def is_settled(stats: dict, th: Thresholds) -> bool:
@@ -302,7 +318,8 @@ def classify_orbit(tail: np.ndarray, exponents, th: Thresholds, channel: int) ->
 
     ``exponents`` are the orbit's leading Lyapunov exponents per time unit
     (three values, NaN when not measured). Precondition: ``tail`` is a
-    non-empty, finite (steps x 3) array. Orbits that left the target (diverged:
+    non-empty, finite (steps x observed coordinates: 3, or 1 for a loop that
+    reads out x alone) array. Orbits that left the target (diverged:
     not finite, outside the bounds of the point, or the reservoir pinned at the
     rails of tanh) and orbits that are, or are settling onto, a fixed point are
     decided by :func:`rcbif.multistart.measure_point` before any orbit reaches
@@ -352,12 +369,11 @@ def chamfer_distance(a: np.ndarray, b: np.ndarray, n_sub: int = 1000) -> float:
 def dedupe_orbits(tails: list[np.ndarray], reach: float, th: Thresholds) -> list[int]:
     """Group orbit tails that lie on the same attractor (``th``: ``point_fraction``, ``same_fixed_point``, ``same_orbit``);
     returns a group index per tail."""
-    reps: list[
-        tuple[np.ndarray, float]
-    ] = []  # one representative per group (its tail, its amplitude): the group's first tail
+    # one representative per group (its tail, its amplitude): the group's first tail
+    reps: list[tuple[np.ndarray, float]] = []
     groups = []
     for t in tails:
-        amp = float(np.max(np.ptp(t, axis=0))) if t.shape[0] > 1 else 0.0
+        amp = widest_swing(t) if t.shape[0] > 1 else 0.0
         hit = None
         for k, (r, ramp) in enumerate(reps):  # compared with each group's representative in turn
             tiny = th.point_fraction * reach  # an amplitude below this is a point

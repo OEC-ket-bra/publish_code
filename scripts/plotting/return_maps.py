@@ -9,6 +9,8 @@ import numpy as np
 from plotting.files import read_csv
 
 TICKS = 3  # at most this many intervals between the ticks of a return map (the same on both axes)
+# the edge of a map's mark in the legend, by its marker: a filled dot has none, a cross is drawn by its edge
+LEGEND_EDGES = {"o": 0, "x": 1.0}
 
 
 def sequence(base, a, c):
@@ -52,6 +54,6 @@ def draw(ax, series):
     ax.set_yticks(ticks)
     ax.set_aspect("equal")
     return [
-        (Line2D([], [], ls="", marker=marker, ms=5, mew=0 if marker == "o" else 1.0, color=col), lab)
+        (Line2D([], [], ls="", marker=marker, ms=5, mew=LEGEND_EDGES[marker], color=col), lab)
         for _, (col, marker), lab in drawn
     ]

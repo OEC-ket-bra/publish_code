@@ -14,7 +14,9 @@ from plotting import paper
 TICKS = 3  # at most this many intervals between the ticks of an axis in (x, y, z)
 FIXED_LEGEND_SIZE = 9.0  # points: the fixed points' legend, each entry on one line in a panel of a row of four
 TICK_PAD, LABEL_PAD = -3, -6  # the tick labels and the axes' names drawn close to the box, at the paper's sizes
-STARTS = ("#1b9e77", "#d95f02", "#7570b3", "#e7298a")  # the colour of a record, by its start
+# the colour of a record, by its start (a record alone: the first)
+STARTS = ("#1b9e77", "#d95f02", "#7570b3", "#e7298a")
+LORENZ_VIEW = (22.0, -58.0)  # the elevation and the azimuth every panel of the Lorenz system in (x, y, z) is seen from
 BRANCHES = {"+": "#c0392b", "-": "#1f4e9c"}  # the branch that leaves the origin towards larger x, and the other
 BRANCH_NAMES = {"+": "+", "-": "−"}  # a branch as the figures name it (a minus sign, not a hyphen)
 
@@ -40,17 +42,13 @@ def fixed_point(ax, r, stable, kind, ms=3.2):
     return kind, bool(stable)
 
 
-def fixed_point_legend(ax, present, **kw):
-    """The legend of the fixed points' marks, for a row of panels (put on its first one): an entry for each (kind, stable)
-    ``present`` on the row (one not drawn has none), C+- or the Rossler system's fixed points first, then the origin; stable
-    before unstable. Its text smaller than the other legends', each entry on one line inside a narrow panel
-    (FIXED_LEGEND_SIZE)."""
+def fixed_point_handles(present):
+    """The legend's handles of the fixed points' marks: one for each (kind, stable) ``present`` (one not drawn has none), C+- or
+    the Rossler system's fixed points first, then the origin; stable before unstable; each named by its label."""
     from matplotlib.lines import Line2D
 
-    from plotting.style import LEG
-
     drawn = set(present)
-    handles = [
+    return [
         Line2D(
             [],
             [],
@@ -66,14 +64,24 @@ def fixed_point_legend(ax, present, **kw):
         for stable in (True, False)
         if (kind, stable) in drawn
     ]
+
+
+def fixed_point_legend(ax, present, **kw):
+    """The legend of the fixed points' marks, for a row of panels (put on its first one): an entry for each (kind, stable)
+    ``present`` on the row (:func:`fixed_point_handles`). Its text smaller than the other legends', each entry on one line inside
+    a narrow panel (FIXED_LEGEND_SIZE)."""
+    from plotting.style import LEG
+
+    handles = fixed_point_handles(present)
     if handles:
+        # narrow: clear of the panel's z axis
         where = {
             "loc": "upper left",
             "bbox_to_anchor": (-0.08, 0.97),
             "fontsize": FIXED_LEGEND_SIZE,
             "handlelength": 1.0,
             "handletextpad": 0.3,
-        }  # narrow: clear of the panel's z axis
+        }
         ax.legend(handles=handles, **{**where, **LEG, **kw})
 
 
@@ -90,13 +98,22 @@ def target_equilibria(ax, rho, beta, sigma=10.0):
     return drawn
 
 
+def record_of(rows):
+    """One record from its rows of records.csv: (its orbit in the order of the steps, the number of warm-up rows)."""
+    q = sorted(rows, key=lambda r: r["step"])
+    return np.array([[r["x"], r["y"], r["z"]] for r in q]), int(sum(bool(r["warm"]) for r in q))
+
+
 def records_at(rows, rho):
-    """The records at the training point ``rho`` (rows of records.csv): [(orbit, number of warm-up rows)], one per start."""
-    out = []
-    for k in sorted({r["start"] for r in rows if r["rho"] == rho}):
-        q = sorted((r for r in rows if r["rho"] == rho and r["start"] == k), key=lambda r: r["step"])
-        out.append((np.array([[r["x"], r["y"], r["z"]] for r in q]), int(sum(bool(r["warm"]) for r in q))))
-    return out
+    """The records at the training point ``rho`` (rows of records.csv): [(orbit, number of warm-up rows)], one per start. A
+    table without a ``start`` column holds one record per training point (the loop that reads out x alone is trained on one)."""
+    at = [r for r in rows if r["rho"] == rho]
+    if not at:
+        raise ValueError(f"no record at rho = {rho:g}")
+    if "start" in at[0]:  # several starts at each training point
+        return [record_of([r for r in at if r["start"] == k]) for k in sorted({r["start"] for r in at})]
+    else:  # one start: the table has no start column
+        return [record_of(at)]
 
 
 def draw_records(ax, records, rho, beta):
@@ -116,10 +133,8 @@ def draw_orbit(ax, U, colour, lw=0.25):
     ax.plot(U[:, 0], U[:, 1], U[:, 2], lw=lw, color=colour, alpha=0.9)
 
 
-BRANCH_LINES = {
-    "+": "-",
-    "-": "--",
-}  # the branches told apart by the line as well as the colour (for every reader's eyes)
+# the branches told apart by the line as well as the colour (for every reader's eyes)
+BRANCH_LINES = {"+": "-", "-": "--"}
 
 
 def draw_branches(ax, branches):
@@ -161,4 +176,6 @@ def set_box(ax, box, elev, azim, zoom=1.2, zlabel=True, to_scale=True):
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
         axis.set_major_locator(MaxNLocator(nbins=TICKS))
         axis.set_pane_color((1.0, 1.0, 1.0, 0.0))
+        # the grid's lines thinner: matplotlib has no public setting for a 3D axis's grid, so its private _axinfo is set
+        # (matplotlib is pinned in requirements.lock)
         axis._axinfo["grid"]["linewidth"] = 0.3
