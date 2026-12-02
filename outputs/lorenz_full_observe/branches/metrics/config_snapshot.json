@@ -3,7 +3,7 @@
     "experiment": "lorenz_full_observe/branches",
     "run": "branches",
     "kind": "lorenz_full_branches",
-    "description": "the separatrix method drawn: the line (the models of the records at rho = 10 and 20 mixed along rho) at the grid points on either side of its homoclinic explosion, the two branches of the origin's unstable manifold kept whole",
+    "description": "the separatrix method drawn: the line (the models of the records at rho = 10 and 20 mixed along rho) at the grid points on either side of its homoclinic explosion, the two branches of the origin's unstable manifold kept whole; the points are read as the line reads them, with the line's grid for the box",
     "method": "line",
     "train_points": [
       10.0,
@@ -13,6 +13,12 @@
       13.8,
       13.9
     ],
+    "grid": {
+      "lo": 0.0,
+      "hi": 60.0,
+      "step": 0.1
+    },
+    "box_from": "lorenz_full_observe/truth",
     "data": {
       "description": "the target and its sampling: the Lorenz system (rho set by each experiment), its time-dt map by fixed-step DOP853",
       "system": "lorenz",
@@ -92,7 +98,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
-        "target_margin": 0.5,
+        "box_margin": 0.1,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -182,5 +188,17 @@
         "w_out_max_abs": 1147.5505182226411
       }
     }
+  },
+  "box": {
+    "lo": [
+      -36.17035959202285,
+      -59.968443463524686,
+      -9.838613748835128
+    ],
+    "hi": [
+      36.17204888813264,
+      60.039128646300796,
+      108.2247512371864
+    ]
   }
 }

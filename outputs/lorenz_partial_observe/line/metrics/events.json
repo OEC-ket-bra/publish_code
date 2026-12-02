@@ -4,28 +4,36 @@
   "origin_losses": [],
   "pitchfork": null,
   "pitchfork_between": null,
-  "mirror_pair_from": 4.6,
+  "mirror_pair_from": 1.1,
   "hopf_C+": [
-    24.7744
+    18.354912954287396,
+    24.774438890955807
   ],
   "hopf_C+_kind": [
+    "subcritical",
     "subcritical"
   ],
   "hopf_C+_kind_x": [
+    18.3,
     24.9
   ],
   "hopf_C-": [
-    24.7805
+    16.63078168030712,
+    24.78047103841932
   ],
   "hopf_C-_kind": [
+    "subcritical",
     "subcritical"
   ],
   "hopf_C-_kind_x": [
+    16.6,
     24.9
   ],
   "hopf": [
-    24.7744,
-    24.7805
+    16.63078168030712,
+    18.354912954287396,
+    24.774438890955807,
+    24.78047103841932
   ],
   "chaos_from": 24.4,
   "leaves_from": 37.6,
@@ -1861,79 +1869,79 @@
   "fixed_point_class": [
     [
       16.8,
-      "other"
+      "mirror pair"
     ],
     [
       16.9,
-      "other"
+      "mirror pair"
     ],
     [
       17.0,
-      "other"
+      "mirror pair"
     ],
     [
       17.1,
-      "other"
+      "mirror pair"
     ],
     [
       17.2,
-      "other"
+      "mirror pair"
     ],
     [
       17.3,
-      "other"
+      "mirror pair"
     ],
     [
       17.4,
-      "other"
+      "mirror pair"
     ],
     [
       17.5,
-      "other"
+      "mirror pair"
     ],
     [
       17.6,
-      "other"
+      "mirror pair"
     ],
     [
       17.7,
-      "other"
+      "mirror pair"
     ],
     [
       17.8,
-      "other"
+      "mirror pair"
     ],
     [
       17.9,
-      "other"
+      "mirror pair"
     ],
     [
       18.0,
-      "other"
+      "mirror pair"
     ],
     [
       18.1,
-      "other"
+      "mirror pair"
     ],
     [
       18.2,
-      "other"
+      "mirror pair"
     ],
     [
       18.3,
-      "other"
+      "mirror pair"
     ],
     [
       18.4,
-      "other"
+      "mirror pair"
     ],
     [
       18.5,
-      "other"
+      "mirror pair"
     ],
     [
       18.6,
-      "other"
+      "mirror pair"
     ],
     [
       18.7,
@@ -2172,5 +2180,5 @@
     "upper_limit": 37.6
   },
   "route": "diverged 45-37.6 -> chaotic 37.5-24.4 -> fixed point 24.3-21.6 -> period-2 21.5 -> fixed point 21.4-16.8 -> diverged 16.7-0",
-  "seconds": 533.5
+  "seconds": 547.4
 }

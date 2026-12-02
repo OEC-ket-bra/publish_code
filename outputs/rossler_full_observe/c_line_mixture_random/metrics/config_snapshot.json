@@ -31,6 +31,7 @@
       ]
     },
     "tails": true,
+    "box_from": "rossler_full_observe/c_line_truth",
     "model": "mixture",
     "data": {
       "description": "the target and its sampling: the Rossler system with b fixed (a and c set by each experiment), its time-dt map by fixed-step DOP853",
@@ -69,11 +70,11 @@
       }
     },
     "classifier": {
-      "description": "the measurement of a point: rollout windows in map steps (27 and 72 Lyapunov times for the transient and the exponents; an unsettled orbit followed for up to 3 more windows), the section, the classifier's thresholds",
+      "description": "the measurement of a point: rollout windows in map steps (a window of 15000 steps, 750 time units, of which the first 7500 are dropped; the exponents over 20000 steps, 1000 time units: about 54, 27 and 72 Lyapunov times; an unsettled orbit followed for up to 3 more windows), the section, the classifier's thresholds",
       "windows": {
-        "rollout_steps": 15231,
-        "rollout_transient": 7616,
-        "le_steps": 20309,
+        "rollout_steps": 15000,
+        "rollout_transient": 7500,
+        "le_steps": 20000,
         "max_extensions": 3
       },
       "n_starts": 8,
@@ -93,7 +94,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
-        "target_margin": 0.5,
+        "box_margin": 0.1,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -194,5 +195,17 @@
       }
     }
   ],
-  "reach": 21.16978968013416
+  "reach": 21.16978968013416,
+  "box": {
+    "lo": [
+      -13.166043020803796,
+      -17.356564738834894,
+      -7.688782852723969
+    ],
+    "hi": [
+      17.23234885992523,
+      10.42548167039396,
+      84.73033699780031
+    ]
+  }
 }

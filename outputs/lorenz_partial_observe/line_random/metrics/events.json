@@ -4,10 +4,10 @@
   "origin_losses": [],
   "pitchfork": null,
   "pitchfork_between": null,
-  "mirror_pair_from": 14.9,
+  "mirror_pair_from": 1.1,
   "hopf_C+": [
-    15.3524,
-    24.6589
+    15.352441907606043,
+    24.658875791157005
   ],
   "hopf_C+_kind": [
     "subcritical",
@@ -18,8 +18,8 @@
     24.8
   ],
   "hopf_C-": [
-    15.2328,
-    24.7059
+    15.232803118683934,
+    24.705883046967276
   ],
   "hopf_C-_kind": [
     "subcritical",
@@ -30,17 +30,17 @@
     24.9
   ],
   "hopf": [
-    15.2328,
-    15.3524,
-    24.6589,
-    24.7059
+    15.232803118683934,
+    15.352441907606043,
+    24.658875791157005,
+    24.705883046967276
   ],
-  "chaos_from": 20.1,
+  "chaos_from": 19.8,
   "leaves_from": 24.9,
   "homoclinic_+": [
     [
       20.1,
-      21.9
+      21.4
     ],
     [
       21.9,
@@ -55,7 +55,7 @@
   "homoclinic": [
     [
       20.1,
-      21.9
+      21.4
     ],
     [
       21.9,
@@ -803,7 +803,7 @@
     ],
     [
       18.3,
-      "fixed point"
+      "period-1"
     ],
     [
       18.4,
@@ -811,23 +811,23 @@
     ],
     [
       18.5,
-      "fixed point"
+      "period-1"
     ],
     [
       18.6,
-      "fixed point"
+      "period-1"
     ],
     [
       18.7,
-      "fixed point"
+      "period-1"
     ],
     [
       18.8,
-      "fixed point"
+      "period-1"
     ],
     [
       18.9,
-      "fixed point"
+      "period-1"
     ],
     [
       19.0,
@@ -839,11 +839,11 @@
     ],
     [
       19.2,
-      "fixed point"
+      "period-1"
     ],
     [
       19.3,
-      "fixed point"
+      "period-1"
     ],
     [
       19.4,
@@ -851,27 +851,27 @@
     ],
     [
       19.5,
-      "fixed point"
+      "period-1"
     ],
     [
       19.6,
-      "fixed point"
+      "period-2"
     ],
     [
       19.7,
-      "fixed point"
+      "unresolved"
     ],
     [
       19.8,
-      "fixed point"
+      "chaotic"
     ],
     [
       19.9,
-      "fixed point"
+      "chaotic"
     ],
     [
       20.0,
-      "fixed point"
+      "period-4"
     ],
     [
       20.1,
@@ -1996,63 +1996,7 @@
       "mirror pair"
     ],
     [
-      18.3,
-      "mirror pair"
-    ],
-    [
       18.4,
-      "mirror pair"
-    ],
-    [
-      18.5,
-      "mirror pair"
-    ],
-    [
-      18.6,
-      "mirror pair"
-    ],
-    [
-      18.7,
-      "mirror pair"
-    ],
-    [
-      18.8,
-      "mirror pair"
-    ],
-    [
-      18.9,
-      "mirror pair"
-    ],
-    [
-      19.2,
-      "mirror pair"
-    ],
-    [
-      19.3,
-      "mirror pair"
-    ],
-    [
-      19.5,
-      "mirror pair"
-    ],
-    [
-      19.6,
-      "mirror pair"
-    ],
-    [
-      19.7,
-      "mirror pair"
-    ],
-    [
-      19.8,
-      "mirror pair"
-    ],
-    [
-      19.9,
-      "mirror pair"
-    ],
-    [
-      20.0,
       "mirror pair"
     ],
     [
@@ -2251,6 +2195,6 @@
     "band": 0.0,
     "upper_limit": 30.1
   },
-  "route": "diverged 45-37.7 -> period-2 37.6-37.5 -> diverged 37.4-36.6 -> chaotic 36.5-36.3 -> period-2 36.2-36.1 -> period-4 36-35.8 -> period-2 35.7 -> diverged 35.6 -> period-2 35.5-35.4 -> diverged 35.3 -> period-2 35.2-33.8 -> diverged 33.7 -> period-2 33.6 -> diverged 33.5 -> period-2 33.4 -> diverged 33.3-33.1 -> period-2 33 -> diverged 32.9-32 -> period-1 31.9 -> diverged 31.8-30.1 -> chaotic 30 -> diverged 29.9-25.2 -> period-2 25.1 -> chaotic 25 -> diverged 24.9 -> unresolved 24.8 -> fixed point 24.7-20.2 -> chaotic 20.1 -> fixed point 20-19.5 -> period-1 19.4 -> fixed point 19.3-19.2 -> period-1 19.1-19 -> fixed point 18.9-15.3 -> unresolved 15.2 -> diverged 15.1-0",
-  "seconds": 555.3
+  "route": "diverged 45-37.7 -> period-2 37.6-37.5 -> diverged 37.4-36.6 -> chaotic 36.5-36.3 -> period-2 36.2-36.1 -> period-4 36-35.8 -> period-2 35.7 -> diverged 35.6 -> period-2 35.5-35.4 -> diverged 35.3 -> period-2 35.2-33.8 -> diverged 33.7 -> period-2 33.6 -> diverged 33.5 -> period-2 33.4 -> diverged 33.3-33.1 -> period-2 33 -> diverged 32.9-32 -> period-1 31.9 -> diverged 31.8-30.1 -> chaotic 30 -> diverged 29.9-25.2 -> period-2 25.1 -> chaotic 25 -> diverged 24.9 -> unresolved 24.8 -> fixed point 24.7-20.2 -> chaotic 20.1 -> period-4 20 -> chaotic 19.9-19.8 -> unresolved 19.7 -> period-2 19.6 -> period-1 19.5-18.5 -> fixed point 18.4 -> period-1 18.3 -> fixed point 18.2-15.3 -> unresolved 15.2 -> diverged 15.1-0",
+  "seconds": 607.3
 }

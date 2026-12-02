@@ -1,3 +1,3 @@
-x,label,fixed_point_class,period,lambda1,lambda2,lambda3,rank2_label,labels,n_attractors,n_starts,n_diverged,reach,state_scale,seconds
-13.8,fixed point,mirror pair,0,nan,nan,nan,fixed point,fixed point|fixed point,2,12,0,35.1395235920177,0.3635411652521875,2.1
-13.9,fixed point,mirror pair,0,nan,nan,nan,fixed point,fixed point|fixed point,2,12,0,35.1395235920177,0.3635411652521875,2.0
+x,label,fixed_point_class,period,lambda1,lambda2,lambda3,rank2_label,labels,n_attractors,n_starts,n_diverged,reach,state_scale,x_min,x_max,y_min,y_max,z_min,z_max,seconds
+13.8,fixed point,mirror pair,0,nan,nan,nan,fixed point,fixed point|fixed point,2,12,0,35.1395235920177,0.3635411652521875,-5.840039562955317,5.843926617178813,-5.840607940721036,5.8442680004897625,12.83167403670582,12.832372756749692,1.8
+13.9,fixed point,mirror pair,0,nan,nan,nan,fixed point,fixed point|fixed point,2,12,0,35.1395235920177,0.3635411652521875,-5.862785589244571,5.866709633813123,-5.863364175991883,5.867046605399878,12.932206628902804,12.932948880296578,1.8

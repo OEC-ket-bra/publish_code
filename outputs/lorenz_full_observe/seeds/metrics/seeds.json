@@ -71,7 +71,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1106,
+            "x": 1.1106433533080233,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -101,14 +101,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1106,
+        "pitchfork": 1.1106433533080233,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.491
+          24.490955544032992
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -117,8 +117,8 @@
           24.6
         ],
         "hopf_C-": [
-          26.6141,
-          40.6108
+          26.61414146511719,
+          40.61079199383997
         ],
         "hopf_C-_kind": [
           "subcritical",
@@ -129,9 +129,9 @@
           40.5
         ],
         "hopf": [
-          24.491,
-          26.6141,
-          40.6108
+          24.490955544032992,
+          26.61414146511719,
+          40.61079199383997
         ],
         "chaos_from": 25.8,
         "leaves_from": null,
@@ -3924,433 +3924,433 @@
           ],
           [
             49.5,
-            "other"
+            "mirror pair"
           ],
           [
             49.6,
-            "other"
+            "mirror pair"
           ],
           [
             49.7,
-            "other"
+            "mirror pair"
           ],
           [
             49.8,
-            "other"
+            "mirror pair"
           ],
           [
             49.9,
-            "other"
+            "mirror pair"
           ],
           [
             50.0,
-            "other"
+            "mirror pair"
           ],
           [
             50.1,
-            "other"
+            "mirror pair"
           ],
           [
             50.2,
-            "other"
+            "mirror pair"
           ],
           [
             50.3,
-            "other"
+            "mirror pair"
           ],
           [
             50.4,
-            "other"
+            "mirror pair"
           ],
           [
             50.5,
-            "other"
+            "mirror pair"
           ],
           [
             50.6,
-            "other"
+            "mirror pair"
           ],
           [
             50.7,
-            "other"
+            "mirror pair"
           ],
           [
             50.8,
-            "other"
+            "mirror pair"
           ],
           [
             50.9,
-            "other"
+            "mirror pair"
           ],
           [
             51.0,
-            "other"
+            "mirror pair"
           ],
           [
             51.1,
-            "other"
+            "mirror pair"
           ],
           [
             51.2,
-            "other"
+            "mirror pair"
           ],
           [
             51.3,
-            "other"
+            "mirror pair"
           ],
           [
             51.4,
-            "other"
+            "mirror pair"
           ],
           [
             51.5,
-            "other"
+            "mirror pair"
           ],
           [
             51.6,
-            "other"
+            "mirror pair"
           ],
           [
             51.7,
-            "other"
+            "mirror pair"
           ],
           [
             51.8,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.0,
-            "other"
+            "mirror pair"
           ],
           [
             52.1,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
-            "other"
+            "mirror pair"
           ],
           [
             52.6,
-            "other"
+            "mirror pair"
           ],
           [
             52.7,
-            "other"
+            "mirror pair"
           ],
           [
             52.8,
-            "other"
+            "mirror pair"
           ],
           [
             52.9,
-            "other"
+            "mirror pair"
           ],
           [
             53.0,
-            "other"
+            "mirror pair"
           ],
           [
             53.1,
-            "other"
+            "mirror pair"
           ],
           [
             53.2,
-            "other"
+            "mirror pair"
           ],
           [
             53.3,
-            "other"
+            "mirror pair"
           ],
           [
             53.4,
-            "other"
+            "mirror pair"
           ],
           [
             53.5,
-            "other"
+            "mirror pair"
           ],
           [
             53.6,
-            "other"
+            "mirror pair"
           ],
           [
             53.7,
-            "other"
+            "mirror pair"
           ],
           [
             53.8,
-            "other"
+            "mirror pair"
           ],
           [
             53.9,
-            "other"
+            "mirror pair"
           ],
           [
             54.0,
-            "other"
+            "mirror pair"
           ],
           [
             54.1,
-            "other"
+            "mirror pair"
           ],
           [
             54.2,
-            "other"
+            "mirror pair"
           ],
           [
             54.3,
-            "other"
+            "mirror pair"
           ],
           [
             54.4,
-            "other"
+            "mirror pair"
           ],
           [
             54.5,
-            "other"
+            "mirror pair"
           ],
           [
             54.6,
-            "other"
+            "mirror pair"
           ],
           [
             54.7,
-            "other"
+            "mirror pair"
           ],
           [
             54.8,
-            "other"
+            "mirror pair"
           ],
           [
             54.9,
-            "other"
+            "mirror pair"
           ],
           [
             55.0,
-            "other"
+            "mirror pair"
           ],
           [
             55.1,
-            "other"
+            "mirror pair"
           ],
           [
             55.2,
-            "other"
+            "mirror pair"
           ],
           [
             55.3,
-            "other"
+            "mirror pair"
           ],
           [
             55.4,
-            "other"
+            "mirror pair"
           ],
           [
             55.5,
-            "other"
+            "mirror pair"
           ],
           [
             55.6,
-            "other"
+            "mirror pair"
           ],
           [
             55.7,
-            "other"
+            "mirror pair"
           ],
           [
             55.8,
-            "other"
+            "mirror pair"
           ],
           [
             55.9,
-            "other"
+            "mirror pair"
           ],
           [
             56.0,
-            "other"
+            "mirror pair"
           ],
           [
             56.1,
-            "other"
+            "mirror pair"
           ],
           [
             56.2,
-            "other"
+            "mirror pair"
           ],
           [
             56.3,
-            "other"
+            "mirror pair"
           ],
           [
             56.4,
-            "other"
+            "mirror pair"
           ],
           [
             56.5,
-            "other"
+            "mirror pair"
           ],
           [
             56.6,
-            "other"
+            "mirror pair"
           ],
           [
             56.7,
-            "other"
+            "mirror pair"
           ],
           [
             56.8,
-            "other"
+            "mirror pair"
           ],
           [
             56.9,
-            "other"
+            "mirror pair"
           ],
           [
             57.0,
-            "other"
+            "mirror pair"
           ],
           [
             57.1,
-            "other"
+            "mirror pair"
           ],
           [
             57.2,
-            "other"
+            "mirror pair"
           ],
           [
             57.3,
-            "other"
+            "mirror pair"
           ],
           [
             57.4,
-            "other"
+            "mirror pair"
           ],
           [
             57.5,
-            "other"
+            "mirror pair"
           ],
           [
             57.6,
-            "other"
+            "mirror pair"
           ],
           [
             57.7,
-            "other"
+            "mirror pair"
           ],
           [
             57.8,
-            "other"
+            "mirror pair"
           ],
           [
             57.9,
-            "other"
+            "mirror pair"
           ],
           [
             58.0,
-            "other"
+            "mirror pair"
           ],
           [
             58.1,
-            "other"
+            "mirror pair"
           ],
           [
             58.2,
-            "other"
+            "mirror pair"
           ],
           [
             58.3,
-            "other"
+            "mirror pair"
           ],
           [
             58.4,
-            "other"
+            "mirror pair"
           ],
           [
             58.5,
-            "other"
+            "mirror pair"
           ],
           [
             58.6,
-            "other"
+            "mirror pair"
           ],
           [
             58.7,
-            "other"
+            "mirror pair"
           ],
           [
             58.8,
-            "other"
+            "mirror pair"
           ],
           [
             58.9,
-            "other"
+            "mirror pair"
           ],
           [
             59.0,
-            "other"
+            "mirror pair"
           ],
           [
             59.1,
-            "other"
+            "mirror pair"
           ],
           [
             59.2,
-            "other"
+            "mirror pair"
           ],
           [
             59.3,
-            "other"
+            "mirror pair"
           ],
           [
             59.4,
-            "other"
+            "mirror pair"
           ],
           [
             59.5,
-            "other"
+            "mirror pair"
           ],
           [
             59.6,
-            "other"
+            "mirror pair"
           ],
           [
             59.7,
-            "other"
+            "mirror pair"
           ],
           [
             59.8,
-            "other"
+            "mirror pair"
           ],
           [
             59.9,
-            "other"
+            "mirror pair"
           ],
           [
             60.0,
-            "other"
+            "mirror pair"
           ]
         ],
-        "seconds": 264.8
+        "seconds": 264.6
       },
-      "hopf_C+_above": 24.491,
-      "hopf_C-_above": 26.6141
+      "hopf_C+_above": 24.490955544032992,
+      "hopf_C-_above": 26.61414146511719
     },
     {
       "seed": 0,
@@ -4386,7 +4386,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8424,
+            "x": 0.8423533097394916,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -4416,14 +4416,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8424,
+        "pitchfork": 0.8423533097394916,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8435,
         "hopf_C+": [
-          1.0052
+          1.0051728324404707
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -4432,7 +4432,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0049
+          1.0048847699741439
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -4441,8 +4441,8 @@
           1.005
         ],
         "hopf": [
-          1.0049,
-          1.0052
+          1.0048847699741439,
+          1.0051728324404707
         ],
         "chaos_from": 1.0045,
         "leaves_from": 1.0465,
@@ -8118,10 +8118,10 @@
             "z-axis"
           ]
         ],
-        "seconds": 79.7
+        "seconds": 80.7
       },
-      "hopf_C+_above": 1.0052,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0051728324404707,
+      "hopf_C-_above": 1.0048847699741439
     },
     {
       "seed": 1,
@@ -8172,7 +8172,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1074,
+            "x": 1.1074403168992302,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -8202,14 +8202,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1074,
+        "pitchfork": 1.1074403168992302,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.0945
+          25.094463168479663
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -8218,7 +8218,7 @@
           25.2
         ],
         "hopf_C-": [
-          24.6963
+          24.696331998147752
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -8227,8 +8227,8 @@
           24.8
         ],
         "hopf": [
-          24.6963,
-          25.0945
+          24.696331998147752,
+          25.094463168479663
         ],
         "chaos_from": 24.1,
         "leaves_from": null,
@@ -11624,10 +11624,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 385.4
+        "seconds": 386.7
       },
-      "hopf_C+_above": 25.0945,
-      "hopf_C-_above": 24.6963
+      "hopf_C+_above": 25.094463168479663,
+      "hopf_C-_above": 24.696331998147752
     },
     {
       "seed": 1,
@@ -11663,7 +11663,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8424,
+            "x": 0.8423632836670335,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -11693,14 +11693,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8424,
+        "pitchfork": 0.8423632836670335,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8425,
         "hopf_C+": [
-          1.0047
+          1.0046630301140367
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -11709,7 +11709,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.0049
+          1.0049234365384694
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -11718,10 +11718,10 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.0049
+          1.0046630301140367,
+          1.0049234365384694
         ],
-        "chaos_from": 1.0045,
+        "chaos_from": 1.004,
         "leaves_from": 1.038,
         "homoclinic_+": [
           [
@@ -13382,7 +13382,7 @@
           ],
           [
             1.004,
-            "fixed point"
+            "chaotic"
           ],
           [
             1.0045,
@@ -15387,18 +15387,14 @@
             "mirror pair"
           ],
           [
-            1.004,
-            "mirror pair"
-          ],
-          [
             1.044,
             "other"
           ]
         ],
-        "seconds": 78.9
+        "seconds": 74.8
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0046630301140367,
+      "hopf_C-_above": 1.0049234365384694
     },
     {
       "seed": 2,
@@ -15449,7 +15445,7 @@
               1.1,
               1.2
             ],
-            "x": 1.107,
+            "x": 1.107031521157139,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -15479,24 +15475,30 @@
             ]
           }
         ],
-        "pitchfork": 1.107,
+        "pitchfork": 1.107031521157139,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.0194
+          25.019356589703044,
+          51.30202875803851,
+          52.27921357679539
         ],
         "hopf_C+_kind": [
+          "subcritical",
+          "subcritical",
           "subcritical"
         ],
         "hopf_C+_kind_x": [
-          25.2
+          25.2,
+          51.1,
+          52.5
         ],
         "hopf_C-": [
-          26.6518,
-          34.8712
+          26.651750730614342,
+          34.87115678052668
         ],
         "hopf_C-_kind": [
           "subcritical",
@@ -15507,9 +15509,11 @@
           34.7
         ],
         "hopf": [
-          25.0194,
-          26.6518,
-          34.8712
+          25.019356589703044,
+          26.651750730614342,
+          34.87115678052668,
+          51.30202875803851,
+          52.27921357679539
         ],
         "chaos_from": 25.9,
         "leaves_from": 59.8,
@@ -19394,375 +19398,375 @@
           ],
           [
             45.8,
-            "other"
+            "mirror pair"
           ],
           [
             45.9,
-            "other"
+            "mirror pair"
           ],
           [
             46.0,
-            "other"
+            "mirror pair"
           ],
           [
             46.1,
-            "other"
+            "mirror pair"
           ],
           [
             46.2,
-            "other"
+            "mirror pair"
           ],
           [
             46.3,
-            "other"
+            "mirror pair"
           ],
           [
             46.4,
-            "other"
+            "mirror pair"
           ],
           [
             46.5,
-            "other"
+            "mirror pair"
           ],
           [
             46.6,
-            "other"
+            "mirror pair"
           ],
           [
             46.7,
-            "other"
+            "mirror pair"
           ],
           [
             46.8,
-            "other"
+            "mirror pair"
           ],
           [
             46.9,
-            "other"
+            "mirror pair"
           ],
           [
             47.0,
-            "other"
+            "mirror pair"
           ],
           [
             47.1,
-            "other"
+            "mirror pair"
           ],
           [
             47.2,
-            "other"
+            "mirror pair"
           ],
           [
             47.3,
-            "other"
+            "mirror pair"
           ],
           [
             47.4,
-            "other"
+            "mirror pair"
           ],
           [
             47.5,
-            "other"
+            "mirror pair"
           ],
           [
             47.6,
-            "other"
+            "mirror pair"
           ],
           [
             47.7,
-            "other"
+            "mirror pair"
           ],
           [
             47.8,
-            "other"
+            "mirror pair"
           ],
           [
             47.9,
-            "other"
+            "mirror pair"
           ],
           [
             48.0,
-            "other"
+            "mirror pair"
           ],
           [
             48.1,
-            "other"
+            "mirror pair"
           ],
           [
             48.2,
-            "other"
+            "mirror pair"
           ],
           [
             48.3,
-            "other"
+            "mirror pair"
           ],
           [
             48.4,
-            "other"
+            "mirror pair"
           ],
           [
             48.5,
-            "other"
+            "mirror pair"
           ],
           [
             48.6,
-            "other"
+            "mirror pair"
           ],
           [
             48.7,
-            "other"
+            "mirror pair"
           ],
           [
             48.8,
-            "other"
+            "mirror pair"
           ],
           [
             48.9,
-            "other"
+            "mirror pair"
           ],
           [
             49.0,
-            "other"
+            "mirror pair"
           ],
           [
             49.1,
-            "other"
+            "mirror pair"
           ],
           [
             49.2,
-            "other"
+            "mirror pair"
           ],
           [
             49.3,
-            "other"
+            "mirror pair"
           ],
           [
             49.4,
-            "other"
+            "mirror pair"
           ],
           [
             49.5,
-            "other"
+            "mirror pair"
           ],
           [
             49.6,
-            "other"
+            "mirror pair"
           ],
           [
             49.7,
-            "other"
+            "mirror pair"
           ],
           [
             49.8,
-            "other"
+            "mirror pair"
           ],
           [
             49.9,
-            "other"
+            "mirror pair"
           ],
           [
             50.0,
-            "other"
+            "mirror pair"
           ],
           [
             50.1,
-            "other"
+            "mirror pair"
           ],
           [
             50.2,
-            "other"
+            "mirror pair"
           ],
           [
             50.3,
-            "other"
+            "mirror pair"
           ],
           [
             50.4,
-            "other"
+            "mirror pair"
           ],
           [
             50.5,
-            "other"
+            "mirror pair"
           ],
           [
             50.6,
-            "other"
+            "mirror pair"
           ],
           [
             50.7,
-            "other"
+            "mirror pair"
           ],
           [
             50.8,
-            "other"
+            "mirror pair"
           ],
           [
             50.9,
-            "other"
+            "mirror pair"
           ],
           [
             51.0,
-            "other"
+            "mirror pair"
           ],
           [
             51.1,
-            "other"
+            "mirror pair"
           ],
           [
             51.2,
-            "other"
+            "mirror pair"
           ],
           [
             51.3,
-            "other"
+            "mirror pair"
           ],
           [
             51.4,
-            "other"
+            "mirror pair"
           ],
           [
             51.5,
-            "other"
+            "mirror pair"
           ],
           [
             51.6,
-            "other"
+            "mirror pair"
           ],
           [
             51.7,
-            "other"
+            "mirror pair"
           ],
           [
             51.8,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.0,
-            "other"
+            "mirror pair"
           ],
           [
             52.1,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
-            "other"
+            "mirror pair"
           ],
           [
             52.6,
-            "other"
+            "mirror pair"
           ],
           [
             52.7,
-            "other"
+            "mirror pair"
           ],
           [
             52.8,
-            "other"
+            "mirror pair"
           ],
           [
             52.9,
-            "other"
+            "mirror pair"
           ],
           [
             53.0,
-            "other"
+            "mirror pair"
           ],
           [
             53.1,
-            "other"
+            "mirror pair"
           ],
           [
             53.2,
-            "other"
+            "mirror pair"
           ],
           [
             53.3,
-            "other"
+            "mirror pair"
           ],
           [
             53.4,
-            "other"
+            "mirror pair"
           ],
           [
             53.5,
-            "other"
+            "mirror pair"
           ],
           [
             53.6,
-            "other"
+            "mirror pair"
           ],
           [
             53.7,
-            "other"
+            "mirror pair"
           ],
           [
             53.8,
-            "other"
+            "mirror pair"
           ],
           [
             53.9,
-            "other"
+            "mirror pair"
           ],
           [
             54.0,
-            "other"
+            "mirror pair"
           ],
           [
             54.1,
-            "other"
+            "mirror pair"
           ],
           [
             54.2,
-            "other"
+            "mirror pair"
           ],
           [
             54.3,
-            "other"
+            "mirror pair"
           ],
           [
             54.4,
-            "other"
+            "mirror pair"
           ],
           [
             54.5,
-            "other"
+            "mirror pair"
           ],
           [
             54.6,
-            "other"
+            "mirror pair"
           ],
           [
             54.7,
-            "other"
+            "mirror pair"
           ],
           [
             54.8,
-            "other"
+            "mirror pair"
           ],
           [
             54.9,
-            "other"
+            "mirror pair"
           ],
           [
             55.0,
-            "other"
+            "mirror pair"
           ],
           [
             55.1,
@@ -19953,10 +19957,10 @@
             "other"
           ]
         ],
-        "seconds": 206.1
+        "seconds": 202.6
       },
-      "hopf_C+_above": 25.0194,
-      "hopf_C-_above": 26.6518
+      "hopf_C+_above": 25.019356589703044,
+      "hopf_C-_above": 26.651750730614342
     },
     {
       "seed": 2,
@@ -19992,7 +19996,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8425,
+            "x": 0.842493492874893,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -20022,14 +20026,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8425,
+        "pitchfork": 0.842493492874893,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0047
+          1.0046570071416736
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -20038,7 +20042,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.0049
+          1.0049279309973365
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -20047,11 +20051,11 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.0049
+          1.0046570071416736,
+          1.0049279309973365
         ],
         "chaos_from": 1.004,
-        "leaves_from": 1.0375,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.9895,
@@ -21979,7 +21983,7 @@
           ],
           [
             1.0375,
-            "diverged"
+            "fixed point"
           ],
           [
             1.038,
@@ -21987,11 +21991,11 @@
           ],
           [
             1.0385,
-            "diverged"
+            "fixed point"
           ],
           [
             1.039,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0395,
@@ -22027,7 +22031,7 @@
           ],
           [
             1.0435,
-            "period-1"
+            "fixed point"
           ],
           [
             1.044,
@@ -22035,51 +22039,51 @@
           ],
           [
             1.0445,
-            "diverged"
+            "fixed point"
           ],
           [
             1.045,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -23716,14 +23720,78 @@
             "mirror pair"
           ],
           [
+            1.0375,
+            "z-axis"
+          ],
+          [
+            1.0385,
+            "z-axis"
+          ],
+          [
+            1.039,
+            "z-axis"
+          ],
+          [
+            1.0435,
+            "z-axis"
+          ],
+          [
             1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
             "z-axis"
           ]
         ],
-        "seconds": 79.2
+        "seconds": 76.1
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0046570071416736,
+      "hopf_C-_above": 1.0049279309973365
     },
     {
       "seed": 3,
@@ -23774,7 +23842,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1095,
+            "x": 1.1095224572305702,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -23804,14 +23872,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1095,
+        "pitchfork": 1.1095224572305702,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.7779
+          24.77793699636214
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -23820,7 +23888,7 @@
           24.9
         ],
         "hopf_C-": [
-          25.2619
+          25.26187943050578
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -23829,8 +23897,8 @@
           25.4
         ],
         "hopf": [
-          24.7779,
-          25.2619
+          24.77793699636214,
+          25.26187943050578
         ],
         "chaos_from": 24.3,
         "leaves_from": 44.7,
@@ -25649,7 +25717,7 @@
           ],
           [
             44.8,
-            "chaotic"
+            "diverged"
           ],
           [
             44.9,
@@ -27234,10 +27302,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 327.7
+        "seconds": 324.9
       },
-      "hopf_C+_above": 24.7779,
-      "hopf_C-_above": 25.2619
+      "hopf_C+_above": 24.77793699636214,
+      "hopf_C-_above": 25.26187943050578
     },
     {
       "seed": 3,
@@ -27273,7 +27341,7 @@
               0.8425,
               0.843
             ],
-            "x": 0.8426,
+            "x": 0.842575986707365,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -27303,14 +27371,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8426,
+        "pitchfork": 0.842575986707365,
         "pitchfork_between": [
           0.8425,
           0.843
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0047
+          1.0046681803910098
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -27319,7 +27387,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.005
+          1.0050478523824236
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -27328,10 +27396,10 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.005
+          1.0046681803910098,
+          1.0050478523824236
         ],
-        "chaos_from": 1.004,
+        "chaos_from": 1.0045,
         "leaves_from": 1.0425,
         "homoclinic_+": [
           [
@@ -28992,7 +29060,7 @@
           ],
           [
             1.004,
-            "chaotic"
+            "fixed point"
           ],
           [
             1.0045,
@@ -29272,7 +29340,7 @@
           ],
           [
             1.039,
-            "period-2"
+            "chaotic"
           ],
           [
             1.0395,
@@ -30995,12 +31063,16 @@
           [
             1.0035,
             "mirror pair"
+          ],
+          [
+            1.004,
+            "mirror pair"
           ]
         ],
-        "seconds": 81.3
+        "seconds": 82.4
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.005
+      "hopf_C+_above": 1.0046681803910098,
+      "hopf_C-_above": 1.0050478523824236
     },
     {
       "seed": 4,
@@ -31051,7 +31123,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1094,
+            "x": 1.109439132812992,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -31081,14 +31153,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1094,
+        "pitchfork": 1.109439132812992,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          26.9964
+          26.99637127091088
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -31097,7 +31169,7 @@
           27.2
         ],
         "hopf_C-": [
-          24.6897
+          24.689737011490255
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -31106,11 +31178,11 @@
           24.8
         ],
         "hopf": [
-          24.6897,
-          26.9964
+          24.689737011490255,
+          26.99637127091088
         ],
         "chaos_from": 25.9,
-        "leaves_from": 50.6,
+        "leaves_from": 50.5,
         "homoclinic_+": [
           [
             13.8,
@@ -33154,7 +33226,7 @@
           ],
           [
             50.5,
-            "chaotic"
+            "diverged"
           ],
           [
             50.6,
@@ -33162,7 +33234,7 @@
           ],
           [
             50.7,
-            "chaotic"
+            "diverged"
           ],
           [
             50.8,
@@ -33170,7 +33242,7 @@
           ],
           [
             50.9,
-            "chaotic"
+            "diverged"
           ],
           [
             51.0,
@@ -33178,7 +33250,7 @@
           ],
           [
             51.1,
-            "chaotic"
+            "diverged"
           ],
           [
             51.2,
@@ -33190,15 +33262,15 @@
           ],
           [
             51.4,
-            "chaotic"
+            "diverged"
           ],
           [
             51.5,
-            "chaotic"
+            "diverged"
           ],
           [
             51.6,
-            "chaotic"
+            "diverged"
           ],
           [
             51.7,
@@ -33214,7 +33286,7 @@
           ],
           [
             52.0,
-            "chaotic"
+            "diverged"
           ],
           [
             52.1,
@@ -34579,10 +34651,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 400.8
+        "seconds": 406.4
       },
-      "hopf_C+_above": 26.9964,
-      "hopf_C-_above": 24.6897
+      "hopf_C+_above": 26.99637127091088,
+      "hopf_C-_above": 24.689737011490255
     },
     {
       "seed": 4,
@@ -34618,7 +34690,7 @@
               0.8425,
               0.843
             ],
-            "x": 0.8426,
+            "x": 0.8426045612921332,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -34648,14 +34720,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8426,
+        "pitchfork": 0.8426045612921332,
         "pitchfork_between": [
           0.8425,
           0.843
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0049
+          1.0049487431481945
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -34664,8 +34736,8 @@
           1.0055
         ],
         "hopf_C-": [
-          1.005,
-          1.045
+          1.0049962575341467,
+          1.0450365186375858
         ],
         "hopf_C-_kind": [
           "subcritical",
@@ -34676,12 +34748,12 @@
           1.045
         ],
         "hopf": [
-          1.0049,
-          1.005,
-          1.045
+          1.0049487431481945,
+          1.0049962575341467,
+          1.0450365186375858
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.046,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.989,
@@ -36673,39 +36745,39 @@
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -38347,13 +38419,49 @@
           ],
           [
             1.0455,
-            "mirror pair"
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 80.8
+        "seconds": 77.3
       },
-      "hopf_C+_above": 1.0049,
-      "hopf_C-_above": 1.005
+      "hopf_C+_above": 1.0049487431481945,
+      "hopf_C-_above": 1.0049962575341467
     },
     {
       "seed": 5,
@@ -38404,7 +38512,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1065,
+            "x": 1.1065246093067813,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -38434,14 +38542,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1065,
+        "pitchfork": 1.1065246093067813,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.4422
+          24.442245217860123
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -38450,7 +38558,7 @@
           24.6
         ],
         "hopf_C-": [
-          25.262
+          25.262009929266508
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -38459,8 +38567,8 @@
           25.4
         ],
         "hopf": [
-          24.4422,
-          25.262
+          24.442245217860123,
+          25.262009929266508
         ],
         "chaos_from": 24.3,
         "leaves_from": null,
@@ -41868,10 +41976,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 410.3
+        "seconds": 418.3
       },
-      "hopf_C+_above": 24.4422,
-      "hopf_C-_above": 25.262
+      "hopf_C+_above": 24.442245217860123,
+      "hopf_C-_above": 25.262009929266508
     },
     {
       "seed": 5,
@@ -41907,7 +42015,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8423,
+            "x": 0.8423114648095447,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -41937,14 +42045,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8423,
+        "pitchfork": 0.8423114648095447,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8425,
         "hopf_C+": [
-          1.0047
+          1.0047396496992382
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -41953,7 +42061,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.0049
+          1.004927322013897
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -41962,11 +42070,11 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.0049
+          1.0047396496992382,
+          1.004927322013897
         ],
         "chaos_from": 1.004,
-        "leaves_from": 1.0385,
+        "leaves_from": 1.045,
         "homoclinic_+": [
           [
             0.989,
@@ -43898,7 +44006,7 @@
           ],
           [
             1.0385,
-            "diverged"
+            "fixed point"
           ],
           [
             1.039,
@@ -43938,15 +44046,15 @@
           ],
           [
             1.0435,
-            "period-1"
+            "fixed point"
           ],
           [
             1.044,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
@@ -45625,12 +45733,28 @@
           [
             1.0035,
             "mirror pair"
+          ],
+          [
+            1.0385,
+            "z-axis"
+          ],
+          [
+            1.0435,
+            "z-axis"
+          ],
+          [
+            1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
           ]
         ],
-        "seconds": 79.7
+        "seconds": 77.7
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0047396496992382,
+      "hopf_C-_above": 1.004927322013897
     },
     {
       "seed": 6,
@@ -45681,7 +45805,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1086,
+            "x": 1.108646323739893,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -45711,14 +45835,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1086,
+        "pitchfork": 1.108646323739893,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.8676
+          24.867602696946086
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -45727,7 +45851,7 @@
           25.0
         ],
         "hopf_C-": [
-          25.2175
+          25.21754280173007
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -45736,8 +45860,8 @@
           25.4
         ],
         "hopf": [
-          24.8676,
-          25.2175
+          24.867602696946086,
+          25.21754280173007
         ],
         "chaos_from": 24.2,
         "leaves_from": 40.8,
@@ -49141,10 +49265,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 282.8
+        "seconds": 284.7
       },
-      "hopf_C+_above": 24.8676,
-      "hopf_C-_above": 25.2175
+      "hopf_C+_above": 24.867602696946086,
+      "hopf_C-_above": 25.21754280173007
     },
     {
       "seed": 6,
@@ -49180,7 +49304,7 @@
               0.8425,
               0.843
             ],
-            "x": 0.8425,
+            "x": 0.8425276274579202,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -49210,14 +49334,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8425,
+        "pitchfork": 0.8425276274579202,
         "pitchfork_between": [
           0.8425,
           0.843
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0047
+          1.0046842227771862
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -49226,7 +49350,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.0049
+          1.0048542448237783
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -49235,8 +49359,8 @@
           1.005
         ],
         "hopf": [
-          1.0047,
-          1.0049
+          1.0046842227771862,
+          1.0048542448237783
         ],
         "chaos_from": 1.004,
         "leaves_from": 1.0435,
@@ -52904,10 +53028,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 78.8
+        "seconds": 77.6
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0046842227771862,
+      "hopf_C-_above": 1.0048542448237783
     },
     {
       "seed": 7,
@@ -52958,7 +53082,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1074,
+            "x": 1.1074321446506408,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -52988,14 +53112,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1074,
+        "pitchfork": 1.1074321446506408,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.5846
+          25.58458674158197
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -53004,7 +53128,7 @@
           25.7
         ],
         "hopf_C-": [
-          23.9997
+          23.999704671787875
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -53013,8 +53137,8 @@
           24.1
         ],
         "hopf": [
-          23.9997,
-          25.5846
+          23.999704671787875,
+          25.58458674158197
         ],
         "chaos_from": 24.9,
         "leaves_from": 54.3,
@@ -56446,10 +56570,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 363.7
+        "seconds": 363.3
       },
-      "hopf_C+_above": 25.5846,
-      "hopf_C-_above": 23.9997
+      "hopf_C+_above": 25.58458674158197,
+      "hopf_C-_above": 23.999704671787875
     },
     {
       "seed": 7,
@@ -56485,7 +56609,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8425,
+            "x": 0.8424729319025974,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -56515,14 +56639,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8425,
+        "pitchfork": 0.8424729319025974,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.005
+          1.0049522636319188
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -56531,7 +56655,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0051
+          1.0050856020037766
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -56540,11 +56664,11 @@
           1.0055
         ],
         "hopf": [
-          1.005,
-          1.0051
+          1.0049522636319188,
+          1.0050856020037766
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.04,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.989,
@@ -58488,7 +58612,7 @@
           ],
           [
             1.04,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0405,
@@ -58524,51 +58648,51 @@
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0455,
-            "period-1"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -60207,12 +60331,64 @@
           [
             1.004,
             "mirror pair"
+          ],
+          [
+            1.04,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 78.9
+        "seconds": 78.6
       },
-      "hopf_C+_above": 1.005,
-      "hopf_C-_above": 1.0051
+      "hopf_C+_above": 1.0049522636319188,
+      "hopf_C-_above": 1.0050856020037766
     },
     {
       "seed": 8,
@@ -60263,7 +60439,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1097,
+            "x": 1.1097270916824835,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -60293,15 +60469,15 @@
             ]
           }
         ],
-        "pitchfork": 1.1097,
+        "pitchfork": 1.1097270916824835,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          26.7559,
-          32.727
+          26.75593555910395,
+          32.72695731935737
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -60312,7 +60488,7 @@
           32.5
         ],
         "hopf_C-": [
-          23.8197
+          23.819739435073014
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -60321,9 +60497,9 @@
           23.9
         ],
         "hopf": [
-          23.8197,
-          26.7559,
-          32.727
+          23.819739435073014,
+          26.75593555910395,
+          32.72695731935737
         ],
         "chaos_from": 25.6,
         "leaves_from": null,
@@ -64028,543 +64204,543 @@
           ],
           [
             39.5,
-            "other"
+            "mirror pair"
           ],
           [
             39.6,
-            "other"
+            "mirror pair"
           ],
           [
             39.7,
-            "other"
+            "mirror pair"
           ],
           [
             39.8,
-            "other"
+            "mirror pair"
           ],
           [
             39.9,
-            "other"
+            "mirror pair"
           ],
           [
             40.0,
-            "other"
+            "mirror pair"
           ],
           [
             40.1,
-            "other"
+            "mirror pair"
           ],
           [
             40.2,
-            "other"
+            "mirror pair"
           ],
           [
             40.3,
-            "other"
+            "mirror pair"
           ],
           [
             40.4,
-            "other"
+            "mirror pair"
           ],
           [
             40.5,
-            "other"
+            "mirror pair"
           ],
           [
             40.6,
-            "other"
+            "mirror pair"
           ],
           [
             40.7,
-            "other"
+            "mirror pair"
           ],
           [
             40.8,
-            "other"
+            "mirror pair"
           ],
           [
             40.9,
-            "other"
+            "mirror pair"
           ],
           [
             41.0,
-            "other"
+            "mirror pair"
           ],
           [
             41.1,
-            "other"
+            "mirror pair"
           ],
           [
             41.2,
-            "other"
+            "mirror pair"
           ],
           [
             41.3,
-            "other"
+            "mirror pair"
           ],
           [
             41.4,
-            "other"
+            "mirror pair"
           ],
           [
             41.5,
-            "other"
+            "mirror pair"
           ],
           [
             41.6,
-            "other"
+            "mirror pair"
           ],
           [
             41.7,
-            "other"
+            "mirror pair"
           ],
           [
             41.8,
-            "other"
+            "mirror pair"
           ],
           [
             41.9,
-            "other"
+            "mirror pair"
           ],
           [
             42.0,
-            "other"
+            "mirror pair"
           ],
           [
             42.1,
-            "other"
+            "mirror pair"
           ],
           [
             42.2,
-            "other"
+            "mirror pair"
           ],
           [
             42.3,
-            "other"
+            "mirror pair"
           ],
           [
             42.4,
-            "other"
+            "mirror pair"
           ],
           [
             42.5,
-            "other"
+            "mirror pair"
           ],
           [
             42.6,
-            "other"
+            "mirror pair"
           ],
           [
             42.7,
-            "other"
+            "mirror pair"
           ],
           [
             42.8,
-            "other"
+            "mirror pair"
           ],
           [
             42.9,
-            "other"
+            "mirror pair"
           ],
           [
             43.0,
-            "other"
+            "mirror pair"
           ],
           [
             43.1,
-            "other"
+            "mirror pair"
           ],
           [
             43.2,
-            "other"
+            "mirror pair"
           ],
           [
             43.3,
-            "other"
+            "mirror pair"
           ],
           [
             43.4,
-            "other"
+            "mirror pair"
           ],
           [
             43.5,
-            "other"
+            "mirror pair"
           ],
           [
             43.6,
-            "other"
+            "mirror pair"
           ],
           [
             43.7,
-            "other"
+            "mirror pair"
           ],
           [
             43.8,
-            "other"
+            "mirror pair"
           ],
           [
             43.9,
-            "other"
+            "mirror pair"
           ],
           [
             44.0,
-            "other"
+            "mirror pair"
           ],
           [
             44.1,
-            "other"
+            "mirror pair"
           ],
           [
             44.2,
-            "other"
+            "mirror pair"
           ],
           [
             44.3,
-            "other"
+            "mirror pair"
           ],
           [
             44.4,
-            "other"
+            "mirror pair"
           ],
           [
             44.5,
-            "other"
+            "mirror pair"
           ],
           [
             44.6,
-            "other"
+            "mirror pair"
           ],
           [
             44.7,
-            "other"
+            "mirror pair"
           ],
           [
             44.8,
-            "other"
+            "mirror pair"
           ],
           [
             44.9,
-            "other"
+            "mirror pair"
           ],
           [
             45.0,
-            "other"
+            "mirror pair"
           ],
           [
             45.1,
-            "other"
+            "mirror pair"
           ],
           [
             45.2,
-            "other"
+            "mirror pair"
           ],
           [
             45.3,
-            "other"
+            "mirror pair"
           ],
           [
             45.4,
-            "other"
+            "mirror pair"
           ],
           [
             45.5,
-            "other"
+            "mirror pair"
           ],
           [
             45.6,
-            "other"
+            "mirror pair"
           ],
           [
             45.7,
-            "other"
+            "mirror pair"
           ],
           [
             45.8,
-            "other"
+            "mirror pair"
           ],
           [
             45.9,
-            "other"
+            "mirror pair"
           ],
           [
             46.0,
-            "other"
+            "mirror pair"
           ],
           [
             46.1,
-            "other"
+            "mirror pair"
           ],
           [
             46.2,
-            "other"
+            "mirror pair"
           ],
           [
             46.3,
-            "other"
+            "mirror pair"
           ],
           [
             46.4,
-            "other"
+            "mirror pair"
           ],
           [
             46.5,
-            "other"
+            "mirror pair"
           ],
           [
             46.6,
-            "other"
+            "mirror pair"
           ],
           [
             46.7,
-            "other"
+            "mirror pair"
           ],
           [
             46.8,
-            "other"
+            "mirror pair"
           ],
           [
             46.9,
-            "other"
+            "mirror pair"
           ],
           [
             47.0,
-            "other"
+            "mirror pair"
           ],
           [
             47.1,
-            "other"
+            "mirror pair"
           ],
           [
             47.2,
-            "other"
+            "mirror pair"
           ],
           [
             47.3,
-            "other"
+            "mirror pair"
           ],
           [
             47.4,
-            "other"
+            "mirror pair"
           ],
           [
             47.5,
-            "other"
+            "mirror pair"
           ],
           [
             47.6,
-            "other"
+            "mirror pair"
           ],
           [
             47.7,
-            "other"
+            "mirror pair"
           ],
           [
             47.8,
-            "other"
+            "mirror pair"
           ],
           [
             47.9,
-            "other"
+            "mirror pair"
           ],
           [
             48.0,
-            "other"
+            "mirror pair"
           ],
           [
             48.1,
-            "other"
+            "mirror pair"
           ],
           [
             48.2,
-            "other"
+            "mirror pair"
           ],
           [
             48.3,
-            "other"
+            "mirror pair"
           ],
           [
             48.4,
-            "other"
+            "mirror pair"
           ],
           [
             48.5,
-            "other"
+            "mirror pair"
           ],
           [
             48.6,
-            "other"
+            "mirror pair"
           ],
           [
             48.7,
-            "other"
+            "mirror pair"
           ],
           [
             48.8,
-            "other"
+            "mirror pair"
           ],
           [
             48.9,
-            "other"
+            "mirror pair"
           ],
           [
             49.0,
-            "other"
+            "mirror pair"
           ],
           [
             49.1,
-            "other"
+            "mirror pair"
           ],
           [
             49.2,
-            "other"
+            "mirror pair"
           ],
           [
             49.3,
-            "other"
+            "mirror pair"
           ],
           [
             49.4,
-            "other"
+            "mirror pair"
           ],
           [
             49.5,
-            "other"
+            "mirror pair"
           ],
           [
             49.6,
-            "other"
+            "mirror pair"
           ],
           [
             49.7,
-            "other"
+            "mirror pair"
           ],
           [
             49.8,
-            "other"
+            "mirror pair"
           ],
           [
             49.9,
-            "other"
+            "mirror pair"
           ],
           [
             50.0,
-            "other"
+            "mirror pair"
           ],
           [
             50.1,
-            "other"
+            "mirror pair"
           ],
           [
             50.2,
-            "other"
+            "mirror pair"
           ],
           [
             50.3,
-            "other"
+            "mirror pair"
           ],
           [
             50.4,
-            "other"
+            "mirror pair"
           ],
           [
             50.5,
-            "other"
+            "mirror pair"
           ],
           [
             50.6,
-            "other"
+            "mirror pair"
           ],
           [
             50.7,
-            "other"
+            "mirror pair"
           ],
           [
             50.8,
-            "other"
+            "mirror pair"
           ],
           [
             50.9,
-            "other"
+            "mirror pair"
           ],
           [
             51.0,
-            "other"
+            "mirror pair"
           ],
           [
             51.1,
-            "other"
+            "mirror pair"
           ],
           [
             51.2,
-            "other"
+            "mirror pair"
           ],
           [
             51.3,
-            "other"
+            "mirror pair"
           ],
           [
             51.4,
-            "other"
+            "mirror pair"
           ],
           [
             51.5,
-            "other"
+            "mirror pair"
           ],
           [
             51.6,
-            "other"
+            "mirror pair"
           ],
           [
             51.7,
-            "other"
+            "mirror pair"
           ],
           [
             51.8,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.0,
-            "other"
+            "mirror pair"
           ],
           [
             52.1,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
-            "other"
+            "mirror pair"
           ],
           [
             52.6,
-            "other"
+            "mirror pair"
           ],
           [
             52.7,
-            "other"
+            "mirror pair"
           ],
           [
             52.8,
-            "other"
+            "mirror pair"
           ],
           [
             52.9,
-            "other"
+            "mirror pair"
           ],
           [
             53.0,
@@ -64851,10 +65027,10 @@
             "other"
           ]
         ],
-        "seconds": 191.0
+        "seconds": 184.6
       },
-      "hopf_C+_above": 26.7559,
-      "hopf_C-_above": 23.8197
+      "hopf_C+_above": 26.75593555910395,
+      "hopf_C-_above": 23.819739435073014
     },
     {
       "seed": 8,
@@ -64890,7 +65066,7 @@
               0.8425,
               0.843
             ],
-            "x": 0.8425,
+            "x": 0.8425121712714384,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -64920,14 +65096,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8425,
+        "pitchfork": 0.8425121712714384,
         "pitchfork_between": [
           0.8425,
           0.843
         ],
         "mirror_pair_from": 0.8435,
         "hopf_C+": [
-          1.0047
+          1.0047242385131578
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -64936,7 +65112,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.005
+          1.0049953439508577
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -64945,11 +65121,11 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.005
+          1.0047242385131578,
+          1.0049953439508577
         ],
-        "chaos_from": 1.004,
-        "leaves_from": 1.044,
+        "chaos_from": 1.0045,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.9895,
@@ -66609,7 +66785,7 @@
           ],
           [
             1.004,
-            "chaotic"
+            "fixed point"
           ],
           [
             1.0045,
@@ -66901,7 +67077,7 @@
           ],
           [
             1.0405,
-            "unresolved"
+            "fixed point"
           ],
           [
             1.041,
@@ -66929,55 +67105,55 @@
           ],
           [
             1.044,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0445,
-            "diverged"
+            "fixed point"
           ],
           [
             1.045,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -68612,12 +68788,72 @@
           [
             1.0035,
             "mirror pair"
+          ],
+          [
+            1.004,
+            "mirror pair"
+          ],
+          [
+            1.0405,
+            "z-axis"
+          ],
+          [
+            1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 82.7
+        "seconds": 82.1
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.005
+      "hopf_C+_above": 1.0047242385131578,
+      "hopf_C-_above": 1.0049953439508577
     },
     {
       "seed": 9,
@@ -68668,7 +68904,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1081,
+            "x": 1.1080961365862314,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -68698,15 +68934,15 @@
             ]
           }
         ],
-        "pitchfork": 1.1081,
+        "pitchfork": 1.1080961365862314,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.5174,
-          41.6716
+          25.51743230063699,
+          41.6716170862233
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -68717,18 +68953,22 @@
           41.6
         ],
         "hopf_C-": [
-          25.5309
+          25.53093253118866,
+          49.97880213517283
         ],
         "hopf_C-_kind": [
+          "subcritical",
           "subcritical"
         ],
         "hopf_C-_kind_x": [
-          25.7
+          25.7,
+          49.9
         ],
         "hopf": [
-          25.5174,
-          25.5309,
-          41.6716
+          25.51743230063699,
+          25.53093253118866,
+          41.6716170862233,
+          49.97880213517283
         ],
         "chaos_from": 24.5,
         "leaves_from": 58.8,
@@ -72393,299 +72633,299 @@
           ],
           [
             47.9,
-            "other"
+            "mirror pair"
           ],
           [
             48.0,
-            "other"
+            "mirror pair"
           ],
           [
             48.1,
-            "other"
+            "mirror pair"
           ],
           [
             48.2,
-            "other"
+            "mirror pair"
           ],
           [
             48.3,
-            "other"
+            "mirror pair"
           ],
           [
             48.4,
-            "other"
+            "mirror pair"
           ],
           [
             48.5,
-            "other"
+            "mirror pair"
           ],
           [
             48.6,
-            "other"
+            "mirror pair"
           ],
           [
             48.7,
-            "other"
+            "mirror pair"
           ],
           [
             48.8,
-            "other"
+            "mirror pair"
           ],
           [
             48.9,
-            "other"
+            "mirror pair"
           ],
           [
             49.0,
-            "other"
+            "mirror pair"
           ],
           [
             49.1,
-            "other"
+            "mirror pair"
           ],
           [
             49.2,
-            "other"
+            "mirror pair"
           ],
           [
             49.3,
-            "other"
+            "mirror pair"
           ],
           [
             49.4,
-            "other"
+            "mirror pair"
           ],
           [
             49.5,
-            "other"
+            "mirror pair"
           ],
           [
             49.6,
-            "other"
+            "mirror pair"
           ],
           [
             49.7,
-            "other"
+            "mirror pair"
           ],
           [
             49.8,
-            "other"
+            "mirror pair"
           ],
           [
             49.9,
-            "other"
+            "mirror pair"
           ],
           [
             50.0,
-            "other"
+            "mirror pair"
           ],
           [
             50.1,
-            "other"
+            "mirror pair"
           ],
           [
             50.2,
-            "other"
+            "mirror pair"
           ],
           [
             50.3,
-            "other"
+            "mirror pair"
           ],
           [
             50.4,
-            "other"
+            "mirror pair"
           ],
           [
             50.5,
-            "other"
+            "mirror pair"
           ],
           [
             50.6,
-            "other"
+            "mirror pair"
           ],
           [
             50.7,
-            "other"
+            "mirror pair"
           ],
           [
             50.8,
-            "other"
+            "mirror pair"
           ],
           [
             50.9,
-            "other"
+            "mirror pair"
           ],
           [
             51.0,
-            "other"
+            "mirror pair"
           ],
           [
             51.1,
-            "other"
+            "mirror pair"
           ],
           [
             51.2,
-            "other"
+            "mirror pair"
           ],
           [
             51.3,
-            "other"
+            "mirror pair"
           ],
           [
             51.4,
-            "other"
+            "mirror pair"
           ],
           [
             51.5,
-            "other"
+            "mirror pair"
           ],
           [
             51.6,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
-            "other"
+            "mirror pair"
           ],
           [
             52.6,
-            "other"
+            "mirror pair"
           ],
           [
             52.7,
-            "other"
+            "mirror pair"
           ],
           [
             52.8,
-            "other"
+            "mirror pair"
           ],
           [
             52.9,
-            "other"
+            "mirror pair"
           ],
           [
             53.0,
-            "other"
+            "mirror pair"
           ],
           [
             53.1,
-            "other"
+            "mirror pair"
           ],
           [
             53.2,
-            "other"
+            "mirror pair"
           ],
           [
             53.3,
-            "other"
+            "mirror pair"
           ],
           [
             53.4,
-            "other"
+            "mirror pair"
           ],
           [
             53.5,
-            "other"
+            "mirror pair"
           ],
           [
             53.6,
-            "other"
+            "mirror pair"
           ],
           [
             53.7,
-            "other"
+            "mirror pair"
           ],
           [
             53.8,
-            "other"
+            "mirror pair"
           ],
           [
             53.9,
-            "other"
+            "mirror pair"
           ],
           [
             54.0,
-            "other"
+            "mirror pair"
           ],
           [
             54.1,
-            "other"
+            "mirror pair"
           ],
           [
             54.2,
-            "other"
+            "mirror pair"
           ],
           [
             54.3,
-            "other"
+            "mirror pair"
           ],
           [
             54.4,
-            "other"
+            "mirror pair"
           ],
           [
             54.5,
-            "other"
+            "mirror pair"
           ],
           [
             54.6,
-            "other"
+            "mirror pair"
           ],
           [
             54.7,
-            "other"
+            "mirror pair"
           ],
           [
             54.8,
-            "other"
+            "mirror pair"
           ],
           [
             54.9,
-            "other"
+            "mirror pair"
           ],
           [
             55.0,
-            "other"
+            "mirror pair"
           ],
           [
             55.1,
-            "other"
+            "mirror pair"
           ],
           [
             55.2,
-            "other"
+            "mirror pair"
           ],
           [
             55.3,
-            "other"
+            "mirror pair"
           ],
           [
             55.4,
-            "other"
+            "mirror pair"
           ],
           [
             55.5,
-            "other"
+            "mirror pair"
           ],
           [
             55.6,
-            "other"
+            "mirror pair"
           ],
           [
             55.7,
@@ -72812,10 +73052,10 @@
             "other"
           ]
         ],
-        "seconds": 273.6
+        "seconds": 269.2
       },
-      "hopf_C+_above": 25.5174,
-      "hopf_C-_above": 25.5309
+      "hopf_C+_above": 25.51743230063699,
+      "hopf_C-_above": 25.53093253118866
     },
     {
       "seed": 9,
@@ -72851,7 +73091,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8424,
+            "x": 0.8423994151632538,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -72881,14 +73121,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8424,
+        "pitchfork": 0.8423994151632538,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0047
+          1.0047219756510897
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -72897,7 +73137,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.005
+          1.0049730766657974
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -72906,11 +73146,11 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.005
+          1.0047219756510897,
+          1.0049730766657974
         ],
-        "chaos_from": 1.0045,
-        "leaves_from": 1.045,
+        "chaos_from": 1.004,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.9895,
@@ -74570,7 +74810,7 @@
           ],
           [
             1.004,
-            "fixed point"
+            "chaotic"
           ],
           [
             1.0045,
@@ -74886,59 +75126,59 @@
           ],
           [
             1.0435,
-            "period-1"
+            "fixed point"
           ],
           [
             1.044,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -76575,14 +76815,66 @@
             "mirror pair"
           ],
           [
-            1.004,
-            "mirror pair"
+            1.0435,
+            "z-axis"
+          ],
+          [
+            1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 78.9
+        "seconds": 78.5
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.005
+      "hopf_C+_above": 1.0047219756510897,
+      "hopf_C-_above": 1.0049730766657974
     },
     {
       "seed": 10,
@@ -76633,7 +76925,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1107,
+            "x": 1.1106999004825093,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -76663,15 +76955,15 @@
             ]
           }
         ],
-        "pitchfork": 1.1107,
+        "pitchfork": 1.1106999004825093,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          26.4424,
-          35.3108
+          26.442449163787618,
+          35.310784076411494
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -76682,7 +76974,7 @@
           35.1
         ],
         "hopf_C-": [
-          24.3186
+          24.318565032267788
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -76691,9 +76983,9 @@
           24.4
         ],
         "hopf": [
-          24.3186,
-          26.4424,
-          35.3108
+          24.318565032267788,
+          26.442449163787618,
+          35.310784076411494
         ],
         "chaos_from": 25.4,
         "leaves_from": null,
@@ -80778,341 +81070,341 @@
           ],
           [
             51.8,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.0,
-            "other"
+            "mirror pair"
           ],
           [
             52.1,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
-            "other"
+            "mirror pair"
           ],
           [
             52.6,
-            "other"
+            "mirror pair"
           ],
           [
             52.7,
-            "other"
+            "mirror pair"
           ],
           [
             52.8,
-            "other"
+            "mirror pair"
           ],
           [
             52.9,
-            "other"
+            "mirror pair"
           ],
           [
             53.0,
-            "other"
+            "mirror pair"
           ],
           [
             53.1,
-            "other"
+            "mirror pair"
           ],
           [
             53.2,
-            "other"
+            "mirror pair"
           ],
           [
             53.3,
-            "other"
+            "mirror pair"
           ],
           [
             53.4,
-            "other"
+            "mirror pair"
           ],
           [
             53.5,
-            "other"
+            "mirror pair"
           ],
           [
             53.6,
-            "other"
+            "mirror pair"
           ],
           [
             53.7,
-            "other"
+            "mirror pair"
           ],
           [
             53.8,
-            "other"
+            "mirror pair"
           ],
           [
             53.9,
-            "other"
+            "mirror pair"
           ],
           [
             54.0,
-            "other"
+            "mirror pair"
           ],
           [
             54.1,
-            "other"
+            "mirror pair"
           ],
           [
             54.2,
-            "other"
+            "mirror pair"
           ],
           [
             54.3,
-            "other"
+            "mirror pair"
           ],
           [
             54.4,
-            "other"
+            "mirror pair"
           ],
           [
             54.5,
-            "other"
+            "mirror pair"
           ],
           [
             54.6,
-            "other"
+            "mirror pair"
           ],
           [
             54.7,
-            "other"
+            "mirror pair"
           ],
           [
             54.8,
-            "other"
+            "mirror pair"
           ],
           [
             54.9,
-            "other"
+            "mirror pair"
           ],
           [
             55.0,
-            "other"
+            "mirror pair"
           ],
           [
             55.1,
-            "other"
+            "mirror pair"
           ],
           [
             55.2,
-            "other"
+            "mirror pair"
           ],
           [
             55.3,
-            "other"
+            "mirror pair"
           ],
           [
             55.4,
-            "other"
+            "mirror pair"
           ],
           [
             55.5,
-            "other"
+            "mirror pair"
           ],
           [
             55.6,
-            "other"
+            "mirror pair"
           ],
           [
             55.7,
-            "other"
+            "mirror pair"
           ],
           [
             55.8,
-            "other"
+            "mirror pair"
           ],
           [
             55.9,
-            "other"
+            "mirror pair"
           ],
           [
             56.0,
-            "other"
+            "mirror pair"
           ],
           [
             56.1,
-            "other"
+            "mirror pair"
           ],
           [
             56.2,
-            "other"
+            "mirror pair"
           ],
           [
             56.3,
-            "other"
+            "mirror pair"
           ],
           [
             56.4,
-            "other"
+            "mirror pair"
           ],
           [
             56.5,
-            "other"
+            "mirror pair"
           ],
           [
             56.6,
-            "other"
+            "mirror pair"
           ],
           [
             56.7,
-            "other"
+            "mirror pair"
           ],
           [
             56.8,
-            "other"
+            "mirror pair"
           ],
           [
             56.9,
-            "other"
+            "mirror pair"
           ],
           [
             57.0,
-            "other"
+            "mirror pair"
           ],
           [
             57.1,
-            "other"
+            "mirror pair"
           ],
           [
             57.2,
-            "other"
+            "mirror pair"
           ],
           [
             57.3,
-            "other"
+            "mirror pair"
           ],
           [
             57.4,
-            "other"
+            "mirror pair"
           ],
           [
             57.5,
-            "other"
+            "mirror pair"
           ],
           [
             57.6,
-            "other"
+            "mirror pair"
           ],
           [
             57.7,
-            "other"
+            "mirror pair"
           ],
           [
             57.8,
-            "other"
+            "mirror pair"
           ],
           [
             57.9,
-            "other"
+            "mirror pair"
           ],
           [
             58.0,
-            "other"
+            "mirror pair"
           ],
           [
             58.1,
-            "other"
+            "mirror pair"
           ],
           [
             58.2,
-            "other"
+            "mirror pair"
           ],
           [
             58.3,
-            "other"
+            "mirror pair"
           ],
           [
             58.4,
-            "other"
+            "mirror pair"
           ],
           [
             58.5,
-            "other"
+            "mirror pair"
           ],
           [
             58.6,
-            "other"
+            "mirror pair"
           ],
           [
             58.7,
-            "other"
+            "mirror pair"
           ],
           [
             58.8,
-            "other"
+            "mirror pair"
           ],
           [
             58.9,
-            "other"
+            "mirror pair"
           ],
           [
             59.0,
-            "other"
+            "mirror pair"
           ],
           [
             59.1,
-            "other"
+            "mirror pair"
           ],
           [
             59.2,
-            "other"
+            "mirror pair"
           ],
           [
             59.3,
-            "other"
+            "mirror pair"
           ],
           [
             59.4,
-            "other"
+            "mirror pair"
           ],
           [
             59.5,
-            "other"
+            "mirror pair"
           ],
           [
             59.6,
-            "other"
+            "mirror pair"
           ],
           [
             59.7,
-            "other"
+            "mirror pair"
           ],
           [
             59.8,
-            "other"
+            "mirror pair"
           ],
           [
             59.9,
-            "other"
+            "mirror pair"
           ],
           [
             60.0,
-            "other"
+            "mirror pair"
           ]
         ],
-        "seconds": 216.3
+        "seconds": 207.7
       },
-      "hopf_C+_above": 26.4424,
-      "hopf_C-_above": 24.3186
+      "hopf_C+_above": 26.442449163787618,
+      "hopf_C-_above": 24.318565032267788
     },
     {
       "seed": 10,
@@ -81148,7 +81440,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8424,
+            "x": 0.8424173690040614,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -81178,14 +81470,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8424,
+        "pitchfork": 0.8424173690040614,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8425,
         "hopf_C+": [
-          1.0049
+          1.0049388397563532
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -81194,7 +81486,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0048
+          1.0048353002906758
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -81203,11 +81495,11 @@
           1.005
         ],
         "hopf": [
-          1.0048,
-          1.0049
+          1.0048353002906758,
+          1.0049388397563532
         ],
         "chaos_from": 1.004,
-        "leaves_from": 1.045,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.989,
@@ -83187,51 +83479,51 @@
           ],
           [
             1.0445,
-            "period-2"
+            "fixed point"
           ],
           [
             1.045,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -84866,12 +85158,60 @@
           [
             1.0035,
             "mirror pair"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 87.0
+        "seconds": 85.7
       },
-      "hopf_C+_above": 1.0049,
-      "hopf_C-_above": 1.0048
+      "hopf_C+_above": 1.0049388397563532,
+      "hopf_C-_above": 1.0048353002906758
     },
     {
       "seed": 11,
@@ -84922,7 +85262,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1097,
+            "x": 1.109738005771823,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -84952,14 +85292,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1097,
+        "pitchfork": 1.109738005771823,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.1717
+          24.17172844997867
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -84968,7 +85308,7 @@
           24.3
         ],
         "hopf_C-": [
-          25.4159
+          25.41586736028105
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -84977,8 +85317,8 @@
           25.6
         ],
         "hopf": [
-          24.1717,
-          25.4159
+          24.17172844997867,
+          25.41586736028105
         ],
         "chaos_from": 24.6,
         "leaves_from": 38.9,
@@ -88398,10 +88738,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 254.8
+        "seconds": 247.3
       },
-      "hopf_C+_above": 24.1717,
-      "hopf_C-_above": 25.4159
+      "hopf_C+_above": 24.17172844997867,
+      "hopf_C-_above": 25.41586736028105
     },
     {
       "seed": 11,
@@ -88437,7 +88777,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8424,
+            "x": 0.8423552232086785,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -88467,14 +88807,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8424,
+        "pitchfork": 0.8423552232086785,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0048
+          1.0048483752543327
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -88483,7 +88823,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.005
+          1.0050045395188325
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -88492,11 +88832,11 @@
           1.0055
         ],
         "hopf": [
-          1.0048,
-          1.005
+          1.0048483752543327,
+          1.0050045395188325
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.039,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.989,
@@ -90432,7 +90772,7 @@
           ],
           [
             1.039,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0395,
@@ -90440,7 +90780,7 @@
           ],
           [
             1.04,
-            "unresolved"
+            "fixed point"
           ],
           [
             1.0405,
@@ -90472,55 +90812,55 @@
           ],
           [
             1.044,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -92159,12 +92499,72 @@
           [
             1.004,
             "mirror pair"
+          ],
+          [
+            1.039,
+            "z-axis"
+          ],
+          [
+            1.04,
+            "z-axis"
+          ],
+          [
+            1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 78.5
+        "seconds": 76.3
       },
-      "hopf_C+_above": 1.0048,
-      "hopf_C-_above": 1.005
+      "hopf_C+_above": 1.0048483752543327,
+      "hopf_C-_above": 1.0050045395188325
     },
     {
       "seed": 12,
@@ -92215,7 +92615,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1101,
+            "x": 1.1100825232798195,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -92245,14 +92645,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1101,
+        "pitchfork": 1.1100825232798195,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.1536
+          25.153587411173884
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -92261,7 +92661,7 @@
           25.3
         ],
         "hopf_C-": [
-          24.7876
+          24.78760581730742
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -92270,8 +92670,8 @@
           24.9
         ],
         "hopf": [
-          24.7876,
-          25.1536
+          24.78760581730742,
+          25.153587411173884
         ],
         "chaos_from": 24.1,
         "leaves_from": 40.3,
@@ -95675,10 +96075,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 274.5
+        "seconds": 268.9
       },
-      "hopf_C+_above": 25.1536,
-      "hopf_C-_above": 24.7876
+      "hopf_C+_above": 25.153587411173884,
+      "hopf_C-_above": 24.78760581730742
     },
     {
       "seed": 12,
@@ -95714,7 +96114,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8423,
+            "x": 0.8422575807488144,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -95744,14 +96144,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8423,
+        "pitchfork": 0.8422575807488144,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8425,
         "hopf_C+": [
-          1.0051
+          1.0051255519144537
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -95760,7 +96160,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0047
+          1.0046633182064846
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -95769,11 +96169,11 @@
           1.005
         ],
         "hopf": [
-          1.0047,
-          1.0051
+          1.0046633182064846,
+          1.0051255519144537
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.0455,
+        "leaves_from": 1.046,
         "homoclinic_+": [
           [
             0.9885,
@@ -97753,19 +98153,19 @@
           ],
           [
             1.044,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
@@ -99440,12 +99840,28 @@
           [
             1.004,
             "mirror pair"
+          ],
+          [
+            1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
           ]
         ],
-        "seconds": 79.6
+        "seconds": 77.6
       },
-      "hopf_C+_above": 1.0051,
-      "hopf_C-_above": 1.0047
+      "hopf_C+_above": 1.0051255519144537,
+      "hopf_C-_above": 1.0046633182064846
     },
     {
       "seed": 13,
@@ -99496,7 +99912,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1069,
+            "x": 1.1069253759475246,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -99526,15 +99942,15 @@
             ]
           }
         ],
-        "pitchfork": 1.1069,
+        "pitchfork": 1.1069253759475246,
         "pitchfork_between": [
           1.1,
           1.2
         ],
-        "mirror_pair_from": 1.2,
+        "mirror_pair_from": 1.1,
         "hopf_C+": [
-          26.2772,
-          33.0238
+          26.277156416881255,
+          33.023823687341306
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -99545,7 +99961,7 @@
           32.8
         ],
         "hopf_C-": [
-          24.8448
+          24.84481903768318
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -99554,9 +99970,9 @@
           25.0
         ],
         "hopf": [
-          24.8448,
-          26.2772,
-          33.0238
+          24.84481903768318,
+          26.277156416881255,
+          33.023823687341306
         ],
         "chaos_from": 25.1,
         "leaves_from": null,
@@ -104064,10 +104480,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 190.6
+        "seconds": 181.5
       },
-      "hopf_C+_above": 26.2772,
-      "hopf_C-_above": 24.8448
+      "hopf_C+_above": 26.277156416881255,
+      "hopf_C-_above": 24.84481903768318
     },
     {
       "seed": 13,
@@ -104103,7 +104519,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8421,
+            "x": 0.8421133822958484,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -104133,14 +104549,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8421,
+        "pitchfork": 0.8421133822958484,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8425,
         "hopf_C+": [
-          1.005
+          1.00504478103409
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -104149,7 +104565,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0051
+          1.0050880066234282
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -104158,8 +104574,8 @@
           1.0055
         ],
         "hopf": [
-          1.005,
-          1.0051
+          1.00504478103409,
+          1.0050880066234282
         ],
         "chaos_from": 1.0045,
         "leaves_from": 1.0465,
@@ -107827,10 +108243,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 79.5
+        "seconds": 78.5
       },
-      "hopf_C+_above": 1.005,
-      "hopf_C-_above": 1.0051
+      "hopf_C+_above": 1.00504478103409,
+      "hopf_C-_above": 1.0050880066234282
     },
     {
       "seed": 14,
@@ -107881,7 +108297,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1107,
+            "x": 1.1106957426974373,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -107911,14 +108327,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1107,
+        "pitchfork": 1.1106957426974373,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.8911
+          24.89112559187275
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -107927,7 +108343,7 @@
           25.0
         ],
         "hopf_C-": [
-          25.1144
+          25.114421522819207
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -107936,8 +108352,8 @@
           25.3
         ],
         "hopf": [
-          24.8911,
-          25.1144
+          24.89112559187275,
+          25.114421522819207
         ],
         "chaos_from": 24.1,
         "leaves_from": 48.8,
@@ -111333,10 +111749,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 348.0
+        "seconds": 339.3
       },
-      "hopf_C+_above": 24.8911,
-      "hopf_C-_above": 25.1144
+      "hopf_C+_above": 24.89112559187275,
+      "hopf_C-_above": 25.114421522819207
     },
     {
       "seed": 14,
@@ -111372,7 +111788,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8424,
+            "x": 0.842375183989671,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -111402,14 +111818,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8424,
+        "pitchfork": 0.842375183989671,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0052
+          1.0051580630066221
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -111418,7 +111834,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0049
+          1.0048554493764257
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -111427,11 +111843,11 @@
           1.005
         ],
         "hopf": [
-          1.0049,
-          1.0052
+          1.0048554493764257,
+          1.0051580630066221
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.046,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.9885,
@@ -113415,51 +113831,51 @@
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0455,
-            "period-1"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -115098,12 +115514,60 @@
           [
             1.004,
             "mirror pair"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 80.1
+        "seconds": 77.3
       },
-      "hopf_C+_above": 1.0052,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0051580630066221,
+      "hopf_C-_above": 1.0048554493764257
     },
     {
       "seed": 15,
@@ -115154,7 +115618,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1115,
+            "x": 1.1115218251760155,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -115184,15 +115648,15 @@
             ]
           }
         ],
-        "pitchfork": 1.1115,
+        "pitchfork": 1.1115218251760155,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.4561,
-          36.8961
+          25.45606376439482,
+          36.8961408702825
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -115203,18 +115667,22 @@
           36.8
         ],
         "hopf_C-": [
-          25.4635
+          25.4635354655791,
+          50.84956497183925
         ],
         "hopf_C-_kind": [
-          "subcritical"
+          "subcritical",
+          "supercritical"
         ],
         "hopf_C-_kind_x": [
-          25.6
+          25.6,
+          50.7
         ],
         "hopf": [
-          25.4561,
-          25.4635,
-          36.8961
+          25.45606376439482,
+          25.4635354655791,
+          36.8961408702825,
+          50.84956497183925
         ],
         "chaos_from": 24.4,
         "leaves_from": null,
@@ -115222,6 +115690,22 @@
           [
             13.8,
             13.9
+          ],
+          [
+            52.0,
+            52.1
+          ],
+          [
+            52.3,
+            52.4
+          ],
+          [
+            53.8,
+            53.9
+          ],
+          [
+            54.4,
+            54.5
           ]
         ],
         "homoclinic_-": [
@@ -115234,6 +115718,22 @@
           [
             13.8,
             13.9
+          ],
+          [
+            52.0,
+            52.1
+          ],
+          [
+            52.3,
+            52.4
+          ],
+          [
+            53.8,
+            53.9
+          ],
+          [
+            54.4,
+            54.5
           ]
         ],
         "branch_chaos_+": 24.8,
@@ -119031,163 +119531,163 @@
           ],
           [
             50.9,
-            "other"
+            "mirror pair"
           ],
           [
             51.0,
-            "other"
+            "mirror pair"
           ],
           [
             51.1,
-            "other"
+            "mirror pair"
           ],
           [
             51.2,
-            "other"
+            "mirror pair"
           ],
           [
             51.3,
-            "other"
+            "mirror pair"
           ],
           [
             51.4,
-            "other"
+            "mirror pair"
           ],
           [
             51.5,
-            "other"
+            "mirror pair"
           ],
           [
             51.6,
-            "other"
+            "mirror pair"
           ],
           [
             51.7,
-            "other"
+            "mirror pair"
           ],
           [
             51.8,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.0,
-            "other"
+            "mirror pair"
           ],
           [
             52.1,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
-            "other"
+            "mirror pair"
           ],
           [
             52.6,
-            "other"
+            "mirror pair"
           ],
           [
             52.7,
-            "other"
+            "mirror pair"
           ],
           [
             52.8,
-            "other"
+            "mirror pair"
           ],
           [
             52.9,
-            "other"
+            "mirror pair"
           ],
           [
             53.0,
-            "other"
+            "mirror pair"
           ],
           [
             53.1,
-            "other"
+            "mirror pair"
           ],
           [
             53.2,
-            "other"
+            "mirror pair"
           ],
           [
             53.3,
-            "other"
+            "mirror pair"
           ],
           [
             53.4,
-            "other"
+            "mirror pair"
           ],
           [
             53.5,
-            "other"
+            "mirror pair"
           ],
           [
             53.6,
-            "other"
+            "mirror pair"
           ],
           [
             53.7,
-            "other"
+            "mirror pair"
           ],
           [
             53.8,
-            "other"
+            "mirror pair"
           ],
           [
             53.9,
-            "other"
+            "mirror pair"
           ],
           [
             54.0,
-            "other"
+            "mirror pair"
           ],
           [
             54.1,
-            "other"
+            "mirror pair"
           ],
           [
             54.2,
-            "other"
+            "mirror pair"
           ],
           [
             54.3,
-            "other"
+            "mirror pair"
           ],
           [
             54.4,
-            "other"
+            "mirror pair"
           ],
           [
             54.5,
-            "other"
+            "mirror pair"
           ],
           [
             54.6,
-            "other"
+            "mirror pair"
           ],
           [
             54.7,
-            "other"
+            "mirror pair"
           ],
           [
             54.8,
-            "other"
+            "mirror pair"
           ],
           [
             54.9,
@@ -119199,151 +119699,151 @@
           ],
           [
             55.1,
-            "other"
+            "mirror pair"
           ],
           [
             55.2,
-            "other"
+            "mirror pair"
           ],
           [
             55.3,
-            "other"
+            "mirror pair"
           ],
           [
             55.4,
-            "other"
+            "mirror pair"
           ],
           [
             55.5,
-            "other"
+            "mirror pair"
           ],
           [
             55.6,
-            "other"
+            "mirror pair"
           ],
           [
             55.7,
-            "other"
+            "mirror pair"
           ],
           [
             55.8,
-            "other"
+            "mirror pair"
           ],
           [
             55.9,
-            "other"
+            "mirror pair"
           ],
           [
             56.0,
-            "other"
+            "mirror pair"
           ],
           [
             56.1,
-            "other"
+            "mirror pair"
           ],
           [
             56.2,
-            "other"
+            "mirror pair"
           ],
           [
             56.3,
-            "other"
+            "mirror pair"
           ],
           [
             56.4,
-            "other"
+            "mirror pair"
           ],
           [
             56.5,
-            "other"
+            "mirror pair"
           ],
           [
             56.6,
-            "other"
+            "mirror pair"
           ],
           [
             56.7,
-            "other"
+            "mirror pair"
           ],
           [
             56.8,
-            "other"
+            "mirror pair"
           ],
           [
             56.9,
-            "other"
+            "mirror pair"
           ],
           [
             57.0,
-            "other"
+            "mirror pair"
           ],
           [
             57.1,
-            "other"
+            "mirror pair"
           ],
           [
             57.2,
-            "other"
+            "mirror pair"
           ],
           [
             57.3,
-            "other"
+            "mirror pair"
           ],
           [
             57.4,
-            "other"
+            "mirror pair"
           ],
           [
             57.5,
-            "other"
+            "mirror pair"
           ],
           [
             57.6,
-            "other"
+            "mirror pair"
           ],
           [
             57.7,
-            "other"
+            "mirror pair"
           ],
           [
             57.8,
-            "other"
+            "mirror pair"
           ],
           [
             57.9,
-            "other"
+            "mirror pair"
           ],
           [
             58.0,
-            "other"
+            "mirror pair"
           ],
           [
             58.1,
-            "other"
+            "mirror pair"
           ],
           [
             58.2,
-            "other"
+            "mirror pair"
           ],
           [
             58.3,
-            "other"
+            "mirror pair"
           ],
           [
             58.4,
-            "other"
+            "mirror pair"
           ],
           [
             58.5,
-            "other"
+            "mirror pair"
           ],
           [
             58.6,
-            "other"
+            "mirror pair"
           ],
           [
             58.7,
-            "other"
+            "mirror pair"
           ],
           [
             58.8,
@@ -119398,10 +119898,10 @@
             "other"
           ]
         ],
-        "seconds": 234.2
+        "seconds": 229.9
       },
-      "hopf_C+_above": 25.4561,
-      "hopf_C-_above": 25.4635
+      "hopf_C+_above": 25.45606376439482,
+      "hopf_C-_above": 25.4635354655791
     },
     {
       "seed": 15,
@@ -119424,20 +119924,20 @@
         }
       },
       "events": {
-        "origin_unstable": 0.843,
+        "origin_unstable": 0.8425,
         "origin_stable": [
           [
             0.8,
-            0.8425
+            0.842
           ]
         ],
         "origin_losses": [
           {
             "between": [
-              0.8425,
-              0.843
+              0.842,
+              0.8425
             ],
-            "x": 0.8426,
+            "x": 0.842443541116066,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -119445,36 +119945,36 @@
               {
                 "class": "mirror pair",
                 "stable": true,
-                "side": -1,
-                "distance": 0.45184,
+                "side": 1,
+                "distance": 0.14319,
                 "readout": [
-                  -0.8605,
-                  -1.6617,
-                  0.1112
+                  0.2739,
+                  0.5298,
+                  0.0112
                 ]
               },
               {
                 "class": "mirror pair",
                 "stable": true,
-                "side": 1,
-                "distance": 0.45212,
+                "side": -1,
+                "distance": 0.1449,
                 "readout": [
-                  0.8612,
-                  1.6632,
-                  0.1111
+                  -0.2753,
+                  -0.5325,
+                  0.0114
                 ]
               }
             ]
           }
         ],
-        "pitchfork": 0.8426,
+        "pitchfork": 0.842443541116066,
         "pitchfork_between": [
-          0.8425,
-          0.843
+          0.842,
+          0.8425
         ],
         "mirror_pair_from": 0.8425,
         "hopf_C+": [
-          1.0047
+          1.004693434508942
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -119483,7 +119983,7 @@
           1.005
         ],
         "hopf_C-": [
-          1.0051
+          1.005136967959455
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -119492,11 +119992,11 @@
           1.0055
         ],
         "hopf": [
-          1.0047,
-          1.0051
+          1.004693434508942,
+          1.005136967959455
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.0395,
+        "leaves_from": 1.0465,
         "homoclinic_+": [
           [
             0.9895,
@@ -121440,11 +121940,11 @@
           ],
           [
             1.0395,
-            "diverged"
+            "fixed point"
           ],
           [
             1.04,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0405,
@@ -121456,7 +121956,7 @@
           ],
           [
             1.0415,
-            "unresolved"
+            "fixed point"
           ],
           [
             1.042,
@@ -121480,7 +121980,7 @@
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
@@ -121488,11 +121988,11 @@
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
@@ -123165,14 +123665,38 @@
             "mirror pair"
           ],
           [
+            1.0395,
+            "z-axis"
+          ],
+          [
+            1.04,
+            "z-axis"
+          ],
+          [
+            1.0415,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
             1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
             "z-axis"
           ]
         ],
-        "seconds": 79.4
+        "seconds": 78.8
       },
-      "hopf_C+_above": 1.0047,
-      "hopf_C-_above": 1.0051
+      "hopf_C+_above": 1.004693434508942,
+      "hopf_C-_above": 1.005136967959455
     },
     {
       "seed": 16,
@@ -123223,7 +123747,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1131,
+            "x": 1.1131221591692126,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -123253,23 +123777,29 @@
             ]
           }
         ],
-        "pitchfork": 1.1131,
+        "pitchfork": 1.1131221591692126,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          26.2446
+          26.244602240579308,
+          43.02458573741883,
+          46.663037692262186
         ],
         "hopf_C+_kind": [
+          "subcritical",
+          "subcritical",
           "subcritical"
         ],
         "hopf_C+_kind_x": [
-          26.4
+          26.4,
+          42.7,
+          46.9
         ],
         "hopf_C-": [
-          24.9876
+          24.98763825048778
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -123278,8 +123808,10 @@
           25.1
         ],
         "hopf": [
-          24.9876,
-          26.2446
+          24.98763825048778,
+          26.244602240579308,
+          43.02458573741883,
+          46.663037692262186
         ],
         "chaos_from": 25.2,
         "leaves_from": 45.3,
@@ -126720,93 +127252,93 @@
           ],
           [
             43.6,
-            "other"
+            "mirror pair"
           ],
           [
             43.7,
-            "other"
+            "mirror pair"
           ],
           [
             43.8,
-            "other"
+            "mirror pair"
           ],
           [
             43.9,
-            "other"
+            "mirror pair"
           ],
           [
             44.0,
-            "other"
+            "mirror pair"
           ],
           [
             44.1,
-            "other"
+            "mirror pair"
           ],
           [
             44.2,
-            "other"
+            "mirror pair"
           ],
           [
             44.3,
-            "other"
+            "mirror pair"
           ],
           [
             44.4,
-            "other"
+            "mirror pair"
           ],
           [
             44.5,
-            "other"
+            "mirror pair"
           ],
           [
             44.6,
-            "other"
+            "mirror pair"
           ],
           [
             44.7,
-            "other"
+            "mirror pair"
           ],
           [
             44.8,
-            "other"
+            "mirror pair"
           ],
           [
             44.9,
-            "other"
+            "mirror pair"
           ],
           [
             45.0,
-            "other"
+            "mirror pair"
           ],
           [
             45.1,
-            "other"
+            "mirror pair"
           ],
           [
             45.2,
-            "other"
+            "mirror pair"
           ],
           [
             45.4,
-            "other"
+            "mirror pair"
           ],
           [
             45.7,
-            "other"
+            "mirror pair"
           ],
           [
             46.2,
-            "other"
+            "mirror pair"
           ],
           [
             46.3,
-            "other"
+            "mirror pair"
           ]
         ],
-        "seconds": 312.3
+        "seconds": 303.4
       },
-      "hopf_C+_above": 26.2446,
-      "hopf_C-_above": 24.9876
+      "hopf_C+_above": 26.244602240579308,
+      "hopf_C-_above": 24.98763825048778
     },
     {
       "seed": 16,
@@ -126842,7 +127374,7 @@
               0.8425,
               0.843
             ],
-            "x": 0.8426,
+            "x": 0.8425965565687574,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -126872,15 +127404,15 @@
             ]
           }
         ],
-        "pitchfork": 0.8426,
+        "pitchfork": 0.8425965565687574,
         "pitchfork_between": [
           0.8425,
           0.843
         ],
         "mirror_pair_from": 0.8435,
         "hopf_C+": [
-          1.0051,
-          1.0443
+          1.0051327365317393,
+          1.044274828976896
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -126891,7 +127423,7 @@
           1.044
         ],
         "hopf_C-": [
-          1.0049
+          1.0049152858722235
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -126900,12 +127432,12 @@
           1.005
         ],
         "hopf": [
-          1.0049,
-          1.0051,
-          1.0443
+          1.0049152858722235,
+          1.0051327365317393,
+          1.044274828976896
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.0455,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.989,
@@ -128893,43 +129425,43 @@
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -130571,17 +131103,57 @@
           ],
           [
             1.0445,
-            "mirror pair"
+            "z-axis"
           ],
           [
             1.045,
-            "other"
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 78.5
+        "seconds": 76.4
       },
-      "hopf_C+_above": 1.0051,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0051327365317393,
+      "hopf_C-_above": 1.0049152858722235
     },
     {
       "seed": 17,
@@ -130632,7 +131204,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1101,
+            "x": 1.1100679399512585,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -130662,14 +131234,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1101,
+        "pitchfork": 1.1100679399512585,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          24.5307
+          24.530699582780812
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -130678,7 +131250,7 @@
           24.6
         ],
         "hopf_C-": [
-          25.3238
+          25.32375397603645
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -130687,8 +131259,8 @@
           25.5
         ],
         "hopf": [
-          24.5307,
-          25.3238
+          24.530699582780812,
+          25.32375397603645
         ],
         "chaos_from": 24.5,
         "leaves_from": 42.9,
@@ -134100,10 +134672,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 296.8
+        "seconds": 292.2
       },
-      "hopf_C+_above": 24.5307,
-      "hopf_C-_above": 25.3238
+      "hopf_C+_above": 24.530699582780812,
+      "hopf_C-_above": 25.32375397603645
     },
     {
       "seed": 17,
@@ -134139,7 +134711,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8423,
+            "x": 0.8423419994577199,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -134169,14 +134741,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8423,
+        "pitchfork": 0.8423419994577199,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0049
+          1.004908346138426
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -134185,8 +134757,8 @@
           1.005
         ],
         "hopf_C-": [
-          1.005,
-          1.0448
+          1.0050150646502456,
+          1.044806172435628
         ],
         "hopf_C-_kind": [
           "subcritical",
@@ -134197,12 +134769,12 @@
           1.0445
         ],
         "hopf": [
-          1.0049,
-          1.005,
-          1.0448
+          1.004908346138426,
+          1.0050150646502456,
+          1.044806172435628
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.041,
+        "leaves_from": 1.048,
         "homoclinic_+": [
           [
             0.989,
@@ -136154,7 +136726,7 @@
           ],
           [
             1.041,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0415,
@@ -136194,19 +136766,19 @@
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
@@ -137867,18 +138439,38 @@
             "mirror pair"
           ],
           [
+            1.041,
+            "z-axis"
+          ],
+          [
             1.045,
-            "mirror pair"
+            "z-axis"
           ],
           [
             1.0455,
             "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
           ]
         ],
-        "seconds": 79.9
+        "seconds": 78.5
       },
-      "hopf_C+_above": 1.0049,
-      "hopf_C-_above": 1.005
+      "hopf_C+_above": 1.004908346138426,
+      "hopf_C-_above": 1.0050150646502456
     },
     {
       "seed": 18,
@@ -137929,7 +138521,7 @@
               1.1,
               1.2
             ],
-            "x": 1.108,
+            "x": 1.1080396013229379,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -137959,7 +138551,7 @@
             ]
           }
         ],
-        "pitchfork": 1.108,
+        "pitchfork": 1.1080396013229379,
         "pitchfork_between": [
           1.1,
           1.2
@@ -137969,16 +138561,20 @@
         "hopf_C+_kind": [],
         "hopf_C+_kind_x": [],
         "hopf_C-": [
-          24.3912
+          24.391213528182643,
+          51.77480642273949
         ],
         "hopf_C-_kind": [
+          "subcritical",
           "subcritical"
         ],
         "hopf_C-_kind_x": [
-          24.6
+          24.6,
+          51.7
         ],
         "hopf": [
-          24.3912
+          24.391213528182643,
+          51.77480642273949
         ],
         "chaos_from": null,
         "leaves_from": null,
@@ -141959,559 +142555,559 @@
           ],
           [
             38.6,
-            "other"
+            "mirror pair"
           ],
           [
             38.7,
-            "other"
+            "mirror pair"
           ],
           [
             38.8,
-            "other"
+            "mirror pair"
           ],
           [
             38.9,
-            "other"
+            "mirror pair"
           ],
           [
             39.0,
-            "other"
+            "mirror pair"
           ],
           [
             39.1,
-            "other"
+            "mirror pair"
           ],
           [
             39.2,
-            "other"
+            "mirror pair"
           ],
           [
             39.3,
-            "other"
+            "mirror pair"
           ],
           [
             39.4,
-            "other"
+            "mirror pair"
           ],
           [
             39.5,
-            "other"
+            "mirror pair"
           ],
           [
             39.6,
-            "other"
+            "mirror pair"
           ],
           [
             39.7,
-            "other"
+            "mirror pair"
           ],
           [
             39.8,
-            "other"
+            "mirror pair"
           ],
           [
             39.9,
-            "other"
+            "mirror pair"
           ],
           [
             40.0,
-            "other"
+            "mirror pair"
           ],
           [
             40.1,
-            "other"
+            "mirror pair"
           ],
           [
             40.2,
-            "other"
+            "mirror pair"
           ],
           [
             40.3,
-            "other"
+            "mirror pair"
           ],
           [
             40.4,
-            "other"
+            "mirror pair"
           ],
           [
             40.5,
-            "other"
+            "mirror pair"
           ],
           [
             40.6,
-            "other"
+            "mirror pair"
           ],
           [
             40.7,
-            "other"
+            "mirror pair"
           ],
           [
             40.8,
-            "other"
+            "mirror pair"
           ],
           [
             40.9,
-            "other"
+            "mirror pair"
           ],
           [
             41.0,
-            "other"
+            "mirror pair"
           ],
           [
             41.1,
-            "other"
+            "mirror pair"
           ],
           [
             41.2,
-            "other"
+            "mirror pair"
           ],
           [
             41.3,
-            "other"
+            "mirror pair"
           ],
           [
             41.4,
-            "other"
+            "mirror pair"
           ],
           [
             41.5,
-            "other"
+            "mirror pair"
           ],
           [
             41.6,
-            "other"
+            "mirror pair"
           ],
           [
             41.7,
-            "other"
+            "mirror pair"
           ],
           [
             41.8,
-            "other"
+            "mirror pair"
           ],
           [
             41.9,
-            "other"
+            "mirror pair"
           ],
           [
             42.0,
-            "other"
+            "mirror pair"
           ],
           [
             42.1,
-            "other"
+            "mirror pair"
           ],
           [
             42.2,
-            "other"
+            "mirror pair"
           ],
           [
             42.3,
-            "other"
+            "mirror pair"
           ],
           [
             42.4,
-            "other"
+            "mirror pair"
           ],
           [
             42.5,
-            "other"
+            "mirror pair"
           ],
           [
             42.6,
-            "other"
+            "mirror pair"
           ],
           [
             42.7,
-            "other"
+            "mirror pair"
           ],
           [
             42.8,
-            "other"
+            "mirror pair"
           ],
           [
             42.9,
-            "other"
+            "mirror pair"
           ],
           [
             43.0,
-            "other"
+            "mirror pair"
           ],
           [
             43.1,
-            "other"
+            "mirror pair"
           ],
           [
             43.2,
-            "other"
+            "mirror pair"
           ],
           [
             43.3,
-            "other"
+            "mirror pair"
           ],
           [
             43.4,
-            "other"
+            "mirror pair"
           ],
           [
             43.5,
-            "other"
+            "mirror pair"
           ],
           [
             43.6,
-            "other"
+            "mirror pair"
           ],
           [
             43.7,
-            "other"
+            "mirror pair"
           ],
           [
             43.8,
-            "other"
+            "mirror pair"
           ],
           [
             43.9,
-            "other"
+            "mirror pair"
           ],
           [
             44.0,
-            "other"
+            "mirror pair"
           ],
           [
             44.1,
-            "other"
+            "mirror pair"
           ],
           [
             44.2,
-            "other"
+            "mirror pair"
           ],
           [
             44.3,
-            "other"
+            "mirror pair"
           ],
           [
             44.4,
-            "other"
+            "mirror pair"
           ],
           [
             44.5,
-            "other"
+            "mirror pair"
           ],
           [
             44.6,
-            "other"
+            "mirror pair"
           ],
           [
             44.7,
-            "other"
+            "mirror pair"
           ],
           [
             44.8,
-            "other"
+            "mirror pair"
           ],
           [
             44.9,
-            "other"
+            "mirror pair"
           ],
           [
             45.0,
-            "other"
+            "mirror pair"
           ],
           [
             45.1,
-            "other"
+            "mirror pair"
           ],
           [
             45.2,
-            "other"
+            "mirror pair"
           ],
           [
             45.3,
-            "other"
+            "mirror pair"
           ],
           [
             45.4,
-            "other"
+            "mirror pair"
           ],
           [
             45.5,
-            "other"
+            "mirror pair"
           ],
           [
             45.6,
-            "other"
+            "mirror pair"
           ],
           [
             45.7,
-            "other"
+            "mirror pair"
           ],
           [
             45.8,
-            "other"
+            "mirror pair"
           ],
           [
             45.9,
-            "other"
+            "mirror pair"
           ],
           [
             46.0,
-            "other"
+            "mirror pair"
           ],
           [
             46.1,
-            "other"
+            "mirror pair"
           ],
           [
             46.2,
-            "other"
+            "mirror pair"
           ],
           [
             46.3,
-            "other"
+            "mirror pair"
           ],
           [
             46.4,
-            "other"
+            "mirror pair"
           ],
           [
             46.5,
-            "other"
+            "mirror pair"
           ],
           [
             46.6,
-            "other"
+            "mirror pair"
           ],
           [
             46.7,
-            "other"
+            "mirror pair"
           ],
           [
             46.8,
-            "other"
+            "mirror pair"
           ],
           [
             46.9,
-            "other"
+            "mirror pair"
           ],
           [
             47.0,
-            "other"
+            "mirror pair"
           ],
           [
             47.1,
-            "other"
+            "mirror pair"
           ],
           [
             47.2,
-            "other"
+            "mirror pair"
           ],
           [
             47.3,
-            "other"
+            "mirror pair"
           ],
           [
             47.4,
-            "other"
+            "mirror pair"
           ],
           [
             47.5,
-            "other"
+            "mirror pair"
           ],
           [
             47.6,
-            "other"
+            "mirror pair"
           ],
           [
             47.7,
-            "other"
+            "mirror pair"
           ],
           [
             47.8,
-            "other"
+            "mirror pair"
           ],
           [
             47.9,
-            "other"
+            "mirror pair"
           ],
           [
             48.0,
-            "other"
+            "mirror pair"
           ],
           [
             48.1,
-            "other"
+            "mirror pair"
           ],
           [
             48.2,
-            "other"
+            "mirror pair"
           ],
           [
             48.3,
-            "other"
+            "mirror pair"
           ],
           [
             48.4,
-            "other"
+            "mirror pair"
           ],
           [
             48.5,
-            "other"
+            "mirror pair"
           ],
           [
             48.6,
-            "other"
+            "mirror pair"
           ],
           [
             48.7,
-            "other"
+            "mirror pair"
           ],
           [
             48.8,
-            "other"
+            "mirror pair"
           ],
           [
             48.9,
-            "other"
+            "mirror pair"
           ],
           [
             49.0,
-            "other"
+            "mirror pair"
           ],
           [
             49.1,
-            "other"
+            "mirror pair"
           ],
           [
             49.2,
-            "other"
+            "mirror pair"
           ],
           [
             49.3,
-            "other"
+            "mirror pair"
           ],
           [
             49.4,
-            "other"
+            "mirror pair"
           ],
           [
             49.5,
-            "other"
+            "mirror pair"
           ],
           [
             49.6,
-            "other"
+            "mirror pair"
           ],
           [
             49.7,
-            "other"
+            "mirror pair"
           ],
           [
             49.8,
-            "other"
+            "mirror pair"
           ],
           [
             49.9,
-            "other"
+            "mirror pair"
           ],
           [
             50.0,
-            "other"
+            "mirror pair"
           ],
           [
             50.1,
-            "other"
+            "mirror pair"
           ],
           [
             50.2,
-            "other"
+            "mirror pair"
           ],
           [
             50.3,
-            "other"
+            "mirror pair"
           ],
           [
             50.4,
-            "other"
+            "mirror pair"
           ],
           [
             50.5,
-            "other"
+            "mirror pair"
           ],
           [
             50.6,
-            "other"
+            "mirror pair"
           ],
           [
             50.7,
-            "other"
+            "mirror pair"
           ],
           [
             50.8,
-            "other"
+            "mirror pair"
           ],
           [
             50.9,
-            "other"
+            "mirror pair"
           ],
           [
             51.0,
-            "other"
+            "mirror pair"
           ],
           [
             51.1,
-            "other"
+            "mirror pair"
           ],
           [
             51.2,
-            "other"
+            "mirror pair"
           ],
           [
             51.3,
-            "other"
+            "mirror pair"
           ],
           [
             51.4,
-            "other"
+            "mirror pair"
           ],
           [
             51.5,
-            "other"
+            "mirror pair"
           ],
           [
             51.6,
-            "other"
+            "mirror pair"
           ],
           [
             51.7,
-            "other"
+            "mirror pair"
           ],
           [
             51.8,
-            "other"
+            "mirror pair"
           ],
           [
             51.9,
-            "other"
+            "mirror pair"
           ],
           [
             52.0,
-            "other"
+            "mirror pair"
           ],
           [
             52.1,
-            "other"
+            "mirror pair"
           ],
           [
             52.2,
-            "other"
+            "mirror pair"
           ],
           [
             52.3,
-            "other"
+            "mirror pair"
           ],
           [
             52.4,
-            "other"
+            "mirror pair"
           ],
           [
             52.5,
@@ -142818,10 +143414,10 @@
             "other"
           ]
         ],
-        "seconds": 88.7
+        "seconds": 78.7
       },
       "hopf_C+_above": null,
-      "hopf_C-_above": 24.3912
+      "hopf_C-_above": 24.391213528182643
     },
     {
       "seed": 18,
@@ -142857,7 +143453,7 @@
               0.8425,
               0.843
             ],
-            "x": 0.8426,
+            "x": 0.8426085048287643,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -142887,14 +143483,14 @@
             ]
           }
         ],
-        "pitchfork": 0.8426,
+        "pitchfork": 0.8426085048287643,
         "pitchfork_between": [
           0.8425,
           0.843
         ],
         "mirror_pair_from": 0.843,
         "hopf_C+": [
-          1.0051
+          1.005058063609996
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -142903,7 +143499,7 @@
           1.0055
         ],
         "hopf_C-": [
-          1.0047
+          1.0047469068865824
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -142912,11 +143508,11 @@
           1.005
         ],
         "hopf": [
-          1.0047,
-          1.0051
+          1.0047469068865824,
+          1.005058063609996
         ],
-        "chaos_from": 1.0045,
-        "leaves_from": 1.045,
+        "chaos_from": 1.004,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.989,
@@ -144572,7 +145168,7 @@
           ],
           [
             1.004,
-            "fixed point"
+            "chaotic"
           ],
           [
             1.0045,
@@ -144888,59 +145484,59 @@
           ],
           [
             1.0435,
-            "period-1"
+            "fixed point"
           ],
           [
             1.044,
-            "period-1"
+            "fixed point"
           ],
           [
             1.0445,
-            "period-1"
+            "fixed point"
           ],
           [
             1.045,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0455,
-            "diverged"
+            "fixed point"
           ],
           [
             1.046,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -146577,14 +147173,66 @@
             "mirror pair"
           ],
           [
-            1.004,
-            "mirror pair"
+            1.0435,
+            "z-axis"
+          ],
+          [
+            1.044,
+            "z-axis"
+          ],
+          [
+            1.0445,
+            "z-axis"
+          ],
+          [
+            1.045,
+            "z-axis"
+          ],
+          [
+            1.0455,
+            "z-axis"
+          ],
+          [
+            1.046,
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 77.5
+        "seconds": 74.5
       },
-      "hopf_C+_above": 1.0051,
-      "hopf_C-_above": 1.0047
+      "hopf_C+_above": 1.005058063609996,
+      "hopf_C-_above": 1.0047469068865824
     },
     {
       "seed": 19,
@@ -146635,7 +147283,7 @@
               1.1,
               1.2
             ],
-            "x": 1.1084,
+            "x": 1.1084476911201822,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -146665,14 +147313,14 @@
             ]
           }
         ],
-        "pitchfork": 1.1084,
+        "pitchfork": 1.1084476911201822,
         "pitchfork_between": [
           1.1,
           1.2
         ],
         "mirror_pair_from": 1.2,
         "hopf_C+": [
-          25.2936
+          25.29363547249112
         ],
         "hopf_C+_kind": [
           "subcritical"
@@ -146681,7 +147329,7 @@
           25.4
         ],
         "hopf_C-": [
-          26.9079
+          26.907858327933234
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -146690,8 +147338,8 @@
           27.1
         ],
         "hopf": [
-          25.2936,
-          26.9079
+          25.29363547249112,
+          26.907858327933234
         ],
         "chaos_from": 25.7,
         "leaves_from": 48.1,
@@ -150155,10 +150803,10 @@
             "mirror pair"
           ]
         ],
-        "seconds": 355.6
+        "seconds": 348.7
       },
-      "hopf_C+_above": 25.2936,
-      "hopf_C-_above": 26.9079
+      "hopf_C+_above": 25.29363547249112,
+      "hopf_C-_above": 26.907858327933234
     },
     {
       "seed": 19,
@@ -150194,7 +150842,7 @@
               0.842,
               0.8425
             ],
-            "x": 0.8425,
+            "x": 0.8424735786398139,
             "multiplier": "real positive",
             "continued": true,
             "kind": "pitchfork",
@@ -150224,15 +150872,15 @@
             ]
           }
         ],
-        "pitchfork": 0.8425,
+        "pitchfork": 0.8424735786398139,
         "pitchfork_between": [
           0.842,
           0.8425
         ],
         "mirror_pair_from": 0.8435,
         "hopf_C+": [
-          1.0053,
-          1.0455
+          1.0052905794717386,
+          1.0454803670017625
         ],
         "hopf_C+_kind": [
           "subcritical",
@@ -150243,7 +150891,7 @@
           1.045
         ],
         "hopf_C-": [
-          1.0049
+          1.004933363868879
         ],
         "hopf_C-_kind": [
           "subcritical"
@@ -150252,12 +150900,12 @@
           1.0055
         ],
         "hopf": [
-          1.0049,
-          1.0053,
-          1.0455
+          1.004933363868879,
+          1.0052905794717386,
+          1.0454803670017625
         ],
         "chaos_from": 1.0045,
-        "leaves_from": 1.0465,
+        "leaves_from": null,
         "homoclinic_+": [
           [
             0.9885,
@@ -152257,35 +152905,35 @@
           ],
           [
             1.0465,
-            "diverged"
+            "fixed point"
           ],
           [
             1.047,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0475,
-            "diverged"
+            "fixed point"
           ],
           [
             1.048,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0485,
-            "diverged"
+            "fixed point"
           ],
           [
             1.049,
-            "diverged"
+            "fixed point"
           ],
           [
             1.0495,
-            "diverged"
+            "fixed point"
           ],
           [
             1.05,
-            "diverged"
+            "fixed point"
           ]
         ],
         "fixed_point_class": [
@@ -153927,17 +154575,49 @@
           ],
           [
             1.0455,
-            "mirror pair"
+            "z-axis"
           ],
           [
             1.046,
-            "other"
+            "z-axis"
+          ],
+          [
+            1.0465,
+            "z-axis"
+          ],
+          [
+            1.047,
+            "z-axis"
+          ],
+          [
+            1.0475,
+            "z-axis"
+          ],
+          [
+            1.048,
+            "z-axis"
+          ],
+          [
+            1.0485,
+            "z-axis"
+          ],
+          [
+            1.049,
+            "z-axis"
+          ],
+          [
+            1.0495,
+            "z-axis"
+          ],
+          [
+            1.05,
+            "z-axis"
           ]
         ],
-        "seconds": 81.3
+        "seconds": 81.4
       },
-      "hopf_C+_above": 1.0053,
-      "hopf_C-_above": 1.0049
+      "hopf_C+_above": 1.0052905794717386,
+      "hopf_C-_above": 1.004933363868879
     }
   ]
 }

@@ -12,7 +12,7 @@
         1.1,
         1.2
       ],
-      "x": 1.1074,
+      "x": 1.1074403168992302,
       "multiplier": "real positive",
       "continued": true,
       "kind": "pitchfork",
@@ -42,14 +42,14 @@
       ]
     }
   ],
-  "pitchfork": 1.1074,
+  "pitchfork": 1.1074403168992302,
   "pitchfork_between": [
     1.1,
     1.2
   ],
   "mirror_pair_from": 1.2,
   "hopf_C+": [
-    25.0945
+    25.094463168479663
   ],
   "hopf_C+_kind": [
     "subcritical"
@@ -58,7 +58,7 @@
     25.2
   ],
   "hopf_C-": [
-    24.6963
+    24.696331998147752
   ],
   "hopf_C-_kind": [
     "subcritical"
@@ -67,8 +67,8 @@
     24.8
   ],
   "hopf": [
-    24.6963,
-    25.0945
+    24.696331998147752,
+    25.094463168479663
   ],
   "chaos_from": 24.1,
   "leaves_from": null,
@@ -3464,5 +3464,5 @@
       "mirror pair"
     ]
   ],
-  "seconds": 393.2
+  "seconds": 401.8
 }

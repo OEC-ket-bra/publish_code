@@ -30,6 +30,7 @@
         0.1
       ]
     },
+    "box_from": "rossler_full_observe/plane_truth",
     "of": "rossler_full_observe/plane_mixture",
     "model": "mixture",
     "data": {
@@ -72,11 +73,11 @@
       }
     },
     "classifier": {
-      "description": "the measurement of a point: rollout windows in map steps (27 and 72 Lyapunov times for the transient and the exponents; an unsettled orbit followed for up to 3 more windows), the section, the classifier's thresholds",
+      "description": "the measurement of a point: rollout windows in map steps (a window of 15000 steps, 750 time units, of which the first 7500 are dropped; the exponents over 20000 steps, 1000 time units: about 54, 27 and 72 Lyapunov times; an unsettled orbit followed for up to 3 more windows), the section, the classifier's thresholds",
       "windows": {
-        "rollout_steps": 15231,
-        "rollout_transient": 7616,
-        "le_steps": 20309,
+        "rollout_steps": 15000,
+        "rollout_transient": 7500,
+        "le_steps": 20000,
         "max_extensions": 3
       },
       "n_starts": 8,
@@ -96,7 +97,7 @@
         "settling_fraction": 0.02,
         "saturation": 0.5,
         "runaway": 10.0,
-        "target_margin": 0.5,
+        "box_margin": 0.1,
         "separation": 6.0,
         "min_revisit": 3.0,
         "max_period": 8,
@@ -132,7 +133,7 @@
   "config_file": "configs/rossler_full_observe/plane.json",
   "of": "rossler_full_observe/plane_mixture",
   "model": "mixture",
-  "n_points": 1104,
+  "n_points": 1140,
   "points": "chaotic",
   "workers": 32,
   "smoke": false
