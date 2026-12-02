@@ -49,6 +49,7 @@ from rcbif import analysis
 from rcbif.classify import (
     Thresholds,
     Windows,
+    chamfer_distance,
     classify_orbit,
     complexity,
     dedupe_orbits,
@@ -534,8 +535,9 @@ def _check_transients(
     """The long-transient test of every chaotic attractor (in place). Up to ``n_orbits`` of the orbits that make it up
     (:func:`_transient_starts`) run ``steps`` more steps. If any of them lands on a fixed point, settles on a periodic orbit or
     leaves the target (:func:`_landing`), the chaos was a transient: its label becomes 'transient chaos' (the caller drops it),
-    and the attractor each orbit lands on is added to the list, or counted with the one already there
-    (:func:`_land_on_fixed_point`, :func:`_land_on_periodic_orbit`). Returns how many orbits left the target."""
+    and the attractor each orbit lands on is added to the list, or counted with the one already there, which then takes the
+    kinds of starts the chaos was reached from (:func:`_land_on_fixed_point`, :func:`_land_on_periodic_orbit`). Returns how many
+    orbits left the target (an orbit that leaves while its periodic orbit is read by its exponents included)."""
     block = windows.rollout_steps - windows.rollout_transient
     n_left = 0
     for rec in [a for a in attractors if a["label"] == "chaotic"]:
@@ -556,7 +558,9 @@ def _check_transients(
             elif kind == "fixed point":
                 _land_on_fixed_point(model, attractors, rec, obs[:, i, :][-block:], end, fps, th, channel, reach, namer)
             elif kind == "periodic":
-                _land_on_periodic_orbit(model, attractors, rec, obs[:, i, :][-block:], end, windows, th, channel)
+                seg = obs[:, i, :][-block:]
+                if _land_on_periodic_orbit(model, attractors, rec, seg, end, windows, th, channel, reach, bounds):
+                    n_left += 1
             else:
                 raise ValueError(f"unknown landing {kind!r}")
     return n_left
@@ -622,21 +626,28 @@ def _land_on_fixed_point(model, attractors, rec, seg, end, fps, th: Thresholds, 
         )
 
 
-def _land_on_periodic_orbit(model, attractors, rec, seg, end, windows: Windows, th: Thresholds, channel) -> None:
+def _land_on_periodic_orbit(
+    model, attractors, rec, seg, end, windows: Windows, th: Thresholds, channel, reach: float, bounds
+) -> bool:
     """An orbit of the transient chaos ``rec`` that settled on a periodic orbit (``seg``: its last window; ``end``: its final
-    state), read by its exponents from ``end`` and the classifier: counted with another attractor of the same label whose
-    amplitude is within 5 % of its own, or added as a new one."""
+    state), read by its exponents from ``end`` and the classifier, as a settled tail is (:func:`_read_by_exponents`). If it
+    leaves the target during that Lyapunov window, it has left: returns True. Otherwise it is counted with another attractor of
+    the same label whose orbit it lies on (:func:`_same_orbit`, the test :func:`rcbif.classify.dedupe_orbits` groups orbits by),
+    which takes the kinds of starts the chaos was reached from (the attractors are ranked by them), or added as a new one;
+    returns False."""
     le = analysis.lyapunov_spectrum(model, end, count=3, steps=windows.le_steps)
+    le_end = le.get("end_state")
+    if le_end is None or not np.all(np.isfinite(le_end)):
+        return True
+    if left_target(model, _readout(model, le_end)[None, :], le_end, th, bounds) is not None:
+        return True
     new = classify_orbit(seg, le["per_time"], th, channel)
     same = [
-        a
-        for a in attractors
-        if a["label"] == new["label"]
-        and a is not rec
-        and abs(float(a.get("amplitude", 0)) - float(new["amplitude"])) < 0.05 * max(float(new["amplitude"]), 1e-12)
+        a for a in attractors if a["label"] == new["label"] and a is not rec and _same_orbit(seg, a["_tail"], reach, th)
     ]
     if same:
         same[0]["n_orbits"] += 1
+        same[0]["started_from"] = _merge_started_from(same[0]["started_from"], rec["started_from"])
     else:
         new.update(
             lambda1=le["per_time"][0],
@@ -650,3 +661,12 @@ def _land_on_periodic_orbit(model, attractors, rec, seg, end, windows: Windows, 
             _members=[],
         )
         attractors.append(new)
+    return False
+
+
+def _same_orbit(a: np.ndarray, b: np.ndarray, reach: float, th: Thresholds) -> bool:
+    """Whether two settled tails that are not points lie on the same orbit: their chamfer distance is below ``same_orbit`` of
+    the larger of their widest swings (or of the size of a point, ``point_fraction`` of the reach), as in
+    :func:`rcbif.classify.dedupe_orbits`. Mirror images of each other (the same swings, another place) are two orbits."""
+    tiny = th.point_fraction * reach
+    return chamfer_distance(a, b) < th.same_orbit * max(widest_swing(a), widest_swing(b), tiny)
