@@ -1,7 +1,8 @@
 """What the figures of the Lorenz route (Figs. 1 and 3) read off a run: its committed tables (:func:`load`), the orbits of raw/
 (:func:`tails_of`), the maxima at every grid point (:func:`maxima_of`, :func:`values_of`), which fixed points are drawn and where
 (:func:`c_pm`, :func:`height`), the exponents along the sweep, the legend line of the events -- the RC's and the target's,
-both read off their runs by the one procedure (:func:`event_marks`). Nothing is computed here: every number comes from a table.
+both read off their runs by the one procedure (:func:`event_marks`), but for which chaotic attractor is marked, chosen by the kind
+of the run (:func:`shown_chaos`). Nothing is computed here: every number comes from a table.
 How the panels are drawn from these: plotting.lorenz_panels.
 """
 
@@ -282,19 +283,63 @@ def interval_text(a, b, k):
     return f"{a:.{k}f}–{b:.{k}f}"
 
 
-def chaotic_attractor_text(ev, grid, k):
-    """Where a chaotic attractor is first found along the sweep, as the legend writes it: between the grid point below the first
-    one whose rank-1 attractor is chaotic (``chaos_from``) and that one; 'at or below' it when it is the sweep's first grid point;
-    'none' when no grid point is chaotic. (The chaotic invariant set is born earlier, at the homoclinic explosion; what is marked
-    here is the first grid point where it is found attracting.) ``k``: the decimals of the grid."""
-    c = ev.get("chaos_from")
-    if c is None:
+# which chaotic attractor the figures of a run mark, by the kind of the run: along the fully observed routes, where chaos is
+# first found going up (``chaos_from``, the first grid point whose rank-1 attractor is chaotic), as along the target's; along the
+# line observed through x, where the chaos at the lower training point ends going down (``end_of_chaos`` of the route's flags,
+# by which the class of a route is read: rcbif.lorenz_partial_observe.routes). Observed through x, the RC can have a chaotic
+# grid point apart from that chaos, among the stable C+- far below it; where chaos is first found going up would mark that
+# point. The target's chaos ends going down where it is first found going up, so the two marks compare the same thing
+CHAOS_SHOWN = {
+    "lorenz_full": "first going up",
+    "lorenz_full_seeds": "first going up",
+    "lorenz_partial": "end going down",
+    "lorenz_partial_seeds": "end going down",
+}
+
+
+def shown_chaos(d):
+    """Where the figures of the run ``d`` mark its chaotic attractor (:data:`CHAOS_SHOWN`), as a dict: ``rule``; ``at``, the grid
+    point marked, the lowest of the chaos (None when there is none to mark: no grid point is chaotic, or, going down, none at the
+    lower training point); ``below``, the grid point under it, without that chaos (None when the grid ends first);
+    ``train_point``, the lower training point, from which the chaos is followed down (None for 'first going up')."""
+    kind = d["snap"]["config"]["kind"]
+    ev = d["events"]
+    if kind not in CHAOS_SHOWN:
+        raise ValueError(f"no rule for the chaotic attractor marked in a run of kind {kind!r}")
+    elif CHAOS_SHOWN[kind] == "first going up":
+        c = ev.get("chaos_from")
+        if c is None:
+            return {"rule": "first going up", "at": None, "below": None, "train_point": None}
+        grid = run_grid(d)
+        lower = grid[grid < float(c) - 1e-9]
+        below = float(lower.max()) if lower.size else None
+        return {"rule": "first going up", "at": float(c), "below": below, "train_point": None}
+    elif CHAOS_SHOWN[kind] == "end going down":
+        flags = ev["route_flags"]
+        end, free = flags["end_of_chaos"], flags["chaos_free_below"]
+        return {
+            "rule": "end going down",
+            "at": None if end is None else float(end),
+            "below": None if free is None else float(free),
+            "train_point": float(min(d["snap"]["config"]["train_points"])),
+        }
+    else:
+        raise ValueError(f"unknown rule {CHAOS_SHOWN[kind]!r}")
+
+
+def chaotic_attractor_text(chaos, k):
+    """The chaotic attractor a run's figures mark (``chaos``, :func:`shown_chaos`) as the legend writes it: between the grid point
+    under it and it; 'at or below' it when the grid ends first; 'none' when there is none to mark (going down: 'none at' the lower
+    training point). (The chaotic invariant set is born earlier, at the homoclinic explosion; what is marked is a grid point where
+    it is found attracting.) ``k``: the decimals of the grid."""
+    if chaos["at"] is None and chaos["rule"] == "first going up":
         return "chaotic attractor none"
-    g = np.asarray(grid, float)
-    below = g[g < float(c) - 1e-9]
-    if below.size:
-        return f"chaotic attractor {interval_text(float(below.max()), float(c), k)}"
-    return f"chaotic attractor at or below {float(c):.{k}f}"
+    elif chaos["at"] is None and chaos["rule"] == "end going down":
+        return f"chaotic attractor none at {chaos['train_point']:.{k}f}"
+    elif chaos["below"] is None:
+        return f"chaotic attractor at or below {chaos['at']:.{k}f}"
+    else:
+        return f"chaotic attractor {interval_text(chaos['below'], chaos['at'], k)}"
 
 
 # which of the RC's Hopf points of C+ and C- its figures show, by the kind of its run: along the fully observed routes every
@@ -360,13 +405,13 @@ def hopf_text(hopf, grid, k):
     )
 
 
-def events_text(ev, separatrix, grid, hopf=None):
+def events_text(ev, separatrix, grid, chaos, hopf=None):
     """The events of a run as one legend entry, each between the grid points it is read between (``grid``, the run's: no
     interpolation is shown): the pitchfork of the origin (the last grid point where the origin is stable and the next) when the
     run has one, the homoclinic explosion (the separatrix method's first interval, joined with the intervals that touch it) when
-    ``separatrix``, the first chaotic attractor (:func:`chaotic_attractor_text`), and the Hopf points: the RC's (``hopf``,
-    :func:`shown_hopf`) by fixed point (:func:`hopf_text`); the target's and the gain's reference's (``hopf`` None), whose C+ and
-    C- lose stability together, each crossing's grid interval once."""
+    ``separatrix``, the chaotic attractor marked (``chaos``, :func:`shown_chaos`; :func:`chaotic_attractor_text`), and the
+    Hopf points: the RC's (``hopf``, :func:`shown_hopf`) by fixed point (:func:`hopf_text`); the target's and the gain's
+    reference's (``hopf`` None), whose C+ and C- lose stability together, each crossing's grid interval once."""
     parts = []
     k = grid_decimals(grid)
     if ev.get("pitchfork_between") is not None:
@@ -380,7 +425,7 @@ def events_text(ev, separatrix, grid, hopf=None):
             else:  # a later interval, apart from the first
                 break
         parts.append(f"homoclinic {interval_text(a, b, k)}")
-    parts.append(chaotic_attractor_text(ev, grid, k))
+    parts.append(chaotic_attractor_text(chaos, k))
     if hopf is None:  # the target's or the gain's reference's: C+ and C- lose stability together
         cells = sorted({grid_cell(float(v), grid) for v in ev.get("hopf") or []})
         parts.append("Hopf " + ("/".join(interval_text(a, b, k) for a, b in cells) if cells else "none"))

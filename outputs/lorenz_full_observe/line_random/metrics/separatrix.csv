@@ -429,11 +429,11 @@ branch,applies,x,delta,horizon,diverged,sides,switches,late_switches,lambda1,cha
 -,True,21.3,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False
 +,True,21.4,1e-06,500.0,False,RLLLLLLLLLLL,1,,,False
 -,True,21.4,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False
-+,True,21.5,1e-06,500.0,False,RLLLLLLLLLLL,50,,,False
++,True,21.5,1e-06,500.0,False,RLLLLLLLLLLL,225,46,0.714991781437631,True
 -,True,21.5,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False
-+,True,21.6,1e-06,500.0,False,RLLLLLLLLLLL,184,43,0.6636936590499994,True
++,True,21.6,1e-06,500.0,False,RLLLLLLLLLLL,204,35,0.748656963285581,True
 -,True,21.6,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False
-+,True,21.7,1e-06,500.0,False,RLLLLLLLLLLL,216,44,0.7603033005659804,True
++,True,21.7,1e-06,500.0,False,RLLLLLLLLLLL,206,35,0.7750059500841555,True
 -,True,21.7,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False
 +,False,21.8,,,,,,,,
 -,False,21.8,,,,,,,,

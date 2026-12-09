@@ -9,12 +9,15 @@ outputs/**/raw/
 *.npz
 *.h5
 
-# figures are drawn from the committed metrics (the paper keeps its own copies)
-figures/
+# the figures, drawn from the committed metrics, are committed as PNG and GIF; their PDFs are not
+figures/**/*.pdf
 
-# smoke runs (scripts/run.py --smoke) and explorations are never committed
+# smoke runs (scripts/run.py --smoke) and explorations, with their figures, are never committed
 outputs/smoke/
-outputs/explore/
+outputs/explore*/
+configs/explore*/
+figures/smoke/
+figures/explore*/
 
 # the per-seed layouts of the seed studies (outputs/<group>/<run>/s<kk>/) are not committed; the studies' tables are
 outputs/*/*/s[0-9][0-9]/
@@ -22,3 +25,4 @@ outputs/*/*/s[0-9][0-9]/
 # run logs
 outputs/**/*.log
 outputs/**/*.err
+figures/**/*.log

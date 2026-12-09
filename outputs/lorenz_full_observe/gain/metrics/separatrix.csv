@@ -1,8 +1,8 @@
 branch,applies,delta,horizon,diverged,sides,switches,late_switches,lambda1,chaotic,x
 +,True,1e-06,500.0,False,RRRRRRRRRRRR,0,,,False,0.8425
--,True,1e-06,500.0,False,LL,0,,,False,0.8425
+-,True,1e-06,500.0,False,LLLLLLL,0,,,False,0.8425
 +,True,1e-06,500.0,False,RRRRRR,0,,,False,0.843
--,True,1e-06,500.0,False,,0,,,False,0.843
+-,True,1e-06,500.0,False,LL,0,,,False,0.843
 +,True,1e-06,500.0,False,RRRRRRRRRRRR,0,,,False,0.8435
 -,True,1e-06,500.0,False,LLLLLLLLLLLL,0,,,False,0.8435
 +,True,1e-06,500.0,False,RRRRRRRRRRRR,0,,,False,0.844
@@ -646,9 +646,9 @@ branch,applies,delta,horizon,diverged,sides,switches,late_switches,lambda1,chaot
 +,True,1e-06,500.0,False,RLLLLLLLLLLL,1,,,False,1.0035
 -,True,1e-06,500.0,False,LRRRRRRRRRRR,1,,,False,1.0035
 +,True,1e-06,500.0,False,RLLLLLLLLLLL,1,,,False,1.004
--,True,1e-06,500.0,False,LRRRRRRRRRRR,163,40,0.6997149020966507,True,1.004
-+,True,1e-06,500.0,False,RLLLLLLLLLLL,196,34,0.7196061869440945,True,1.0045
--,True,1e-06,500.0,False,LRRRRRRRRRRR,167,34,0.7333358111844632,True,1.0045
+-,True,1e-06,500.0,False,LRRRRRRRRRRR,151,21,0.7204259085704127,True,1.004
++,True,1e-06,500.0,False,RLLLLLLLLLLL,211,38,0.7594899559222366,True,1.0045
+-,True,1e-06,500.0,False,LRRRRRRRRRRR,192,40,0.7409727963749683,True,1.0045
 +,False,,,,,,,,,1.005
 -,False,,,,,,,,,1.005
 +,False,,,,,,,,,1.0055

@@ -12,7 +12,7 @@
         1.1,
         1.2
       ],
-      "x": 1.1074403168992302,
+      "x": 1.1074336188903364,
       "multiplier": "real positive",
       "continued": true,
       "kind": "pitchfork",
@@ -21,7 +21,7 @@
           "class": "mirror pair",
           "stable": true,
           "side": -1,
-          "distance": 0.18033,
+          "distance": 0.18034,
           "readout": [
             -0.5061,
             -0.5059,
@@ -42,14 +42,14 @@
       ]
     }
   ],
-  "pitchfork": 1.1074403168992302,
+  "pitchfork": 1.1074336188903364,
   "pitchfork_between": [
     1.1,
     1.2
   ],
   "mirror_pair_from": 1.2,
   "hopf_C+": [
-    25.094463168479663
+    25.09531862810758
   ],
   "hopf_C+_kind": [
     "subcritical"
@@ -58,7 +58,7 @@
     25.2
   ],
   "hopf_C-": [
-    24.696331998147752
+    24.695115491214118
   ],
   "hopf_C-_kind": [
     "subcritical"
@@ -67,8 +67,8 @@
     24.8
   ],
   "hopf": [
-    24.696331998147752,
-    25.094463168479663
+    24.695115491214118,
+    25.09531862810758
   ],
   "chaos_from": 24.1,
   "leaves_from": null,
@@ -1875,7 +1875,7 @@
     ],
     [
       44.5,
-      "unresolved"
+      "chaotic"
     ],
     [
       44.6,
@@ -1915,7 +1915,7 @@
     ],
     [
       45.5,
-      "unresolved"
+      "period-4"
     ],
     [
       45.6,
@@ -1971,7 +1971,7 @@
     ],
     [
       46.9,
-      "chaotic"
+      "period-8"
     ],
     [
       47.0,
@@ -1987,7 +1987,7 @@
     ],
     [
       47.3,
-      "chaotic"
+      "unresolved"
     ],
     [
       47.4,
@@ -2151,7 +2151,7 @@
     ],
     [
       51.4,
-      "chaotic"
+      "unresolved"
     ],
     [
       51.5,
@@ -2179,7 +2179,7 @@
     ],
     [
       52.1,
-      "chaotic"
+      "unresolved"
     ],
     [
       52.2,
@@ -2231,7 +2231,7 @@
     ],
     [
       53.4,
-      "chaotic"
+      "period-5"
     ],
     [
       53.5,
@@ -2239,11 +2239,11 @@
     ],
     [
       53.6,
-      "chaotic"
+      "unresolved"
     ],
     [
       53.7,
-      "chaotic"
+      "unresolved"
     ],
     [
       53.8,
@@ -2271,7 +2271,7 @@
     ],
     [
       54.4,
-      "chaotic"
+      "unresolved"
     ],
     [
       54.5,
@@ -2287,7 +2287,7 @@
     ],
     [
       54.8,
-      "unresolved"
+      "chaotic"
     ],
     [
       54.9,
@@ -2295,7 +2295,7 @@
     ],
     [
       55.0,
-      "unresolved"
+      "chaotic"
     ],
     [
       55.1,
@@ -2319,15 +2319,15 @@
     ],
     [
       55.6,
-      "unresolved"
+      "chaotic"
     ],
     [
       55.7,
-      "unresolved"
+      "chaotic"
     ],
     [
       55.8,
-      "chaotic"
+      "unresolved"
     ],
     [
       55.9,
@@ -2339,7 +2339,7 @@
     ],
     [
       56.1,
-      "chaotic"
+      "unresolved"
     ],
     [
       56.2,
@@ -2347,7 +2347,7 @@
     ],
     [
       56.3,
-      "chaotic"
+      "unresolved"
     ],
     [
       56.4,
@@ -2387,7 +2387,7 @@
     ],
     [
       57.3,
-      "chaotic"
+      "unresolved"
     ],
     [
       57.4,
@@ -2423,7 +2423,7 @@
     ],
     [
       58.2,
-      "period-2"
+      "unresolved"
     ],
     [
       58.3,
@@ -3464,5 +3464,5 @@
       "mirror pair"
     ]
   ],
-  "seconds": 401.8
+  "seconds": 565.6
 }

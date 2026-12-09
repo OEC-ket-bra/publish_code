@@ -1,7 +1,7 @@
 {
   "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the record of a training-point model: the attractor from its start after a transient (warm-up, training and check rows), the time the target's exponents at a training point are read over; the readout",
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "matrix": "random_matrix",
     "symmetric": true,

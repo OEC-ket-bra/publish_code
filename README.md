@@ -4,6 +4,42 @@ The implementation of the paper [1]: reservoir computing that reproduces the bif
 
 A reservoir computer is trained on a few time series of a parametrised dynamical system, each at one parameter value (a training point), and run as a closed loop. The closed-loop models of the training points are combined -- two give a line, three a plane -- or one model's feedback is scaled by a gain, and the result is swept along its parameter. The bifurcations of the target appear along the sweep, although no parameter of the target was given to the model. The reservoir is designed as in [2]: its input layer is built from an invariant subspace of the reservoir matrix (the anchored input layer), so that training moves only a few eigenvalues of the closed loop and the others stay fast. When only x is observed, the reservoir matrix is also given a few slow eigenvalues before training (slow-spectrum preshaping [3]). The baselines take a random input layer instead. The scripts here take every run, store its tables under `outputs/<group>/<run>/metrics/`, and draw its figures and animations from them.
 
+## Figures
+
+The figures and animations are in the repository (`figures/`, PNG and GIF), drawn in the Docker image from the committed tables by the commands below. Four of the animations, each sweeping one run with one frame per point:
+
+![The Lorenz line, fully observed](figures/lorenz_full_observe/line.gif)
+
+Lorenz, fully observed, the line (the models at rho = 10 and 20 mixed along rho). Each frame shows the RC's orbits in (x, y, z), the first-return map of the maxima, the eigenvalues of the closed loop, and the bifurcation diagram and the Lyapunov exponents of the whole sweep, with a cursor at the frame's point.
+
+![The Lorenz gain, fully observed](figures/lorenz_full_observe/gain.gif)
+
+Lorenz, fully observed, the gain (the model at rho = 20, its feedback scaled by eps), shown as the line is.
+
+![The Rossler line c = 5](figures/rossler_full_observe/c_line.gif)
+
+Rossler, the line c = 5 of the (a, c) plane. Each frame shows the orbits of the target, the RC and its baseline side by side.
+
+![The Lorenz line, x observed](figures/lorenz_partial_observe/line.gif)
+
+Lorenz, only x observed, the line (the models at rho = 25 and 30 mixed along rho), its orbits in delay coordinates.
+
+The paper's figures, as `python scripts/make_paper_figures.py` lays them out (`figures/paper/`):
+
+| the paper's figure | what it shows |
+| --- | --- |
+| [Fig. 1](figures/paper/fig1.png) | Lorenz, fully observed, the line, with the training data and the RC's attractors at rho = 24.4 and 28 |
+| [Fig. 2](figures/paper/fig2.png) | Lorenz, fully observed, the gain |
+| [Fig. 3](figures/paper/fig3.png) | Rossler, the (a, c) planes of the target, the RC and its baseline, with first-return maps |
+| [Fig. 4](figures/paper/fig4.png) | Lorenz, only x observed, the line |
+| [Fig. 5](figures/paper/fig5.png) | the separatrix method: the two branches of the origin's unstable manifold below and above the homoclinic explosion |
+| [Fig. 6](figures/paper/fig6.png) | Lorenz, fully observed, the line's baseline (random input layer) |
+| [Fig. 7](figures/paper/fig7.png) | the gain's reference: the Lorenz system at rho = 20 plus kappa times the Euler field |
+| [Fig. 8](figures/paper/fig8.png) | Lorenz, fully observed, the line and the gain over 20 reservoir seeds, with their baselines |
+| [Fig. 9](figures/paper/fig9.png) | Rossler, the training data |
+| [Fig. 10](figures/paper/fig10.png) | Lorenz, only x observed, the training data |
+| [Fig. 11](figures/paper/fig11.png) | Lorenz, only x observed, the line over 20 reservoir seeds, with its baseline |
+
 ## What is computed
 
 Three groups of runs, each with its own directory under `configs/`, `outputs/` and `src/rcbif/`:
@@ -14,7 +50,7 @@ Three groups of runs, each with its own directory under `configs/`, `outputs/` a
 | `rossler_full_observe` | Rossler (b = 0.2), the (a, c) plane | x, y, z | the training-point models at the three vertices of the triangle (0.12, 2), (0.35, 2), (0.12, 7) mixed with barycentric weights (the plane) | the same with a random input layer (its readout has a ridge of 1e-14) |
 | `lorenz_partial_observe` | Lorenz along rho | x only | the models of the records at rho = 25 and 30 mixed along rho (the line); the same over 20 reservoir seeds; the target is that of `lorenz_full_observe` | the same runs with a random input layer and no preshaping |
 
-The docstrings and the configs call the three groups Fig. 1, Fig. 2 and Fig. 3, in this order.
+The docstrings and the configs call the three groups Fig. 1, Fig. 2 and Fig. 3, in this order (not the paper's numbers, which are those of Figures above).
 
 ## Where the code is
 
@@ -70,8 +106,8 @@ scripts/
 outputs/<group>/<run>/metrics/   in the repository: the tables and config_snapshot.json (the configuration the run used)
 outputs/<group>/<run>/raw/       made by the run, not in the repository: the orbits
 outputs/<group>/<run>/s<kk>/     made by the run, not in the repository: each seed of a seed study, laid out as a run
-figures/<group>/                 made by the figure scripts, not in the repository: the figures and animations
-figures/paper/                   made by make_paper_figures.py, not in the repository: the paper's layout of them
+figures/<group>/                 made by the figure scripts, in the repository (PNG and GIF; the PDFs are not): the figures and animations
+figures/paper/                   made by make_paper_figures.py, in the repository (PNG): the paper's layout of them
 ```
 
 ## Running
@@ -87,7 +123,7 @@ docker run --rm -v "$PWD":/work rcbif python scripts/plot_lorenz_route.py --orbi
 
 Without Docker, `pip install -e ".[plot]" -c requirements.lock` installs the same versions; the tables then agree with the committed ones up to the last digits, and a few labels near the onset of chaos or among the periodic windows may differ.
 
-Below, `python ...` stands for `docker run --rm -v "$PWD":/work rcbif python ...`. `python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`) -- all but the time each point took (the `seconds` columns and entries) and `workers` in `config_snapshot.json`. `--workers N` sets the number of processes (by default the machine's CPUs); the tables do not depend on it. The figure scripts read the committed tables and, for the orbits they draw -- the panels in (x, y, z), the first-return maps, the animations, the Rossler diagrams along lines --, the run's `raw/`, which the run writes and the repository does not hold: such a figure needs its run first. They write to `figures/<group>/`.
+Below, `python ...` stands for `docker run --rm -v "$PWD":/work rcbif python ...`. `python scripts/run.py configs/<group>/<experiment>.json <run>` runs one run and rewrites its tables under `outputs/<group>/<run>/`; compare them with the committed ones (`git diff outputs/`) -- all but the time each point took (the `seconds` columns and entries) and `workers` in `config_snapshot.json`. `--workers N` sets the number of processes (by default the machine's CPUs); the tables do not depend on it. The figure scripts read the committed tables and, for the orbits they draw -- the panels in (x, y, z), the first-return maps, the animations, the Rossler diagrams along lines --, the run's `raw/`, which the run writes and the repository does not hold: such a figure needs its run first. They write to `figures/<group>/`, over the committed figures, which were drawn this way.
 
 The time of a run is given in CPU hours: its wall-clock time times its processes. The runs were measured one at a time, each alone on one 16-core, 32-thread machine (32 processes: divide by 32 for the wall-clock time).
 

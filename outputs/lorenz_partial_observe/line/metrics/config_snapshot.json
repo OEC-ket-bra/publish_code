@@ -28,7 +28,7 @@
     "rc": {
       "description": "the reservoir (slow-spectrum preshaping, anchored input layer of one input) and the record of a training-point model: the attractor from its start after a transient (warm-up, training and check rows), the time the target's exponents at a training point are read over; the readout",
       "reservoir": {
-        "seed": 0,
+        "seed": 1,
         "n": 300,
         "matrix": "random_matrix",
         "symmetric": true,
@@ -145,7 +145,7 @@
   "workers": 32,
   "smoke": false,
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "matrix": "random_matrix",
     "symmetric": true,
@@ -167,11 +167,11 @@
     "input_scale": 1.0,
     "replaced_eigenvalues": [
       [
-        0.5,
+        0.4978928921309762,
         0.0
       ],
       [
-        0.4900671953398645,
+        0.48717911753557125,
         0.0
       ]
     ],
@@ -185,49 +185,49 @@
         -0.0980171403295606
       ],
       [
-        0.4781806784980511,
+        0.48105682414962847,
         0.0
       ]
     ]
   },
   "checks": {
     "25": {
-      "fit": 9.53255737838316e-08,
-      "reach": 32.75270129071261,
+      "fit": 5.9294974509005267e-08,
+      "reach": 33.088286150228114,
       "readout": {
         "ridge": 0.0,
         "rows": 2000,
         "stacked_rows": 2300,
         "rcond": 5.10702591327572e-13,
         "rank": 300,
-        "sv_max": 384.5264965746443,
-        "kept_min": 1.7671402800634998e-11,
+        "sv_max": 420.556867232282,
+        "kept_min": 7.225225140803052e-12,
         "dropped_max": null,
-        "w_out_max_abs": 587.0757553528339
+        "w_out_max_abs": 891.3423941859036
       }
     },
     "30": {
-      "fit": 1.8983625792365905e-07,
-      "reach": 37.253777474072095,
+      "fit": 1.7522945410025696e-07,
+      "reach": 37.69846329163275,
       "readout": {
         "ridge": 0.0,
         "rows": 2000,
         "stacked_rows": 2300,
         "rcond": 5.10702591327572e-13,
         "rank": 300,
-        "sv_max": 397.39738586505507,
-        "kept_min": 4.599772677567575e-11,
+        "sv_max": 440.69776044633636,
+        "kept_min": 2.443466061517915e-11,
         "dropped_max": null,
-        "w_out_max_abs": 538.4162908029855
+        "w_out_max_abs": 660.5832083164087
       }
     }
   },
   "box": {
     "lo": [
-      -30.298084283023698
+      -30.887472437511025
     ],
     "hi": [
-      30.206355777535368
+      31.11787054877031
     ]
   }
 }

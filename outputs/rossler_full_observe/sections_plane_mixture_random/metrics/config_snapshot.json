@@ -130,7 +130,7 @@
   "config_file": "configs/rossler_full_observe/plane.json",
   "of": "rossler_full_observe/plane_mixture_random",
   "model": "mixture",
-  "n_points": 922,
+  "n_points": 929,
   "points": "chaotic",
   "workers": 32,
   "smoke": false

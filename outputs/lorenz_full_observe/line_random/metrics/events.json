@@ -6,7 +6,7 @@
   "pitchfork_between": null,
   "mirror_pair_from": 6.5,
   "hopf_C+": [
-    22.161924505049154
+    22.161963984033772
   ],
   "hopf_C+_kind": [
     "subcritical"
@@ -15,7 +15,7 @@
     22.2
   ],
   "hopf_C-": [
-    21.733705017451
+    21.73410814555484
   ],
   "hopf_C-_kind": [
     "subcritical"
@@ -24,11 +24,11 @@
     21.8
   ],
   "hopf": [
-    21.733705017451,
-    22.161924505049154
+    21.73410814555484,
+    22.161963984033772
   ],
-  "chaos_from": 21.7,
-  "leaves_from": 36.9,
+  "chaos_from": 5.6,
+  "leaves_from": 37.0,
   "homoclinic_+": [
     [
       14.4,
@@ -51,7 +51,7 @@
       14.6
     ]
   ],
-  "branch_chaos_+": 21.6,
+  "branch_chaos_+": 21.5,
   "branch_chaos_-": null,
   "labels": [
     [
@@ -280,7 +280,7 @@
     ],
     [
       5.6,
-      "period-5"
+      "chaotic"
     ],
     [
       5.7,
@@ -1532,7 +1532,7 @@
     ],
     [
       36.9,
-      "diverged"
+      "chaotic"
     ],
     [
       37.0,
@@ -3301,7 +3301,7 @@
       "mirror pair"
     ]
   ],
-  "seconds": 242.0,
+  "seconds": 373.5,
   "moved_count": [
     7,
     11

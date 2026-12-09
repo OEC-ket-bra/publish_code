@@ -10,7 +10,8 @@ plotting.lorenz_panels, as the animation gif_lorenz_route.py draws them):
         the attractor's maxima, or z of its stable origin or C+- below the chaos), the RC's origin (diamonds), C+ and C- (dots)
         at their z (filled = stable, hollow = unstable; its other fixed points are not drawn),
         the training points (black lines), the target's pitchfork, homoclinic explosion, chaotic attractor and Hopf (dashed), the
-        RC's (dotted; its
+        RC's (dotted; its chaotic attractor where chaos is first found going up in Fig. 1, where the chaos at the lower training
+        point ends going down in Fig. 3, plotting.lorenz.CHAOS_SHOWN; its
         homoclinic explosion shaded between the grid points where the origin's unstable branch changes side -- Fig. 1 only: the
         figures of Fig. 3 do not show the separatrix method's reading, plotting.lorenz.SHOWS_SEPARATRIX)
     (b) the three Lyapunov exponents of the rank-1 attractor: the RC's (colour and marker = exponent) and the target's (grey lines); symlog
@@ -51,6 +52,7 @@ from plotting.lorenz import (  # noqa: E402
     load,
     model_name,
     run_grid,
+    shown_chaos,
     shown_hopf,
     shows_separatrix,
     sweep_axis,
@@ -435,7 +437,7 @@ def main() -> int:
         z_names = [a.zaxis.label for a in fig.axes if hasattr(a, "zaxis")]  # the tight box leaves out a 3D axis's name
         saved = save_figure(fig, out / f"{args.prefix}_{Path(run).name}", args.out_file, extra_artists=z_names)
         plt.close(fig)
-        shown = events_text(d["events"], shows_separatrix(d), run_grid(d), shown_hopf(d, under))
+        shown = events_text(d["events"], shows_separatrix(d), run_grid(d), shown_chaos(d), shown_hopf(d, under))
         print("saved", saved[0], f"| {model_name(d)}:", shown.replace("–", "-"))  # any console
     return 0
 

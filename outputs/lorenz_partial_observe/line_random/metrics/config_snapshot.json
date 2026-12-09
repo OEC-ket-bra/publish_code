@@ -28,7 +28,7 @@
     "rc": {
       "description": "the baseline: the reservoir of rc.json without preshaping and with a random input layer (dense uniform W_in of the same column norm, from the second stream of the reservoir seed), trained on the same records the same way",
       "reservoir": {
-        "seed": 0,
+        "seed": 1,
         "n": 300,
         "matrix": "random_matrix",
         "symmetric": true,
@@ -134,7 +134,7 @@
   "workers": 32,
   "smoke": false,
   "reservoir": {
-    "seed": 0,
+    "seed": 1,
     "n": 300,
     "matrix": "random_matrix",
     "symmetric": true,
@@ -146,42 +146,42 @@
   },
   "checks": {
     "25": {
-      "fit": 1.609062864996338e-09,
-      "reach": 32.75270129071261,
+      "fit": 1.2932038741806483e-09,
+      "reach": 33.088286150228114,
       "readout": {
         "ridge": 0.0,
         "rows": 2000,
         "stacked_rows": 2300,
         "rcond": 5.10702591327572e-13,
-        "rank": 216,
-        "sv_max": 287.4537365264147,
-        "kept_min": 5.165799905821493e-13,
-        "dropped_max": 4.703697936517115e-13,
-        "w_out_max_abs": 1070.1612219538065
+        "rank": 214,
+        "sv_max": 275.9087512179827,
+        "kept_min": 5.1106245129005e-13,
+        "dropped_max": 5.073872631999731e-13,
+        "w_out_max_abs": 1199.8213985659572
       }
     },
     "30": {
-      "fit": 2.913205277192695e-09,
-      "reach": 37.253777474072095,
+      "fit": 2.3211649229160163e-09,
+      "reach": 37.69846329163275,
       "readout": {
         "ridge": 0.0,
         "rows": 2000,
         "stacked_rows": 2300,
         "rcond": 5.10702591327572e-13,
-        "rank": 252,
-        "sv_max": 308.0879670047579,
-        "kept_min": 5.471246457341201e-13,
-        "dropped_max": 4.875259612788871e-13,
-        "w_out_max_abs": 1510.0484220749202
+        "rank": 249,
+        "sv_max": 303.14595453375284,
+        "kept_min": 5.231246493956863e-13,
+        "dropped_max": 4.83961694848948e-13,
+        "w_out_max_abs": 1815.686356981226
       }
     }
   },
   "box": {
     "lo": [
-      -30.298084283023698
+      -30.887472437511025
     ],
     "hi": [
-      30.206355777535368
+      31.11787054877031
     ]
   }
 }
